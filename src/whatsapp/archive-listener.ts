@@ -5,7 +5,18 @@ import { appendJournal } from "../archive/raw-event-journal.js";
 import { removeOrphanMediaFiles } from "../media/remove-orphan-media-files.js";
 import { recordBackfillRun } from "../storage/backfill-run-store.js";
 import { recordConnectionEvent } from "../storage/connection-event-store.js";
-import type { WaEvent, WhatsAppConnection } from "./whatsapp-port.js";
+import { isGroupJid } from "./jid.js";
+import type { WaEvent, WaGroupMetadata, WhatsAppConnection } from "./whatsapp-port.js";
+
+/** Hội thoại trong đợt lịch sử (Conversation của WhatsApp): nhóm có `name` = tên nhóm */
+export function groupNamesFromChats(chats: readonly unknown[]): WaGroupMetadata[] {
+  const out: WaGroupMetadata[] = [];
+  for (const c of chats) {
+    const chat = c as { id?: unknown; name?: unknown };
+    if (typeof chat.id === "string" && isGroupJid(chat.id) && typeof chat.name === "string" && chat.name.trim()) out.push({ id: chat.id, subject: chat.name.trim() });
+  }
+  return out;
+}
 
 /**
  * Nghe một phiên WhatsApp và ghi kho: MỌI sự kiện ghi nhật ký nguyên văn TRƯỚC (đúng dạng `ArchiveEvent` để phát lại
@@ -67,6 +78,9 @@ export function startArchiveListener(d: {
           // Danh bạ + cặp LID trước tin: tin trong đợt quy mã về số điện thoại ngay
           if (e.lidPnMappings.length) ingest({ kind: "lid_mappings", mappings: e.lidPnMappings });
           if (e.contacts.length) ingest({ kind: "contacts", contacts: e.contacts });
+          // Tên nhóm có sẵn trong danh sách hội thoại của đợt lịch sử - khỏi chờ vòng hỏi danh bạ (mỗi nhóm cách 20 giây)
+          const groupNames = groupNamesFromChats(e.chats);
+          if (groupNames.length) ingest({ kind: "groups", groups: groupNames });
           const stats = ingest({ kind: "messages", messages: e.messages, source: "history_sync" });
           historyRun.items += stats.stored;
           historyRun.batches++;

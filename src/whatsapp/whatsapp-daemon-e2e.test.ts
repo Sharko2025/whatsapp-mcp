@@ -27,6 +27,7 @@ const SELF = "84900000001@s.whatsapp.net";
 const LAN = "84901110001@s.whatsapp.net";
 const STRANGER = "84909990009@s.whatsapp.net";
 const GROUP = "120363000000000001@g.us";
+const OLD_GROUP = "120363000000000002@g.us";
 
 async function waitFor<T>(fn: () => T | null | undefined | false, what: string, timeoutMs = 10_000): Promise<T> {
   const until = Date.now() + timeoutMs;
@@ -61,9 +62,13 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     // Lịch sử tới NGAY khi phiên đầu tiên sau liên kết vừa mở - trước khi listener kịp gắn (WhatsApp chỉ gửi một lần)
     connector.onConnected = (conn) => {
       connector.onConnected = null;
-      conn.sendHistory([conn.buildIncoming({ from: LAN, message: { conversation: "tin cũ từ lịch sử" }, pushName: "Lan" })], {
-        contacts: [{ id: LAN, name: "Lan (danh bạ)", notify: "Lan" }],
-      });
+      conn.sendHistory(
+        [
+          conn.buildIncoming({ from: LAN, message: { conversation: "tin cũ từ lịch sử" }, pushName: "Lan" }),
+          conn.buildIncoming({ from: LAN, group: OLD_GROUP, message: { conversation: "tin cũ trong nhóm" }, pushName: "Lan" }),
+        ],
+        { contacts: [{ id: LAN, name: "Lan (danh bạ)", notify: "Lan" }], chats: [{ id: OLD_GROUP, name: "Nhóm Cũ" }, { id: LAN }] },
+      );
     };
     manager.startLink();
     await waitFor(() => manager.status().qrImageBase64, "mã QR");
@@ -92,6 +97,8 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     assert.equal(t.name, "Lan (danh bạ)");
     const msgs = readThread(db(), { threadId: LAN, threadType: "user", limit: 10 });
     assert.equal(msgs[0]!.source, "history_sync");
+    const group = listThreads(db(), { limit: 10 }).find((x) => x.threadId === OLD_GROUP);
+    assert.equal(group?.name, "Nhóm Cũ", "tên nhóm lấy từ danh sách hội thoại của đợt lịch sử");
   });
 
   it("tin tới: ghi nhật ký TRƯỚC, vào kho, sửa / xóa / cảm xúc áp đúng tin", async () => {
@@ -204,6 +211,30 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     const mention = msgs.find((m) => m.msgType === "text")!;
     assert.ok(mention.text.startsWith("@Tôi") || mention.text.startsWith("@84900000001"));
     assert.ok(mention.textStyles.some((s) => s.mention));
+  });
+
+  it("nhiều số: liên kết số thứ hai (Chỉ đọc) rồi đổi lại số cũ - mỗi lúc một phiên, dữ liệu số cũ còn nguyên", async () => {
+    const SECOND = "84900000002@s.whatsapp.net";
+    const first = fake;
+    const threadsBefore = listThreads(db(), { limit: 50 }).length;
+    connector.nextLinkJid = SECOND;
+    manager.startLink();
+    await waitFor(() => manager.status().qrImageBase64, "mã QR số thứ hai");
+    connector.completeLink();
+    await waitFor(() => manager.status().state === "running" && ctx().account.id === "84900000002", "số thứ hai chạy");
+    assert.equal(first.isOpen(), false, "phiên số cũ đã đóng");
+    const second = connector.current!;
+    assert.equal(second.selfJid, SECOND);
+    const accounts = manager.accounts();
+    assert.deepEqual(accounts.map((a) => [a.id, a.readOnly]).sort(), [["84900000001", false], ["84900000002", true]]);
+    assert.equal(listThreads(db(), { limit: 50 }).length, 0, "số mới: kho riêng, trống");
+
+    await manager.switchTo("84900000001");
+    await waitFor(() => manager.status().state === "running" && ctx().account.id === "84900000001", "số cũ chạy lại");
+    assert.equal(second.isOpen(), false);
+    fake = connector.current!;
+    assert.equal(fake.selfJid, SELF, "mở bằng khóa đã lưu của số cũ");
+    assert.equal(listThreads(db(), { limit: 50 }).length, threadsBefore);
   });
 
   it("WhatsApp hủy liên kết (401): dừng, xóa khóa, báo cần liên kết lại", async () => {

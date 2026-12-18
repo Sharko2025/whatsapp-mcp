@@ -230,7 +230,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         />
       ) : readOnly ? (
         <div className="border-t border-line bg-surface px-4 py-3 text-center text-[13px] text-ink-soft">
-          Nick này đang ở chế độ <b>Chỉ đọc</b>: kho chỉ nghe và lưu tin, không gửi gì. Đổi trong trang Tài khoản WhatsApp.
+          Số này đang ở chế độ <b>Chỉ đọc</b>: kho chỉ nghe và lưu tin, không gửi gì. Đổi trong trang Tài khoản WhatsApp.
         </div>
       ) : (
         <MessageComposer

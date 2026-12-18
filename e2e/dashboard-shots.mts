@@ -82,6 +82,12 @@ const shot = async (name: string) => {
   fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, "base64"));
   console.log("chụp", name);
 };
+/** Như assert.ok nhưng chụp màn hình lúc hỏng để biết vì sao */
+const check = async (cond: unknown, msg: string) => {
+  if (cond) return;
+  await shot(`loi-${msg.replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}`);
+  throw new Error(msg);
+};
 const typeInto = (selector: string, value: string) =>
   evalJs(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
 
@@ -135,8 +141,79 @@ await shot("08-chon-cach-lien-ket");
 assert.ok(await click("Liên kết bằng mã QR"), "không thấy nút Liên kết bằng mã QR");
 await sleep(3000);
 await shot("09-sau-lien-ket");
-const session = (await (await fetch(`${B}/api/session`, { headers: { cookie: await evalJs<string>("document.cookie") } })).json().catch(() => null)) as { state?: string } | null;
-console.log("phiên sau liên kết:", session?.state ?? "(không đọc được qua cookie httpOnly - xem ảnh 09)");
+await waitText("Đang chạy");
 
-console.log(`Xong. Ảnh ở ${OUT}`);
+// Bấm nút trong hộp xác nhận theo chữ - hộp trên cùng (Cài đặt cũng là role=dialog, nằm dưới)
+const confirmDialog = (label: string) =>
+  evalJs<boolean>(`(() => { const d = [...document.querySelectorAll('[role="dialog"]')].at(-1); const b = d && [...d.querySelectorAll("button")].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); b?.click(); return !!b; })()`);
+const api = <T,>(p: string) => evalJs<T>(`fetch(${JSON.stringify(p)}).then((r) => r.json())`);
+
+// 6. Số mới Chỉ đọc -> mở gửi tin (có hộp xác nhận)
+await check(await click("Mở gửi tin"), "không thấy nút Mở gửi tin");
+await sleep(300);
+await check(await confirmDialog("Mở gửi tin"), "không thấy hộp xác nhận Mở gửi tin");
+await sleep(800);
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+
+// 7. Lịch sử mẫu của WhatsApp giả đã vào kho; mở hội thoại, gửi một tin qua ô soạn
+await go(`${B}/threads`);
+await waitText("Lan (danh bạ)");
+await click("Lan (danh bạ)");
+await waitText("mai họp lúc 9h");
+const TEXT = "Tin thử từ L4 " + Date.now().toString(36);
+await evalJs(`document.querySelector('[aria-label="Nội dung tin nhắn"]').focus()`);
+await send("Input.insertText", { text: TEXT });
+await sleep(200);
+await check(await evalJs<boolean>(`(() => { const b = document.querySelector('[aria-label="Gửi ngay"]'); b?.click(); return !!b; })()`), "không thấy nút Gửi ngay");
+await waitText(TEXT);
+const sentOk = async () => {
+  for (let t = 0; t < 10_000; t += 250) {
+    const out = await api<{ items: Array<{ text: string; status: string }> }>("/api/outbox?limit=20");
+    const item = out.items?.find((i) => i.text === TEXT);
+    if (item?.status === "sent") return true;
+    await sleep(250);
+  }
+  return false;
+};
+await check(await sentOk(), "tin không tới trạng thái sent trong hàng đợi");
+await shot("10-da-gui-tin");
+
+// 8. Thả cảm xúc vào tin của Lan (nút hiện khi rê chuột)
+const reacted = await evalJs<boolean>(`(() => {
+  const b = [...document.querySelectorAll('[aria-label="Thả cảm xúc Thích"]')][0];
+  b?.click();
+  return !!b;
+})()`);
+await check(reacted, "không thấy nút Thả cảm xúc Thích");
+await sleep(2500);
+await shot("11-tha-cam-xuc");
+
+// 9. Khóa khẩn cấp: bật trong Cài đặt, ô soạn báo đang khóa
+await evalJs(`document.querySelector('[aria-label^="Tài khoản WhatsApp"]')?.click()`);
+await sleep(800);
+await check(await click("Khóa khẩn cấp"), "không thấy mục Khóa khẩn cấp");
+await sleep(400);
+await check(await click("Bấm để bật khóa"), "không thấy nút bật khóa");
+await sleep(300);
+await check(await confirmDialog("Bật khóa"), "không thấy hộp xác nhận Bật khóa");
+await sleep(800);
+await shot("12-khoa-khan-cap");
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+await sleep(500);
+await waitText("Khóa khẩn cấp đang bật");
+await shot("13-o-soan-khi-khoa");
+
+// 10. Chuyển sang Chỉ đọc: ô soạn biến mất
+await evalJs(`document.querySelector('[aria-label^="Tài khoản WhatsApp"]')?.click()`);
+await sleep(800);
+await check(await click("Chuyển sang Chỉ đọc"), "không thấy nút Chuyển sang Chỉ đọc");
+await sleep(300);
+await confirmDialog("Chuyển sang Chỉ đọc");
+await sleep(800);
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+await waitText("chế độ Chỉ đọc");
+assert.equal(await evalJs<boolean>(`!!document.querySelector('[aria-label="Nội dung tin nhắn"]')`), false, "Chỉ đọc mà vẫn có ô soạn");
+await shot("14-chi-doc");
+
+console.log(`Xong: mọi bước đều đạt. Ảnh ở ${OUT}`);
 process.exit(0);

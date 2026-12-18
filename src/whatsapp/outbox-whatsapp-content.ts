@@ -57,7 +57,8 @@ export function mentionTextForWhatsApp(text: string, mentions: readonly OutboxMe
 
 /**
  * Định dạng từ thanh Định dạng của dashboard (dạng `{start, len, st}` dùng chung với zalo-mcp: b đậm, i nghiêng, s gạch
- * ngang) -> dấu của WhatsApp `*đậm*`, `_nghiêng_`, `~gạch~`. WhatsApp không có màu, cỡ chữ, gạch chân: bỏ. Dấu chỉ đặt
+ * ngang) -> dấu của WhatsApp `*đậm*`, `_nghiêng_`, `~gạch~`; gạch đầu dòng / đánh số / thụt lề -> `- `, `1. `, hai dấu cách mỗi
+ * bậc (WhatsApp tự vẽ danh sách). WhatsApp không có màu, cỡ chữ, gạch chân: bỏ. Dấu chỉ đặt
  * khi đoạn không bắt đầu / kết thúc bằng khoảng trắng (WhatsApp không nhận) - khi đó thu đoạn lại.
  */
 export function stylesToWhatsAppMarkup(text: string, styles: readonly OutboxTextStyle[]): string {
@@ -65,13 +66,28 @@ export function stylesToWhatsAppMarkup(text: string, styles: readonly OutboxText
   const MARK: Record<string, string> = { b: "*", i: "_", s: "~" };
   const opens = new Map<number, string[]>();
   const closes = new Map<number, string[]>();
+  // Danh sách / thụt lề phủ cả dòng: ghi theo vị trí đầu dòng
+  const lineOf = (pos: number) => text.lastIndexOf("\n", pos - 1) + 1;
+  const lines = new Map<number, { list: "bullet" | "number" | null; indent: number }>();
+  const lineMeta = (pos: number) => {
+    const at = lineOf(pos);
+    const cur = lines.get(at) ?? { list: null, indent: 0 };
+    lines.set(at, cur);
+    return cur;
+  };
   for (const s of styles) {
+    const codes = s.st.split(",").map((c) => c.trim());
+    for (const code of codes) {
+      if (code === "lst_1") lineMeta(s.start).list = "bullet";
+      else if (code === "lst_2") lineMeta(s.start).list = "number";
+      else if (/^ind_[1-5]0$/.test(code)) lineMeta(s.start).indent = Number(code[4]);
+    }
     let start = Math.max(0, s.start);
     let end = Math.min(text.length, s.start + s.len);
     while (start < end && /\s/.test(text[start]!)) start++;
     while (end > start && /\s/.test(text[end - 1]!)) end--;
     if (end <= start) continue;
-    for (const code of s.st.split(",").map((c) => c.trim())) {
+    for (const code of codes) {
       const mark = MARK[code];
       if (!mark) continue;
       opens.set(start, [...(opens.get(start) ?? []), mark]);
@@ -79,7 +95,28 @@ export function stylesToWhatsAppMarkup(text: string, styles: readonly OutboxText
       closes.set(end, [mark, ...(closes.get(end) ?? [])]);
     }
   }
+  // Đánh số: đếm lại từ 1 cho mỗi đoạn danh sách số liền nhau (theo từng bậc thụt lề)
+  const counters = new Map<number, number>();
+  const prefixOf = (pos: number): string => {
+    const m = lines.get(pos);
+    if (!m || (!m.list && !m.indent)) {
+      counters.clear();
+      return "";
+    }
+    for (const lvl of [...counters.keys()]) if (lvl > m.indent) counters.delete(lvl);
+    const pad = "  ".repeat(m.indent);
+    if (m.list === "bullet") return `${pad}- `;
+    if (m.list === "number") {
+      const n = (counters.get(m.indent) ?? 0) + 1;
+      counters.set(m.indent, n);
+      return `${pad}${n}. `;
+    }
+    return pad;
+  };
   let out = "";
-  for (let i = 0; i <= text.length; i++) out += (closes.get(i)?.join("") ?? "") + (opens.get(i)?.join("") ?? "") + (text[i] ?? "");
+  for (let i = 0; i <= text.length; i++) {
+    const prefix = i < text.length && (i === 0 || text[i - 1] === "\n") ? prefixOf(i) : "";
+    out += (closes.get(i)?.join("") ?? "") + prefix + (opens.get(i)?.join("") ?? "") + (text[i] ?? "");
+  }
   return out;
 }

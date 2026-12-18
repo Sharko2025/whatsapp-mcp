@@ -125,8 +125,11 @@ export class FakeWhatsApp implements WhatsAppConnection {
   }
 
   /** Đợt lịch sử như lúc vừa liên kết */
-  sendHistory(messages: unknown[], o: { contacts?: Array<{ id: string; name?: string; notify?: string }>; isLatest?: boolean; lidPnMappings?: Array<{ lid: string; pn: string }> } = {}): void {
-    this.emit({ type: "history", messages, contacts: o.contacts ?? [], chats: [], lidPnMappings: o.lidPnMappings ?? [], isLatest: o.isLatest ?? true, progress: o.isLatest === false ? 50 : 100, syncType: 2 });
+  sendHistory(
+    messages: unknown[],
+    o: { contacts?: Array<{ id: string; name?: string; notify?: string }>; chats?: Array<{ id: string; name?: string }>; isLatest?: boolean; lidPnMappings?: Array<{ lid: string; pn: string }> } = {},
+  ): void {
+    this.emit({ type: "history", messages, contacts: o.contacts ?? [], chats: o.chats ?? [], lidPnMappings: o.lidPnMappings ?? [], isLatest: o.isLatest ?? true, progress: o.isLatest === false ? 50 : 100, syncType: 2 });
   }
 
   /** Rớt kết nối (WhatsApp đóng socket); `loggedOut` = bị hủy liên kết (401) */
@@ -298,6 +301,8 @@ export class FakeWhatsApp implements WhatsAppConnection {
 export class FakeWhatsAppConnector implements WhatsAppConnector {
   readonly connections: FakeWhatsApp[] = [];
   connectError: Error | null = null;
+  /** Số mà lượt liên kết TIẾP THEO trả về (mặc định selfJid của bộ mở phiên) - để test liên kết nhiều số */
+  nextLinkJid: string | null = null;
   /** Chạy ngay khi phiên giả vừa mở, TRƯỚC khi ai kịp nghe (như lịch sử / tin offline tới ngay sau khi nối) */
   onConnected: ((conn: FakeWhatsApp) => void) | null = null;
   private pendingLink: (() => void) | null = null;
@@ -311,7 +316,11 @@ export class FakeWhatsAppConnector implements WhatsAppConnector {
   async connect(o: { authFile: string; keyHex: string; getMessage?: (key: WaKey) => unknown | undefined }): Promise<WhatsAppConnection> {
     if (this.connectError) throw this.connectError;
     if (!hasLinkedAuth(o.authFile, o.keyHex)) throw new WhatsAppLoggedOutError();
-    const conn = new FakeWhatsApp({ selfJid: this.opts.selfJid, selfName: this.opts.selfName });
+    // Như Baileys: phiên mở ra là số đã lưu trong khóa
+    const store = new EncryptedAuthStore(o.authFile, o.keyHex);
+    const me = (JSON.parse(store.get("creds", "creds") ?? "{}") as { me?: { id?: string } }).me?.id;
+    store.close();
+    const conn = new FakeWhatsApp({ selfJid: me ?? this.opts.selfJid, selfName: this.opts.selfName });
     this.connections.push(conn);
     this.onConnected?.(conn);
     return conn;
@@ -323,12 +332,14 @@ export class FakeWhatsAppConnector implements WhatsAppConnector {
     queueMicrotask(() => {
       if (o.phone) o.onEvent({ type: "pairing_code", code: "FAKE1234" });
       else o.onEvent({ type: "qr", qr: "2@fake-qr", imageBase64: Buffer.from("fake-qr-png").toString("base64") });
+      const jid = this.nextLinkJid ?? this.opts.selfJid ?? "84900000001@s.whatsapp.net";
+      this.nextLinkJid = null;
       this.pendingLink = () => {
         const store = new EncryptedAuthStore(o.authFile, o.keyHex);
-        store.setMany([{ type: "creds", id: "creds", value: JSON.stringify({ me: { id: this.opts.selfJid ?? "84900000001@s.whatsapp.net" } }) }]);
+        store.setMany([{ type: "creds", id: "creds", value: JSON.stringify({ me: { id: jid } }) }]);
         store.close();
         o.onEvent({ type: "linked" });
-        settle({ selfJid: this.opts.selfJid ?? "84900000001@s.whatsapp.net" });
+        settle({ selfJid: jid });
       };
       if (this.opts.autoLink) this.completeLink();
     });
