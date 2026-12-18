@@ -88,8 +88,6 @@ const check = async (cond: unknown, msg: string) => {
   await shot(`loi-${msg.replace(/[^a-z0-9]+/gi, "-").slice(0, 40)}`);
   throw new Error(msg);
 };
-const typeInto = (selector: string, value: string) =>
-  evalJs(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set; set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
 
 await send("Page.enable");
 await send("Runtime.enable");

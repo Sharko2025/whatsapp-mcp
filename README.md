@@ -11,10 +11,12 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
 | P0 | Khung chạy trên WhatsApp giả: kho, dashboard, hàng đợi gửi, MCP, test L1-L4 | xong (nhánh `p0-skeleton`) |
-| P1 | Chạy thử với số phụ A: liên kết, ghi mẫu tin thật (ẩn danh), đo đồng bộ lịch sử / media / LID | **cần điện thoại** |
+| P1 | Chạy thử với số phụ A: liên kết, ghi mẫu tin thật (ẩn danh), đo đồng bộ lịch sử / media / LID | công cụ sẵn sàng, **cần điện thoại** |
 | P2-P3 | Nhận tin + bề mặt đọc trên số thật | sau P1 |
-| P4 | Gửi tin thật + test vòng lặp với số phụ B | **cần điện thoại** |
-| P5-P7 | MCP HTTP, nhiều số, server, nhập dữ liệu cũ, phát hành | sau P4 |
+| P4 | Gửi tin thật + test vòng lặp với số phụ B (`pnpm live:loopback`) | công cụ sẵn sàng, **cần điện thoại** |
+| P5 | MCP HTTP + token, nhiều số, server (gateway, Docker) | có sẵn, đã test trên bản giả |
+| P6 | Nhập file "Xuất đoạn chat" (iPhone, Android) | xong (`pnpm import:chat`) |
+| P7 | Canary hằng ngày, Claude làm tester, hướng dẫn, phát hành v0.1.0 | sau P4 |
 
 Kế hoạch đầy đủ: [docs/plan.md](docs/plan.md). Nghiên cứu: [docs/research-whatsapp-options.md](docs/research-whatsapp-options.md).
 
@@ -96,6 +98,27 @@ Các tầng test (chi tiết ở docs/plan.md):
 - L3: đúng lệnh `pnpm mcp` qua stdio trên kho demo (`src/e2e/mcp-stdio-e2e.test.ts`)
 - L4: dashboard qua Chrome headless (`e2e/dashboard-shots.mts`)
 - L5-L7 (số thật, cần điện thoại): vòng lặp gửi giữa số A và B, chạy canary, `claude -p` gọi MCP
+
+### Chạy thử với số thật (P1, P4)
+
+Thư mục `live-test-data/` (đã nằm trong `.gitignore`) giữ hai số phụ, tách khỏi `data/` dùng hằng ngày.
+
+```bash
+# Một lần cho mỗi số (cần điện thoại): quét mã QR / nhập mã ghép
+DATA_DIR=live-test-data/a pnpm login
+DATA_DIR=live-test-data/b pnpm login
+
+# P1: chạy số A một lúc để nhận lịch sử, rồi đo và ghi mẫu sự kiện (đã ẩn danh) cho test L1
+DATA_DIR=live-test-data/a pnpm start            # Ctrl+C sau khi đợt lịch sử xong
+DATA_DIR=live-test-data/a pnpm live:report      # số liệu: lịch sử, media hết hạn, LID, kết nối (không có nội dung tin)
+DATA_DIR=live-test-data/a pnpm live:record-fixtures   # tự soát lộ dữ liệu; vẫn đọc lại file trước khi commit
+
+# P4 (L5): B nhắn mọi loại tin cho A, A trả lời qua MCP, kiểm đồng bộ đã đọc
+pnpm live:loopback
+```
+
+Nhập tin cũ hơn phần lịch sử điện thoại gửi: trên điện thoại **Xuất đoạn chat > Kèm phương tiện**, chép file về máy rồi
+`pnpm import:chat <file.zip> --thread "<tên hội thoại>" --me "<tên WhatsApp của bạn>"` (thêm `--dry-run` để xem trước).
 
 Chạy cho nhiều người trên server (gateway đăng nhập Google + provisioner, mỗi người một container): xem
 [deploy/RUNBOOK.md](deploy/RUNBOOK.md) và `docker-compose.server.yml`.

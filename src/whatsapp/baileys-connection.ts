@@ -557,3 +557,37 @@ export class BaileysConnector implements WhatsAppConnector {
     };
   }
 }
+
+/**
+ * Socket Baileys THÔ từ file khóa đã mã hóa - chỉ cho bộ test L5 (số B đóng vai người nhắn qua lại với kho): cần những
+ * thứ phiên của kho không mở ra (biên nhận đã đọc, tạo nhóm). Trả khi đã nối; `close` đóng socket và file khóa.
+ */
+export async function openRawBaileysSocket(o: { authFile: string; keyHex: string; log: Logger; logLevel?: string }): Promise<{ sock: WASocket; selfJid: string; close: () => void }> {
+  const store = new EncryptedAuthStore(o.authFile, o.keyHex);
+  if (!store.hasCreds()) {
+    store.close();
+    throw new WhatsAppLoggedOutError("Số B chưa liên kết");
+  }
+  const auth = authStateFrom(store);
+  const blog = o.log.child({ part: "baileys-raw" });
+  blog.level = o.logLevel ?? "warn";
+  const sock = makeWASocket({
+    auth: { creds: auth.state.creds, keys: makeCacheableSignalKeyStore(auth.state.keys, blog as unknown as BaileysLogger) },
+    logger: blog as unknown as BaileysLogger,
+    browser: Browsers.macOS("Desktop"),
+    syncFullHistory: false,
+    markOnlineOnConnect: false,
+  });
+  sock.ev.on("creds.update", () => auth.saveCreds());
+  await new Promise<void>((resolve, reject) => {
+    sock.ev.on("connection.update", (u) => {
+      if (u.connection === "open") resolve();
+      if (u.connection === "close") reject(new Error(`Số B không nối được (${closeCodeOf(u.lastDisconnect) ?? "?"})`));
+    });
+  });
+  const close = () => {
+    sock.end(undefined);
+    store.close();
+  };
+  return { sock, selfJid: bareJid(auth.state.creds.me!.id), close };
+}

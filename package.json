@@ -17,7 +17,7 @@
     "reset-password": "tsx --disable-warning=ExperimentalWarning src/bin/reset-dashboard-password.ts",
     "stop": "tsx --disable-warning=ExperimentalWarning src/bin/stop-archive-daemon.ts",
     "test": "node --disable-warning=ExperimentalWarning --import tsx --test --test-timeout=60000 \"src/**/*.test.ts\" \"web/src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web && tsc --noEmit -p gateway-web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web && tsc --noEmit -p gateway-web && tsc -p tsconfig.e2e.json",
     "dev:web": "vite web",
     "build:web": "vite build web",
     "seed-demo": "tsx --disable-warning=ExperimentalWarning src/bin/seed-demo-archive.ts",
@@ -30,7 +30,8 @@
     "e2e:shots": "tsx --disable-warning=ExperimentalWarning e2e/dashboard-shots.mts",
     "live:report": "tsx --disable-warning=ExperimentalWarning src/bin/live-spike-report.ts",
     "live:record-fixtures": "tsx --disable-warning=ExperimentalWarning src/bin/live-record-fixtures.ts",
-    "import:chat": "tsx --disable-warning=ExperimentalWarning src/bin/import-export-chat.ts"
+    "import:chat": "tsx --disable-warning=ExperimentalWarning src/bin/import-export-chat.ts",
+    "live:loopback": "tsx --disable-warning=ExperimentalWarning e2e/live/loopback.mts"
   },
   "packageManager": "pnpm@11.28.7+sha512.2161a30a2dc64b0c0f09786496fbce5f061be96b8ff11f0bc98e6bc675e0074ceb225b9197a278f2f171e6c9fb971bd1df8932e5bc31053baccdd52b15a1ae26",
   "dependencies": {
