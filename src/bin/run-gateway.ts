@@ -17,7 +17,7 @@ const app = createGatewayApp({
   log,
 });
 const server = serve({ fetch: app.fetch, hostname: rt.env.GATEWAY_HOST, port: rt.env.GATEWAY_PORT }, () =>
-  log.info({ url: rt.env.PUBLIC_URL, port: rt.env.GATEWAY_PORT, devLogin: rt.env.DEV_LOGIN }, "zalo-gateway đã chạy"),
+  log.info({ url: rt.env.PUBLIC_URL, port: rt.env.GATEWAY_PORT, devLogin: rt.env.DEV_LOGIN }, "wa-gateway đã chạy"),
 );
 const stop = () => {
   server.close();

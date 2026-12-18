@@ -37,7 +37,7 @@ export const gatewayEnvSchema = z.object({
    * điền sẵn tên connector. Không khai báo máy chủ OAuth nào (vẫn dùng token Bearer). false = các đường đó trả 404 như cũ
    */
   MCP_RESOURCE_METADATA: flag,
-  MCP_RESOURCE_NAME: z.string().trim().min(1).max(80).default("Pebsteel Zalo MCP"),
+  MCP_RESOURCE_NAME: z.string().trim().min(1).max(80).default("Pebsteel WhatsApp MCP"),
   /**
    * Kết nối OAuth (ChatGPT web) ở /mcp-oauth: chỉ ứng dụng có địa chỉ trả về https trên các tên miền này (kể cả tên miền
    * con) mới đăng ký / xin quyền được. Bật / tắt OAuth: trang Quản trị

@@ -2,16 +2,16 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { MiddlewareHandler } from "hono";
 
 /**
- * Chế độ gateway (DEPLOY_MODE=gateway): container của MỘT người đứng sau zalo-gateway. Gateway đã đăng nhập Google, nên
+ * Chế độ gateway (DEPLOY_MODE=gateway): container của MỘT người đứng sau wa-gateway. Gateway đã đăng nhập Google, nên
  * container không hỏi mật khẩu; thay vào đó mỗi yêu cầu gateway chuyển tới mang header ký:
  *
- *   x-zalo-mcp-user: <email>|<thời điểm ms>|<HMAC-SHA256(khóa, "<email>|<thời điểm ms>") base64url>
+ *   x-wa-mcp-user: <email>|<thời điểm ms>|<HMAC-SHA256(khóa, "<email>|<thời điểm ms>") base64url>
  *
  * Container chỉ nhận khi chữ ký đúng (khóa riêng của container, gateway giữ bản sao), email đúng là chủ container và
  * thời điểm không lệch quá MAX_SKEW_MS (header bị chép lại về sau không dùng được). Gateway luôn xóa header này nếu
  * trình duyệt tự gửi lên. Container không mở cổng ra ngoài: chỉ gateway gọi tới được qua mạng Docker nội bộ.
  */
-export const GATEWAY_IDENTITY_HEADER = "x-zalo-mcp-user";
+export const GATEWAY_IDENTITY_HEADER = "x-wa-mcp-user";
 export const MAX_SKEW_MS = 60_000;
 
 const sign = (secretHex: string, payload: string) => createHmac("sha256", Buffer.from(secretHex, "hex")).update(payload).digest();
@@ -46,7 +46,7 @@ export function requireGatewayIdentity(opts: { secretHex: string; ownerEmail: st
   return async (c, next) => {
     if (opts.skip(c.req.path)) return next();
     const check = verifyGatewayIdentity(c.req.header(GATEWAY_IDENTITY_HEADER), opts);
-    if (!check.ok) return c.json({ error: "Yêu cầu phải đi qua cổng đăng nhập Zalo MCP" }, 401);
+    if (!check.ok) return c.json({ error: "Yêu cầu phải đi qua cổng đăng nhập WhatsApp MCP" }, 401);
     await next();
   };
 }

@@ -11,7 +11,7 @@ export function activeAccountForCli(env: AppEnv): { id: string; dataDir: string;
   const dataDir = resolveDataDir(env);
   const account = activeAccount(loadOrImportAccountRegistry(dataDir));
   if (!account) {
-    console.error('Chưa có nick Zalo nào. Chạy "pnpm start", mở dashboard, vào Tài khoản Zalo và đăng nhập bằng QR.');
+    console.error('Chưa có số WhatsApp nào. Chạy "pnpm login" (liên kết trong terminal), hoặc "pnpm start" rồi liên kết trên dashboard (Cài đặt > Tài khoản WhatsApp).');
     process.exit(1);
   }
   return { id: account.id, dataDir, paths: accountPaths(dataDir, account.id) };

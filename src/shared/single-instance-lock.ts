@@ -29,7 +29,7 @@ export function acquireSingleInstanceLock(lockFile: string): () => void {
       const pid = Number(fs.readFileSync(lockFile, "utf-8").trim());
       const staleSelf = pid === process.pid && !heldHere.has(lockFile);
       if (Number.isInteger(pid) && pid > 0 && !staleSelf && isAlive(pid)) {
-        throw new Error(`Đã có daemon khác (pid ${pid}) chạy cho account này. Zalo chỉ cho một listener mỗi tài khoản.`);
+        throw new Error(`Đã có daemon khác (pid ${pid}) chạy cho account này. Mỗi số WhatsApp chỉ một phiên nghe tin.`);
       }
       // Chỉ xóa nếu file vẫn là khóa CŨ vừa đọc: tiến trình khác có thể vừa thay khóa mới vào
       if (fs.readFileSync(lockFile, "utf-8").trim() === String(pid)) fs.rmSync(lockFile, { force: true });

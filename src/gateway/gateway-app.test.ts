@@ -20,7 +20,7 @@ const OUTSIDE = "198.51.100.9";
 function setup(extraEnv: Record<string, string> = {}) {
   const env = parseGatewayEnv({
     ...extraEnv,
-    PUBLIC_URL: "https://zalo-mcp.dev.pebsteel.com",
+    PUBLIC_URL: "https://wa-mcp.dev.pebsteel.com",
     GOOGLE_CLIENT_ID: "cid",
     GOOGLE_CLIENT_SECRET: "csecret",
     SESSION_SECRET,
@@ -42,7 +42,7 @@ function setup(extraEnv: Record<string, string> = {}) {
     if (path === "/info") return { status: 200, json: { MemTotal: 8e9, NCPU: 8 } };
     return { status: 204, json: null };
   };
-  const prov = provisionerApp({ docker, config: { image: "zalo-mcp:current", network: "zalo-mcp-net", publicUrl: env.PUBLIC_URL, memoryMb: 512 }, secretHex: PROV_SECRET });
+  const prov = provisionerApp({ docker, config: { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: env.PUBLIC_URL, memoryMb: 512 }, secretHex: PROV_SECRET });
   const provisioner = provisionerClient("http://zmcp-provisioner:3170", PROV_SECRET, async (url, init) => prov.fetch(new Request(String(url), init)));
 
   // Container giả: kiểm danh tính đúng như container thật, trả lại những gì nó nhận; nhớ token MCP đã cấp
@@ -58,7 +58,7 @@ function setup(extraEnv: Record<string, string> = {}) {
     if (u.pathname === "/mcp-oauth") {
       const auth = h.get("authorization") ?? "";
       const known = [...(issued.get(name) ?? [])].some((t) => auth === `Bearer ${t.token}`);
-      if (!known) return Response.json({ error: "Token MCP không hợp lệ" }, { status: 401, headers: { "www-authenticate": 'Bearer realm="zalo-mcp"' } });
+      if (!known) return Response.json({ error: "Token MCP không hợp lệ" }, { status: 401, headers: { "www-authenticate": 'Bearer realm="wa-mcp"' } });
       return Response.json({ instance: name, path: u.pathname, auth });
     }
     const check = verifyGatewayIdentity(h.get(GATEWAY_IDENTITY_HEADER) ?? undefined, { secretHex: get("GATEWAY_SHARED_SECRET"), ownerEmail: get("GATEWAY_OWNER_EMAIL") });
@@ -162,8 +162,8 @@ describe("gateway: mô tả máy chủ MCP (/.well-known)", () => {
       const r = await on.call(path, { ip: OUTSIDE });
       assert.equal(r.status, 200);
       assert.deepEqual(await r.json(), {
-        resource: "https://zalo-mcp.dev.pebsteel.com/mcp",
-        resource_name: "Pebsteel Zalo MCP",
+        resource: "https://wa-mcp.dev.pebsteel.com/mcp",
+        resource_name: "Pebsteel WhatsApp MCP",
         bearer_methods_supported: ["header"],
       });
     }
@@ -253,7 +253,7 @@ describe("gateway: chuyển tới đúng container, tách người dùng", () =>
 describe("gateway: yêu cầu tài khoản + trang Quản trị", () => {
   it("người chưa có tài khoản gửi yêu cầu (admin nhận email nếu đã cài); admin duyệt thì tạo container", async () => {
     const s = setup();
-    const save = await s.call("/gw/api/admin/email", { email: s.ADMIN, body: { from: "helpdesk@pebsteel.com.vn", displayName: "Zalo MCP", appPassword: "abcd efgh", recipients: [], notifyRequests: true } });
+    const save = await s.call("/gw/api/admin/email", { email: s.ADMIN, body: { from: "helpdesk@pebsteel.com.vn", displayName: "WhatsApp MCP", appPassword: "abcd efgh", recipients: [], notifyRequests: true } });
     const view = (await save.json()) as Record<string, unknown>;
     assert.equal(view.hasPassword, true);
     assert.ok(!JSON.stringify(view).includes("abcd"), "không trả app password về trang");
@@ -324,7 +324,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
       code_challenge: CHALLENGE,
       code_challenge_method: "S256",
       state: "st-123",
-      resource: "https://zalo-mcp.dev.pebsteel.com/mcp-oauth",
+      resource: "https://wa-mcp.dev.pebsteel.com/mcp-oauth",
       ...o,
     }).toString()}`;
   /** Đi hết: xin quyền -> trang đồng ý -> Cho phép; trả mã cấp quyền */
@@ -352,10 +352,10 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const prm = await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE });
     assert.equal(prm.status, 200);
     assert.equal(prm.headers.get("access-control-allow-origin"), "*");
-    assert.deepEqual(((await prm.json()) as { authorization_servers: string[] }).authorization_servers, ["https://zalo-mcp.dev.pebsteel.com/oauth"]);
+    assert.deepEqual(((await prm.json()) as { authorization_servers: string[] }).authorization_servers, ["https://wa-mcp.dev.pebsteel.com/oauth"]);
     for (const path of ["/.well-known/oauth-authorization-server/oauth", "/.well-known/openid-configuration/oauth", "/oauth/.well-known/openid-configuration"]) {
       const m = (await (await s.call(path, { ip: OUTSIDE })).json()) as Record<string, unknown>;
-      assert.equal(m.issuer, "https://zalo-mcp.dev.pebsteel.com/oauth");
+      assert.equal(m.issuer, "https://wa-mcp.dev.pebsteel.com/oauth");
       assert.deepEqual(m.code_challenge_methods_supported, ["S256"]);
     }
     for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
@@ -365,7 +365,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(mcp.authorization_servers, undefined, "/mcp không khai báo OAuth");
     const r = await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST" });
     assert.equal(r.status, 401);
-    assert.match(r.headers.get("www-authenticate")!, /resource_metadata="https:\/\/zalo-mcp\.dev\.pebsteel\.com\/\.well-known\/oauth-protected-resource\/mcp-oauth"/);
+    assert.match(r.headers.get("www-authenticate")!, /resource_metadata="https:\/\/wa-mcp\.dev\.pebsteel\.com\/\.well-known\/oauth-protected-resource\/mcp-oauth"/);
   });
 
   it("đăng ký: chỉ địa chỉ trả về https trên tên miền cho phép; ứng dụng lạ bị chặn và ghi nhật ký", async () => {
@@ -414,7 +414,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(c1.tokenName, "ChatGPT web");
     const back = new URL(c1.redirect);
     assert.equal(back.searchParams.get("state"), "st-123");
-    assert.equal(back.searchParams.get("iss"), "https://zalo-mcp.dev.pebsteel.com/oauth");
+    assert.equal(back.searchParams.get("iss"), "https://wa-mcp.dev.pebsteel.com/oauth");
     const code = back.searchParams.get("code")!;
 
     const info = (await (await s.call(`/gw/api/oauth/consent?r=${encodeURIComponent(c1.r)}`, { email: USER })).json()) as Record<string, unknown>;
@@ -491,13 +491,13 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const { body } = await register(s);
     assert.equal((await s.call("/gw/api/admin/oauth", { email: USER, body: { enabled: false } })).status, 403);
     const off = await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: false } });
-    assert.deepEqual(await off.json(), { enabled: false, url: "https://zalo-mcp.dev.pebsteel.com/mcp-oauth", allowedHosts: ["chatgpt.com", "openai.com", "claude.ai", "claude.com"] });
+    assert.deepEqual(await off.json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth", allowedHosts: ["chatgpt.com", "openai.com", "claude.ai", "claude.com"] });
     assert.equal((await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE })).status, 404);
     assert.equal((await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer zmcp_${inst}_${"A".repeat(43)}` } })).status, 404);
     assert.equal((await s.call(authorizeUrl(body.client_id!), { email: USER })).headers.get("location"), "/gw/oauth/error?reason=disabled");
     assert.equal((await register(s)).status, 404);
     assert.equal((await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer zmcp_${inst}_${"A".repeat(43)}` } })).status, 200);
-    assert.deepEqual(await (await s.call("/gw/api/oauth/info", { email: USER })).json(), { enabled: false, url: "https://zalo-mcp.dev.pebsteel.com/mcp-oauth" });
+    assert.deepEqual(await (await s.call("/gw/api/oauth/info", { email: USER })).json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth" });
     assert.ok(listLog(s.db, "admin", 5).some((x) => x.text.startsWith("Tắt kết nối OAuth")));
     await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: true } });
     assert.equal((await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE })).status, 200);

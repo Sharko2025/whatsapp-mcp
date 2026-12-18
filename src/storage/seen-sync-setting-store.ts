@@ -9,8 +9,8 @@ import { getMeta, setMeta } from "./thread-directory-store.js";
  * không bao giờ sửa.
  */
 const ENABLED = "seen_sync_enabled";
-const CHECK_REQUESTED = "zalo_seen_status_requested_at";
-const STATUS = "zalo_seen_status";
+const CHECK_REQUESTED = "wa_read_receipts_requested_at";
+const STATUS = "wa_read_receipts";
 
 /** `shown`: Zalo đang cho người khác thấy "Đã xem"; null = hỏi Zalo mà không biết được */
 export type ZaloSeenStatus = { shown: boolean | null; checkedAt: string };

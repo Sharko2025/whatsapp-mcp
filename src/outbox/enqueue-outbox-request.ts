@@ -17,7 +17,7 @@ import { resolveOutboxMentions, type MentionRequest } from "./resolve-outbox-men
  */
 export const MAX_TEXT_LENGTH = 2000;
 const MAX_SCHEDULE_DAYS_AHEAD = 60;
-export const READ_ONLY_ERROR = "Số Zalo đang dùng ở chế độ Chỉ đọc - không soạn, không gửi tin qua số này.";
+export const READ_ONLY_ERROR = "Số WhatsApp đang dùng ở chế độ Chỉ đọc - không soạn, không gửi tin qua số này.";
 const UNSAFE_CHARS_ERROR = "Nội dung/ghi chú chứa ký tự điều khiển (CR, ESC, đảo chiều chữ...) - không được phép.";
 
 export type SendWhen = "now" | "schedule" | "draft";

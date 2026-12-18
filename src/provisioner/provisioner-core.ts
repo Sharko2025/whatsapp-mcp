@@ -19,7 +19,7 @@ const ID = /^u\d{1,6}$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/;
 const containerName = (id: string) => `zmcp-${id}`;
 const volumeName = (id: string) => `zmcp-data-${id}`;
-export const INSTANCE_LABEL = "zalo-mcp.instance";
+export const INSTANCE_LABEL = "wa-mcp.instance";
 
 export class ProvisionError extends Error {
   constructor(
@@ -99,7 +99,7 @@ export async function stopInstance(docker: DockerApi, id: string): Promise<void>
 export async function recreateInstance(docker: DockerApi, cfg: ProvisionerConfig, id: string): Promise<void> {
   checkId(id);
   const info = (await call(docker, "GET", `/containers/${containerName(id)}/json`)) as { Config?: { Env?: string[]; Labels?: Record<string, string> } };
-  if (info.Config?.Labels?.[INSTANCE_LABEL] !== id) throw new ProvisionError(409, "Container không phải của Zalo MCP");
+  if (info.Config?.Labels?.[INSTANCE_LABEL] !== id) throw new ProvisionError(409, "Container không phải của WhatsApp MCP");
   // Dừng êm trước (daemon dọn khóa, đóng phiên Zalo gọn) rồi mới xóa
   await call(docker, "POST", `/containers/${containerName(id)}/stop?t=15`, undefined, [204, 304]);
   const keep = (info.Config.Env ?? []).filter((v) => /^(DEPLOY_MODE|GATEWAY_OWNER_EMAIL|GATEWAY_SHARED_SECRET|MCP_INSTANCE_ID|DASHBOARD_ALLOWED_HOSTS|DASHBOARD_HOST)=/.test(v));

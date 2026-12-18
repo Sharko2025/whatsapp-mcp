@@ -31,7 +31,7 @@ import type { ProvisionerClient } from "./provisioner-client.js";
 import { decryptSecret, signValue, unsignValue } from "./signed-value.js";
 
 /**
- * zalo-gateway: cửa duy nhất từ ngoài vào (sau nginx).
+ * wa-gateway: cửa duy nhất từ ngoài vào (sau nginx).
  * - /mcp: KHÔNG giới hạn IP; mã người dùng trong token chọn container, container tự kiểm token.
  * - /mcp-oauth: như /mcp nhưng cho token cấp qua OAuth (ChatGPT web); /oauth/token, /oauth/register, /.well-known: công
  *   khai. Trang cấp quyền /oauth/authorize + trang đồng ý: chỉ IP văn phòng + đăng nhập Google (xem oauth-routes.ts).
@@ -110,7 +110,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     codes: new CodeStore(),
     log: d.log,
   };
-  const oauthChallenge = `Bearer realm="zalo-mcp", resource_metadata="${env.PUBLIC_URL}/.well-known/oauth-protected-resource${OAUTH_RESOURCE_PATH}", scope="zalo"`;
+  const oauthChallenge = `Bearer realm="wa-mcp", resource_metadata="${env.PUBLIC_URL}/.well-known/oauth-protected-resource${OAUTH_RESOURCE_PATH}", scope="whatsapp"`;
 
   // ---------- /mcp: không giới hạn IP, theo token ----------
   app.all("/mcp", async (c) => {
@@ -118,8 +118,8 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const id = token ? tokenInstanceId(token) : null;
     const user = id ? getUserByInstance(db, id) : null;
     // Không có token / token không thuộc ai: để container của... không ai - trả 401 ngay, không lộ mã nào tồn tại
-    if (!user) return c.json({ error: "Token MCP không hợp lệ. Tạo token ở Cài đặt › Kết nối AI (MCP)." }, 401, { "www-authenticate": 'Bearer realm="zalo-mcp"' });
-    if (user.status !== "active") return c.json({ error: "Zalo MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
+    if (!user) return c.json({ error: "Token MCP không hợp lệ. Tạo token ở Cài đặt › Kết nối AI (MCP)." }, 401, { "www-authenticate": 'Bearer realm="wa-mcp"' });
+    if (user.status !== "active") return c.json({ error: "WhatsApp MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
     return forward(c, user, { keepAuthorization: true });
   });
 
@@ -130,7 +130,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const id = token ? tokenInstanceId(token) : null;
     const user = id ? getUserByInstance(db, id) : null;
     if (!user) return c.json({ error: "Cần đăng nhập: kết nối lại từ ứng dụng AI" }, 401, { "www-authenticate": oauthChallenge });
-    if (user.status !== "active") return c.json({ error: "Zalo MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
+    if (user.status !== "active") return c.json({ error: "WhatsApp MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
     const res = await forward(c, user, { keepAuthorization: true });
     if (res.status === 401) res.headers.set("www-authenticate", oauthChallenge);
     return res;
@@ -253,7 +253,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const r = createRequest(db, s.e, typeof body.note === "string" ? body.note : "");
     if (!r.ok) return c.json({ error: r.error }, 409);
     log(db, "request", s.e, "Gửi yêu cầu tạo tài khoản");
-    void notifyAdmins(`Yêu cầu tạo tài khoản Zalo MCP: ${s.e}`, `${s.e} vừa gửi yêu cầu tạo tài khoản Zalo MCP.\n\nDuyệt tại ${env.PUBLIC_URL}/admin`);
+    void notifyAdmins(`Yêu cầu tạo tài khoản WhatsApp MCP: ${s.e}`, `${s.e} vừa gửi yêu cầu tạo tài khoản WhatsApp MCP.\n\nDuyệt tại ${env.PUBLIC_URL}/admin`);
     return c.json({ ok: true });
   });
   gw.route("/oauth", oauthGwRoutes(oauth));
@@ -297,13 +297,13 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   app.get("/gw/*", (c) => sendSpa(c, c.req.path.slice("/gw".length)));
   app.get("/admin", (c) => (session(c) ? sendSpa(c, "/index.html") : c.redirect("/gw/login?next=/admin")));
 
-  // ---------- Còn lại: chuyển tới Zalo MCP của chính người đăng nhập ----------
+  // ---------- Còn lại: chuyển tới WhatsApp MCP của chính người đăng nhập ----------
   app.all("*", async (c) => {
     const s = session(c);
     if (!s) return wantsHtml(c) ? c.redirect(`/gw/login?next=${encodeURIComponent(c.req.path)}`) : c.json({ error: "Chưa đăng nhập" }, 401);
     const user = getUser(db, s.e);
     if (!user || user.status !== "active") {
-      return wantsHtml(c) ? sendSpa(c, "/index.html") : c.json({ error: user ? "Zalo MCP của bạn đang tạm dừng" : "Chưa có tài khoản Zalo MCP" }, 403);
+      return wantsHtml(c) ? sendSpa(c, "/index.html") : c.json({ error: user ? "WhatsApp MCP của bạn đang tạm dừng" : "Chưa có tài khoản WhatsApp MCP" }, 403);
     }
     const res = await forward(c, user, { keepAuthorization: false });
     // Người dùng thu hồi kết nối OAuth ở Cài đặt: ghi vào nhật ký OAuth của gateway (container báo tên + kiểu token)
@@ -347,7 +347,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       } as RequestInit);
     } catch (err) {
       d.log?.warn({ err, instance: user.instanceId }, "Không tới được container");
-      return c.json({ error: "Zalo MCP của bạn đang khởi động hoặc không chạy - thử lại sau ít phút" }, 502);
+      return c.json({ error: "WhatsApp MCP của bạn đang khởi động hoặc không chạy - thử lại sau ít phút" }, 502);
     }
     const out = new Headers();
     res.headers.forEach((v, k) => {
@@ -379,22 +379,22 @@ export type InstanceCall = <T>(user: GatewayUser, pathAndQuery: string, init?: {
 /** Mở trang cấp quyền OAuth ngoài văn phòng: giải thích liên kết một lần ở văn phòng, sau đó dùng ở mọi nơi */
 function oauthBlockedPage(ip: string | null): string {
   const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zalo MCP</title>
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f6f9;color:#081c36;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
 .c{max-width:420px;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:28px}.n{font-size:40px;font-weight:700;color:#c9d2e0;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:600;color:#5a6478;margin:0 0 12px}
 .s{font-size:14px;color:#33405a;line-height:1.5;margin:0}.se{font-size:13px;color:#5a6478;line-height:1.5;margin:6px 0 0}.ip{font-size:12.5px;color:#5a6478;margin:14px 0 0}</style></head>
 <body><div class="c"><p class="n">403</p><p class="t">Chỉ kết nối được từ mạng văn phòng</p><p class="te" lang="en">Connecting is only available on the office network</p>
-<p class="s">Việc liên kết ChatGPT với kho Zalo cần làm một lần ở văn phòng Pebsteel. Sau khi liên kết, ChatGPT dùng được ở mọi nơi.</p>
+<p class="s">Việc liên kết ChatGPT với kho WhatsApp cần làm một lần ở văn phòng Pebsteel. Sau khi liên kết, ChatGPT dùng được ở mọi nơi.</p>
 <p class="se" lang="en">Link ChatGPT once from a Pebsteel office; afterwards it works anywhere.</p>
 <p class="ip">IP của bạn / Your IP: ${esc(ip ?? "?")} · Cần trợ giúp? Liên hệ IT.</p></div></body></html>`;
 }
 
 function blockedPage(): string {
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zalo MCP</title>
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#081c36;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
 .c{max-width:380px}.n{font-size:44px;font-weight:700;color:#c9d2e0;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:600;color:#5a6478;margin:0 0 12px}
 .s{font-size:14px;color:#33405a;line-height:1.5;margin:0}.se{font-size:13px;color:#5a6478;line-height:1.5;margin:6px 0 0}</style></head>
 <body><div class="c"><p class="n">403</p><p class="t">Chỉ mở trong mạng văn phòng</p><p class="te" lang="en">Office network only</p>
-<p class="s">Trang Zalo MCP chỉ truy cập được từ IP văn phòng Pebsteel. Kết nối AI qua MCP không bị giới hạn này.</p>
-<p class="se" lang="en">Zalo MCP can only be opened from Pebsteel office IPs. AI connections via MCP are not restricted.</p></div></body></html>`;
+<p class="s">Trang WhatsApp MCP chỉ truy cập được từ IP văn phòng Pebsteel. Kết nối AI qua MCP không bị giới hạn này.</p>
+<p class="se" lang="en">WhatsApp MCP can only be opened from Pebsteel office IPs. AI connections via MCP are not restricted.</p></div></body></html>`;
 }

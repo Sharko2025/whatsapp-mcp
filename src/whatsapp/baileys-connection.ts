@@ -20,7 +20,7 @@ import makeWASocket, {
   type WASocket,
 } from "baileys";
 import { EncryptedAuthStore, removeAuthFile } from "./encrypted-auth-store.js";
-import { bareJid, isLidJid, phoneToJid } from "./jid.js";
+import { bareJid, isLidJid, jidUser, phoneToJid } from "./jid.js";
 import {
   WhatsAppLoggedOutError,
   type LinkEvent,
@@ -34,7 +34,11 @@ import {
   type WaKey,
   type WhatsAppConnection,
   type WhatsAppConnector,
+  type LinkedDevice,
 } from "./whatsapp-port.js";
+
+/** Giữ tối đa chừng này sự kiện tới trước khi listener gắn (một lần đồng bộ lịch sử là vài chục sự kiện) */
+const MAX_EARLY_EVENTS = 20_000;
 
 /**
  * Cổng WhatsApp thật trên Baileys (gói `baileys` chính thức của WhiskeySockets, ghim đúng phiên bản).
@@ -144,7 +148,15 @@ class BaileysSession implements WhatsAppConnection {
     });
   }
 
+  /** Sự kiện tới khi chưa ai nghe (xem WhatsAppConnection.onEvent) */
+  private early: WaEvent[] = [];
+
   private emit(e: WaEvent): void {
+    if (this.handlers.size === 0) {
+      if (this.early.length < MAX_EARLY_EVENTS) this.early.push(e);
+      else if (this.early.length === MAX_EARLY_EVENTS) this.o.log.warn({ max: MAX_EARLY_EVENTS }, "Quá nhiều sự kiện tới trước khi listener gắn - bỏ phần sau");
+      return;
+    }
     for (const h of [...this.handlers]) {
       try {
         h(e);
@@ -272,6 +284,8 @@ class BaileysSession implements WhatsAppConnection {
 
   onEvent(handler: (e: WaEvent) => void): () => void {
     this.handlers.add(handler);
+    const early = this.early.splice(0);
+    for (const e of early) this.emit(e);
     return () => this.handlers.delete(handler);
   }
 
@@ -465,22 +479,25 @@ export class BaileysConnector implements WhatsAppConnector {
     let sock: WASocket | null = null;
     let aborted = false;
     let pairingRequested = false;
-    let settle: (c: WhatsAppConnection | null) => void = () => {};
+    let settle: (c: LinkedDevice | null) => void = () => {};
     let fail: (e: Error) => void = () => {};
-    const done = new Promise<WhatsAppConnection | null>((resolve, reject) => {
+    const done = new Promise<LinkedDevice | null>((resolve, reject) => {
       settle = resolve;
       fail = reject;
     });
     const blog = this.o.log.child({ part: "baileys-link" });
     blog.level = this.o.baileysLogLevel ?? "warn";
 
+    // Xong: đóng socket liên kết (WhatsApp vừa đòi khởi động lại, lịch sử CHƯA gửi), chuyển khóa sang authFile
     const finish = async () => {
+      const me = auth.state.creds.me?.id;
       sock?.end(undefined);
       store.close();
+      if (!me) throw new Error("Liên kết xong nhưng không biết là số nào");
       removeAuthFile(opts.authFile);
-      fs.renameSync(linkingFile, opts.authFile);
+      for (const suffix of ["", "-wal", "-shm"]) if (fs.existsSync(linkingFile + suffix)) fs.renameSync(linkingFile + suffix, opts.authFile + suffix);
       opts.onEvent({ type: "linked" });
-      settle(await this.connect({ authFile: opts.authFile, keyHex: opts.keyHex }));
+      settle({ selfJid: `${jidUser(me)}@s.whatsapp.net` });
     };
 
     const start = () => {

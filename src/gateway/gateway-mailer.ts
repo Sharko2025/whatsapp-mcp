@@ -23,7 +23,7 @@ type Stored = Omit<EmailSettingsView, "hasPassword"> & { passwordBox: string | n
 
 function read(db: DatabaseSync): Stored {
   const raw = getSetting(db, KEY);
-  const d: Stored = { from: "", displayName: "Zalo MCP", passwordBox: null, savedAt: null, recipients: [], notifyRequests: true, lastTest: null };
+  const d: Stored = { from: "", displayName: "WhatsApp MCP", passwordBox: null, savedAt: null, recipients: [], notifyRequests: true, lastTest: null };
   if (!raw) return d;
   try {
     return { ...d, ...(JSON.parse(raw) as Partial<Stored>) };
@@ -56,7 +56,7 @@ export function saveEmailSettings(
     JSON.stringify({
       ...cur,
       from,
-      displayName: input.displayName.trim().slice(0, 60) || "Zalo MCP",
+      displayName: input.displayName.trim().slice(0, 60) || "WhatsApp MCP",
       recipients,
       notifyRequests: input.notifyRequests,
       passwordBox: pw ? encryptSecret(keyHex, pw) : cur.passwordBox,

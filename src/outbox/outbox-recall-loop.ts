@@ -56,7 +56,7 @@ export class OutboxRecaller {
         log.info({ id: item.id, msgId: item.sentMsgId }, "Đã thu hồi tin theo yêu cầu");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        markRecallFailed(db, item.id, `Zalo không cho thu hồi: ${message}`);
+        markRecallFailed(db, item.id, `WhatsApp không cho xóa: ${message}`);
         log.warn({ id: item.id, err }, "Thu hồi tin hỏng");
       }
     } finally {

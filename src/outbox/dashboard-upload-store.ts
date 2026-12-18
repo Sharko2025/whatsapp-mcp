@@ -38,7 +38,7 @@ export function cleanUploadName(raw: string | undefined): string {
   if (!name || name === "." || name === "..") throw new UploadRejected("Thiếu tên file.");
   if (name.length > MAX_NAME_LENGTH) throw new UploadRejected(`Tên file dài quá ${MAX_NAME_LENGTH} ký tự.`);
   if (containsUnsafeControlChars(name)) throw new UploadRejected("Tên file chứa ký tự điều khiển.");
-  if (!path.extname(name) || path.extname(name) === name) throw new UploadRejected(`"${name}" không có đuôi file - Zalo cần đuôi để biết loại file.`);
+  if (!path.extname(name) || path.extname(name) === name) throw new UploadRejected(`"${name}" không có đuôi file - cần đuôi để biết loại file.`);
   return name;
 }
 

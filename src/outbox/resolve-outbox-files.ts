@@ -35,7 +35,7 @@ function fromPath(filePath: string, name: string, dirs: ArchiveFileDirs): Outbox
   if (secret) return `"${name}" bị chặn: ${secret}`;
   if (!path.isAbsolute(filePath)) return `"${filePath}" không phải đường dẫn tuyệt đối`;
   if (inside(dirs.dataDir, filePath) && !inside(dirs.mediaRoot, filePath)) return `"${name}" bị chặn: dữ liệu nội bộ của kho (DB, đăng nhập, nhật ký)`;
-  if (!path.extname(name)) return `"${name}" không có đuôi file - Zalo cần đuôi để biết loại file`;
+  if (!path.extname(name)) return `"${name}" không có đuôi file - cần đuôi để biết loại file`;
   let stat: fs.Stats;
   try {
     stat = fs.statSync(filePath);

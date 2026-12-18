@@ -14,6 +14,7 @@ import {
   type WaKey,
   type WhatsAppConnection,
   type WhatsAppConnector,
+  type LinkedDevice,
 } from "./whatsapp-port.js";
 
 /**
@@ -61,7 +62,11 @@ export class FakeWhatsApp implements WhatsAppConnection {
 
   // ---- điều khiển từ test ----
 
+  private early: WaEvent[] = [];
+
+  /** Như phiên thật: chưa ai nghe thì giữ lại, giao cho người nghe đầu tiên */
   emit(e: WaEvent): void {
+    if (this.handlers.size === 0) return void this.early.push(e);
     for (const h of [...this.handlers]) h(e);
   }
 
@@ -146,6 +151,7 @@ export class FakeWhatsApp implements WhatsAppConnection {
 
   onEvent(handler: (e: WaEvent) => void): () => void {
     this.handlers.add(handler);
+    for (const e of this.early.splice(0)) this.emit(e);
     return () => this.handlers.delete(handler);
   }
 
@@ -292,6 +298,8 @@ export class FakeWhatsApp implements WhatsAppConnection {
 export class FakeWhatsAppConnector implements WhatsAppConnector {
   readonly connections: FakeWhatsApp[] = [];
   connectError: Error | null = null;
+  /** Chạy ngay khi phiên giả vừa mở, TRƯỚC khi ai kịp nghe (như lịch sử / tin offline tới ngay sau khi nối) */
+  onConnected: ((conn: FakeWhatsApp) => void) | null = null;
   private pendingLink: (() => void) | null = null;
 
   constructor(private readonly opts: { selfJid?: string; selfName?: string; autoLink?: boolean } = {}) {}
@@ -305,12 +313,13 @@ export class FakeWhatsAppConnector implements WhatsAppConnector {
     if (!hasLinkedAuth(o.authFile, o.keyHex)) throw new WhatsAppLoggedOutError();
     const conn = new FakeWhatsApp({ selfJid: this.opts.selfJid, selfName: this.opts.selfName });
     this.connections.push(conn);
+    this.onConnected?.(conn);
     return conn;
   }
 
   link(o: { authFile: string; keyHex: string; phone?: string; onEvent: (e: LinkEvent) => void }) {
-    let settle: (c: WhatsAppConnection | null) => void = () => {};
-    const done = new Promise<WhatsAppConnection | null>((resolve) => (settle = resolve));
+    let settle: (c: LinkedDevice | null) => void = () => {};
+    const done = new Promise<LinkedDevice | null>((resolve) => (settle = resolve));
     queueMicrotask(() => {
       if (o.phone) o.onEvent({ type: "pairing_code", code: "FAKE1234" });
       else o.onEvent({ type: "qr", qr: "2@fake-qr", imageBase64: Buffer.from("fake-qr-png").toString("base64") });
@@ -319,9 +328,7 @@ export class FakeWhatsAppConnector implements WhatsAppConnector {
         store.setMany([{ type: "creds", id: "creds", value: JSON.stringify({ me: { id: this.opts.selfJid ?? "84900000001@s.whatsapp.net" } }) }]);
         store.close();
         o.onEvent({ type: "linked" });
-        const conn = new FakeWhatsApp({ selfJid: this.opts.selfJid, selfName: this.opts.selfName });
-        this.connections.push(conn);
-        settle(conn);
+        settle({ selfJid: this.opts.selfJid ?? "84900000001@s.whatsapp.net" });
       };
       if (this.opts.autoLink) this.completeLink();
     });

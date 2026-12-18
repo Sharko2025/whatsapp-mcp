@@ -138,7 +138,7 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
     if (p("redirect_uri") !== undefined && p("redirect_uri") !== grant.redirectUri) return oauthError(c, "invalid_grant", "redirect_uri không khớp");
     if (!pkceMatches(p("code_verifier"), grant.challenge)) return oauthError(c, "invalid_grant", "code_verifier không khớp (PKCE)");
     const user = getUser(db, grant.email);
-    if (!user || user.status !== "active") return oauthError(c, "invalid_grant", "Tài khoản Zalo MCP không còn hoạt động");
+    if (!user || user.status !== "active") return oauthError(c, "invalid_grant", "Tài khoản WhatsApp MCP không còn hoạt động");
 
     let token: string;
     try {
@@ -150,7 +150,7 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
       ).token;
     } catch (err) {
       d.log?.warn({ err, instance: user.instanceId }, "Không tạo được token OAuth");
-      return oauthError(c, "invalid_grant", "Không tạo được token (Zalo MCP đang khởi động, hoặc đã đủ 20 token đang dùng)");
+      return oauthError(c, "invalid_grant", "Không tạo được token (WhatsApp MCP đang khởi động, hoặc đã đủ 20 token đang dùng)");
     }
     log(db, "oauth", user.email, `Liên kết ${grant.tokenName} (${grant.appHost}), ${days(grant.days)}`);
     return c.json(
@@ -226,7 +226,7 @@ export function oauthGwRoutes(d: OAuthDeps): Hono {
     if (!p || p.e !== s.e.toLowerCase()) return { error: c.json({ error: "Liên kết đã hết hạn hoặc không phải của bạn", reason: "expired" }, 400) } as const;
     if (!oauthEnabled(db)) return { error: c.json({ error: "Kết nối OAuth đang tắt", reason: "disabled" }, 400) } as const;
     const user = getUser(db, s.e);
-    if (!user || user.status !== "active") return { error: c.json({ error: "Chưa có tài khoản Zalo MCP đang hoạt động" }, 403) } as const;
+    if (!user || user.status !== "active") return { error: c.json({ error: "Chưa có tài khoản WhatsApp MCP đang hoạt động" }, 403) } as const;
     return { s, p, user } as const;
   };
 

@@ -4,7 +4,7 @@ import type { DockerApi } from "./docker-engine-client.js";
 import { provisionerApp } from "./provisioner-server.js";
 
 const SECRET = "ab".repeat(32);
-const config = { image: "zalo-mcp:current", network: "zalo-mcp-net", publicUrl: "https://zalo-mcp.dev.pebsteel.com", memoryMb: 512 };
+const config = { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: "https://wa-mcp.dev.pebsteel.com", memoryMb: 512 };
 
 function fakeDocker() {
   const calls: Array<{ method: string; path: string; body?: unknown }> = [];
@@ -54,9 +54,9 @@ describe("provisioner: 6 lệnh cố định", () => {
     const create = calls.find((c) => c.path.startsWith("/containers/create"))!;
     assert.equal(create.path, "/containers/create?name=zmcp-u3");
     const spec = create.body as { Image: string; HostConfig: Record<string, unknown> };
-    assert.equal(spec.Image, "zalo-mcp:current", "image do provisioner quyết, không theo yêu cầu");
+    assert.equal(spec.Image, "wa-mcp:current", "image do provisioner quyết, không theo yêu cầu");
     assert.equal(spec.HostConfig.Memory, 512 * 1024 * 1024);
-    assert.equal(spec.HostConfig.NetworkMode, "zalo-mcp-net");
+    assert.equal(spec.HostConfig.NetworkMode, "wa-mcp-net");
     assert.equal(spec.HostConfig.Privileged, false);
     assert.deepEqual(spec.HostConfig.PortBindings, {});
     assert.deepEqual(spec.HostConfig.Mounts, [{ Type: "volume", Source: "zmcp-data-u3", Target: "/app/data" }]);

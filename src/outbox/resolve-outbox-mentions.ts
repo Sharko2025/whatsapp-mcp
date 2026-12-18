@@ -20,14 +20,14 @@ export function resolveOutboxMentions(
   requests: MentionRequest[] | undefined,
 ): OutboxMention[] | { error: string } {
   if (!requests || requests.length === 0) return [];
-  if (thread.threadType !== "group") return { error: "Chỉ nhắc tên (@) được trong nhóm - Zalo không hỗ trợ nhắc tên trong tin 1-1." };
+  if (thread.threadType !== "group") return { error: "Chỉ nhắc tên (@) được trong nhóm - tin 1-1 không có nhắc tên." };
   if (requests.length > MAX_MENTIONS) return { error: `Tối đa ${MAX_MENTIONS} người được nhắc tên mỗi tin.` };
   const isMember = db.prepare("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ? LIMIT 1");
   const hasPosted = db.prepare("SELECT 1 FROM messages WHERE thread_id = ? AND sender_id = ? LIMIT 1");
   const mentions: OutboxMention[] = [];
   let cursor = 0;
   for (const r of requests) {
-    if (!/^\d+$/.test(r.userId)) return { error: `user_id "${r.userId}" không hợp lệ (phải là mã số người dùng Zalo).` };
+    if (!/^\d+$/.test(r.userId)) return { error: `user_id "${r.userId}" không hợp lệ (phải là số WhatsApp, vd 84901234567@s.whatsapp.net).` };
     if (!r.text.startsWith("@") || r.text.length < 2) return { error: `Đoạn nhắc tên "${r.text}" phải bắt đầu bằng @ (vd "@Mango").` };
     if (!isMember.get(thread.threadId, r.userId) && !hasPosted.get(thread.threadId, r.userId)) {
       return { error: `user_id=${r.userId} không phải thành viên nhóm này theo kho - không nhắc tên để tránh tag nhầm người.` };

@@ -50,7 +50,7 @@ export class ReactionSender {
         log.info({ id: req.id, msgId: req.msgId, icon: req.icon }, "Đã thả cảm xúc");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        markReactionFailed(db, req.id, `Zalo không nhận: ${message}`);
+        markReactionFailed(db, req.id, `WhatsApp không nhận: ${message}`);
         log.warn({ id: req.id, err }, "Thả cảm xúc hỏng");
       }
     } finally {

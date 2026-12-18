@@ -14,14 +14,14 @@ export function daemonSendReadiness(db: DatabaseSync, nowMs: number): { ready: t
   if (state !== "running") {
     return {
       ready: false,
-      reason: `Daemon chưa sẵn sàng gửi (trạng thái: ${state ?? "chưa từng chạy"}). Người dùng cần đăng nhập Zalo trên dashboard Zalo MCP (chạy trên máy cá nhân: "pnpm start" trước).`,
+      reason: `Daemon chưa sẵn sàng gửi (trạng thái: ${state ?? "chưa từng chạy"}). Người dùng cần liên kết WhatsApp trên dashboard WhatsApp MCP (chạy trên máy cá nhân: "pnpm start" trước).`,
     };
   }
   const heartbeat = getMeta(db, "listener_heartbeat_at");
   if (!heartbeat || nowMs - Date.parse(heartbeat) > HEARTBEAT_STALE_MS) {
     return {
       ready: false,
-      reason: `Listener Zalo không hoạt động (heartbeat cuối: ${heartbeat ?? "chưa có"}). Daemon có thể đã tắt hoặc đang mất kết nối.`,
+      reason: `Listener WhatsApp không hoạt động (heartbeat cuối: ${heartbeat ?? "chưa có"}). Daemon có thể đã tắt hoặc đang mất kết nối.`,
     };
   }
   return { ready: true };

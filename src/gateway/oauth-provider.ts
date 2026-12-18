@@ -17,7 +17,7 @@ import { signValue, unsignValue } from "./signed-value.js";
  */
 export const OAUTH_RESOURCE_PATH = "/mcp-oauth";
 export const OAUTH_ISSUER_PATH = "/oauth";
-export const OAUTH_SCOPE = "zalo";
+export const OAUTH_SCOPE = "whatsapp";
 export const CODE_TTL_MS = 60_000;
 /** Từ lúc ứng dụng mở trang cấp quyền tới lúc bấm Cho phép */
 export const CONSENT_TTL_SEC = 600;
@@ -32,7 +32,7 @@ export type OAuthClient = { clientId: string; name: string; redirectUris: string
 export type AppIdentity = { name: string; host: string };
 
 /** Khóa riêng cho từng việc, suy ra từ SESSION_SECRET (đổi SESSION_SECRET là mọi ứng dụng phải đăng ký lại) */
-export const purposeKey = (secretHex: string, purpose: string) => createHmac("sha256", Buffer.from(secretHex, "hex")).update(`zalo-mcp:${purpose}`).digest("hex");
+export const purposeKey = (secretHex: string, purpose: string) => createHmac("sha256", Buffer.from(secretHex, "hex")).update(`wa-mcp:${purpose}`).digest("hex");
 
 export function hostAllowed(host: string, allowed: string[]): boolean {
   const h = host.toLowerCase();

@@ -1,5 +1,6 @@
+import { removeAuthFile } from "../whatsapp/encrypted-auth-store.js";
 import type { QrStatus } from "../dashboard/dashboard-api-contract.js";
-import type { WhatsAppConnection, WhatsAppConnector } from "../whatsapp/whatsapp-port.js";
+import type { LinkedDevice, WhatsAppConnector } from "../whatsapp/whatsapp-port.js";
 
 /** Mã QR của WhatsApp đổi khoảng 20 giây một lần; sau chừng này mã mà chưa quét thì dừng (người dùng bấm lại) */
 const MAX_QR_CODES = 6;
@@ -10,8 +11,8 @@ export type LinkSnapshot = { pending: boolean; imageBase64: string | null; pairi
  * Một lượt liên kết thiết bị trên dashboard: mã QR, hoặc mã ghép 8 ký tự khi người dùng nhập số điện thoại. Chưa gắn
  * với số nào: liên kết xong mới biết là số nào, `onLinked` lo phần chọn thư mục số và chạy phiên.
  *
- * Số thế hệ (`gen`): Hủy / đổi số tăng số này, nên điện thoại xác nhận SAU khi đã hủy thì kết quả bị bỏ (đóng phiên
- * vừa mở), không liên kết ngầm.
+ * Số thế hệ (`gen`): Hủy / đổi số tăng số này, nên điện thoại xác nhận SAU khi đã hủy thì kết quả bị bỏ (xóa file
+ * khóa tạm), không liên kết ngầm.
  */
 export class WhatsAppLinkFlow {
   private gen = 0;
@@ -35,7 +36,7 @@ export class WhatsAppLinkFlow {
   }
 
   /** Bắt đầu liên kết (không chờ). `authFile` = file khóa tạm của lượt này; lượt cũ còn dở thì hủy trước */
-  start(o: { authFile: string; keyHex: string; phone?: string }, onLinked: (conn: WhatsAppConnection, authFile: string) => Promise<void>): void {
+  start(o: { authFile: string; keyHex: string; phone?: string }, onLinked: (device: LinkedDevice, authFile: string) => Promise<void>): void {
     this.cancel();
     const my = this.gen;
     let qrCount = 0;
@@ -65,11 +66,11 @@ export class WhatsAppLinkFlow {
     });
     this.abortCurrent = flow.abort;
     flow.done
-      .then(async (conn) => {
-        if (my !== this.gen) return conn?.close();
+      .then(async (device) => {
+        if (my !== this.gen) return void (device && removeAuthFile(o.authFile));
         this.finish(my, null);
-        if (!conn) return void (this.error = this.status === "expired" ? "Mã QR đã hết hạn - bấm tạo mã mới" : "Liên kết không hoàn tất");
-        await onLinked(conn, o.authFile);
+        if (!device) return void (this.error = this.status === "expired" ? "Mã QR đã hết hạn - bấm tạo mã mới" : "Liên kết không hoàn tất");
+        await onLinked(device, o.authFile);
       })
       .catch((err: unknown) => {
         if (my !== this.gen) return;

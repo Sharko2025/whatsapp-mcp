@@ -58,15 +58,20 @@ describe("daemon trên WhatsApp giả (L2)", () => {
   const db = () => ctx().db;
 
   before(async () => {
+    // Lịch sử tới NGAY khi phiên đầu tiên sau liên kết vừa mở - trước khi listener kịp gắn (WhatsApp chỉ gửi một lần)
+    connector.onConnected = (conn) => {
+      connector.onConnected = null;
+      conn.sendHistory([conn.buildIncoming({ from: LAN, message: { conversation: "tin cũ từ lịch sử" }, pushName: "Lan" })], {
+        contacts: [{ id: LAN, name: "Lan (danh bạ)", notify: "Lan" }],
+      });
+    };
     manager.startLink();
     await waitFor(() => manager.status().qrImageBase64, "mã QR");
     assert.equal(manager.status().state, "qr_pending");
     connector.completeLink();
     await waitFor(() => manager.status().state === "running", "phiên chạy sau khi liên kết");
     fake = connector.current!;
-    fake.sendHistory([fake.buildIncoming({ from: LAN, message: { conversation: "tin cũ từ lịch sử" }, pushName: "Lan" })], {
-      contacts: [{ id: LAN, name: "Lan (danh bạ)", notify: "Lan" }],
-    });
+    assert.equal(connector.connections.length, 1, "liên kết không mở phiên riêng: chỉ một phiên, mở từ thư mục số");
   });
 
   after(() => manager.shutdown());
@@ -81,7 +86,7 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     assert.equal(fs.readdirSync(path.join(dataDir, "linking")).length, 0);
   });
 
-  it("đợt lịch sử + danh bạ: tin cũ vào kho (history_sync), tên trong danh bạ thắng", () => {
+  it("đợt lịch sử tới trước khi listener gắn vẫn vào kho (history_sync), tên trong danh bạ thắng", () => {
     const t = listThreads(db(), { limit: 10 }).find((x) => x.threadId === LAN);
     assert.ok(t);
     assert.equal(t.name, "Lan (danh bạ)");

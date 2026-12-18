@@ -54,7 +54,7 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
 
     const bad = setup({ fail: true });
     await bad.sender.tick();
-    assert.match(getReactionRequest(bad.db, bad.id)!.error ?? "", /Zalo không nhận: mã lỗi 114/);
+    assert.match(getReactionRequest(bad.db, bad.id)!.error ?? "", /WhatsApp không nhận: mã lỗi 114/);
   });
 
   it("listener đang rớt: để yêu cầu chờ, không đánh lỗi", async () => {

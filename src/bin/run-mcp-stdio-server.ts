@@ -15,7 +15,7 @@ const ctx = createActiveAccountToolContext(env, resolveDataDir(env));
 
 const server = createArchiveMcpServer(ctx);
 await server.connect(new StdioServerTransport());
-log.info("MCP server kho Zalo đã sẵn sàng (stdio)");
+log.info("MCP server kho WhatsApp đã sẵn sàng (stdio)");
 
 const shutdown = () => {
   void server.close().finally(() => {

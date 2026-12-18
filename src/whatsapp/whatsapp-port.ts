@@ -70,6 +70,10 @@ export interface WhatsAppConnection {
   readonly selfJid: string;
   readonly selfLid: string | null;
   readonly selfName: string | null;
+  /**
+   * Nghe sự kiện. Sự kiện tới khi CHƯA có ai nghe được giữ lại và giao cho người nghe đầu tiên: tin offline và lịch sử
+   * tới ngay sau khi nối, trước khi listener kịp gắn - Baileys đã báo nhận nên bỏ là mất hẳn.
+   */
   onEvent(handler: (e: WaEvent) => void): () => void;
   isOpen(): boolean;
   /** Lần nối lại đang hẹn (ISO) + lý do lần đóng gần nhất; null khi đang nối */
@@ -102,6 +106,9 @@ export interface WhatsAppConnection {
   logout(): Promise<void>;
 }
 
+/** Kết quả liên kết: số vừa liên kết (JID dạng số điện thoại, không có :thiết-bị) */
+export type LinkedDevice = { selfJid: string };
+
 export type LinkEvent =
   | { type: "qr"; qr: string; imageBase64: string }
   | { type: "pairing_code"; code: string }
@@ -120,7 +127,9 @@ export interface WhatsAppConnector {
   connect(opts: { authFile: string; keyHex: string; getMessage?: (key: WaKey) => unknown | undefined }): Promise<WhatsAppConnection>;
   /**
    * Liên kết thiết bị mới. `phone` (chỉ số, kèm mã nước) = dùng mã ghép thay QR. Liên kết xong thì lưu khóa vào
-   * `authFile` (mã hóa) và trả phiên đã mở; `abort` hủy giữa chừng (done trả null).
+   * `authFile` (mã hóa) và trả số vừa liên kết - KHÔNG mở phiên: lịch sử WhatsApp gửi đúng MỘT lần ngay sau lần nối
+   * đầu tiên, nên phải để caller chuyển khóa về chỗ của số rồi tự `connect` (listener gắn sẵn). `abort` hủy giữa
+   * chừng (done trả null).
    */
-  link(opts: { authFile: string; keyHex: string; phone?: string; onEvent: (e: LinkEvent) => void }): { done: Promise<WhatsAppConnection | null>; abort: () => void };
+  link(opts: { authFile: string; keyHex: string; phone?: string; onEvent: (e: LinkEvent) => void }): { done: Promise<LinkedDevice | null>; abort: () => void };
 }

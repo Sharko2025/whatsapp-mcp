@@ -1,4 +1,4 @@
-# Chạy thử MỘT container Zalo MCP ở chế độ gateway trên máy (giai đoạn 1, chưa có zalo-gateway thật).
+# Chạy thử MỘT container WhatsApp MCP ở chế độ gateway trên máy (giai đoạn 1, chưa có wa-gateway thật).
 #   export DEV_GATEWAY_SECRET=$(openssl rand -hex 32)
 #   docker compose -f docker-compose.dev.yml up --build -d --force-recreate   (sửa code xong: chạy lại lệnh này)
 #   pnpm dev:gateway-proxy        # giả gateway: http://127.0.0.1:3300 -> container, ký email dev
@@ -7,7 +7,7 @@
 services:
   zmcp-dev:
     build: .
-    image: zalo-mcp:dev
+    image: wa-mcp:dev
     container_name: zmcp-dev
     restart: unless-stopped
     mem_limit: 512m

@@ -129,7 +129,7 @@ export function latestRequest(db: DatabaseSync, email: string): AccountRequest |
 }
 export function createRequest(db: DatabaseSync, email: string, note: string): Result {
   const e = email.toLowerCase();
-  if (getUser(db, e)) return { ok: false, error: "Bạn đã có tài khoản Zalo MCP" };
+  if (getUser(db, e)) return { ok: false, error: "Bạn đã có tài khoản WhatsApp MCP" };
   if (latestRequest(db, e)?.status === "pending") return { ok: false, error: "Đã gửi yêu cầu, đang chờ IT duyệt" };
   db.prepare("INSERT INTO account_requests (email, note, status, created_at) VALUES (?, ?, 'pending', ?)").run(e, note.trim().slice(0, 300), now());
   return { ok: true };

@@ -9,8 +9,8 @@ import { createLogger } from "../shared/logger.js";
 const env = z
   .object({
     PROVISIONER_SECRET: z.string().regex(/^[0-9a-fA-F]{64,}$/),
-    PROVISIONER_IMAGE: z.string().min(1).default("zalo-mcp:current"),
-    PROVISIONER_NETWORK: z.string().min(1).default("zalo-mcp-net"),
+    PROVISIONER_IMAGE: z.string().min(1).default("wa-mcp:current"),
+    PROVISIONER_NETWORK: z.string().min(1).default("wa-mcp-net"),
     PROVISIONER_MEMORY_MB: z.coerce.number().int().min(128).max(8192).default(512),
     PROVISIONER_PORT: z.coerce.number().int().default(3170),
     PUBLIC_URL: z.string().url().transform((u) => u.replace(/\/+$/, "")),

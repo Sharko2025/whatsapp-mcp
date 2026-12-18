@@ -11,7 +11,7 @@ describe("acquireSingleInstanceLock", () => {
   it("tiến trình đang sống giữ khóa thì lần lấy thứ hai bị từ chối; nhả rồi lấy lại được", () => {
     const file = path.join(dir, "a.lock");
     const release = acquireSingleInstanceLock(file);
-    assert.throws(() => acquireSingleInstanceLock(file), /một listener/);
+    assert.throws(() => acquireSingleInstanceLock(file), /một phiên nghe tin/);
     release();
     assert.equal(fs.existsSync(file), false);
     acquireSingleInstanceLock(file)();
@@ -21,7 +21,7 @@ describe("acquireSingleInstanceLock", () => {
     const file = path.join(dir, "c.lock");
     fs.writeFileSync(file, String(process.pid));
     const release = acquireSingleInstanceLock(file);
-    assert.throws(() => acquireSingleInstanceLock(file), /một listener/, "khóa đang giữ thật thì vẫn từ chối");
+    assert.throws(() => acquireSingleInstanceLock(file), /một phiên nghe tin/, "khóa đang giữ thật thì vẫn từ chối");
     release();
     assert.equal(fs.existsSync(file), false);
   });

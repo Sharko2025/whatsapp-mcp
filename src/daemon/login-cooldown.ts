@@ -1,7 +1,7 @@
 /** Vừa đăng nhập xong mà lại đòi đăng nhập: chặn, Zalo dễ nghi là máy khi đăng nhập dồn dập */
 export class LoginCooldownError extends Error {
   constructor(readonly secondsLeft: number) {
-    super(`Vừa đăng nhập Zalo xong - đợi ${secondsLeft} giây nữa rồi thử lại (tránh đăng nhập dồn dập, Zalo dễ nghi là máy)`);
+    super(`Vừa liên kết / mở phiên WhatsApp - đợi ${secondsLeft} giây nữa rồi thử lại (mở phiên dồn dập dễ bị WhatsApp nghi là máy)`);
   }
 }
 

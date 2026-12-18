@@ -64,7 +64,7 @@ describe("thu hồi tin kho đã gửi", () => {
       { id: failing.sent },
     );
     assert.equal(r.ok, false);
-    assert.match(getOutboxItem(failing.db, failing.sent)!.recallError ?? "", /Zalo không cho thu hồi/);
+    assert.match(getOutboxItem(failing.db, failing.sent)!.recallError ?? "", /WhatsApp không cho xóa/);
     assert.equal(requestRecall(failing.db, failing.sent, NOW.toISOString()), true, "lỗi rồi thì yêu cầu lại được");
 
     const readOnly = setup({ readOnly: true });

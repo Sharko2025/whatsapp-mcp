@@ -20,7 +20,7 @@ import type { AppEnv } from "../config/env-schema.js";
 import type { AccountSummary, SessionStatus } from "../dashboard/dashboard-api-contract.js";
 import { removeAuthFile } from "../whatsapp/encrypted-auth-store.js";
 import { jidUser } from "../whatsapp/jid.js";
-import type { WhatsAppConnection } from "../whatsapp/whatsapp-port.js";
+import type { LinkedDevice } from "../whatsapp/whatsapp-port.js";
 import { LoginCooldown } from "./login-cooldown.js";
 import { WhatsAppLinkFlow } from "./whatsapp-link-flow.js";
 import { WhatsAppSessionManager, type SessionIdentity, type SessionIo } from "./whatsapp-session-manager.js";
@@ -109,7 +109,7 @@ export class WhatsAppAccountManager {
     this.activeSession()?.stop();
     const authFile = path.join(this.d.dataDir, "linking", `${crypto.randomUUID()}.db`);
     fs.mkdirSync(path.dirname(authFile), { recursive: true });
-    this.link.start({ authFile, keyHex: this.d.keyHex, phone: phone?.replace(/\D/g, "") || undefined }, async (conn, file) => this.adoptLink(conn, file));
+    this.link.start({ authFile, keyHex: this.d.keyHex, phone: phone?.replace(/\D/g, "") || undefined }, async (device, file) => this.adoptLink(device, file));
   }
 
   /** Mở lại số đang dùng bằng khóa đã lưu */
@@ -171,13 +171,12 @@ export class WhatsAppAccountManager {
   }
 
   /**
-   * Liên kết xong: biết là số nào. Đóng phiên tạm, chuyển file khóa vào thư mục của số đó rồi mở lại bằng khóa đó
-   * (WhatsApp cũng đòi khởi động lại kết nối ngay sau khi liên kết).
+   * Liên kết xong: biết là số nào. Chuyển file khóa vào thư mục của số đó rồi mở phiên bằng khóa đó - lần nối này nhận
+   * lịch sử điện thoại gửi (một lần duy nhất), listener đã gắn sẵn.
    */
-  private async adoptLink(conn: WhatsAppConnection, linkFile: string): Promise<void> {
+  private async adoptLink(device: LinkedDevice, linkFile: string): Promise<void> {
     this.cooldown.markLogin();
-    const uid = jidUser(conn.selfJid);
-    conn.close();
+    const uid = jidUser(device.selfJid);
     const { registry, account, isNew } = upsertAccountByUid(this.registry, uid, new Date(this.now()).toISOString());
     this.saveRegistry(setActiveAccountId(registry, account.id));
     const paths = accountPaths(this.d.dataDir, account.id);

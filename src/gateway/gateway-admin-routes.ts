@@ -287,7 +287,7 @@ export function adminRoutes(o: {
   app.post("/email/test", async (c) => {
     const to = me(c);
     try {
-      await o.sendMail({ to: [to], subject: "Zalo MCP: thư thử", text: "Cài đặt email thông báo của Zalo MCP hoạt động." });
+      await o.sendMail({ to: [to], subject: "WhatsApp MCP: thư thử", text: "Cài đặt email thông báo của WhatsApp MCP hoạt động." });
     } catch (err) {
       markTested(db, `✕ ${new Date().toISOString()} lỗi`);
       return fail(c, `Gửi thử lỗi: ${err instanceof Error ? err.message : "lỗi"}`, 502);
