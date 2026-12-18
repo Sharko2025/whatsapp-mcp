@@ -10,9 +10,9 @@ describe("describeListenerGaps (sync_status)", () => {
   it("khoảng đã lấy bù đủ nói rõ, không còn câu 'có thể thiếu' chung chung", () => {
     const out = describeListenerGaps([gap({ asleep: true, backfill: "filled", backfillItems: 20, messagesInGap: 30 })], t, 7);
     assert.match(out, /ĐÃ LẤY BÙ ĐỦ/);
-    assert.match(out, /Zalo gửi lại 20 tin/);
+    assert.match(out, /điện thoại gửi lại 20 tin/);
     assert.match(out, /kho có 30 tin trong khoảng này/);
-    assert.doesNotMatch(out, /thường đã được Zalo gửi bù/);
+    assert.doesNotMatch(out, /thường đã được gửi bù/);
   });
 
   it("khoảng có thể thiếu nêu lý do và cách lấy lại", () => {

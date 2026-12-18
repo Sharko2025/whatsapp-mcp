@@ -106,12 +106,12 @@ describe("schedule_message, send_batch, draft_message", () => {
     assert.deepEqual(listOutbox(db, { limit: 10 }).map((i) => [i.threadId, i.mode]).sort(), [["u-la", "batch"], ["u-lan", "batch"]]);
   });
 
-  it("lô giữ định dạng chữ của từng tin", () => {
+  it("lô giữ định dạng chữ của từng tin (cú pháp WhatsApp)", () => {
     const { db, ctx } = setup();
     assert.ok(sendBatchTool(ctx, { items: [{ thread_id: "u-lan", text: "**Giờ:** 9h" }, { thread_id: "u-binh", text: "Chào Bình" }] }).ok);
     const lan = listOutbox(db, { limit: 10 }).find((i) => i.threadId === "u-lan")!;
-    assert.equal(lan.text, "Giờ: 9h");
-    assert.deepEqual(lan.styles, [{ start: 0, len: 4, st: "b" }]);
+    assert.equal(lan.text, "*Giờ:* 9h");
+    assert.deepEqual(lan.styles, []);
     assert.equal(listOutbox(db, { limit: 10 }).find((i) => i.threadId === "u-binh")!.styles.length, 0);
   });
 

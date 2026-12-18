@@ -34,16 +34,13 @@ function setup() {
   return { db, ctx, docs };
 }
 
-describe("MCP: chữ kiểu markdown thành định dạng Zalo", () => {
-  it("nháp có **đậm** và danh sách: lưu chữ trơn + định dạng; chữ thường thì không định dạng", () => {
+describe("MCP: chữ kiểu markdown thành cú pháp WhatsApp", () => {
+  it("nháp có **đậm** và danh sách: lưu chữ cú pháp WhatsApp (WhatsApp tự vẽ), không cần định dạng riêng", () => {
     const { db, ctx } = setup();
     draftMessageTool(ctx, { thread_id: "u-lan", text: "**Chào thử**\n- Mục hai" });
     const item = getOutboxItem(db, 1)!;
-    assert.equal(item.text, "Chào thử\nMục hai");
-    assert.deepEqual(item.styles, [
-      { start: 0, len: 8, st: "b" },
-      { start: 9, len: 7, st: "lst_1" },
-    ]);
+    assert.equal(item.text, "*Chào thử*\n- Mục hai");
+    assert.deepEqual(item.styles, []);
     draftMessageTool(ctx, { thread_id: "u-lan", text: "Hẹn họp lúc 9h nhé" });
     assert.deepEqual(getOutboxItem(db, 2)!.styles, []);
   });
@@ -66,11 +63,11 @@ describe("MCP send_file: as_file", () => {
       item.files.map((f) => [f.name, f.kind]),
       [["anh-mau.png", "file"]],
     );
-    assert.equal(item.text, "Chữ thử");
-    assert.deepEqual(item.styles, [{ start: 0, len: 7, st: "i" }]);
+    assert.equal(item.text, "*Chữ thử*");
+    assert.deepEqual(item.styles, []);
   });
 
-  it("mặc định ảnh vẫn là ảnh (vào chùm ảnh)", async () => {
+  it("mặc định ảnh vẫn là ảnh", async () => {
     const { db, ctx, docs } = setup();
     await sendFileTool(ctx, { thread_id: "u-lan", file_paths: [path.join(docs, "anh-mau.png")], send_date: "2026-03-11", send_time: "09:00" });
     assert.equal(getOutboxItem(db, 1)!.files[0]!.kind, "image");

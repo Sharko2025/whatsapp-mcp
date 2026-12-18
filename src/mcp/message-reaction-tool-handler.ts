@@ -5,20 +5,22 @@ import type { SendToolContext } from "./outbox-send-tool-handlers.js";
 import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 
 /** Sáu cảm xúc nhanh của Zalo theo tên dễ gọi -> mã Zalo (khớp QUICK_REACTIONS) */
+/** 6 cảm xúc nhanh của WhatsApp (khớp QUICK_REACTIONS); `remove` = gỡ cảm xúc của mình */
 export const REACTION_CODES = {
-  like: "/-strong",
-  heart: "/-heart",
-  haha: ":>",
-  wow: ":o",
-  cry: ":-((",
-  angry: ":-h",
+  like: "👍",
+  heart: "❤️",
+  haha: "😂",
+  wow: "😮",
+  sad: "😢",
+  thanks: "🙏",
+  remove: "",
 } as const;
 export type ReactionName = keyof typeof REACTION_CODES;
-const EMOJI: Record<ReactionName, string> = { like: "👍", heart: "❤️", haha: "😆", wow: "😮", cry: "😭", angry: "😡" };
+const EMOJI: Record<ReactionName, string> = { ...REACTION_CODES, remove: "(gỡ cảm xúc)" };
 const DEFAULT_WAIT_MS = 15_000;
 
 /**
- * Lệnh `react_to_message`: thả cảm xúc vào một tin như bấm trên Zalo, khi người dùng bảo. Đi đúng đường của nút Thích trên
+ * Lệnh `react_to_message`: thả cảm xúc vào một tin như bấm trên WhatsApp, khi người dùng bảo. Đi đúng đường của nút Thích trên
  * dashboard: ghi yêu cầu, daemon thả bằng phiên đang chạy, tool chờ kết quả thật.
  */
 export async function reactToMessageTool(ctx: SendToolContext, args: { message_id: number; reaction: ReactionName }): Promise<ToolResult> {

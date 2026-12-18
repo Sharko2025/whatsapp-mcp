@@ -106,7 +106,7 @@ export async function createDashboardHarness(
   const login = async (): Promise<string> => {
     const res = await call("/api/auth/login", json({ password: TEST_PASSWORD }));
     assert.equal(res.status, 200);
-    return res.headers.get("set-khóa liên kết")!.split(";")[0]!;
+    return res.headers.get("set-cookie")!.split(";")[0]!;
   };
   const nick = (id: string) => nicks.get(id)!;
   return { dataDir, state, call, json, login, nick, instanceDb };

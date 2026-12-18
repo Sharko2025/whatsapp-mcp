@@ -99,14 +99,13 @@ function mergeSpans(spans: TextStyleSpan[]): TextStyleSpan[] {
 }
 
 /**
- * Đổi markdown thông dụng (Claude hay viết `**đậm**`, `*nghiêng*`, `~~gạch~~`) sang cú pháp WhatsApp trước khi gửi.
- * Chữ đã đúng cú pháp WhatsApp giữ nguyên.
+ * Đổi markdown thông dụng Claude hay viết sang cú pháp WhatsApp trước khi gửi: `**đậm**` / `__đậm__` -> `*đậm*`,
+ * `~~gạch~~` -> `~gạch~`. Một dấu sao `*x*` GIỮ NGUYÊN (là đậm theo WhatsApp); nghiêng viết `_x_`. Chữ đã đúng cú pháp
+ * WhatsApp giữ nguyên.
  */
 export function markdownToWhatsApp(md: string): string {
   return md
-    .replace(/\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g, "\u0000B$1\u0000B")
-    .replace(/__(?=\S)([^_\n]+?)(?<=\S)__/g, "\u0000B$1\u0000B")
-    .replace(/(^|[^*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?!\*)/g, "$1_$2_")
-    .replace(/~~(?=\S)([^~\n]+?)(?<=\S)~~/g, "~$1~")
-    .replace(/\u0000B/g, "*");
+    .replace(/\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g, "*$1*")
+    .replace(/__(?=\S)([^_\n]+?)(?<=\S)__/g, "*$1*")
+    .replace(/~~(?=\S)([^~\n]+?)(?<=\S)~~/g, "~$1~");
 }

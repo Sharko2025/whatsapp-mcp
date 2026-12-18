@@ -328,7 +328,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const headers = new Headers();
     c.req.raw.headers.forEach((v, k) => {
       const key = k.toLowerCase();
-      if (HOP_BY_HOP.includes(key) || key === "khóa liên kết" || key === GATEWAY_IDENTITY_HEADER || key === "x-real-ip" || key.startsWith("x-forwarded-")) return;
+      if (HOP_BY_HOP.includes(key) || key === "cookie" || key === GATEWAY_IDENTITY_HEADER || key === "x-real-ip" || key.startsWith("x-forwarded-")) return;
       if (key === "authorization" && !o.keepAuthorization) return;
       headers.set(k, v);
     });
@@ -351,7 +351,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     }
     const out = new Headers();
     res.headers.forEach((v, k) => {
-      if (!HOP_BY_HOP.includes(k.toLowerCase()) && k.toLowerCase() !== "set-khóa liên kết") out.set(k, v);
+      if (!HOP_BY_HOP.includes(k.toLowerCase()) && k.toLowerCase() !== "set-cookie") out.set(k, v);
     });
     return new Response(res.body, { status: res.status, headers: out });
   }

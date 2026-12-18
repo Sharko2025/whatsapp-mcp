@@ -16,13 +16,13 @@ const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Ngày YYYY-M
  * làm trên dashboard.
  */
 export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnly: boolean; readonly outboxFilesDir?: string }): McpServer {
-  const server = new McpServer({ name: "zalo-mcp", title: "Pebsteel Zalo MCP", version: "0.3.0" });
+  const server = new McpServer({ name: "wa-mcp", title: "Pebsteel WhatsApp MCP", version: "0.1.0" });
 
   server.registerTool(
     "list_threads",
     {
       description:
-        "Liệt kê hội thoại Zalo trong kho (mới nhất trước). Lọc theo tên (không phân biệt dấu) hoặc đúng thread_id. " +
+        "Liệt kê hội thoại WhatsApp trong kho (mới nhất trước). Lọc theo tên (không phân biệt dấu) hoặc đúng thread_id. " +
         "unreplied_only=true: chỉ hội thoại ĐANG CHỜ người dùng trả lời (câu 'có tin nào tôi chưa rep') - 1-1 có tin cuối của " +
         "người kia, nhóm có tin nhắc tên / trả lời người dùng mà họ chưa đáp; kèm số tin chờ và đầu tin. Xét tin từ from_date " +
         "(mặc định 14 ngày qua).",
@@ -105,7 +105,7 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "sync_status",
     {
       description:
-        "Kho phủ tới đâu: số tin, các khoảng listener KHÔNG nghe, mỗi khoảng ghi Zalo đã gửi bù đủ hay có thể thiếu tin, media, trạng thái gửi. Gọi trước khi khẳng định 'không có tin'; chỉ báo 'có thể thiếu' cho khoảng được ghi là có thể thiếu hoặc chưa rõ.",
+        "Kho phủ tới đâu: số tin, các khoảng listener KHÔNG nghe, mỗi khoảng ghi điện thoại đã gửi bù đủ hay có thể thiếu tin, media, trạng thái gửi. Gọi trước khi khẳng định 'không có tin'; chỉ báo 'có thể thiếu' cho khoảng được ghi là có thể thiếu hoặc chưa rõ.",
       inputSchema: {},
       annotations: READ_ONLY,
     },

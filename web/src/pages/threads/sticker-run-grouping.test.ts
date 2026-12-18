@@ -22,7 +22,7 @@ function msg(minute: number, over: Partial<ArchivedMessage> = {}): ArchivedMessa
     senderName: "Lan",
     senderAvatarUrl: null,
     isSelf: false,
-    msgType: "chat.sticker",
+    msgType: "sticker",
     text: "",
     quoteMsgId: null,
     sentAt: new Date(Date.UTC(2026, 10, 10, 3, minute)).toISOString(),
@@ -38,8 +38,8 @@ function msg(minute: number, over: Partial<ArchivedMessage> = {}): ArchivedMessa
   };
 }
 
-const text = (minute: number, over: Partial<ArchivedMessage> = {}) => msg(minute, { msgType: "webchat", text: "chào", attachments: [], ...over });
-const shape = (items: ReturnType<typeof collapseStickerRuns>) => items.map((x) => (x.stickers ? `run${x.stickers.length}` : x.msg.msgType === "chat.sticker" ? "sticker" : "text"));
+const text = (minute: number, over: Partial<ArchivedMessage> = {}) => msg(minute, { msgType: "text", text: "chào", attachments: [], ...over });
+const shape = (items: ReturnType<typeof collapseStickerRuns>) => items.map((x) => (x.stickers ? `run${x.stickers.length}` : x.msg.msgType === "sticker" ? "sticker" : "text"));
 
 describe("gộp sticker gửi liền nhau như Zalo PC", () => {
   it("sticker liên tiếp cùng người, cùng cụm thành một mục; tin chữ chen giữa thì ngắt; sticker lẻ giữ nguyên", () => {

@@ -17,7 +17,7 @@ export type ReadToolContext = { db: DatabaseSync; env: AppEnv; mediaRoot: string
  * Nhắc cách trả lời (trích dẫn) ngay trong KẾT QUẢ đọc: phiên Claude chạy nhiều ngày giữ mô tả lệnh gửi nạp từ trước khi có
  * `reply_to` (và cả kết luận cũ "không trả lời được"); kết quả đọc thì luôn mới nên phiên cũ vẫn thấy.
  */
-const REPLY_HINT = "Trả lời (trích dẫn) một tin như bấm Trả lời trên Zalo: send_message hoặc send_file với reply_to = số # của tin đó.";
+const REPLY_HINT = "Trả lời (trích dẫn) một tin như bấm Trả lời trên WhatsApp: send_message hoặc send_file với reply_to = số # của tin đó.";
 
 export function listThreadsTool(ctx: ReadToolContext, args: { query?: string; limit?: number }): ToolResult {
   const threads = listThreads(ctx.db, { query: args.query, limit: args.limit ?? 30 });
@@ -105,5 +105,5 @@ export function getAttachmentTool(ctx: ReadToolContext, args: { attachment_id: n
 /** Số tin trong kho (#N, dùng cho reply_to / around_id) theo mã tin Zalo */
 function messageNumber(ctx: ReadToolContext, msgId: string): string {
   const row = ctx.db.prepare("SELECT id FROM messages WHERE msg_id = ?").get(msgId) as { id: number } | undefined;
-  return row ? `#${row.id}` : `mã Zalo ${msgId}`;
+  return row ? `#${row.id}` : `mã WhatsApp ${msgId}`;
 }

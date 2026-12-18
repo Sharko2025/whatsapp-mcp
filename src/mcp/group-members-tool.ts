@@ -17,7 +17,7 @@ export function listGroupMembersTool(ctx: ReadToolContext, args: { thread_id: st
   if (!thread) return toolError(`Không thấy hội thoại thread_id=${args.thread_id} trong kho.`);
   if (thread.threadType !== "group") return toolError("Đây là hội thoại 1-1, không có danh sách thành viên.");
   const { members, total } = threadMembers(ctx.db, { groupId: thread.threadId, limit: ALL_MEMBERS, offset: 0 });
-  if (members.length === 0) return toolOk(`Kho chưa có danh sách thành viên của nhóm này (Zalo báo ${total} người).`);
+  if (members.length === 0) return toolOk(`Kho chưa có danh sách thành viên của nhóm này (WhatsApp báo ${total} người).`);
   const needle = foldVietnameseForSearch(args.query?.trim() ?? "");
   const matched = needle ? members.filter((m) => m.name && foldVietnameseForSearch(m.name).includes(needle)) : members;
   const shown = matched.slice(0, args.limit ?? 100);

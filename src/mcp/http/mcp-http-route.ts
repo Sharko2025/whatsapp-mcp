@@ -55,7 +55,7 @@ export function mcpHttpRoute(o: {
       return c.json(
         { error: "Đây là địa chỉ MCP cho ứng dụng AI (Claude, Gemini...), cần token: Authorization: Bearer <token>. Tạo token ở Cài đặt › Kết nối AI (MCP)." },
         401,
-        { "www-authenticate": 'Bearer realm="zalo-mcp"' },
+        { "www-authenticate": 'Bearer realm="wa-mcp"' },
       );
     }
     const token = /^Bearer\s+(\S+)$/i.exec(auth)?.[1] ?? "";
@@ -70,7 +70,7 @@ export function mcpHttpRoute(o: {
             ? "Token này dùng ở địa chỉ /mcp, không dùng ở /mcp-oauth"
             : "Token OAuth chỉ dùng ở địa chỉ /mcp-oauth"
           : "Token MCP không hợp lệ, đã thu hồi hoặc hết hạn";
-      return c.json({ error }, 401, { "www-authenticate": 'Bearer realm="zalo-mcp"' });
+      return c.json({ error }, 401, { "www-authenticate": 'Bearer realm="wa-mcp"' });
     }
     if (ip) failures.recordSuccess(ip);
     const who = { id: check.record.id, name: check.record.name };

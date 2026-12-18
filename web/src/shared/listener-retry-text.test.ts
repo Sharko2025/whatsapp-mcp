@@ -21,8 +21,8 @@ const base: SessionStatus = {
 
 describe("câu báo listener đang chờ tự nối lại", () => {
   it("nói mã đóng + giờ tự nối lại theo giờ kho; đang kết nối / không hẹn / không chạy thì không nói", () => {
-    assert.equal(listenerRetryText(base, "Asia/Ho_Chi_Minh"), "Zalo đóng kết nối nghe tin (mã 3000 - NOT_AUTHENTICATED), kho tự nối lại lúc 08:30");
-    assert.equal(listenerRetryText({ ...base, listenerCloseReason: null }, "Asia/Ho_Chi_Minh"), "Zalo đóng kết nối nghe tin (mã 3000), kho tự nối lại lúc 08:30");
+    assert.equal(listenerRetryText(base, "Asia/Ho_Chi_Minh"), "WhatsApp đóng kết nối (mã 3000 - NOT_AUTHENTICATED), kho tự nối lại lúc 08:30");
+    assert.equal(listenerRetryText({ ...base, listenerCloseReason: null }, "Asia/Ho_Chi_Minh"), "WhatsApp đóng kết nối (mã 3000), kho tự nối lại lúc 08:30");
     assert.equal(listenerRetryText({ ...base, listenerConnected: true }, "Asia/Ho_Chi_Minh"), null);
     assert.equal(listenerRetryText({ ...base, listenerRetryAt: null }, "Asia/Ho_Chi_Minh"), null);
     assert.equal(listenerRetryText({ ...base, state: "gave_up" }, "Asia/Ho_Chi_Minh"), null);

@@ -8,7 +8,7 @@ export const STICKERS_PER_ROW = 3;
 /** Mục chỉ là MỘT tin sticker trần: sticker đã tải, không trích dẫn, chưa thu hồi */
 function loneSticker(item: ChatItem): ArchivedMessage | null {
   const m = item.msg;
-  if (item.album || item.stickers || isSystemMessage(m) || m.msgType !== "chat.sticker") return null;
+  if (item.album || item.stickers || isSystemMessage(m) || m.msgType !== "sticker") return null;
   if (m.quoteMsgId || m.recalledAt !== null || m.attachments.length === 0) return null;
   return m.attachments.every((a) => a.kind === "sticker" && a.status === "done") ? m : null;
 }

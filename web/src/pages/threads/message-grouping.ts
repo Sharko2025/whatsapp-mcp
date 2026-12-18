@@ -8,12 +8,11 @@ import { dayKey, formatClock, formatDayHeading } from "../../shared/format-archi
  * khi sang ngày mới, và sau mỗi lần ngắt quãng lâu (như Zalo).
  */
 export const GROUP_GAP_MS = 5 * 60_000;
-/** Hai tin cách nhau từ chừng này trở lên thì chèn vạch giờ mới (ngưỡng tự chọn, Zalo không công bố) */
+/** Hai tin cách nhau từ chừng này trở lên thì chèn vạch giờ mới (ngưỡng tự chọn) */
 export const SEPARATOR_GAP_MS = 60 * 60_000;
 
-/** Tin hệ thống ("X đã đồng ý kết bạn", "X đã thêm Y vào nhóm"): hiện giữa khung, không thuộc cụm nào */
-export const isSystemMessage = (m: Pick<ArchivedMessage, "msgType">) =>
-  m.msgType === "chat.ecard" || m.msgType === "group_event" || m.msgType === "group.poll";
+/** Tin hệ thống ("X đã thêm Y vào nhóm", "Mã bảo mật đã thay đổi"): hiện giữa khung, không thuộc cụm nào */
+export const isSystemMessage = (m: Pick<ArchivedMessage, "msgType">) => m.msgType === "group_event" || m.msgType === "system";
 
 export type MessageLayout = {
   /** Vạch giờ đặt TRƯỚC tin này ("21:03 Hôm nay"); null nếu cùng ngày và gần tin trước */

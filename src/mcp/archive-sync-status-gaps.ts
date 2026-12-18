@@ -3,7 +3,7 @@ import type { ListenerGap } from "../storage/connection-event-store.js";
 /** Chữ cho kết quả lấy bù của một khoảng (đã gắn bởi `annotateGapsWithBackfill`) */
 function backfillText(g: ListenerGap): string {
   const inGap = `kho có ${g.messagesInGap ?? 0} tin trong khoảng này`;
-  if (g.backfill === "filled") return ` - ĐÃ LẤY BÙ ĐỦ (Zalo gửi lại ${g.backfillItems ?? 0} tin; ${inGap})`;
+  if (g.backfill === "filled") return ` - ĐÃ LẤY BÙ ĐỦ (điện thoại gửi lại ${g.backfillItems ?? 0} tin; ${inGap})`;
   if (g.backfill === "incomplete") {
     return ` - CÓ THỂ THIẾU TIN: ${g.backfillDetail ?? "lấy bù dừng dở"}; ${inGap}. Lấy lại bằng đồng bộ từ điện thoại trên dashboard`;
   }

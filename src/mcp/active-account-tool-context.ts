@@ -36,7 +36,7 @@ export function createActiveAccountToolContext(
       cacheKey = key;
     }
     if (!cached) {
-      throw new Error("Chưa có số Zalo nào. Người dùng cần mở dashboard Zalo MCP, vào Cài đặt › Tài khoản Zalo và đăng nhập bằng QR (chạy trên máy cá nhân: pnpm start trước).");
+      throw new Error("Chưa có số WhatsApp nào. Người dùng cần mở dashboard WhatsApp MCP, vào Cài đặt › Tài khoản WhatsApp và liên kết thiết bị (chạy trên máy cá nhân: pnpm start trước).");
     }
     return cached;
   };

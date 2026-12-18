@@ -12,7 +12,7 @@ const msg = (o: Partial<ArchivedMessage>): ArchivedMessage => ({
   senderName: "Lan",
   senderAvatarUrl: null,
   isSelf: false,
-  msgType: "webchat",
+  msgType: "text",
   text: "nhớ nộp bài nhé",
   quoteMsgId: null,
   sentAt: "2026-11-09T03:00:00.000Z",
@@ -32,32 +32,28 @@ const PHOTO: ArchivedMessage["attachments"][number] = {
 const LINK = { url: "https://a.vn/x", text: "xem https://a.vn/x", textStyles: [], title: null, description: null, domain: "a.vn", thumbUrl: null, thumbAspect: null };
 
 describe("thao tác trên tin (thanh nút khi rê chuột)", () => {
-  it("chuyển tiếp tin chữ / link / ảnh đã tải về, chưa thu hồi; trả lời mọi tin trừ đã thu hồi và bình chọn", () => {
+  it("chuyển tiếp mọi loại tin (WhatsApp chuyển nguyên tin) trừ đã xóa, thông báo, cuộc gọi, xem một lần, tin nhập từ máy; trả lời / thả cảm xúc tương tự", () => {
     assert.equal(canForward(msg({})), true);
-    assert.equal(canForward(msg({ msgType: "chat.recommended", text: "", link: LINK })), true);
-    const photo = { msgType: "chat.photo", text: "", attachments: [PHOTO] };
-    assert.equal(canForward(msg(photo)), true);
-    assert.equal(canForward(msg({ ...photo, recalledAt: "2026-11-09T04:00:00.000Z" })), false);
-    const loading = msg({ ...photo, attachments: [{ ...PHOTO, status: "pending", url: null }] });
-    assert.equal(canForward(loading), false);
-    assert.match(notForwardableHint([loading]), /chưa có file trong kho/);
-    const video = msg({ msgType: "chat.video.msg", text: "", attachments: [{ ...PHOTO, kind: "video" }] });
-    assert.equal(canForward(video), false);
-    assert.match(notForwardableHint([video]), /tin chữ, link và ảnh/);
+    assert.equal(canForward(msg({ msgType: "text", text: "", link: LINK })), true);
+    const photo = { msgType: "image", text: "", attachments: [{ ...PHOTO, status: "pending" as const, url: null }] };
+    assert.equal(canForward(msg(photo)), true, "ảnh chưa tải về kho vẫn chuyển tiếp được (WhatsApp gửi lại nguyên tin)");
+    assert.equal(canForward(msg({ msgType: "video", text: "", attachments: [{ ...PHOTO, kind: "video" }] })), true);
+    for (const t of ["group_event", "system", "call", "view_once"]) assert.equal(canForward(msg({ msgType: t })), false, t);
+    assert.equal(canForward(msg({ source: "import" })), false);
     assert.equal(canForward(msg({ recalledAt: "2026-11-09T04:00:00.000Z" })), false);
-    assert.equal(canReply(msg({ msgType: "chat.photo", text: "" })), true);
-    assert.equal(canReply(msg({ msgType: "group.poll" })), false);
+    assert.match(notForwardableHint([msg({ msgType: "call" })]), /cuộc gọi/);
+    assert.equal(canReply(msg({ msgType: "image", text: "" })), true);
+    assert.equal(canReply(msg({ msgType: "group_event" })), false);
     assert.equal(canReply(msg({ recalledAt: "2026-11-09T04:00:00.000Z" })), false);
-    // Thả cảm xúc cần mã tin thật của Zalo: tin lấy từ điện thoại ("mb_...") thì không
-    assert.equal(canReact(msg({ msgId: "8470001" })), true);
-    assert.equal(canReact(msg({ msgId: "mb_1600000000101" })), false);
-    assert.equal(canReact(msg({ msgId: "8470001", recalledAt: "2026-11-09T04:00:00.000Z" })), false);
+    assert.equal(canReact(msg({ msgId: "3EB0A1" })), true);
+    assert.equal(canReact(msg({ source: "import" })), false);
+    assert.equal(canReact(msg({ recalledAt: "2026-11-09T04:00:00.000Z" })), false);
   });
 
   it("Copy: chữ của tin (link: chữ người gửi gõ), album: các chú thích; không có chữ thì không copy được", () => {
     assert.equal(copyTextOf(msg({}), null), "nhớ nộp bài nhé");
     assert.equal(copyTextOf(msg({ link: LINK, text: "khác" }), null), "xem https://a.vn/x");
-    assert.equal(copyTextOf(msg({ msgType: "chat.photo", text: "" }), null), null);
+    assert.equal(copyTextOf(msg({ msgType: "image", text: "" }), null), null);
     const album = [msg({ id: 1, text: "ảnh 1" }), msg({ id: 2, text: "" }), msg({ id: 3, text: "ảnh 3" })];
     assert.equal(copyTextOf(album[0]!, album), "ảnh 1\nảnh 3");
   });
@@ -75,20 +71,20 @@ describe("thao tác trên tin (thanh nút khi rê chuột)", () => {
 });
 
 describe("chuyển tiếp nhiều tin", () => {
-  it("chỉ giữ tin chữ / link chưa thu hồi, theo thứ tự thời gian; đếm tin bỏ qua và tổng số tin (tin x nơi)", () => {
+  it("chỉ giữ tin chuyển tiếp được, theo thứ tự thời gian; đếm tin bỏ qua và tổng số tin (tin x nơi)", () => {
     const later = msg({ id: 1, sentAt: "2026-11-09T05:00:00.000Z" });
-    const earlier = msg({ id: 2, sentAt: "2026-11-09T04:00:00.000Z", msgType: "chat.recommended", text: "", link: LINK });
-    const photo = msg({ id: 3, msgType: "chat.photo", text: "" });
+    const earlier = msg({ id: 2, sentAt: "2026-11-09T04:00:00.000Z", text: "", link: LINK });
+    const photo = msg({ id: 3, msgType: "group_event", text: "" });
     const recalled = msg({ id: 4, recalledAt: "2026-11-09T06:00:00.000Z" });
     const p = forwardPlan([later, photo, earlier, recalled], 3);
     assert.deepEqual(p.forwardable.map((m) => m.id), [2, 1]);
     assert.deepEqual([p.skipped, p.total, p.tooMany], [2, 6, false]);
   });
 
-  it("vượt 300 tin một lần thì quá mức; 300 vừa đủ", () => {
-    const many = Array.from({ length: 3 }, (_, i) => msg({ id: i + 1 }));
-    assert.equal(forwardPlan(many, 100).tooMany, false);
-    assert.equal(forwardPlan([...many, msg({ id: 9 })], 100).tooMany, true);
-    assert.deepEqual(forwardPlan([msg({ msgType: "chat.photo", text: "" })], 5), { forwardable: [], skipped: 1, total: 0, tooMany: false });
+  it("vượt 50 tin một lần thì quá mức; 50 vừa đủ", () => {
+    const many = Array.from({ length: 5 }, (_, i) => msg({ id: i + 1 }));
+    assert.equal(forwardPlan(many, 10).tooMany, false);
+    assert.equal(forwardPlan([...many, msg({ id: 9 })], 10).tooMany, true);
+    assert.deepEqual(forwardPlan([msg({ msgType: "group_event", text: "" })], 5), { forwardable: [], skipped: 1, total: 0, tooMany: false });
   });
 });

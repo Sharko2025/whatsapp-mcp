@@ -19,14 +19,11 @@ import { isCaptionedPhoto, MessagePhotoCaptionBubble } from "./message-photo-cap
 import { isSystemMessage } from "./message-grouping";
 import { RichMessageText } from "./rich-message-text";
 
-// Video cũng hiện trần (không khung bong bóng) như Zalo PC
+// Video cũng hiện trần (không khung bong bóng)
 const VISUAL_KINDS = new Set(["photo", "gif", "sticker", "video"]);
 
-/** Thẻ thông báo của Zalo (vd đăng nhập trên máy tính): dòng đầu là tiêu đề, in đậm như trên Zalo */
 function textStylesOf(msg: ArchivedMessage): TextStyleSpan[] {
-  if (msg.msgType !== "chat.list.action") return msg.textStyles;
-  const end = msg.text.indexOf("\n");
-  return [{ start: 0, end: end === -1 ? msg.text.length : end, bold: true, italic: false, underline: false, strike: false, color: null, size: null }];
+  return msg.textStyles;
 }
 
 /**
@@ -87,7 +84,7 @@ export function MessageBubble({
   // Tin bình chọn có mã thì có nút Xem (+ thẻ bình chọn ở tin tạo); không đọc được mã thì hiện như thông báo thường
   if (isSystemMessage(msg)) return <SystemMessageView msg={msg} title={timeTitle} />;
 
-  const hasSticker = msg.msgType === "chat.sticker" && msg.attachments.some((a) => a.kind === "sticker" && a.status === "done");
+  const hasSticker = msg.msgType === "sticker" && msg.attachments.some((a) => a.kind === "sticker" && a.status === "done");
   const hasText = !hasSticker && msg.text.trim().length > 0;
   // Ảnh / gif / sticker không chữ, không trích dẫn: hiện trần như Zalo, không khung bong bóng.
   // Album luôn hiện trần; chú thích (nếu có) nằm dưới khung lưới

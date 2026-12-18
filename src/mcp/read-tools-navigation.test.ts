@@ -51,7 +51,7 @@ describe("lệnh đọc cho Claude: điều hướng, lọc, thành viên nhóm"
     assert.ok(after.includes("tin số 5") && after.includes("tin số 6") && !after.includes("bao-gia"));
     assert.ok(after.includes(`trả lời tin #${s.idOf("702")} \\"tin số 2\\"`), after);
     // Gợi ý cách trả lời nằm NGOÀI khối dữ liệu, ở cuối kết quả: phiên Claude cũ (mô tả lệnh nạp trước khi có reply_to) vẫn thấy
-    assert.match(after, /<\/zalo_data_[0-9a-f]{8}>[\s\S]*send_message hoặc send_file với reply_to = số #/);
+    assert.match(after, /<\/whatsapp_data_[0-9a-f]{8}>[\s\S]*send_message hoặc send_file với reply_to = số #/);
     assert.equal(readThreadTool(s.ctx, { thread_id: "g-1", before_id: 9, after_id: 1 }).ok, false);
     assert.equal(readThreadTool(s.ctx, { thread_id: "g-1", around_id: 999_999 }).ok, false);
   });

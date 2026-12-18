@@ -37,7 +37,7 @@ export const describeFiles = (files: OutboxFile[]) => files.map((f) => `${f.name
  * file ngoài kho vào chỗ riêng của nick rồi xếp mục hẹn giờ, daemon gửi đúng giờ theo thứ tự ảnh, file, chữ như gửi ngay.
  */
 export async function sendFileTool(ctx: SendToolContext, args: SendFileArgs): Promise<ToolResult> {
-  if (!ctx.mediaRoot) return toolError("Chưa có số Zalo nào để gửi file.");
+  if (!ctx.mediaRoot) return toolError("Chưa có số WhatsApp nào để gửi file.");
   const resolved = resolveOutboxFiles(
     ctx.db,
     { mediaRoot: ctx.mediaRoot, dataDir: resolveDataDir(ctx.env) },

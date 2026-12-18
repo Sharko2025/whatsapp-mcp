@@ -14,36 +14,34 @@ export type MessageActions = {
   reply?: (msg: ArchivedMessage) => void;
   /** Một tin, hoặc mọi tin của album */
   forward?: (messages: ArchivedMessage[]) => void;
-  /** Thả cảm xúc (mã Zalo của 6 cảm xúc nhanh) */
+  /** Thả cảm xúc (emoji của 6 cảm xúc nhanh; chuỗi rỗng = gỡ) */
   react?: (msg: ArchivedMessage, code: string) => void;
   copy: (text: string) => void;
   startSelect: (ids: number[]) => void;
   remove: (ids: number[]) => void;
 };
 
-/** Zalo không cho trả lời tin đã thu hồi hay bình chọn */
-export const canReply = (m: ArchivedMessage) => m.recalledAt === null && m.msgType !== "group.poll";
+/** Không phải lời của ai: thông báo nhóm, tin hệ thống, tin xem một lần, cuộc gọi */
+const NOT_A_MESSAGE = new Set(["group_event", "system", "view_once", "call"]);
 
-/** Thả cảm xúc cần mã tin thật của Zalo (tin lấy từ điện thoại có mã "mb_..." thì không); không vào tin đã thu hồi */
-export const canReact = (m: ArchivedMessage) => m.recalledAt === null && /^\d+$/.test(m.msgId);
+/** Không trả lời được tin đã xóa với mọi người hay thông báo */
+export const canReply = (m: ArchivedMessage) => m.recalledAt === null && !NOT_A_MESSAGE.has(m.msgType);
 
-/** File ảnh đã tải về kho của một tin ảnh (daemon tải lên lại file này); null khi chưa có */
-export const forwardablePhoto = (m: ArchivedMessage) =>
-  (m.msgType === "chat.photo" && m.attachments.find((a) => a.kind === "photo" && a.status === "done")) || null;
+/** Thả cảm xúc cần khóa WhatsApp của tin (tin nhập từ máy thì không); không vào tin đã xóa */
+export const canReact = (m: ArchivedMessage) => m.recalledAt === null && m.source !== "import" && !NOT_A_MESSAGE.has(m.msgType);
 
-/** Kho chuyển tiếp được tin chữ, link và ảnh đã tải về kho (máy chủ kiểm lại) */
-export const canForward = (m: ArchivedMessage) =>
-  m.recalledAt === null && ((m.msgType === "webchat" && m.text.trim().length > 0) || m.link !== null || forwardablePhoto(m) !== null);
+/** Ảnh đã tải về kho của một tin - chỉ để hiện ảnh nhỏ khi xem lại tin sẽ chuyển tiếp (WhatsApp chuyển nguyên tin) */
+export const forwardablePhoto = (m: ArchivedMessage) => m.attachments.find((a) => a.kind === "photo" && a.status === "done") || null;
+
+/** WhatsApp chuyển tiếp NGUYÊN tin (chữ, ảnh, video, file...) - trừ thông báo, tin xem một lần, tin nhập từ máy */
+export const canForward = (m: ArchivedMessage) => m.recalledAt === null && m.source !== "import" && !NOT_A_MESSAGE.has(m.msgType);
 
 /** Chú thích của nút Chuyển tiếp khi không tin nào chuyển được */
-export const notForwardableHint = (messages: ArchivedMessage[]) =>
-  messages.some((m) => m.msgType === "chat.photo" && m.recalledAt === null)
-    ? "Ảnh chưa có file trong kho nên chưa chuyển tiếp được"
-    : "Kho chỉ chuyển tiếp được tin chữ, link và ảnh";
+export const notForwardableHint = (_messages: ArchivedMessage[]) => "Không chuyển tiếp được thông báo, cuộc gọi, tin xem một lần hay tin nhập từ máy";
 
 /** Khớp MAX_FORWARD_TARGETS / MAX_FORWARD_ITEMS phía server (src/outbox/enqueue-forward-request.ts) */
-export const MAX_FORWARD_TARGETS = 100;
-export const MAX_FORWARD_ITEMS = 300;
+export const MAX_FORWARD_TARGETS = 20;
+export const MAX_FORWARD_ITEMS = 50;
 
 /**
  * Chuyển tiếp nhiều tin (Chọn nhiều tin nhắn): tin nào đi được (chữ, link, ảnh; theo thứ tự thời gian như máy chủ xếp), bao

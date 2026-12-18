@@ -29,8 +29,9 @@ describe("định dạng chữ WhatsApp", () => {
   });
 
   it("markdown Claude hay viết -> cú pháp WhatsApp", () => {
-    assert.equal(markdownToWhatsApp("**đậm** và *nghiêng* và ~~gạch~~"), "*đậm* và _nghiêng_ và ~gạch~");
-    assert.equal(markdownToWhatsApp("*đậm kiểu WhatsApp* giữ nguyên? không - là nghiêng markdown"), "_đậm kiểu WhatsApp_ giữ nguyên? không - là nghiêng markdown");
+    assert.equal(markdownToWhatsApp("**đậm** và _nghiêng_ và ~~gạch~~"), "*đậm* và _nghiêng_ và ~gạch~");
+    assert.equal(markdownToWhatsApp("*đậm kiểu WhatsApp* giữ nguyên"), "*đậm kiểu WhatsApp* giữ nguyên");
+    assert.equal(markdownToWhatsApp("2*3*4 và 5**6"), "2*3*4 và 5**6");
   });
 
   it("đọc từ kho: chữ đã bỏ dấu + đoạn tô; DB giữ chữ gốc (tìm kiếm vẫn khớp)", () => {
