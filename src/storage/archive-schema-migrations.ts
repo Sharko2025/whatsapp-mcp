@@ -233,7 +233,7 @@ export const ARCHIVE_MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX backfill_runs_started ON backfill_runs (started_at);
 
-  -- Tra số điện thoại có dùng WhatsApp không (onWhatsApp): trần rất thấp vì là dấu hiệu bị khóa nick đã biết
+  -- Tra số điện thoại có dùng WhatsApp không (onWhatsApp): trần rất thấp vì là dấu hiệu bị khóa số đã biết
   CREATE TABLE phone_lookups (
     phone           TEXT PRIMARY KEY,
     status          TEXT NOT NULL CHECK (status IN ('pending', 'found', 'not_on_whatsapp', 'failed')),

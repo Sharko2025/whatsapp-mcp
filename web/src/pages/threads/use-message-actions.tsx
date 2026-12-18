@@ -46,7 +46,7 @@ export function useMessageActions({
         const ok = await confirm({
           title: p.messages === 1 ? "Xóa tin này khỏi kho?" : `Xóa ${p.messages} tin khỏi kho?`,
           message:
-            `Chỉ xóa trong kho: Zalo trên điện thoại, máy tính và phía người kia vẫn còn.${files} ` +
+            `Chỉ xóa trong kho: WhatsApp trên điện thoại, máy tính và phía người kia vẫn còn.${files} ` +
             "Không khôi phục được, và đồng bộ sau này cũng không lấy lại.",
           confirmLabel: "Xóa khỏi kho",
         });

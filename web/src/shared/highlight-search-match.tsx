@@ -23,7 +23,7 @@ export function highlightMatches(text: string, query: string): ReactNode[] {
       const piece = text.slice(start, i);
       out.push(
         marked[start] ? (
-          <mark key={start} className="bg-transparent font-semibold text-zalo-500">
+          <mark key={start} className="bg-transparent font-semibold text-brand-500">
             {piece}
           </mark>
         ) : (

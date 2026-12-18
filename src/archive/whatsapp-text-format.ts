@@ -90,7 +90,7 @@ function mergeSpans(spans: TextStyleSpan[]): TextStyleSpan[] {
             bold: prev.bold || s.bold,
             italic: prev.italic || s.italic,
             strike: prev.strike || s.strike,
-            mono: prev.mono || s.mono,
+            ...(prev.mono || s.mono ? { mono: true } : {}),
           }
         : s,
     );

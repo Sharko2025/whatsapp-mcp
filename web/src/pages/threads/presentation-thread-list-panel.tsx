@@ -103,7 +103,7 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
             placeholder="Tìm để thêm hội thoại khác..."
             aria-label="Tìm để thêm hội thoại vào trình chiếu"
-            className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-zalo-500 focus:bg-surface"
+            className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500 focus:bg-surface"
           />
         </div>
         {typed && !canSearchToAdd(query) && <p className="mt-2 text-[12.5px] text-ink-soft">Gõ ít nhất {MIN_ADD_SEARCH_CHARS} chữ để tìm</p>}
@@ -114,7 +114,7 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
               <button key={t.threadId} type="button" onClick={() => addAndOpen(t)} className="flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-tile">
                 <ThreadAvatar t={t} />
                 <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{threadDisplayName(t.name)}</span>
-                <IconPlus size={18} className="shrink-0 text-zalo-500" />
+                <IconPlus size={18} className="shrink-0 text-brand-500" />
               </button>
             ))}
           </div>

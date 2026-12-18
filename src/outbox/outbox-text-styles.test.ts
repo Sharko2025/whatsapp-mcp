@@ -6,7 +6,7 @@ import { openArchiveDatabase } from "../storage/open-archive-database.js";
 import { enqueueOutboxItem, type OutboxTextStyle } from "../storage/outbox-store.js";
 import { OutboxSender } from "./outbox-sender-loop.js";
 import { checkOutboxStyles } from "./outbox-text-styles.js";
-import { toZaloMessage } from "./outbox-zalo-message-content.js";
+import { stylesToWhatsAppMarkup } from "../whatsapp/outbox-whatsapp-content.js";
 
 describe("định dạng chữ của tin gửi đi", () => {
   it("không có định dạng thì danh sách rỗng", () => {
@@ -47,15 +47,20 @@ describe("định dạng chữ của tin gửi đi", () => {
 });
 
 describe("daemon gửi tin có định dạng", () => {
-  it("nội dung cho zca-js kèm styles; không định dạng thì vẫn là chữ trơn", () => {
-    const styles = [{ start: 0, len: 4, st: "b,f_18" }];
-    assert.equal(toZaloMessage("Chào", [], null, []), "Chào");
-    assert.deepEqual(toZaloMessage("Chào", [], null, styles), { msg: "Chào", styles });
+  it("đổi sang dấu WhatsApp: đậm / nghiêng / gạch ngang; mã WhatsApp không có (màu, cỡ, gạch chân) bỏ", () => {
+    assert.equal(stylesToWhatsAppMarkup("Chào", []), "Chào");
+    assert.equal(stylesToWhatsAppMarkup("Chào bạn", [{ start: 0, len: 4, st: "b,f_18" }]), "*Chào* bạn");
+    assert.equal(stylesToWhatsAppMarkup("Chào bạn", [{ start: 0, len: 8, st: "b,i" }]), "*_Chào bạn_*");
+    assert.equal(stylesToWhatsAppMarkup("a hủy b", [{ start: 2, len: 3, st: "s" }, { start: 0, len: 1, st: "u,c_db342e" }]), "a ~hủy~ b");
+    // Khoảng trắng đầu / cuối đoạn: WhatsApp không nhận dấu dính khoảng trắng - thu đoạn lại
+    assert.equal(stylesToWhatsAppMarkup("đậm  thôi", [{ start: 0, len: 5, st: "b" }]), "*đậm*  thôi");
   });
 
   it("vòng gửi đưa định dạng đã lưu cho hàm gửi chữ", async () => {
     const db = openArchiveDatabase(":memory:");
     const styles = [{ start: 0, len: 3, st: "lst_1" }];
+    // Người nhận trong danh bạ điện thoại (cổng gửi WhatsApp chỉ gửi tới hội thoại đã có / người trong danh bạ)
+    db.prepare("INSERT INTO threads (thread_id, thread_type, is_friend, updated_at) VALUES ('u-lan', 'user', 1, '2026-03-10T00:00:00.000Z')").run();
     enqueueOutboxItem(db, { threadId: "u-lan", threadType: "user", text: "Một", mode: "single", notBefore: null, batchId: null, createdBy: "dashboard", note: null, status: "approved", styles });
     const got: OutboxTextStyle[][] = [];
     const sender = new OutboxSender({
@@ -66,7 +71,7 @@ describe("daemon gửi tin có định dạng", () => {
         got.push(s);
         return { msgId: "900" };
       },
-      forwardText: async () => ({ msgId: null }),
+      forward: async () => ({ msgId: null }),
       sleep: async () => {},
       isListenerConnected: () => true,
       isReadOnly: () => false,

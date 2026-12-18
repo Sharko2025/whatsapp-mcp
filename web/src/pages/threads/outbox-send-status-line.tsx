@@ -52,7 +52,7 @@ export function OutboxSendStatusLine({
       <p className={`min-w-0 break-words ${tone}`}>
         {text}{" "}
         {(item.status === "draft" || timedOut || item.status === "approved") && (
-          <Link to="/outbox" className="font-medium text-zalo-600 underline-offset-2 hover:underline">
+          <Link to="/outbox" className="font-medium text-brand-600 underline-offset-2 hover:underline">
             Mở Hàng đợi
           </Link>
         )}

@@ -11,7 +11,7 @@ const FAST_STATES = new Set<SessionState>(["qr_pending", "logging_in"]);
 const BOOST_MS = 10_000;
 
 /**
- * Hỏi định kỳ phiên Zalo + khóa khẩn cấp cho sidebar và các trang.
+ * Hỏi định kỳ phiên WhatsApp + khóa khẩn cấp cho sidebar và các trang.
  *
  * Nhịp phiên tự co giãn: 15 giây bình thường, 2 giây khi đang chờ quét QR hoặc
  * đang đăng nhập. Không tách vòng 2 giây riêng ở trang Tài khoản: hai vòng cùng

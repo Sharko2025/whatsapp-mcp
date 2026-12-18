@@ -27,8 +27,8 @@ export function ComposerReplyStrip({ target, onCancel }: { target: ArchivedMessa
   // Như ô trích dẫn: tên thật cả khi trả lời tin của chính mình, chỉ không biết tên mới ghi "Bạn"
   const name = target.senderName?.trim() || (target.isSelf ? "Bạn" : target.senderId);
   return (
-    <div className="mx-3 mt-2 flex items-start gap-2 rounded-md border-l-2 border-zalo-500 bg-tile px-2.5 py-1.5 text-[12.5px]">
-      <IconQuote size={16} className="mt-0.5 shrink-0 text-zalo-500" />
+    <div className="mx-3 mt-2 flex items-start gap-2 rounded-md border-l-2 border-brand-500 bg-tile px-2.5 py-1.5 text-[12.5px]">
+      <IconQuote size={16} className="mt-0.5 shrink-0 text-brand-500" />
       <div className="min-w-0 flex-1">
         <div className="text-ink">
           Trả lời <span className="font-semibold">{name}</span>

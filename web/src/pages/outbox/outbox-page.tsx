@@ -62,7 +62,7 @@ export function OutboxPage() {
       "send-now": { title: "Gửi ngay tin này?", message: `Tin tới "${name}"${files} đang hẹn ${at} sẽ được gửi ngay bây giờ.`, confirmLabel: "Gửi ngay", tone: "normal" },
       recall: {
         title: "Thu hồi tin này?",
-        message: `Tin đã gửi tới "${name}" sẽ bị thu hồi trên Zalo: mọi người trong hội thoại thấy "Tin nhắn đã được thu hồi". Không hoàn tác được.`,
+        message: `Tin đã gửi tới "${name}" sẽ bị xóa với mọi người trên WhatsApp: mọi người trong hội thoại thấy "Tin nhắn này đã bị xóa". WhatsApp chỉ cho xóa trong khoảng 2 ngày sau khi gửi. Không hoàn tác được.`,
         confirmLabel: "Thu hồi",
       },
       cancel: { title: "Hủy tin này?", message: `Tin tới "${name}" sẽ không được gửi. Không hoàn tác được.`, confirmLabel: "Hủy tin" },
@@ -88,7 +88,7 @@ export function OutboxPage() {
       <KillSwitchBanner />
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <header className="flex items-center gap-2.5 px-4 pt-4">
-          <IconInbox size={22} className="text-zalo-500" />
+          <IconInbox size={22} className="text-brand-500" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[17px] font-semibold text-ink">Hàng đợi gửi</h1>
             <p className="text-[12.5px] text-ink-soft">Tin chờ duyệt, chờ gửi và lịch sử gửi - tự cập nhật</p>
@@ -109,7 +109,7 @@ export function OutboxPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setParams(t.key === OUTBOX_TABS[0]!.key ? {} : { tab: t.key })}
-                className={`flex shrink-0 items-center gap-1.5 border-b-2 py-2 ${active ? "border-zalo-500 font-semibold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+                className={`flex shrink-0 items-center gap-1.5 border-b-2 py-2 ${active ? "border-brand-500 font-semibold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
                 {t.label}
                 {n > 0 && (

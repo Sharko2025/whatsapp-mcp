@@ -4,7 +4,7 @@ import { IconCopy, IconForward, IconListCheck, IconMore, IconQuote, IconTrash } 
 import { canForward, canReply, copyTextOf, MENU_W, menuPosition, notForwardableHint, type MessageActions } from "./message-action-rules";
 
 const ROUND =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-ink-soft shadow-sm hover:text-zalo-500 disabled:opacity-40 disabled:hover:text-ink-soft";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-ink-soft shadow-sm hover:text-brand-500 disabled:opacity-40 disabled:hover:text-ink-soft";
 
 /**
  * Ba nút cạnh bong bóng khi rê chuột vào tin, như Zalo PC: Trả lời, Chuyển tiếp, Thêm (Copy tin nhắn, Chọn nhiều tin
@@ -83,7 +83,7 @@ function MoreButton({ self, menuAt, onMenuAt, children }: { self: boolean; menuA
     <span ref={wrap} className="flex">
       <button
         type="button"
-        className={`${ROUND} ${open ? "text-zalo-500" : ""}`}
+        className={`${ROUND} ${open ? "text-brand-500" : ""}`}
         title="Thêm"
         aria-label="Thêm thao tác"
         aria-expanded={open}

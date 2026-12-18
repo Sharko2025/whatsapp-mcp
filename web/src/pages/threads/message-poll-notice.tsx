@@ -19,7 +19,7 @@ export function MessagePollNotice({ msg, title }: { msg: ArchivedMessage; title:
           <div className="line-clamp-1 min-w-0">
             <RichMessageText text={msg.text} styles={msg.textStyles} />
           </div>
-          <button type="button" onClick={() => setOpen(true)} className="shrink-0 font-medium text-zalo-600 hover:underline dark:text-zalo-500">
+          <button type="button" onClick={() => setOpen(true)} className="shrink-0 font-medium text-brand-600 hover:underline dark:text-brand-500">
             Xem
           </button>
         </div>

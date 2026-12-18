@@ -11,10 +11,6 @@ import type {
   MeResponse,
   MessageDeletePreview,
   MessageDeleteResult,
-  MobileSyncResponse,
-  ZaloLabelsResponse,
-  ZaloPcMediaImportStatus,
-  MobileSyncStartRequest,
   OutboxItem,
   OutboxListResponse,
   OutboxStatus,
@@ -116,7 +112,8 @@ export const api = {
   me: () => request<MeResponse>("/api/auth/me"),
 
   session: () => request<SessionStatus>("/api/session"),
-  sessionLoginQr: () => post<SessionStatus>("/api/session/login-qr"),
+  /** Liên kết thiết bị: mã QR, hoặc mã ghép khi có số điện thoại (kèm mã nước) */
+  sessionLink: (phone?: string) => post<SessionStatus>("/api/session/link", phone ? { phone } : {}),
   sessionStart: () => post<SessionStatus>("/api/session/start"),
   sessionStop: () => post<SessionStatus>("/api/session/stop"),
   sessionReconnect: () => post<SessionStatus>("/api/session/reconnect"),
@@ -124,14 +121,6 @@ export const api = {
   accounts: () => request<AccountsResponse>("/api/accounts"),
   activateAccount: (id: string) => post<SessionStatus>(`/api/accounts/${enc(id)}/activate`),
   setAccountReadOnly: (id: string, readOnly: boolean) => post<AccountsResponse>(`/api/accounts/${enc(id)}/read-only`, { readOnly }),
-  mobileSync: () => request<MobileSyncResponse>("/api/mobile-sync"),
-  mobileSyncStart: (body: MobileSyncStartRequest) => post<MobileSyncResponse>("/api/mobile-sync/start", body),
-  mobileSyncCancel: () => post<MobileSyncResponse>("/api/mobile-sync/cancel"),
-  mobileSyncDismissSuggestion: () => post<MobileSyncResponse>("/api/mobile-sync/suggestion/dismiss"),
-  zaloPcMedia: () => request<ZaloPcMediaImportStatus>("/api/zalo-pc-media"),
-  zaloPcMediaStart: () => post<ZaloPcMediaImportStatus>("/api/zalo-pc-media/start"),
-  zaloPcReceivedFilesDir: (dir: string | null) => post<ZaloPcMediaImportStatus>("/api/zalo-pc-media/received-files-dir", { dir }),
-  zaloPcReceivedFilesDirPick: () => post<ZaloPcMediaImportStatus>("/api/zalo-pc-media/received-files-dir/pick"),
   attachmentRetry: (id: number) => post<{ ok: true }>(`/api/attachments/${id}/retry`),
 
   overview: (days: number) => request<OverviewResponse>(withQuery("/api/overview", { days })),
@@ -140,7 +129,6 @@ export const api = {
   threads: (p: { query?: string; limit: number; offset: number; kind?: "group" | "friend"; ids?: string }) =>
     request<ThreadListResponse>(withQuery("/api/threads", p)),
   /** Thẻ Phân loại của Zalo (chỉ đọc) để chọn nhanh hội thoại cho chế độ trình chiếu */
-  zaloLabels: () => request<ZaloLabelsResponse>("/api/labels"),
   threadMessages: (threadId: string, p: { beforeId?: number; afterId?: number; aroundId?: number; limit: number }) =>
     request<ThreadMessagesResponse>(withQuery(`/api/threads/${enc(threadId)}/messages`, p)),
   setThreadPinned: (threadId: string, pinned: boolean) => post<{ pinned: boolean }>(`/api/threads/${enc(threadId)}/pin`, { pinned }),

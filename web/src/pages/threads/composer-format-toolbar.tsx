@@ -95,7 +95,7 @@ export function ComposerFormatToolbar({
                 style={{ fontSize: s.size ? SIZE_PX[s.size] : 15 }}
               >
                 {s.label}
-                {state.size === s.size && <IconCheck size={20} className="text-[#005ae0] dark:text-zalo-500" />}
+                {state.size === s.size && <IconCheck size={20} className="text-[#005ae0] dark:text-brand-500" />}
               </button>
             ))}
           </div>
@@ -166,7 +166,7 @@ function FmtButton({ title, active = false, onClick, children }: { title: string
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[3px] ${
-        active ? "bg-[#e5f1ff] text-[#005ae0] dark:bg-zalo-500/15 dark:text-zalo-500" : "text-ink hover:bg-[#e5e7eb] dark:hover:bg-tile"
+        active ? "bg-[#e5f1ff] text-[#005ae0] dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-[#e5e7eb] dark:hover:bg-tile"
       }`}
     >
       {children}

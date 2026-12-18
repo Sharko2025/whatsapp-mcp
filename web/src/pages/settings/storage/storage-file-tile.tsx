@@ -31,7 +31,7 @@ export function StorageFileTile({
   const title = [f.fileName, f.threadName, formatFileSize(f.sizeBytes)].filter(Boolean).join(" - ");
 
   return (
-    <div title={title} className={`relative aspect-square overflow-hidden rounded-md border border-line bg-tile ${selected ? "ring-2 ring-zalo-500" : ""}`}>
+    <div title={title} className={`relative aspect-square overflow-hidden rounded-md border border-line bg-tile ${selected ? "ring-2 ring-brand-500" : ""}`}>
       {visual && url ? (
         f.kind === "video" ? (
           <video src={`${url}#t=0.5`} preload="metadata" muted playsInline className="h-full w-full object-cover" />
@@ -71,7 +71,7 @@ export function StorageFileTile({
           type="button"
           onClick={onOpen}
           aria-label={`Xem ${f.fileName ?? "file"}`}
-          className="absolute inset-0 z-[1] cursor-zoom-in hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-zalo-500"
+          className="absolute inset-0 z-[1] cursor-zoom-in hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-brand-500"
         />
       )}
       {/* Vòng chọn: vùng bấm rộng hơn hình tròn cho dễ trúng */}
@@ -85,7 +85,7 @@ export function StorageFileTile({
           className="absolute right-0 top-0 z-[2] p-1.5"
         >
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected ? "border-zalo-500 bg-zalo-500 text-white" : "border-white bg-black/20 hover:bg-black/40"}`}
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected ? "border-brand-500 bg-brand-500 text-white" : "border-white bg-black/20 hover:bg-black/40"}`}
           >
             {selected && <IconCheck size={13} strokeWidth={3} />}
           </span>

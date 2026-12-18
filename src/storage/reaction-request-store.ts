@@ -8,7 +8,7 @@ import type { ThreadKind } from "../archive/archived-message-types.js";
 export type ReactionRequest = {
   id: number;
   msgId: string;
-  cliMsgId: string;
+  cliMsgId: string | null;
   threadId: string;
   threadType: ThreadKind;
   icon: string;
@@ -19,7 +19,7 @@ export type ReactionRequest = {
 const toRequest = (r: Record<string, unknown>): ReactionRequest => ({
   id: Number(r.id),
   msgId: String(r.msg_id),
-  cliMsgId: String(r.cli_msg_id),
+  cliMsgId: (r.cli_msg_id as string | null) ?? null,
   threadId: String(r.thread_id),
   threadType: r.thread_type as ThreadKind,
   icon: String(r.icon),

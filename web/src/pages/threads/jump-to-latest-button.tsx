@@ -11,7 +11,7 @@ export function JumpToLatestButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       title="Tin mới nhất"
       aria-label="Tin mới nhất"
-      className="absolute bottom-4 right-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-soft shadow-md hover:bg-tile hover:text-zalo-500"
+      className="absolute bottom-4 right-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink-soft shadow-md hover:bg-tile hover:text-brand-500"
     >
       <IconChevronsDown size={20} />
     </button>

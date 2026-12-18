@@ -38,11 +38,11 @@ export function MessageLinkCard({ link, onMediaLoad }: { link: NonNullable<Archi
               <div className="truncate text-[15px] font-semibold leading-[22px] text-chat-ink group-hover/card:underline">{link.title}</div>
             )}
             {link.description && <div className="line-clamp-2 text-[14px] leading-5 text-chat-time [overflow-wrap:anywhere]">{link.description}</div>}
-            <div className="text-[14px] leading-5 text-[#0068ff] dark:text-zalo-600">{link.domain}</div>
+            <div className="text-[14px] leading-5 text-brand-600 dark:text-brand-600">{link.domain}</div>
           </div>
         </a>
       ) : (
-        <div className="text-[13px] text-[#0068ff] dark:text-zalo-600">{link.domain}</div>
+        <div className="text-[13px] text-brand-600 dark:text-brand-600">{link.domain}</div>
       )}
     </div>
   );

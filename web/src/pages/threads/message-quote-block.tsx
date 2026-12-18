@@ -1,6 +1,6 @@
 import type { ArchivedMessage } from "../../archive-api-types";
 
-const BOX = "mb-1.5 block w-full rounded-md border-l-2 border-zalo-500 bg-black/[0.04] px-2 py-1 text-left text-[12.5px] dark:bg-white/5";
+const BOX = "mb-1.5 block w-full rounded-md border-l-2 border-brand-500 bg-black/[0.04] px-2 py-1 text-left text-[12.5px] dark:bg-white/5";
 
 /**
  * Ô trích dẫn của tin trả lời, như Zalo: tên người gửi tin gốc + nội dung gộp một dòng. Tin gốc có trong

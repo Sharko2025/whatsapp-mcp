@@ -13,7 +13,8 @@ import { getOutboxItem, type OutboxItem } from "../storage/outbox-store.js";
 import { secretFileReason } from "./blocked-secret-files.js";
 import { enqueueSingle } from "./enqueue-outbox-request.js";
 import { OutboxSender } from "./outbox-sender-loop.js";
-import { sentMsgIdOf, toAttachmentSources } from "./outbox-zalo-attachments.js";
+import { startOutboxSender } from "../daemon/start-outbox-sender.js";
+import { FakeWhatsApp } from "../whatsapp/fake-whatsapp.js";
 import { resolveOutboxFiles } from "./resolve-outbox-files.js";
 
 const env = parseEnv({});
@@ -88,19 +89,29 @@ describe("gửi file qua kho", () => {
     assert.equal(imageSize(Buffer.from("not an image")), null);
   });
 
-  it("đưa zca-js dữ liệu + tên gốc + cỡ ảnh (không đưa đường dẫn); mã tin lấy tin chữ trước, không thì file đầu", async () => {
+  it("gửi WhatsApp: từng file đúng loại (ảnh / tài liệu) với tên gốc, rồi chữ SAU CÙNG; mã tin = tin cuối", async () => {
     const s = setup();
     const r = resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "anh.png")], attachmentIds: [s.attId] });
     assert.ok("files" in r);
-    const sources = await toAttachmentSources(r.files);
+    const q = enqueueSingle({ db: s.db, env, readOnly: false }, { threadId: "g-1", text: "gửi anh", files: r.files, when: "now", createdBy: "dashboard" });
+    assert.ok(q.ok);
+    const fake = new FakeWhatsApp();
+    const stop = startOutboxSender({ conn: fake, db: s.db, env, log: createSilentLogger(), isListenerConnected: () => true, isReadOnly: () => false });
+    try {
+      for (let i = 0; i < 100 && getOutboxItem(s.db, q.ids[0]!)!.status !== "sent"; i++) await new Promise((res) => setTimeout(res, 50));
+    } finally {
+      stop();
+    }
     assert.deepEqual(
-      sources.map((x) => (typeof x === "string" ? x : [x.filename, x.metadata])),
-      [["anh.png", { totalSize: PNG.length, width: 3, height: 2 }], ["bang-tinh.xlsx", { totalSize: 9 }]],
+      fake.sent.map((x) => (x.op === "media" ? [x.op, x.input.kind, x.input.fileName, x.input.mime] : x.op === "text" ? [x.op, x.input.text] : [x.op])),
+      [
+        ["media", "image", "anh.png", "image/png"],
+        ["media", "document", "bang-tinh.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+        ["text", "gửi anh"],
+      ],
     );
-    fs.rmSync(path.join(s.docs, "anh.png"));
-    await assert.rejects(toAttachmentSources(r.files), /Không đọc được file "anh.png"/);
-    assert.equal(sentMsgIdOf({ message: { msgId: 11 }, attachment: [{ msgId: 12 }] }), "11");
-    assert.equal(sentMsgIdOf({ message: null, attachment: [{ msgId: 12 }] }), "12");
+    const last = fake.sent.at(-1)!;
+    assert.equal(getOutboxItem(s.db, q.ids[0]!)!.sentMsgId, last.op === "text" ? last.msgId : null);
     fs.rmSync(s.root, { recursive: true, force: true });
   });
 
@@ -116,7 +127,7 @@ describe("gửi file qua kho", () => {
       env,
       log: createSilentLogger(),
       sendText: async () => ({ msgId: "x" }),
-      forwardText: async () => ({ msgId: "x" }),
+      forward: async () => ({ msgId: "x" }),
       sendFiles: async (item: OutboxItem) => {
         calls.push(`file ${item.threadId}: ${item.files.map((f) => f.name).join(",")} "${item.text}"`);
         return { msgId: "777" };

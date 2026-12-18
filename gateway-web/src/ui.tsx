@@ -43,7 +43,7 @@ export function Logo() {
 }
 export function SignOut() {
   return (
-    <a className="text-[12.5px] text-zalo-600 hover:underline" href="/auth/logout">
+    <a className="text-[12.5px] text-brand-600 hover:underline" href="/auth/logout">
       Đăng xuất Google · <span lang="en">Sign out of Google</span>
     </a>
   );

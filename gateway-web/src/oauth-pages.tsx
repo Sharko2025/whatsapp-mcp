@@ -36,11 +36,11 @@ function Shell({ email, children }: { email?: string; children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3">
         <img src="/gw/app-logo.png" alt="" className="h-7 w-7" />
-        <span className="mr-auto text-[15px] font-bold">Pebsteel Zalo MCP</span>
+        <span className="mr-auto text-[15px] font-bold">Pebsteel WhatsApp MCP</span>
         {email && (
           <span className="text-[12.5px] text-ink-soft">
             {email} ·{" "}
-            <a className="text-zalo-600 hover:underline" href="/auth/logout">
+            <a className="text-brand-600 hover:underline" href="/auth/logout">
               Đăng xuất / <span lang="en">Sign out</span>
             </a>
           </span>
@@ -133,22 +133,22 @@ export function OAuthConsentPage({ email }: { email: string }) {
       <div className="flex w-full max-w-[460px] flex-col gap-3">
         <div className="card flex flex-col gap-3.5 p-7">
           <Logo />
-          <Title vi={`${app} muốn kết nối kho Zalo của bạn`} en={`${app} wants to connect to your Zalo archive`} />
+          <Title vi={`${app} muốn kết nối kho WhatsApp của bạn`} en={`${app} wants to connect to your WhatsApp archive`} />
           <div>
             <Field k="Ứng dụng / App">
               <b>{app}</b> <span className="text-ink-soft">· trả về {info.app.host}</span>
             </Field>
             <Field k="Tài khoản / Account">{info.email}</Field>
-            <Field k="Nick Zalo">
+            <Field k="Số WhatsApp">
               {info.nick ? (
                 <>
                   {info.nick.name ?? "—"}{" "}
-                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${canSend ? "bg-zalo-50 text-zalo-600" : "bg-amber-50 text-amber-800"}`}>
+                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${canSend ? "bg-brand-50 text-brand-600" : "bg-amber-50 text-amber-800"}`}>
                     {canSend ? "Mở gửi tin" : "Chỉ đọc"}
                   </span>
                 </>
               ) : (
-                <span className="text-ink-soft">Chưa có nick (đăng nhập nick trong Zalo MCP)</span>
+                <span className="text-ink-soft">Chưa có số (đăng nhập số trong WhatsApp MCP)</span>
               )}
             </Field>
           </div>
@@ -158,12 +158,12 @@ export function OAuthConsentPage({ email }: { email: string }) {
             </p>
             <p className="m-0">✓ Đọc, tìm tin nhắn và hội thoại · <span lang="en" className="text-ink-soft">Read and search messages</span></p>
             {canSend ? (
-              <p className="m-0">✓ Gửi tin thay bạn (nick đang Mở gửi tin) · <span lang="en" className="text-ink-soft">Send messages</span></p>
+              <p className="m-0">✓ Gửi tin thay bạn (số đang Mở gửi tin) · <span lang="en" className="text-ink-soft">Send messages</span></p>
             ) : (
-              <p className="m-0 text-ink-soft">✕ Không gửi tin được: nick đang Chỉ đọc · <span lang="en">Cannot send (read-only)</span></p>
+              <p className="m-0 text-ink-soft">✕ Không gửi tin được: số đang Chỉ đọc · <span lang="en">Cannot send (read-only)</span></p>
             )}
             <p className="m-0 mt-1.5 text-[12.5px] text-ink-soft">
-              {canSend ? "Muốn chỉ cho đọc: chuyển nick sang Chỉ đọc trong Cài đặt › Tài khoản Zalo." : "Muốn cho gửi tin: Cài đặt › Tài khoản Zalo › Mở gửi tin."}
+              {canSend ? "Muốn chỉ cho đọc: chuyển số sang Chỉ đọc trong Cài đặt › Tài khoản WhatsApp." : "Muốn cho gửi tin: Cài đặt › Tài khoản WhatsApp › Mở gửi tin."}
             </p>
           </div>
           <label className="flex flex-col gap-1 text-left text-[12.5px] font-semibold text-ink-soft">
@@ -232,7 +232,7 @@ export function OAuthErrorPage({ reason }: { reason?: OAuthErrorReason }) {
         <Title vi="Không thể kết nối" en="This connection request can’t be completed" />
         <Soft vi={e.vi(q.get("host"))} en={e.en} />
         <a className="btn h-auto min-h-11 py-1.5" href="/">
-          <BtnLabel vi="Về trang Zalo MCP" en="Back to Zalo MCP" />
+          <BtnLabel vi="Về trang WhatsApp MCP" en="Back to WhatsApp MCP" />
         </a>
       </Card>
     </Center>

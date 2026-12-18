@@ -98,7 +98,7 @@ describe("dashboard API", () => {
   it("chuyển tiếp: xếp mỗi nơi một mục hàng đợi; thiếu danh sách tin / hội thoại thì 400", async () => {
     const s = await setup();
     const cookie = await login(s);
-    const id = (s.db.prepare("SELECT id FROM messages WHERE msg_type = 'webchat' LIMIT 1").get() as { id: number }).id;
+    const id = (s.db.prepare("SELECT id FROM messages WHERE msg_type = 'text' LIMIT 1").get() as { id: number }).id;
     const post = (body: unknown) => s.call("/api/messages/forward", { ...s.json(body), cookie });
     assert.equal((await post({ messageIds: [id], note: "x" })).status, 400);
     assert.equal((await post({ messageIds: ["1"], threadIds: ["u-lan"] })).status, 400);
@@ -111,20 +111,20 @@ describe("dashboard API", () => {
     );
   });
 
-  it("thả cảm xúc: cảm xúc lạ / tin không có mã Zalo thì 400; daemon thả xong thì 200", async () => {
+  it("thả cảm xúc: cảm xúc lạ / tin nhập từ máy thì 400; daemon thả xong thì 200", async () => {
     const s = await setup();
     const cookie = await login(s);
     const react = (id: number, icon: string) => s.call(`/api/messages/${id}/react`, { ...s.json({ icon }), cookie });
-    // Tin mẫu có mã tin phía client kiểu chữ (như tin lấy từ điện thoại): không có mã Zalo thật
-    const sample = (s.db.prepare("SELECT id FROM messages LIMIT 1").get() as { id: number }).id;
-    assert.equal((await react(sample, "/-rose")).status, 400);
-    assert.match(((await (await react(sample, "/-heart")).json()) as { error: string }).error, /mã Zalo/);
-    upsertMessage(s.db, sampleMessage({ msgId: "8470001", cliMsgId: "1773030000000" }), { source: "live", receivedAt: "2026-03-09T03:30:00.000Z" });
-    const real = (s.db.prepare("SELECT id FROM messages WHERE msg_id = '8470001'").get() as { id: number }).id;
+    upsertMessage(s.db, sampleMessage({ msgId: "IMPORTED1" }), { source: "import", receivedAt: "2026-03-09T03:30:00.000Z" });
+    const imported = (s.db.prepare("SELECT id FROM messages WHERE msg_id = 'IMPORTED1'").get() as { id: number }).id;
+    assert.equal((await react(imported, "/-rose")).status, 400);
+    assert.match(((await (await react(imported, "❤️")).json()) as { error: string }).error, /nhập từ máy/);
+    upsertMessage(s.db, sampleMessage({ msgId: "3EB0REAL0001" }), { source: "live", receivedAt: "2026-03-09T03:30:00.000Z" });
+    const real = (s.db.prepare("SELECT id FROM messages WHERE msg_id = '3EB0REAL0001'").get() as { id: number }).id;
     const sender = new ReactionSender({ db: s.db, log: createSilentLogger(), react: async () => {}, isReadOnly: () => false, isListenerConnected: () => true });
     sender.start();
     try {
-      assert.equal((await react(real, "/-heart")).status, 200);
+      assert.equal((await react(real, "❤️")).status, 200);
     } finally {
       sender.stop();
     }
@@ -183,19 +183,19 @@ describe("dashboard API", () => {
     assert.equal((await s.call("/api/media/1", { cookie })).status, 404, "không thoát khỏi thư mục media");
   });
 
-  it("Thử lại file tải hỏng: đưa vào hàng xin lại link; file chưa hỏng 409, file lạ 404", async () => {
+  it("Thử lại file tải hỏng / hết hạn: đưa về hàng tải; file chưa hỏng 409, file lạ 404", async () => {
     const s = await setup();
     const cookie = await login(s);
     const retry = (id: number) => s.call(`/api/attachments/${id}/retry`, { ...s.json({}), cookie });
     assert.equal((await retry(1)).status, 409, "file đang chờ tải thì không cần thử lại");
     assert.equal((await retry(99)).status, 404);
-    s.db.prepare("UPDATE attachments SET status = 'failed', last_error = 'HTTP 404', renewed_at = '2026-10-28T04:00:00.000Z'").run();
+    s.db.prepare("UPDATE attachments SET status = 'expired', last_error = 'Media expired (410)'").run();
     const thread = async () =>
       ((await (await s.call("/api/threads/u-lan/messages", { cookie })).json()) as { messages: Array<{ attachments: unknown[] }> })
-        .messages[0]!.attachments[0] as { status: string; renewState: string | null };
-    assert.deepEqual(await thread().then((a) => [a.status, a.renewState]), ["failed", "gave_up"]);
+        .messages[0]!.attachments[0] as { status: string };
+    assert.equal((await thread()).status, "expired");
     assert.equal((await retry(1)).status, 200);
-    assert.deepEqual(await thread().then((a) => [a.status, a.renewState]), ["pending", "waiting"]);
+    assert.equal((await thread()).status, "pending");
   });
 
   it("ảnh/file của hội thoại cho bảng thông tin: ảnh có giờ gửi; hội thoại lạ 404", async () => {

@@ -3,7 +3,7 @@ import { IconMoon, IconSun } from "../../shared/dashboard-icons";
 import { useTheme, type ThemeChoice } from "../../shared/use-theme";
 
 const CHOICES: Array<[ThemeChoice, string, string]> = [
-  ["light", "Sáng", "Nền trắng như Zalo"],
+  ["light", "Sáng", "Nền trắng"],
   ["dark", "Tối", "Nền tối, đỡ chói ban đêm"],
   ["system", "Theo hệ thống", "Đổi theo cài đặt sáng / tối của Windows"],
 ];
@@ -31,8 +31,8 @@ function Choice({ on, onClick, icon, children }: { on: boolean; onClick: () => v
     <button type="button" role="radio" aria-checked={on} onClick={onClick} className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-tile/60">
       <span className="text-ink-soft">{icon}</span>
       <span className="min-w-0 flex-1">{children}</span>
-      <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-zalo-500" : "border-line"}`}>
-        {on && <span className="h-2.5 w-2.5 rounded-full bg-zalo-500" />}
+      <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${on ? "border-brand-500" : "border-line"}`}>
+        {on && <span className="h-2.5 w-2.5 rounded-full bg-brand-500" />}
       </span>
     </button>
   );

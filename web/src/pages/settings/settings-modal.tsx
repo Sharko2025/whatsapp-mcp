@@ -15,7 +15,7 @@ import { StorageThreadListSection } from "./storage/storage-thread-list-section"
 
 // Thứ tự theo Zalo PC: tài khoản trước, rồi các mục cài đặt, Đồng bộ trước Quản lý dữ liệu, Giao diện cuối
 const MENU: Array<{ section: SettingsSection; label: string; icon: IconFn }> = [
-  { section: "account", label: "Tài khoản Zalo", icon: IconUsers },
+  { section: "account", label: "Tài khoản WhatsApp", icon: IconUsers },
   { section: "send", label: "Gửi tin và giới hạn", icon: IconSend },
   { section: "kill-switch", label: "Khóa khẩn cấp", icon: IconLock },
   { section: "mcp", label: "Kết nối AI (MCP)", icon: IconPlug },
@@ -64,7 +64,7 @@ export function SettingsModal({ initial, onClose }: { initial: SettingsSection; 
                 type="button"
                 onClick={() => setView({ section: m.section })}
                 aria-current={active ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] ${active ? "bg-zalo-50 font-medium text-zalo-600 dark:bg-zalo-500/15 dark:text-zalo-500" : "text-ink hover:bg-tile"}`}
+                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] ${active ? "bg-brand-50 font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-tile"}`}
               >
                 <m.icon size={20} />
                 {m.label}

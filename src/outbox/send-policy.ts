@@ -54,7 +54,7 @@ export function evaluateSendPolicy(i: SendPolicyInput): SendDecision {
   if (!i.recipient.known) {
     return {
       action: "reject",
-      reason: "WhatsApp: chỉ gửi tới hội thoại đã có trong kho hoặc người trong danh bạ điện thoại (nhắn người lạ dễ bị khóa nick).",
+      reason: "WhatsApp: chỉ gửi tới hội thoại đã có trong kho hoặc người trong danh bạ điện thoại (nhắn người lạ dễ bị khóa số).",
     };
   }
 

@@ -57,7 +57,7 @@ export function StorageOverviewSection() {
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
         <h2 className="text-[18px] font-semibold text-ink">Dữ liệu kho</h2>
-        <div className="mt-2 text-[34px] font-bold leading-tight text-zalo-600 dark:text-zalo-500">{disk ? formatFileSize(archiveTotalBytes(disk)) : "Đang đo..."}</div>
+        <div className="mt-2 text-[34px] font-bold leading-tight text-brand-600 dark:text-brand-500">{disk ? formatFileSize(archiveTotalBytes(disk)) : "Đang đo..."}</div>
       </div>
 
       <div>
@@ -68,11 +68,11 @@ export function StorageOverviewSection() {
         {bar && disk && (
           <>
             <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
-              <div className="bg-zalo-500" style={{ width: `${bar.archive}%` }} />
+              <div className="bg-brand-500" style={{ width: `${bar.archive}%` }} />
               <div className="bg-sky-400" style={{ width: `${bar.other}%` }} />
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink">
-              <Legend color="bg-zalo-500">Kho Zalo</Legend>
+              <Legend color="bg-brand-500">Kho WhatsApp</Legend>
               <Legend color="bg-sky-400">Ứng dụng khác</Legend>
               <span className="ml-auto text-ink-soft">{formatFileSize(disk.drive.freeBytes)} trống</span>
             </div>
@@ -130,7 +130,7 @@ export function StorageOverviewSection() {
       <p className="text-[13px] text-ink-soft">
         {data.computing ? "Đang đo lại dung lượng trên ổ..." : disk ? `Cập nhật lần cuối lúc ${formatDateTime(disk.computedAt, tz)}. ` : ""}
         {!data.computing && (
-          <button type="button" onClick={() => load(true)} className="font-medium text-zalo-600 hover:underline dark:text-zalo-500">
+          <button type="button" onClick={() => load(true)} className="font-medium text-brand-600 hover:underline dark:text-brand-500">
             Làm mới
           </button>
         )}

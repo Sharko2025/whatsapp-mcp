@@ -46,7 +46,7 @@ export class OutboxRecaller {
       const { db, log } = this.d;
       const item = nextRecallRequest(db);
       if (!item) return;
-      if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, "Nick đang ở chế độ Chỉ đọc - không thu hồi.");
+      if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, "Số đang ở chế độ Chỉ đọc - không thu hồi.");
       const problem = recallProblem(db, item);
       if (problem) return void markRecallFailed(db, item.id, problem);
       const cliMsgId = sentMessageRecord(db, item.sentMsgId!)!.cliMsgId!;

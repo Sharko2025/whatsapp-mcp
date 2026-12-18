@@ -21,7 +21,7 @@ export function lookupPhonesTool(ctx: SendToolContext, a: LookupPhonesArgs): Too
   const now = (ctx.now ?? (() => new Date()))();
   if (a.cancel) return toolOk(`Đã bỏ ${cancelPendingPhoneLookups(ctx.db)} số còn chờ tra.`);
   const settings = getSendSettings(ctx.db, ctx.env);
-  if (settings.lookupDailyCap === 0) return toolError("Tra số đang tắt (trần ngày = 0) - WhatsApp dễ khóa nick khi tra nhiều số. Người dùng bật trong Cài đặt gửi nếu thật sự cần.");
+  if (settings.lookupDailyCap === 0) return toolError("Tra số đang tắt (trần ngày = 0) - WhatsApp dễ khóa số khi tra nhiều số. Người dùng bật trong Cài đặt gửi nếu thật sự cần.");
   const phones: string[] = [];
   const bad: string[] = [];
   for (const p of a.phones) {
@@ -58,7 +58,7 @@ export function registerPhoneLookupTool(server: McpServer, ctx: SendToolContext)
     {
       description:
         "Tra số điện thoại có dùng WhatsApp không. Daemon tra TỪNG số với trần ngày RẤT thấp (mặc định 5 số/ngày - WhatsApp dễ khóa " +
-        "nick khi tra nhiều số), nên lần đầu số sẽ 'đang chờ tra': gọi lại với cùng danh sách để xem tiến độ. Số có WhatsApp vẫn " +
+        "số khi tra nhiều số), nên lần đầu số sẽ 'đang chờ tra': gọi lại với cùng danh sách để xem tiến độ. Số có WhatsApp vẫn " +
         "CHỈ gửi được nếu người đó có trong danh bạ điện thoại hoặc đã có hội thoại. cancel = bỏ các số còn chờ.",
       inputSchema: {
         phones: z.array(z.string().min(1).max(40)).min(1).max(MAX_PHONES).describe("Số điện thoại, ghi kiểu gì cũng được (0..., +84..., có dấu chấm / cách)"),

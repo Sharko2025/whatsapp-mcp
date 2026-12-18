@@ -14,7 +14,7 @@ export const MCP_CLIENTS: Array<{ id: McpClientId; label: string; hint: string }
       "2. Lần đầu chưa thấy nút Add: bấm Browse plugins (cuối danh sách) để mở trang Plugins. Từ lần sau nút Add có sẵn.\n" +
       "3. Trên trang Plugins: Add ▾ › Add custom connector.\n" +
       "4. Dán Server URL như dưới, bấm Continue.\n" +
-      "5. Sửa Name thành Pebsteel Zalo MCP; Sign-in method để API key; dán token vào ô API key; Send as giữ Authorization: Bearer.\n" +
+      "5. Sửa Name thành Pebsteel WhatsApp MCP; Sign-in method để API key; dán token vào ô API key; Send as giữ Authorization: Bearer.\n" +
       "6. Bấm Add. Thấy Connected là xong.",
   },
   {
@@ -41,9 +41,9 @@ export function mcpClientSnippet(client: McpClientId, url: string, token: string
     case "claude-code":
       return `claude mcp add --transport http ${SERVER_NAME} ${url} \\\n  --header "Authorization: Bearer ${t}"`;
     case "claude-ai":
-      return `Server URL: ${url}\nName:       Pebsteel Zalo MCP\nAPI key:    ${t}`;
+      return `Server URL: ${url}\nName:       Pebsteel WhatsApp MCP\nAPI key:    ${t}`;
     case "chatgpt":
-      return `Name:   Pebsteel Zalo MCP\nType:   Streamable HTTP\nURL:    ${url}\nHeader: Authorization = Bearer ${t}`;
+      return `Name:   Pebsteel WhatsApp MCP\nType:   Streamable HTTP\nURL:    ${url}\nHeader: Authorization = Bearer ${t}`;
     case "gemini-cli":
       return json("httpUrl");
     case "antigravity":

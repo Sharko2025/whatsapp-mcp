@@ -133,7 +133,7 @@ export class OutboxSender {
     await this.typeLikeAHuman(item);
 
     const blocked = this.d.isReadOnly()
-      ? "nick vừa chuyển sang Chỉ đọc"
+      ? "số vừa chuyển sang Chỉ đọc"
       : blockReasonBeforeSend(db, env, settings, item, this.now(), this.d.isListenerConnected());
     if (blocked) {
       revertSendingToApproved(db, item.id);

@@ -13,7 +13,6 @@ import { DailyMessageBarChart } from "./daily-message-bar-chart";
 import { OutboxCountsPanel, StorageBreakdownPanel, TopThreadsPanel } from "./overview-breakdown-panels";
 import { OverviewMediaStatCard } from "./overview-media-stat-card";
 import { ConnectionEventsPanel, ListenerGapsPanel } from "./overview-connection-panels";
-import { PhoneSyncGapBanner } from "./phone-sync-gap-banner";
 
 const DAY_OPTIONS = [7, 14, 30, 90].map((d) => ({ value: String(d), label: `${d} ngày` }));
 
@@ -50,15 +49,13 @@ export function OverviewPage() {
 
       {notListening && session && (
         <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          <span className="font-semibold">Kho đang không nhận tin mới</span> - phiên Zalo:{" "}
+          <span className="font-semibold">Kho đang không nhận tin mới</span> - phiên WhatsApp:{" "}
           {session.state === "running" ? (listenerRetryText(session, tz) ?? "listener chưa kết nối") : SESSION_STATE_LABEL[session.state]}.{" "}
           <button type="button" onClick={() => openSettings("account")} className="font-medium underline underline-offset-2">
-            Mở Tài khoản Zalo
+            Mở Tài khoản WhatsApp
           </button>
         </div>
       )}
-
-      <PhoneSyncGapBanner timeZone={tz} />
 
       {error && (
         <div className="mb-5">

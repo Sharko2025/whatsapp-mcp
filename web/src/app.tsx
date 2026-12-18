@@ -5,7 +5,7 @@ import { OutboxPage } from "./pages/outbox/outbox-page";
 import { OverviewPage } from "./pages/overview/overview-page";
 import { SettingsRouteOpener } from "./pages/settings/settings-route-opener";
 import { ThreadsPage } from "./pages/threads/threads-page";
-import { ZaloAccountRoute } from "./pages/zalo-account/zalo-account-route";
+import { WhatsAppAccountRoute } from "./pages/whatsapp-account/whatsapp-account-route";
 
 /**
  * Bản đồ trang. Daemon phải trả index.html cho mọi đường dẫn không phải /api
@@ -21,7 +21,7 @@ export function App() {
           element={
             <DashboardShell>
               <Routes>
-                {/* Vào kho là thấy tin nhắn như Zalo; Tổng quan là một mục ở đáy thanh bên */}
+                {/* Vào kho là thấy tin nhắn như app chat; Tổng quan là một mục ở đáy thanh bên */}
                 <Route path="/" element={<Navigate to="/threads" replace />} />
                 <Route path="/overview" element={<OverviewPage />} />
                 {/* Một route với tham số tùy chọn (không phải hai route): mở/đóng
@@ -30,7 +30,7 @@ export function App() {
                 {/* Tìm kiếm nay nằm ngay trong cột danh sách hội thoại; link cũ /search về đó */}
                 <Route path="/search" element={<Navigate to="/threads" replace />} />
                 <Route path="/outbox" element={<OutboxPage />} />
-                <Route path="/zalo" element={<ZaloAccountRoute />} />
+                <Route path="/whatsapp" element={<WhatsAppAccountRoute />} />
                 <Route path="/settings/*" element={<SettingsRouteOpener />} />
                 <Route path="*" element={<Navigate to="/threads" replace />} />
               </Routes>

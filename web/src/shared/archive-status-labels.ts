@@ -34,8 +34,8 @@ export function unavailableFileLabel(a: Pick<AttachmentInfo, "status" | "renewSt
 
 const SOURCE: Record<string, string> = {
   live: "Trực tiếp",
-  old_messages: "Lịch sử cũ",
-  mobile_sync: "Đồng bộ điện thoại",
+  history_sync: "Lịch sử từ điện thoại",
+  import: "Nhập từ máy",
   journal_replay: "Phát lại nhật ký",
 };
 export const sourceLabel = (source: string) => lookup(SOURCE, source);

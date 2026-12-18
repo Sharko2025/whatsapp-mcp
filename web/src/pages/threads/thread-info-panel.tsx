@@ -51,7 +51,7 @@ export function ThreadInfoPanel({
             className="mt-2 flex flex-col items-center gap-1 text-[12.5px] text-ink-soft hover:text-ink"
             title={pinned ? "Bỏ ghim hội thoại khỏi đầu danh sách" : "Ghim hội thoại lên đầu danh sách"}
           >
-            <span className={`flex h-9 w-9 items-center justify-center rounded-full ${pinned ? "bg-zalo-50 text-zalo-500 dark:bg-zalo-500/15" : "bg-tile"}`}>
+            <span className={`flex h-9 w-9 items-center justify-center rounded-full ${pinned ? "bg-brand-50 text-brand-500 dark:bg-brand-500/15" : "bg-tile"}`}>
               <IconPin size={17} className={pinned ? "fill-current" : ""} />
             </span>
             {pinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại"}

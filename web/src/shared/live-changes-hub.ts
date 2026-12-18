@@ -2,7 +2,7 @@
  * Lõi của kênh tự cập nhật (SSE `/api/events`), tách khỏi React để test được. MỘT kết nối dùng chung cho cả trang, mở khi
  * có người nghe, đóng khi không còn ai. Máy chủ gửi `change` kèm các hội thoại vừa đổi.
  *
- * Tự nối lại: trình duyệt chỉ tự nối lại khi RỚT MẠNG; nếu máy chủ trả mã lỗi (vd 409 lúc chưa đăng nhập nick Zalo nào, 502
+ * Tự nối lại: trình duyệt chỉ tự nối lại khi RỚT MẠNG; nếu máy chủ trả mã lỗi (vd 409 lúc chưa đăng nhập số WhatsApp nào, 502
  * lúc container đang khởi động lại) thì EventSource đóng hẳn và không bao giờ thử lại - trang đứng im, tin mới không hiện.
  * Ở đây kết nối đóng hẳn thì tự mở lại sau 2 giây, giãn dần tới 30 giây; tab được mở lại thì nối ngay. Nối lại xong báo
  * "all" để mọi nơi tải bù những gì đã lỡ.

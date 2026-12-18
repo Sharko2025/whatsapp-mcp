@@ -7,7 +7,7 @@
 /*
  * Design tokens - trích từ GoClaw dashboard thật (card trắng border 0.67px
  * radius 12, nền off-white, không shadow) nhưng đổi hệ màu: neutral warm ->
- * cool, primary cam -> xanh Zalo #0068FF.
+ * cool, primary = xanh lá của wa-mcp (brand-*).
  *
  * Font: bộ font hệ thống giống hệt Zalo PC/Web (bundle chat.zalo.me khai báo chữ tin nhắn là
  * "14px / 21px SegoeuiPc, Segoe UI, San Francisco, Helvetica Neue...") - Windows ra Segoe UI, Mac ra
@@ -16,12 +16,12 @@
 @theme {
   --font-sans: "Segoe UI", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
 
-  --color-zalo-50: #eaf2ff;
-  --color-zalo-100: #d6e6ff;
-  --color-zalo-200: #adcdff;
-  --color-zalo-500: #0068ff;
-  --color-zalo-600: #0054d6;
-  --color-zalo-700: #0043ab;
+  --color-brand-50: #e7f6f0;
+  --color-brand-100: #cdeee1;
+  --color-brand-200: #9bdcc3;
+  --color-brand-500: #0f9d6e;
+  --color-brand-600: #0c845c;
+  --color-brand-700: #09694a;
 
   --color-canvas: #f6f8fb;      /* nền trang */
   --color-surface: #ffffff;     /* nền card/panel - KHÔNG dùng bg-white trực tiếp */
@@ -48,12 +48,12 @@
  * khi không có bóng đổ.
  */
 .dark {
-  --color-zalo-50: #16233a;     /* nền nhạt cho mục đang chọn */
-  --color-zalo-100: #1e3357;
-  --color-zalo-200: #2a4573;
-  --color-zalo-500: #3b82f6;    /* sáng hơn bản light để nổi trên nền tối */
-  --color-zalo-600: #60a5fa;
-  --color-zalo-700: #93c5fd;    /* chữ trên nền zalo-50 tối */
+  --color-brand-50: #12261f;     /* nền nhạt cho mục đang chọn */
+  --color-brand-100: #173a2e;
+  --color-brand-200: #1f5241;
+  --color-brand-500: #25c08a;    /* sáng hơn bản light để nổi trên nền tối */
+  --color-brand-600: #4fd3a3;
+  --color-brand-700: #86e3c0;    /* chữ trên nền brand-50 tối */
 
   --color-canvas: #0a1020;
   --color-surface: #111a2e;
@@ -151,7 +151,7 @@ summary,
   }
 
   .gc-input {
-    @apply rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none placeholder:text-ink-soft/60 focus:border-zalo-500 focus:ring-2 focus:ring-zalo-100;
+    @apply rounded-lg border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none placeholder:text-ink-soft/60 focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
   }
 }
 

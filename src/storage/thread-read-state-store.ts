@@ -26,7 +26,7 @@ const UNREAD_SQL = `SELECT COUNT(*) AS n FROM (
     SELECT 1 FROM messages m
     WHERE m.thread_id = :threadId AND m.thread_type = :threadType AND m.is_self = 0
       AND m.sent_at > :since
-      AND m.source IN ('live', 'old_messages')
+      AND m.source IN ('live', 'history_sync')
       AND m.msg_type NOT IN (${NOT_CONVERSATION_SQL})
       AND m.sent_at > COALESCE((
         SELECT s.sent_at FROM messages s

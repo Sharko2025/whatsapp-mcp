@@ -80,7 +80,7 @@ export function OutboxCountsPanel({ counts }: { counts: Record<string, number> }
       title="Hàng đợi gửi"
       subtitle="Số tin theo trạng thái"
       aside={
-        <Link to="/outbox" className="text-[13px] font-medium text-zalo-600 hover:underline">
+        <Link to="/outbox" className="text-[13px] font-medium text-brand-600 hover:underline">
           Mở hàng đợi
         </Link>
       }

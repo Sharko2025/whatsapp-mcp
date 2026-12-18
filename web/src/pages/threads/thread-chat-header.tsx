@@ -50,7 +50,7 @@ export function ThreadChatHeader({
   onToggleInfo: () => void;
   onToggleSearch: () => void;
 }) {
-  const on = "bg-zalo-50 text-zalo-500 dark:bg-zalo-500/15";
+  const on = "bg-brand-50 text-brand-500 dark:bg-brand-500/15";
   // Nút bên phải như Zalo PC: biểu tượng 22px, màu chữ chính (không xám nhạt)
   const btn = "inline-flex items-center justify-center rounded-md p-1.5 text-ink hover:bg-tile";
   return (

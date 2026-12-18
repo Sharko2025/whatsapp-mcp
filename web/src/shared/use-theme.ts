@@ -25,7 +25,7 @@ export type Theme = "light" | "dark";
 /** Lựa chọn trong Cài đặt > Giao diện như Zalo PC: sáng, tối, hoặc theo hệ điều hành (chưa / bỏ tự chọn) */
 export type ThemeChoice = Theme | "system";
 
-const KEY = "zalo-archive-theme";
+const KEY = "wa-archive-theme";
 
 /** Đọc trạng thái ĐANG hiệu lực từ chính DOM, không đoán lại từ localStorage */
 function themeHienTai(): Theme {

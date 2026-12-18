@@ -135,7 +135,7 @@ export function ThreadListPanel({
     const ok = await confirm({
       title: `Đánh dấu ${formatNumber(unreadThreads)} hội thoại là đã đọc?`,
       message: session?.account?.readOnly
-        ? "Nick Chỉ đọc: chỉ đổi trong kho, Zalo trên điện thoại không đổi."
+        ? "Số Chỉ đọc: chỉ đổi trong kho, WhatsApp trên điện thoại không đổi."
         : 'Zalo trên điện thoại cũng hết số chưa đọc, trừ khi bạn đã tắt "Đồng bộ đã đọc sang điện thoại" trong Cài đặt.',
       confirmLabel: "Đánh dấu đã đọc",
       cancelLabel: "Hủy",
@@ -159,7 +159,7 @@ export function ThreadListPanel({
                 onClick={() => void readAll()}
                 title="Đánh dấu tất cả đã đọc"
                 aria-label="Đánh dấu tất cả đã đọc"
-                className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zalo-500 hover:bg-zalo-50 dark:hover:bg-zalo-500/15"
+                className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/15"
               >
                 <IconCheckDouble size={20} />
               </button>
@@ -176,7 +176,7 @@ export function ThreadListPanel({
               onKeyDown={(e) => e.key === "Escape" && closeSearch()}
               placeholder="Tìm kiếm"
               aria-label="Tìm kiếm"
-              className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-zalo-500 focus:bg-surface"
+              className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500 focus:bg-surface"
             />
           </div>
           {searching && (
@@ -193,7 +193,7 @@ export function ThreadListPanel({
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={`border-b-2 pb-2 text-[14px] font-medium ${
-                  tab === t.id ? "border-zalo-500 text-zalo-500" : "border-transparent text-ink-soft hover:text-ink"
+                  tab === t.id ? "border-brand-500 text-brand-500" : "border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
                 {t.label}

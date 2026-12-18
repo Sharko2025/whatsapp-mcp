@@ -13,6 +13,7 @@ const base: SessionStatus = {
   listenerCloseCode: 3000,
   listenerCloseReason: "NOT_AUTHENTICATED",
   qrImageBase64: null,
+  pairingCode: null,
   qrStatus: null,
   lastError: null,
   lastHeartbeatAt: null,

@@ -18,7 +18,7 @@ export function MessageFileCard({ att, url, name, hasPlayer }: { att: Attachment
   const [docxOpen, setDocxOpen] = useState(false);
   const label = (
     <>
-      <IconFileText size={20} className="shrink-0 text-zalo-500" />
+      <IconFileText size={20} className="shrink-0 text-brand-500" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-medium">{name}</span>
         <span className="block text-[11px] text-ink-soft">{formatFileSize(att.sizeBytes)}</span>
@@ -44,7 +44,7 @@ export function MessageFileCard({ att, url, name, hasPlayer }: { att: Attachment
           download={att.fileName ?? true}
           title="Tải file về máy"
           aria-label="Tải file về máy"
-          className="shrink-0 rounded p-1.5 text-ink-soft hover:bg-tile hover:text-zalo-500"
+          className="shrink-0 rounded p-1.5 text-ink-soft hover:bg-tile hover:text-brand-500"
         >
           <IconDownload size={16} />
         </a>

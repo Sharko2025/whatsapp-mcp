@@ -80,12 +80,12 @@ export function ChatItemRow({
             tabIndex={0}
             onClick={selection.onToggle}
             onKeyDown={onKey}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl px-1 ${selection.selected ? "bg-zalo-500/10" : "hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"}`}
+            className={`flex cursor-pointer items-center gap-2 rounded-xl px-1 ${selection.selected ? "bg-brand-500/10" : "hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"}`}
           >
             <span
               aria-hidden="true"
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                selection.selected ? "border-zalo-500 bg-zalo-500 text-white" : "border-ink-soft/50 bg-surface"
+                selection.selected ? "border-brand-500 bg-brand-500 text-white" : "border-ink-soft/50 bg-surface"
               }`}
             >
               {selection.selected && <IconCheck size={12} strokeWidth={3} />}

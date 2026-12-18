@@ -18,7 +18,7 @@ const photo = (sender: string, album: { id: string; index: number } | null, reac
   quoteMsgId: null,
   sentAt: "2026-10-29T03:00:00.000Z",
   recalledAt: null,
-  source: "mobile_sync",
+  source: "import",
   textStyles: [],
   call: null,
   album: album ? { ...album, total: 3, width: null, height: null } : null,

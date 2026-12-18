@@ -24,7 +24,7 @@ export function MessageReminderCard({ reminder, title }: { reminder: Reminder; t
     <div className="my-3 flex justify-center" title={title}>
       <div className="flex w-full max-w-[434px] items-center gap-4 rounded-xl bg-bubble p-4 shadow-sm">
         <div className="w-[84px] shrink-0 overflow-hidden rounded-lg bg-white text-center shadow-[0_1px_4px_rgba(0,0,0,0.18)] dark:bg-white/10">
-          <div className="bg-[#0068ff] py-1.5 text-[10px] font-semibold tracking-wide text-white">{tile.weekday}</div>
+          <div className="bg-brand-500 py-1.5 text-[10px] font-semibold tracking-wide text-white">{tile.weekday}</div>
           <div className="pt-2 text-[38px] font-semibold leading-none text-chat-ink">{tile.day}</div>
           <div className="pb-2.5 pt-2 text-[10.5px] font-medium text-chat-ink">{tile.month}</div>
         </div>

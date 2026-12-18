@@ -51,7 +51,7 @@ export function ThreadListRow({
 
   return (
     <div
-      className={`group relative transition-colors ${active ? "bg-zalo-50 dark:bg-zalo-500/15" : menuAt ? "bg-tile/70" : "hover:bg-tile/70"}`}
+      className={`group relative transition-colors ${active ? "bg-brand-50 dark:bg-brand-500/15" : menuAt ? "bg-tile/70" : "hover:bg-tile/70"}`}
       onContextMenu={(e) => {
         e.preventDefault();
         setMenuAt({ x: e.clientX, y: e.clientY, alignRight: false });
@@ -89,7 +89,7 @@ export function ThreadListRow({
             </span>
             {/* Rê chuột / mở menu: giờ nhường chỗ cho nút ⋯ (giữ chỗ để tên không nhảy) */}
             <span
-              className={`shrink-0 text-[12px] ${unread ? "font-semibold text-zalo-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
+              className={`shrink-0 text-[12px] ${unread ? "font-semibold text-brand-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
             >
               {zaloListTime(t.lastMessageAt, timeZone)}
             </span>

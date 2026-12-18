@@ -15,13 +15,13 @@ import { useShellStatusPolling } from "./use-shell-status-polling";
 
 /**
  * Nội dung các trang theo NICK ĐANG DÙNG:
- * - chưa có nick nào thì đưa thẳng tới trang Tài khoản Zalo để quét QR (đã có nick thì Tài khoản là mục của cửa sổ Cài đặt);
+ * - chưa có số nào thì đưa thẳng tới trang Tài khoản WhatsApp để liên kết (đã có số thì Tài khoản là mục của cửa sổ Cài đặt);
  * - đổi nick thì dựng lại trang (key theo nick) để không còn dữ liệu nick cũ trên màn hình.
  */
 function AccountGate({ session, children }: { session: SessionStatus | null; children: ReactNode }) {
   const location = useLocation();
   if (!session) return <LoadingText />;
-  if (!session.account && location.pathname !== "/zalo") return <Navigate to="/zalo" replace />;
+  if (!session.account && location.pathname !== "/whatsapp") return <Navigate to="/whatsapp" replace />;
   return <Fragment key={session.account?.id ?? "no-account"}>{children}</Fragment>;
 }
 

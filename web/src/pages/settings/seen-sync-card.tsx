@@ -55,7 +55,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
   }
 
   return (
-    <SectionCard title="Đồng bộ đã đọc sang điện thoại" subtitle="Đọc tin trên web thì Zalo trên điện thoại cũng hết số chưa đọc">
+    <SectionCard title="Đồng bộ đã đọc sang điện thoại" subtitle="Đọc tin trên web thì WhatsApp trên điện thoại cũng hết số chưa đọc">
       {error && <ErrorNote message={error} />}
       <button
         type="button"
@@ -69,7 +69,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
         {state?.enabled ? "Đang bật" : "Đang tắt"}
       </button>
       {readOnly ? (
-        <p className="mt-2 text-[13px] text-ink-soft">Nick này đang Chỉ đọc nên không báo gì về Zalo.</p>
+        <p className="mt-2 text-[13px] text-ink-soft">Số này đang Chỉ đọc nên không báo gì về WhatsApp.</p>
       ) : (
         state && (
           <>
@@ -87,9 +87,9 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
 }
 
 function SeenStatusNote({ shown, checking, enabled }: { shown: boolean | null; checking: boolean; enabled: boolean }) {
-  if (checking) return <p className="mt-2 text-[13px] text-ink-soft">Đang xem cài đặt "Đã xem" trong Zalo của bạn...</p>;
+  if (checking) return <p className="mt-2 text-[13px] text-ink-soft">Đang xem cài đặt "Thông báo đã xem" trong WhatsApp của bạn...</p>;
   if (shown === false) {
-    return <p className="mt-2 text-[13px] text-ink-soft">Zalo của bạn đang TẮT "Hiển thị trạng thái Đã xem": người gửi không thấy "Đã xem" khi bạn đọc trên web.</p>;
+    return <p className="mt-2 text-[13px] text-ink-soft">WhatsApp của bạn đang TẮT "Thông báo đã xem": người gửi không thấy dấu tích xanh khi bạn đọc trên web.</p>;
   }
   // Đã tắt đồng bộ thì không báo gì về Zalo, không có gì để cảnh báo
   if (!enabled) return null;
@@ -97,8 +97,8 @@ function SeenStatusNote({ shown, checking, enabled }: { shown: boolean | null; c
     <p className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-amber-700 dark:text-amber-400">
       <IconWarning size={15} className="mt-0.5 shrink-0" />
       <span>
-        {shown ? 'Zalo của bạn đang BẬT "Hiển thị trạng thái Đã xem"' : 'Chưa biết Zalo của bạn đang bật hay tắt "Hiển thị trạng thái Đã xem"'}: người
-        gửi có thể thấy "Đã xem" khi bạn đọc trên web, như khi đọc trên Zalo. Không muốn thì tắt mục đó trong Zalo trên điện thoại, phần Quyền riêng tư.
+        {shown ? 'WhatsApp của bạn đang BẬT "Thông báo đã xem"' : 'Chưa biết WhatsApp của bạn đang bật hay tắt "Thông báo đã xem"'}: người
+        gửi có thể thấy dấu tích xanh khi bạn đọc trên web, như khi đọc trên điện thoại. Không muốn thì tắt "Thông báo đã xem" trong WhatsApp trên điện thoại (Cài đặt › Quyền riêng tư).
       </span>
     </p>
   );

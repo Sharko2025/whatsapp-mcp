@@ -7,11 +7,10 @@ import { Badge, BTN_SECONDARY, EmptyState, LoadingText, SectionCard } from "../.
 export const nickLabel = (a: Pick<AccountSummary, "displayName" | "id">) => a.displayName ?? a.id;
 
 /**
- * Danh sách nick đã từng đăng nhập trên máy này. Mỗi lúc chỉ một nick chạy; chuyển
- * nick không xóa gì - dữ liệu từng nick giữ riêng, quay lại thì nối tiếp. Nick Chỉ đọc
- * (mặc định của nick mới) chỉ nghe + lưu tin, không gửi gì.
+ * Danh sách số WhatsApp đã từng liên kết trên máy này. Mỗi lúc chỉ một số chạy; chuyển số không xóa gì - dữ liệu từng
+ * số giữ riêng, quay lại thì nối tiếp. Số Chỉ đọc (mặc định của số mới) chỉ nghe + lưu tin, không gửi gì.
  */
-export function ZaloNickListCard({
+export function WhatsAppNumberListCard({
   accounts,
   busy,
   canAdd,
@@ -30,12 +29,12 @@ export function ZaloNickListCard({
 }) {
   return (
     <SectionCard
-      title="Các nick Zalo"
-      subtitle="Mỗi lúc chỉ một nick nghe tin. Chuyển nick không xóa dữ liệu nick cũ."
+      title="Các số WhatsApp"
+      subtitle="Mỗi lúc chỉ một số nghe tin. Chuyển số không xóa dữ liệu số cũ."
       aside={
         canAdd && (
           <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={onAdd}>
-            <IconQr size={16} /> Thêm nick khác
+            <IconQr size={16} /> Liên kết số khác
           </button>
         )
       }
@@ -43,7 +42,7 @@ export function ZaloNickListCard({
       {accounts === null ? (
         <LoadingText />
       ) : accounts.length === 0 ? (
-        <EmptyState text="Chưa có nick nào - đăng nhập bằng QR để thêm nick đầu tiên." />
+        <EmptyState text="Chưa có số nào - liên kết thiết bị để thêm số đầu tiên." />
       ) : (
         <ul className="divide-y divide-line">
           {accounts.map((a) => (
@@ -52,9 +51,9 @@ export function ZaloNickListCard({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14px] font-medium text-ink">{nickLabel(a)}</div>
                 <div className="truncate text-[12px] text-ink-soft">
-                  {a.uid ? `uid ${a.uid}` : `thư mục ${a.id}`}
+                  {a.uid ? `số ${a.uid}` : `thư mục ${a.id}`}
                   {a.lastActiveAt ? ` · dùng lần cuối ${formatDateTime(a.lastActiveAt, timeZone)}` : ""}
-                  {!a.hasCredentials ? " · cần quét QR lại" : ""}
+                  {!a.hasCredentials ? " · cần liên kết lại" : ""}
                 </div>
               </div>
               {a.readOnly && <Badge tone="amber">Chỉ đọc</Badge>}
@@ -63,7 +62,7 @@ export function ZaloNickListCard({
                 className={BTN_SECONDARY}
                 disabled={busy}
                 onClick={() => onToggleReadOnly(a)}
-                title={a.readOnly ? "Cho phép soạn và gửi tin qua nick này" : "Chỉ nghe và lưu tin, không gửi gì qua nick này"}
+                title={a.readOnly ? "Cho phép soạn và gửi tin qua số này" : "Chỉ nghe và lưu tin, không gửi gì qua số này"}
               >
                 {a.readOnly ? "Mở gửi tin" : "Chuyển sang Chỉ đọc"}
               </button>

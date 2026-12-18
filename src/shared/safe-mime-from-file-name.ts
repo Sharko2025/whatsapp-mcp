@@ -37,3 +37,26 @@ export function effectiveMime(mime: string | null | undefined, fileName: string 
   const known = mime && mime.toLowerCase() !== "application/octet-stream" ? mime : null;
   return known ?? safeMimeFromFileName(fileName);
 }
+
+/** Kiểu file khai báo khi GỬI tài liệu đi (WhatsApp người nhận dựa vào đây để mở đúng app) - chỉ dùng khi gửi, không khi phục vụ file */
+const SEND_BY_EXT: Record<string, string> = {
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  csv: "text/csv",
+  zip: "application/zip",
+  rar: "application/vnd.rar",
+  "7z": "application/x-7z-compressed",
+  json: "application/json",
+  xml: "application/xml",
+  rtf: "application/rtf",
+  heic: "image/heic",
+};
+
+export function mimeForSending(fileName: string): string {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(fileName.trim())?.[1]?.toLowerCase();
+  return safeMimeFromFileName(fileName) ?? (ext ? SEND_BY_EXT[ext] : undefined) ?? "application/octet-stream";
+}

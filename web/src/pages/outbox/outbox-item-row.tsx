@@ -15,7 +15,7 @@ import { OutboxMessageBubble } from "./outbox-message-bubble";
 
 const TONE_TEXT: Record<StatusTone, string> = {
   amber: "text-amber-700 dark:text-amber-400",
-  blue: "text-zalo-600 dark:text-zalo-500",
+  blue: "text-brand-600 dark:text-brand-500",
   green: "text-emerald-600 dark:text-emerald-400",
   red: "text-red-600 dark:text-red-400",
   gray: "text-ink-soft",
@@ -79,7 +79,7 @@ export function OutboxItemRow(props: {
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <Link to={threadPath} className="min-w-0 truncate text-[14.5px] font-semibold text-ink hover:text-zalo-600" title="Mở hội thoại">
+          <Link to={threadPath} className="min-w-0 truncate text-[14.5px] font-semibold text-ink hover:text-brand-600" title="Mở hội thoại">
             {threadDisplayName(item.threadName)}
           </Link>
           {item.threadType === "group" && <span className={CHIP}>Nhóm</span>}

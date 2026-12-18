@@ -79,7 +79,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
         </div>
 
         <div className="shrink-0 px-5 pt-3">
-          <label className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 focus-within:border-zalo-500">
+          <label className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 focus-within:border-brand-500">
             <IconSearch size={17} className="text-ink-soft" />
             <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm kiếm..." className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-soft" />
           </label>
@@ -91,7 +91,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-zalo-500 font-medium text-zalo-600 dark:text-zalo-500" : "border-transparent text-ink-soft hover:text-ink"}`}
+                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-brand-500 font-medium text-brand-600 dark:text-brand-500" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
                 {label}
               </button>
@@ -108,7 +108,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
                 Đã chọn: {chosen.size}/{MAX_TARGETS}
               </b>
               {chosen.size > 0 && (
-                <button type="button" onClick={() => setChosen(new Map())} className="ml-auto text-zalo-600 hover:underline dark:text-zalo-500">
+                <button type="button" onClick={() => setChosen(new Map())} className="ml-auto text-brand-600 hover:underline dark:text-brand-500">
                   Xóa
                 </button>
               )}
@@ -147,7 +147,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
             maxLength={2000}
             placeholder="Nhập tin nhắn..."
             aria-label="Lời nhắn gửi kèm"
-            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-zalo-500"
+            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500"
           />
           {killSwitch?.killed && (
             <p className="flex items-center gap-1.5 text-[12px] font-medium text-red-600 dark:text-red-400">
@@ -174,7 +174,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
             type="button"
             onClick={() => void share()}
             disabled={chosen.size === 0 || busy || plan.forwardable.length === 0 || plan.tooMany}
-            className="rounded-lg bg-zalo-500 px-5 py-2 text-[15px] font-semibold text-white hover:bg-zalo-600 disabled:opacity-40 disabled:hover:bg-zalo-500"
+            className="rounded-lg bg-brand-500 px-5 py-2 text-[15px] font-semibold text-white hover:bg-brand-600 disabled:opacity-40 disabled:hover:bg-brand-500"
           >
             {busy ? "Đang xếp..." : "Chia sẻ"}
           </button>

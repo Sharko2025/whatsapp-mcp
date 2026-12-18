@@ -4,11 +4,11 @@ import { faviconBadgeLabel, routeTabLabel, tabTitle, threadBadgeLabel } from "./
 
 describe("tên + icon tab trình duyệt", () => {
   it("tên tab: số hội thoại chưa đọc, tên hội thoại / trang, tên app", () => {
-    assert.equal(tabTitle(0, null), "Zalo MCP");
-    assert.equal(tabTitle(3, null), "(3) Zalo MCP");
-    assert.equal(tabTitle(3, "PEB IT NTB Bao"), "(3) PEB IT NTB Bao · Zalo MCP");
-    assert.equal(tabTitle(0, "PEB IT NTB Bao"), "PEB IT NTB Bao · Zalo MCP");
-    assert.equal(tabTitle(1, "   "), "(1) Zalo MCP");
+    assert.equal(tabTitle(0, null), "WhatsApp MCP");
+    assert.equal(tabTitle(3, null), "(3) WhatsApp MCP");
+    assert.equal(tabTitle(3, "PEB IT NTB Bao"), "(3) PEB IT NTB Bao · WhatsApp MCP");
+    assert.equal(tabTitle(0, "PEB IT NTB Bao"), "PEB IT NTB Bao · WhatsApp MCP");
+    assert.equal(tabTitle(1, "   "), "(1) WhatsApp MCP");
   });
 
   it("chấm đỏ icon tab: quá 9 ghi 9+; số đỏ trên avatar: quá 5 ghi 5+", () => {

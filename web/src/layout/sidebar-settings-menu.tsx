@@ -53,7 +53,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
         className={
           variant === "rail"
             ? `relative flex h-12 w-12 items-center justify-center rounded-lg text-white transition-colors hover:bg-black/10 ${open ? "bg-black/25 hover:bg-black/25" : ""}`
-            : `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${open ? "text-zalo-500" : "text-ink-soft"}`
+            : `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${open ? "text-brand-500" : "text-ink-soft"}`
         }
       >
         {children}
@@ -96,7 +96,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
             {sub === "theme" && (
               <Sub variant={variant}>
                 {THEMES.map(([value, label]) => (
-                  <Item key={value} onClick={run(() => choose(value))} trailing={choice === value ? <IconCheck size={16} className="text-zalo-500" /> : null}>
+                  <Item key={value} onClick={run(() => choose(value))} trailing={choice === value ? <IconCheck size={16} className="text-brand-500" /> : null}>
                     {label}
                   </Item>
                 ))}

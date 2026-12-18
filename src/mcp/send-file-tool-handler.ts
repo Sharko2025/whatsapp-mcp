@@ -37,7 +37,7 @@ export const describeFiles = (files: OutboxFile[]) => files.map((f) => `${f.name
  * file ngoài kho vào chỗ riêng của nick rồi xếp mục hẹn giờ, daemon gửi đúng giờ theo thứ tự ảnh, file, chữ như gửi ngay.
  */
 export async function sendFileTool(ctx: SendToolContext, args: SendFileArgs): Promise<ToolResult> {
-  if (!ctx.mediaRoot) return toolError("Chưa có nick Zalo nào để gửi file.");
+  if (!ctx.mediaRoot) return toolError("Chưa có số Zalo nào để gửi file.");
   const resolved = resolveOutboxFiles(
     ctx.db,
     { mediaRoot: ctx.mediaRoot, dataDir: resolveDataDir(ctx.env) },
@@ -61,7 +61,7 @@ export async function sendFileTool(ctx: SendToolContext, args: SendFileArgs): Pr
 function scheduleFiles(ctx: SendToolContext, args: SendFileArgs, files: OutboxFile[]): ToolResult {
   if (!args.send_date || !args.send_time) return toolError("Hẹn giờ cần đủ send_date (YYYY-MM-DD) và send_time (HH:mm).");
   if (ctx.readOnly) return toolError(READ_ONLY_ERROR);
-  if (!ctx.outboxFilesDir || !ctx.mediaRoot) return toolError("Chưa có chỗ cất file hẹn giờ của nick này.");
+  if (!ctx.outboxFilesDir || !ctx.mediaRoot) return toolError("Chưa có chỗ cất file hẹn giờ của số này.");
   sweepStagedFiles(ctx.db, ctx.outboxFilesDir);
   let staged: ReturnType<typeof stageFilesForLater>;
   try {

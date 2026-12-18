@@ -14,10 +14,10 @@ export type BadgeTone = "blue" | "gray" | "green" | "red" | "amber";
 const BTN_BASE =
   "inline-flex items-center justify-center gap-1.5 rounded-lg text-[14px] font-medium disabled:cursor-not-allowed disabled:opacity-50";
 const BTN_KIND = {
-  primary: "bg-zalo-500 text-white hover:bg-zalo-600",
+  primary: "bg-brand-500 text-white hover:bg-brand-600",
   secondary: "border border-line bg-surface text-ink hover:bg-tile",
   /** Nút bật/tắt đang ở trạng thái bật (vd "Hẹn giờ" khi khung hẹn giờ đang mở) */
-  selected: "border border-zalo-500 bg-zalo-50 text-zalo-700",
+  selected: "border border-brand-500 bg-brand-50 text-brand-700",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 const BTN_SIZE = { sm: "px-3 py-1.5", md: "px-4 py-2", lg: "px-4 py-2.5" };
@@ -37,7 +37,7 @@ export const BTN_ICON =
  * width/height KHÔNG áp dụng cho inline element - đặt trong nút thường là co về 0.
  */
 export function ToggleKnob({ on, tone = "blue" }: { on: boolean; tone?: "blue" | "red" }) {
-  const onColor = tone === "red" ? "bg-red-600" : "bg-zalo-500";
+  const onColor = tone === "red" ? "bg-red-600" : "bg-brand-500";
   return (
     <span
       className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${on ? onColor : "bg-slate-300 dark:bg-slate-600"}`}
@@ -51,7 +51,7 @@ export function ToggleKnob({ on, tone = "blue" }: { on: boolean; tone?: "blue" |
 
 export function Badge({ tone, dot = true, children }: { tone: BadgeTone; dot?: boolean; children: ReactNode }) {
   const tones = {
-    blue: { chip: "bg-zalo-50 text-zalo-700 border-zalo-100", dot: "bg-zalo-500" },
+    blue: { chip: "bg-brand-50 text-brand-700 border-brand-100", dot: "bg-brand-500" },
     gray: { chip: "bg-tile text-ink-soft border-line", dot: "bg-slate-400 dark:bg-slate-500" },
     green: {
       chip: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-900/50",

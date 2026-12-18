@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Logger } from "pino";
 import type { AppEnv } from "../config/env-schema.js";
 import { OutboxSender } from "../outbox/outbox-sender-loop.js";
-import { safeMimeFromFileName } from "../shared/safe-mime-from-file-name.js";
+import { mimeForSending } from "../shared/safe-mime-from-file-name.js";
 import type { OutboxItem } from "../storage/outbox-store.js";
 import { mentionTextForWhatsApp, rawMessageOf, stylesToWhatsAppMarkup } from "../whatsapp/outbox-whatsapp-content.js";
 import type { WhatsAppConnection } from "../whatsapp/whatsapp-port.js";
@@ -43,7 +43,7 @@ export function startOutboxSender(d: {
       let last: string | null = null;
       const hasText = item.text.trim().length > 0;
       for (const [i, f] of item.files.entries()) {
-        const mime = safeMimeFromFileName(f.name) ?? "application/octet-stream";
+        const mime = mimeForSending(f.name);
         const kind = f.kind === "image" ? "image" : f.kind === "video" ? "video" : "document";
         const r = await conn.sendMedia({ jid: item.threadId, kind, filePath: f.path, fileName: f.name, mime, quoted: !hasText && i === 0 ? quotedOf(item.replyTo) : undefined });
         last = r.msgId ?? last;

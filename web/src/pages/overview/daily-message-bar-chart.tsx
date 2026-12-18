@@ -8,7 +8,7 @@ import { formatNumber } from "../../shared/ui-bits";
  * HTML + CSS thuần - kéo cả thư viện chart vào cho ngần này là không đáng.
  */
 
-const INCOMING = "bg-zalo-500/60";
+const INCOMING = "bg-brand-500/60";
 const OUTGOING = "bg-amber-500";
 
 /** Vẽ mỗi `n` cột một nhãn ngày, đủ thưa để không chồng chữ */

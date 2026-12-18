@@ -28,7 +28,7 @@ export function MessageSelectionBar({
           onClick={onForward}
           disabled={forwardableCount === 0}
           title={count > 0 && forwardableCount === 0 ? "Kho chỉ chuyển tiếp được tin chữ, link và ảnh đã tải về kho (chưa chuyển tiếp được video, file, sticker)" : undefined}
-          className="ml-auto flex items-center gap-1.5 rounded-lg bg-zalo-500 px-3 py-2 text-[14px] font-medium text-white hover:bg-zalo-600 disabled:opacity-40 disabled:hover:bg-zalo-500"
+          className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-[14px] font-medium text-white hover:bg-brand-600 disabled:opacity-40 disabled:hover:bg-brand-500"
         >
           <IconForward size={16} /> Chuyển tiếp
         </button>

@@ -64,7 +64,7 @@ export function ThreadsPage() {
           <ThreadMessagePane key={threadId} threadId={threadId} focus={focus} onBack={() => navigate("/threads")} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 bg-chat p-6 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zalo-50 text-zalo-500">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
               <IconChat size={26} />
             </span>
             <p className="text-[14px] text-ink-soft">Chọn một hội thoại bên trái để xem tin nhắn.</p>

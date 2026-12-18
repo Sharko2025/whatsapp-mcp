@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IconThumbUp } from "../../shared/message-action-icons";
 
-/** Sáu cảm xúc nhanh của Zalo - khớp QUICK_REACTIONS phía server (src/outbox/reaction-sender-loop.ts) */
+/** Sáu cảm xúc nhanh của WhatsApp - khớp QUICK_REACTIONS phía server (src/outbox/reaction-sender-loop.ts); mã = chính emoji */
 export const QUICK_REACTIONS: Array<{ code: string; emoji: string; label: string }> = [
-  { code: "/-strong", emoji: "👍", label: "Thích" },
-  { code: "/-heart", emoji: "❤️", label: "Tim" },
-  { code: ":>", emoji: "😆", label: "Haha" },
-  { code: ":o", emoji: "😮", label: "Wow" },
-  { code: ":-((", emoji: "😭", label: "Khóc" },
-  { code: ":-h", emoji: "😡", label: "Giận" },
+  { code: "👍", emoji: "👍", label: "Thích" },
+  { code: "❤️", emoji: "❤️", label: "Tim" },
+  { code: "😂", emoji: "😂", label: "Haha" },
+  { code: "😮", emoji: "😮", label: "Wow" },
+  { code: "😢", emoji: "😢", label: "Buồn" },
+  { code: "🙏", emoji: "🙏", label: "Cảm ơn" },
 ];
+/** Gỡ cảm xúc của mình (WhatsApp: mỗi người một cảm xúc, thả lại đúng cái đang có là gỡ) */
+const REMOVE = "";
 const BAR_W = 268;
 /** Rời chuột khỏi nút / thanh một chút mới đóng, để kịp đưa chuột từ nút lên thanh */
 const CLOSE_DELAY_MS = 250;
@@ -21,9 +23,9 @@ function barPosition(btn: DOMRect): CSSProperties {
 }
 
 /**
- * Nút Thích ở góc dưới bong bóng như Zalo PC: bấm là thả 👍; rê chuột vào thì hiện thanh 6 cảm xúc phía trên để chọn.
- * Chỉ hiện khi rê vào tin (cha có lớp `group`) hoặc khi thanh đang mở. Mình đã thả cảm xúc (`mine`): nút hiện cảm xúc đó,
- * LUÔN hiện, bấm là thả thêm đúng loại đó - như Zalo PC.
+ * Nút Thích ở góc dưới bong bóng: bấm là thả 👍; rê chuột vào thì hiện thanh 6 cảm xúc phía trên để chọn. Chỉ hiện khi rê
+ * vào tin (cha có lớp `group`) hoặc khi thanh đang mở. Mình đã thả cảm xúc (`mine`): nút hiện cảm xúc đó, LUÔN hiện, bấm
+ * là GỠ (như WhatsApp: mỗi người một cảm xúc); chọn cảm xúc khác trên thanh là đổi.
  */
 export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: string) => void; mine?: (typeof QUICK_REACTIONS)[number] | null }) {
   const [barAt, setBarAt] = useState<CSSProperties | null>(null);
@@ -58,11 +60,11 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
       <button
         ref={btn}
         type="button"
-        onClick={() => react(mine?.code ?? "/-strong")}
+        onClick={() => react(mine ? REMOVE : "👍")}
         onFocus={open}
-        title={mine ? `Thả thêm ${mine.label}` : "Thích"}
-        aria-label={`Thả cảm xúc ${mine?.label ?? "Thích"}`}
-        className={`flex h-6 w-6 items-center justify-center rounded-full border border-black/10 bg-bubble text-chat-time shadow-sm transition-opacity hover:text-zalo-500 dark:border-white/10 ${
+        title={mine ? `Gỡ ${mine.label}` : "Thích"}
+        aria-label={mine ? `Gỡ cảm xúc ${mine.label}` : "Thả cảm xúc Thích"}
+        className={`flex h-6 w-6 items-center justify-center rounded-full border border-black/10 bg-bubble text-chat-time shadow-sm transition-opacity hover:text-brand-500 dark:border-white/10 ${
           barAt || mine ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
         }`}
       >
@@ -84,7 +86,7 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
               role="menuitem"
               title={r.label}
               aria-label={`Thả cảm xúc ${r.label}`}
-              onClick={() => react(r.code)}
+              onClick={() => react(mine?.code === r.code ? REMOVE : r.code)}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[26px] leading-none transition-transform hover:scale-125"
             >
               {r.emoji}

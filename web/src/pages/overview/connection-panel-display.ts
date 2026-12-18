@@ -35,7 +35,7 @@ export function gapReason(g: ListenerGap): { label: string; tone: BadgeTone } {
 export function gapBackfillBadge(g: ListenerGap): { label: string; tone: BadgeTone; title: string } | null {
   const inGap = g.messagesInGap ?? 0;
   if (g.backfill === "filled") {
-    return { label: `Đã lấy bù đủ · ${inGap} tin`, tone: "green", title: `Zalo đã gửi lại hết tin lỡ (${g.backfillItems ?? 0} tin). Kho có ${inGap} tin trong khoảng này.` };
+    return { label: `Đã lấy bù đủ · ${inGap} tin`, tone: "green", title: `Điện thoại đã gửi lại hết tin lỡ (${g.backfillItems ?? 0} tin). Kho có ${inGap} tin trong khoảng này.` };
   }
   if (g.backfill === "incomplete") {
     return {

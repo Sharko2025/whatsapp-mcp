@@ -11,7 +11,7 @@ import { gapBackfillBadge, gapReason, isQuickGap, QUICK_GAP_MS, shortEventDetail
 /** Nút chữ nhỏ cuối mục: "Xem tất cả" / "Thu gọn" */
 function ToggleMore({ expanded, total, onToggle }: { expanded: boolean; total: number; onToggle: () => void }) {
   return (
-    <button type="button" onClick={onToggle} className="text-[13px] font-medium text-zalo-600 hover:underline">
+    <button type="button" onClick={onToggle} className="text-[13px] font-medium text-brand-600 hover:underline">
       {expanded ? "Thu gọn" : `Xem tất cả (${total})`}
     </button>
   );
@@ -87,14 +87,14 @@ export function ListenerGapsPanel({ gaps }: { gaps: ListenerGap[] }) {
 }
 
 /**
- * Lần mất / có kết nối gần nhất của phiên Zalo (bỏ "Đăng nhập" - luôn đi liền "Đã kết nối"). Thẻ cao cố định, hiện hết các sự
+ * Lần mất / có kết nối gần nhất của phiên WhatsApp (bỏ "Đăng nhập" - luôn đi liền "Đã kết nối"). Thẻ cao cố định, hiện hết các sự
  * kiện server trả về trong vùng cuộn (không cần "Xem tất cả" kéo thẻ dài ra).
  */
 export function ConnectionEventsPanel({ events }: { events: ConnectionEvent[] }) {
   const tz = useArchiveTimeZone();
   const visible = visibleConnectionEvents(events);
   return (
-    <SectionCard icon={IconSignal} title="Sự kiện kết nối" subtitle="Mất / có kết nối gần nhất của phiên Zalo" fill>
+    <SectionCard icon={IconSignal} title="Sự kiện kết nối" subtitle="Mất / có kết nối gần nhất của phiên WhatsApp" fill>
       {visible.length === 0 ? (
         <EmptyState text="Chưa có sự kiện nào." />
       ) : (

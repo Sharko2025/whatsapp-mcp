@@ -40,7 +40,7 @@ export class ReactionSender {
       const { db, log } = this.d;
       const req = nextReactionRequest(db);
       if (!req) return;
-      if (this.d.isReadOnly()) return void markReactionFailed(db, req.id, "Nick đang ở chế độ Chỉ đọc - không thả cảm xúc.");
+      if (this.d.isReadOnly()) return void markReactionFailed(db, req.id, "Số đang ở chế độ Chỉ đọc - không thả cảm xúc.");
       const kill = getKillSwitch(db);
       if (kill.killed) return void markReactionFailed(db, req.id, `Khóa khẩn cấp đang bật (${kill.reason ?? "không rõ lý do"}).`);
       if (!this.d.isListenerConnected()) return;

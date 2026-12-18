@@ -6,7 +6,7 @@ export type KillSwitchState = SettingsResponse["killSwitch"];
 export type SettingsSection = "account" | "send" | "kill-switch" | "mcp" | "sync" | "data" | "appearance";
 
 /**
- * Trạng thái dùng chung sau đăng nhập: múi giờ kho, phiên Zalo, khóa khẩn cấp.
+ * Trạng thái dùng chung sau đăng nhập: múi giờ kho, phiên WhatsApp, khóa khẩn cấp.
  * Sidebar và các trang cùng đọc MỘT nguồn - bấm "Dừng" ở trang Tài khoản là
  * chấm trạng thái ở sidebar đổi theo ngay, không đợi lượt hỏi 15 giây kế tiếp.
  */

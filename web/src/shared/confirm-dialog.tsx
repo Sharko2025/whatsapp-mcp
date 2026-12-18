@@ -83,7 +83,7 @@ function ConfirmDialog({
       onClick={() => onClose(false)}
       className={
         options.preferCancel
-          ? "rounded-lg bg-zalo-500 px-4 py-2 text-[14px] font-semibold text-white hover:bg-zalo-600"
+          ? "rounded-lg bg-brand-500 px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-600"
           : "rounded-lg border border-line px-4 py-2 text-[14px] font-medium text-ink-soft hover:bg-tile"
       }
     >
@@ -98,7 +98,7 @@ function ConfirmDialog({
       className={
         options.preferCancel
           ? `rounded-lg border px-4 py-2 text-[14px] font-medium ${danger ? "border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-950/40" : "border-line text-ink-soft hover:bg-tile"}`
-          : `rounded-lg px-4 py-2 text-[14px] font-medium text-white ${danger ? "bg-red-600 hover:bg-red-700" : "bg-zalo-500 hover:bg-zalo-600"}`
+          : `rounded-lg px-4 py-2 text-[14px] font-medium text-white ${danger ? "bg-red-600 hover:bg-red-700" : "bg-brand-500 hover:bg-brand-600"}`
       }
     >
       {options.confirmLabel ?? "Xóa"}

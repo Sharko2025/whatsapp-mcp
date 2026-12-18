@@ -33,7 +33,7 @@ export function pickProblem(files: Array<{ name: string; size: number }>, as: Se
   if (files.length === 0) return "Chưa chọn file nào.";
   if (files.length + already > MAX_FILES_PER_SEND) return `Mỗi lần gửi tối đa ${MAX_FILES_PER_SEND} file.`;
   for (const f of files) {
-    if (!extOf(f.name)) return `"${f.name}" không có đuôi file - Zalo cần đuôi để biết loại file.`;
+    if (!extOf(f.name)) return `"${f.name}" không có đuôi file - cần đuôi để biết loại file.`;
     if (f.size === 0) return `"${f.name}" rỗng (0 byte).`;
     if (f.size > MAX_FILE_BYTES) return `"${f.name}" quá lớn (tối đa ${MAX_FILE_BYTES / 1048576} MB).`;
     if (as === "photo" && !isPhotoName(f.name)) return `"${f.name}" không phải ảnh - gửi bằng nút Đính kèm File.`;

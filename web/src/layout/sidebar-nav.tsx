@@ -51,7 +51,7 @@ function TabLink({ item }: { item: NavItem }) {
     <NavLink
       to={item.to}
       state={navState(item.to)}
-      className={({ isActive }) => `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${isActive ? "text-zalo-500" : "text-ink-soft"}`}
+      className={({ isActive }) => `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${isActive ? "text-brand-500" : "text-ink-soft"}`}
     >
       <item.icon size={20} />
       <span className="truncate">{item.short}</span>
@@ -89,16 +89,16 @@ export function SidebarNav({
   const presenting = usePresentationMode().active;
   const topItems = presenting ? TOP_ITEMS.slice(0, 1) : TOP_ITEMS;
   const tone = sessionTone(session);
-  const nickName = session?.account?.displayName ?? session?.displayName ?? session?.account?.id ?? "Chưa có nick";
+  const nickName = session?.account?.displayName ?? session?.displayName ?? session?.account?.id ?? "Chưa có số";
   const statusText = `${nickName} - ${sessionShortText(session)} - v${__APP_VERSION__}`;
 
   return (
     <>
-      {/* Từ lg: cột icon xanh như Zalo PC */}
-      <aside className="hidden h-screen w-16 shrink-0 flex-col items-center bg-[#005ae0] py-3 dark:bg-[#0b2a5c] lg:flex">
-        <button type="button" onClick={() => openSettings("account")} title={statusText} aria-label={`Tài khoản Zalo: ${statusText}`} className="relative mb-3 rounded-full ring-2 ring-white/60">
-          <ContactAvatar name={nickName} seed={session?.account?.id ?? "nick"} url={session?.account?.avatarUrl} size="md" />
-          <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-zalo-500 ${TONE_DOT_CLASS[tone]}`} />
+      {/* Từ lg: cột icon xanh lá */}
+      <aside className="hidden h-screen w-16 shrink-0 flex-col items-center bg-[#0b7a55] py-3 dark:bg-[#0d3326] lg:flex">
+        <button type="button" onClick={() => openSettings("account")} title={statusText} aria-label={`Tài khoản WhatsApp: ${statusText}`} className="relative mb-3 rounded-full ring-2 ring-white/60">
+          <ContactAvatar name={nickName} seed={session?.account?.id ?? "số"} url={session?.account?.avatarUrl} size="md" />
+          <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-brand-500 ${TONE_DOT_CLASS[tone]}`} />
         </button>
         <nav className="flex flex-1 flex-col items-center gap-2">
           {topItems.map((item) => (

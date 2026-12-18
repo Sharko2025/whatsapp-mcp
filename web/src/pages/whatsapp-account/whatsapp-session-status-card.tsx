@@ -8,20 +8,23 @@ import { formatDateTime } from "../../shared/format-archive-time";
 import { listenerRetryText, SESSION_STATE_LABEL, sessionTone } from "../../shared/session-state-labels";
 import { Badge, BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, InfoTile, SectionCard } from "../../shared/ui-bits";
 
-export type SessionAction = "qr" | "start" | "stop" | "logout" | "reconnect";
+export type SessionAction = "link" | "start" | "stop" | "logout" | "reconnect";
 
-/** Thẻ "Nick đang dùng": ai, đang nghe tin không, và các nút Chạy / Dừng / Đăng xuất / quét lại QR */
-export function ZaloSessionStatusCard({
+/** Thẻ "Số đang dùng": ai, đang nghe tin không, và các nút Chạy / Dừng / Hủy liên kết / liên kết lại */
+export function WhatsAppSessionStatusCard({
   session: s,
   busy,
   timeZone,
   onRun,
+  onLink,
   confirm,
 }: {
   session: SessionStatus;
   busy: string | null;
   timeZone: string;
   onRun: (action: SessionAction, call: () => Promise<SessionStatus>) => Promise<void>;
+  /** Mở bước liên kết (chọn QR hay mã ghép) */
+  onLink: () => void;
   confirm: (o: ConfirmOptions) => Promise<boolean>;
 }) {
   const name = s.account?.displayName ?? s.displayName ?? s.account?.id ?? "?";
@@ -30,13 +33,13 @@ export function ZaloSessionStatusCard({
   const canStart = (s.state === "stopped" || needsRelogin) && s.account?.hasCredentials === true;
   const canStop = s.state === "running" || s.state === "logging_in";
   const canLogout = s.account?.hasCredentials === true && s.state !== "qr_pending";
-  // Zalo vừa đóng kết nối, kho đang chờ tự nối lại: nói rõ, không cần đăng nhập lại
+  // WhatsApp vừa đóng kết nối, kho đang chờ tự nối lại: nói rõ, không cần liên kết lại
   const waiting = listenerRetryText(s, timeZone);
 
   async function stop() {
     const ok = await confirm({
       title: "Dừng nghe tin?",
-      message: "Trong lúc dừng, tin nhắn mới chưa vào kho (bấm Chạy lại thì Zalo gửi bù được khoảng 2 tuần gần nhất). Cookie vẫn giữ.",
+      message: "Trong lúc dừng, tin nhắn mới chưa vào kho (bấm Chạy lại thì điện thoại gửi bù tin lỡ). Khóa liên kết vẫn giữ.",
       confirmLabel: "Dừng",
       tone: "normal",
     });
@@ -45,22 +48,22 @@ export function ZaloSessionStatusCard({
 
   async function logout() {
     const ok = await confirm({
-      title: `Đăng xuất ${name}?`,
+      title: `Hủy liên kết ${name}?`,
       message:
-        "Dừng nghe tin và XÓA cookie đăng nhập của nick này trên máy chủ. Muốn chạy lại phải quét QR. Tin nhắn đã lưu trong kho vẫn giữ nguyên.",
-      confirmLabel: "Đăng xuất",
+        "Dừng nghe tin, gỡ thiết bị này khỏi WhatsApp (điện thoại sẽ thấy mất một thiết bị liên kết) và XÓA khóa trên máy chủ. Muốn chạy lại phải liên kết lại. Tin nhắn đã lưu trong kho vẫn giữ nguyên.",
+      confirmLabel: "Hủy liên kết",
     });
     if (ok) await onRun("logout", api.sessionLogout);
   }
 
   return (
     <SectionCard
-      title="Nick đang dùng"
-      subtitle="Tự cập nhật mỗi 15 giây, mỗi 2 giây khi đang đăng nhập"
+      title="Số đang dùng"
+      subtitle="Tự cập nhật mỗi 15 giây, mỗi 2 giây khi đang liên kết"
       aside={<Badge tone={sessionTone(s)}>{SESSION_STATE_LABEL[s.state]}</Badge>}
     >
       <div className="mb-4 flex items-center gap-3">
-        <ContactAvatar name={name} seed={s.account?.uid ?? s.account?.id ?? "nick"} url={s.account?.avatarUrl} size="lg" />
+        <ContactAvatar name={name} seed={s.account?.uid ?? s.account?.id ?? "số"} url={s.account?.avatarUrl} size="lg" />
         <div className="min-w-0">
           <div className="truncate text-[16px] font-semibold text-ink">{name}</div>
           <div className="truncate font-mono text-[12px] text-ink-soft">{s.selfUid ?? s.account?.uid ?? s.account?.id}</div>
@@ -84,16 +87,16 @@ export function ZaloSessionStatusCard({
 
       {waiting && (
         <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          {waiting}. Không cần đăng nhập lại - thường gặp lúc vừa mở máy (Zalo PC khởi động cùng lúc) hoặc khi có phiên Zalo Web
-          khác. Muốn nhanh thì bấm <b>Nối lại ngay</b>; tin trong lúc mất kết nối được Zalo gửi bù khi nối lại.
+          {waiting}. Không cần liên kết lại - thường gặp khi mạng chập chờn. Muốn nhanh thì bấm <b>Nối lại ngay</b>; tin trong lúc
+          mất kết nối được điện thoại gửi bù khi nối lại (điện thoại cần mở mạng).
         </div>
       )}
       {needsRelogin && (
         <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] leading-relaxed text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
           {s.state === "gave_up"
-            ? "Listener rớt kết nối liên tục nên đã ngừng thử lại - phiên đăng nhập có thể đã hết hạn (đăng xuất từ điện thoại, Zalo đá phiên...). "
-            : "Đăng nhập không thành công. "}
-          Hãy bấm <b>Đăng nhập lại bằng QR</b> và quét bằng điện thoại. Có thể thử <b>Chạy</b> trước nếu chỉ là lỗi mạng thoáng qua.
+            ? "WhatsApp đóng kết nối và không cho nối lại (thiết bị khác thay chỗ, hoặc bị chặn). "
+            : "Mở phiên không thành công. "}
+          Hãy bấm <b>Liên kết lại</b> rồi liên kết / nhập mã ghép trên điện thoại. Có thể thử <b>Chạy</b> trước nếu chỉ là lỗi mạng thoáng qua.
         </div>
       )}
       {s.lastError && (
@@ -104,8 +107,8 @@ export function ZaloSessionStatusCard({
 
       <div className="mt-5 flex flex-wrap gap-2">
         {canQr && (
-          <button type="button" className={BTN_PRIMARY} disabled={busy !== null} onClick={() => onRun("qr", api.sessionLoginQr)}>
-            <IconQr size={16} /> {busy === "qr" ? "Đang tạo mã..." : needsRelogin ? "Đăng nhập lại bằng QR" : "Đăng nhập bằng QR"}
+          <button type="button" className={BTN_PRIMARY} disabled={busy !== null} onClick={onLink}>
+            <IconQr size={16} /> {needsRelogin || s.state === "logged_out" ? "Liên kết lại" : "Liên kết"}
           </button>
         )}
         {canStart && (
@@ -125,13 +128,13 @@ export function ZaloSessionStatusCard({
         )}
         {canLogout && (
           <button type="button" className={BTN_DANGER} disabled={busy !== null} onClick={logout}>
-            <IconLogout size={16} /> {busy === "logout" ? "Đang đăng xuất..." : "Đăng xuất"}
+            <IconLogout size={16} /> {busy === "logout" ? "Đang hủy liên kết..." : "Hủy liên kết"}
           </button>
         )}
       </div>
       {s.state === "stopped" && (
         <p className="mt-3 text-[12px] text-ink-soft">
-          Đã có cookie đăng nhập: bấm <b>Chạy</b> để nghe tin lại mà không cần quét QR.
+          Đã có khóa liên kết: bấm <b>Chạy</b> để nghe tin lại mà không cần liên kết lại.
         </p>
       )}
     </SectionCard>

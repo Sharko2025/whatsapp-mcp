@@ -64,7 +64,7 @@ export function PollDetailDialog({ pollId, onClose }: { pollId: string; onClose:
                     type="button"
                     onClick={() => setShowNames((v) => !v)}
                     disabled={view.isAnonymous}
-                    className="flex items-center gap-1 text-[13.5px] font-medium text-zalo-600 hover:underline disabled:no-underline dark:text-zalo-500"
+                    className="flex items-center gap-1 text-[13.5px] font-medium text-brand-600 hover:underline disabled:no-underline dark:text-brand-500"
                   >
                     {view.voterCount} người bình chọn, {view.voteCount} lượt bình chọn
                     {!view.isAnonymous && <IconChevronDown size={16} className={showNames ? "rotate-180" : "-rotate-90"} />}

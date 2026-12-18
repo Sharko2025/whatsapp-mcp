@@ -40,7 +40,7 @@ export function ForwardTargetList({
           >
             <span
               aria-hidden="true"
-              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${chosen ? "border-zalo-500 bg-zalo-500 text-white" : "border-line bg-surface"}`}
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${chosen ? "border-brand-500 bg-brand-500 text-white" : "border-line bg-surface"}`}
             >
               {chosen && <IconCheck size={12} strokeWidth={3} />}
             </span>

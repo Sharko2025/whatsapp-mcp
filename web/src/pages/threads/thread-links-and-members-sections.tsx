@@ -77,7 +77,7 @@ export function ThreadLinksSection({ threadId, timeZone }: { threadId: string; t
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-medium text-ink">{l.title || l.url}</span>
                 <span className="flex justify-between gap-2 text-[12px]">
-                  <span className="truncate text-zalo-500">{l.domain}</span>
+                  <span className="truncate text-brand-500">{l.domain}</span>
                   <span className="shrink-0 text-ink-soft">{zaloListTime(l.sentAt, timeZone)}</span>
                 </span>
               </span>

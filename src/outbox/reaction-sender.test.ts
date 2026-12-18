@@ -10,7 +10,7 @@ import { ReactionSender } from "./reaction-sender-loop.js";
 import { reactToArchivedMessage } from "./request-message-reaction.js";
 
 const NOW = "2037-11-09T12:00:00.000Z";
-const REQ = { msgId: "8470001", cliMsgId: "1700000000000", threadId: "g-1", threadType: "group" as const, icon: "/-heart" };
+const REQ = { msgId: "8470001", cliMsgId: "1700000000000", threadId: "g-1", threadType: "group" as const, icon: "❤️" };
 
 function setup(o: { readOnly?: boolean; connected?: boolean; fail?: boolean } = {}) {
   const db = openArchiveDatabase(":memory:");
@@ -36,7 +36,7 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
     await s.sender.tick();
     assert.deepEqual(
       s.calls.map((c) => [c.msgId, c.cliMsgId, c.threadId, c.threadType, c.icon]),
-      [["8470001", "1700000000000", "g-1", "group", "/-heart"]],
+      [["8470001", "1700000000000", "g-1", "group", "❤️"]],
     );
     assert.equal(getReactionRequest(s.db, s.id)!.doneAt, NOW);
   });
@@ -70,17 +70,17 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
     const add = (msgId: string, cliMsgId: string) =>
       upsertMessage(s.db, sampleMessage({ msgId, cliMsgId, threadId: "g-1", threadType: "group" }), { source: "live", receivedAt: NOW });
     add("8470002", "1700000000001");
-    add("mb_1600000000101", "1600000000101");
+    upsertMessage(s.db, sampleMessage({ msgId: "IMPORTED1", threadId: "g-1", threadType: "group" }), { source: "import", receivedAt: NOW });
     const idOf = (msgId: string) => (s.db.prepare("SELECT id FROM messages WHERE msg_id = ?").get(msgId) as { id: number }).id;
     // "Ngủ" = cho daemon chạy một lượt
-    const ok = await reactToArchivedMessage(s.db, idOf("8470002"), ":>", { waitMs: 5_000, sleep: () => s.sender.tick() });
+    const ok = await reactToArchivedMessage(s.db, idOf("8470002"), "😂", { waitMs: 5_000, sleep: () => s.sender.tick() });
     assert.deepEqual(ok, { ok: true });
-    assert.deepEqual(s.calls.at(-1) && [s.calls.at(-1)!.msgId, s.calls.at(-1)!.icon], ["8470002", ":>"]);
-    const phone = await reactToArchivedMessage(s.db, idOf("mb_1600000000101"), ":>", { waitMs: 5_000 });
-    assert.match(phone.ok ? "" : phone.error, /mã Zalo/);
+    assert.deepEqual(s.calls.at(-1) && [s.calls.at(-1)!.msgId, s.calls.at(-1)!.icon], ["8470002", "😂"]);
+    const imported = await reactToArchivedMessage(s.db, idOf("IMPORTED1"), "😂", { waitMs: 5_000 });
+    assert.match(imported.ok ? "" : imported.error, /nhập từ máy/);
     const odd = await reactToArchivedMessage(s.db, idOf("8470002"), "/-rose", { waitMs: 5_000 });
     assert.match(odd.ok ? "" : odd.error, /không hợp lệ/);
-    const late = await reactToArchivedMessage(s.db, idOf("8470002"), "/-heart", { waitMs: 0, sleep: async () => {} });
+    const late = await reactToArchivedMessage(s.db, idOf("8470002"), "❤️", { waitMs: 0, sleep: async () => {} });
     assert.equal(late.ok ? false : late.timedOut, true);
     await s.sender.tick();
     assert.equal(s.calls.length, 1, "yêu cầu quá giờ đã bỏ, daemon không thả muộn");

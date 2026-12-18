@@ -20,7 +20,7 @@ export function PendingOutgoingBubbles({ items, onDismiss }: { items: PendingOut
               }`}
             >
               {p.quote && (
-                <div className="mb-1.5 rounded-md border-l-2 border-zalo-500 bg-black/[0.04] px-2 py-1 text-[12.5px] dark:bg-white/5">
+                <div className="mb-1.5 rounded-md border-l-2 border-brand-500 bg-black/[0.04] px-2 py-1 text-[12.5px] dark:bg-white/5">
                   <div className="font-semibold">{p.quote.senderName?.trim() || (p.quote.isSelf ? "Bạn" : "Tin nhắn")}</div>
                   <div className="truncate text-chat-time">{replyTargetText(p.quote)}</div>
                 </div>

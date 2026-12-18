@@ -45,7 +45,7 @@ export function AdminPage({ me }: { me: string }) {
     <div className="min-h-screen">
       <header className="flex flex-wrap items-center gap-4 border-b border-line bg-surface px-5 py-3">
         <img src="/gw/app-logo.png" alt="" className="h-8 w-8" />
-        <span className="text-[16px] font-bold">Zalo MCP · Quản trị</span>
+        <span className="text-[16px] font-bold">WhatsApp MCP · Quản trị</span>
         <nav aria-label="Quản trị" className="flex gap-1">
           {TABS.map(([id, label]) => (
             <button
@@ -53,7 +53,7 @@ export function AdminPage({ me }: { me: string }) {
               type="button"
               onClick={() => setTab(id)}
               aria-current={tab === id ? "page" : undefined}
-              className={`flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-[14px] ${tab === id ? "bg-zalo-50 font-semibold text-zalo-600" : "text-ink-soft hover:bg-tile"}`}
+              className={`flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-[14px] ${tab === id ? "bg-brand-50 font-semibold text-brand-600" : "text-ink-soft hover:bg-tile"}`}
             >
               {label}
               {id === "users" && (ov?.requests.length ?? 0) > 0 && (
@@ -63,8 +63,8 @@ export function AdminPage({ me }: { me: string }) {
           ))}
         </nav>
         <span className="ml-auto text-[13px] text-ink-soft">{me}</span>
-        <a href="/" className="text-[13px] text-zalo-600 hover:underline">
-          Về Zalo MCP của tôi
+        <a href="/" className="text-[13px] text-brand-600 hover:underline">
+          Về WhatsApp MCP của tôi
         </a>
         <a href="/auth/logout" className="text-[13px] text-ink-soft hover:underline">
           Đăng xuất
@@ -72,7 +72,7 @@ export function AdminPage({ me }: { me: string }) {
       </header>
       <main className="mx-auto flex max-w-[1280px] flex-col gap-4 p-5">
         {error && <p className="m-0 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[13.5px] text-red-800">{error}</p>}
-        {notice && !error && <p className="m-0 rounded-lg border border-zalo-100 bg-zalo-50 px-4 py-2.5 text-[13.5px] text-zalo-700">{notice}</p>}
+        {notice && !error && <p className="m-0 rounded-lg border border-brand-100 bg-brand-50 px-4 py-2.5 text-[13.5px] text-brand-700">{notice}</p>}
         {ov && !ov.provisionerOk && (
           <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-[13.5px] text-amber-900">
             Không đọc được provisioner: số đo tài nguyên trống, tạo / dừng / xóa container sẽ lỗi.
@@ -111,7 +111,7 @@ function Bar({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="mt-1 h-1.5 w-[72px] overflow-hidden rounded bg-tile" aria-hidden="true">
-      <div className="h-full bg-zalo-500" style={{ width: `${pct}%` }} />
+      <div className="h-full bg-brand-500" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -135,7 +135,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Tile k="Người dùng" v={String(ov.users.length)} sub={ov.requests.length ? `· ${ov.requests.length} yêu cầu chờ duyệt` : undefined} />
         <Tile k="Container đang chạy" v={String(running)} sub={`/ ${ov.users.length}`} />
-        <Tile k="RAM các Zalo MCP" v={fmtBytes(ram)} sub={ov.host ? `/ ${fmtBytes(ov.host.memTotalBytes)} máy` : undefined} />
+        <Tile k="RAM các WhatsApp MCP" v={fmtBytes(ram)} sub={ov.host ? `/ ${fmtBytes(ov.host.memTotalBytes)} máy` : undefined} />
         <Tile k="Ổ đĩa dữ liệu" v={fmtBytes(disk)} />
       </div>
 
@@ -198,7 +198,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
           <table className="w-full min-w-[980px] border-collapse">
             <thead>
               <tr>
-                {["Email Google", "Nick Zalo", "Trạng thái", "Gửi tin", "Token", "RAM", "CPU", "Ổ đĩa", "Tạo lúc", ""].map((h) => (
+                {["Email Google", "Số WhatsApp", "Trạng thái", "Gửi tin", "Token", "RAM", "CPU", "Ổ đĩa", "Tạo lúc", ""].map((h) => (
                   <th key={h} className="th">
                     {h}
                   </th>
@@ -302,8 +302,8 @@ function StatusTag({ u }: { u: UserRow }) {
       : u.stats?.state !== "running"
         ? ["! Không chạy", "bg-red-50 text-red-800"]
         : u.nick
-          ? ["● Đang chạy", "bg-zalo-50 text-zalo-700"]
-          : ["! Chờ quét QR", "bg-amber-50 text-amber-900"];
+          ? ["● Đang chạy", "bg-brand-50 text-brand-700"]
+          : ["! Chờ liên kết", "bg-amber-50 text-amber-900"];
   return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${cls}`}>{label}</span>;
 }
 
@@ -332,7 +332,7 @@ function AddUserDialog({ onClose, act }: { onClose: () => void; act: Act }) {
         Cấp quyền admin (vào được trang Quản trị)
       </label>
       <p className="m-0 text-[13px] leading-relaxed text-ink-soft">
-        Tạo một Zalo MCP riêng (container + dữ liệu) cho email này. Người dùng tự quét QR nick Zalo lần đầu; nick mới luôn bắt đầu ở <b>Chỉ đọc</b>.
+        Tạo một WhatsApp MCP riêng (container + dữ liệu) cho email này. Người dùng tự quét QR số WhatsApp lần đầu; nick mới luôn bắt đầu ở <b>Chỉ đọc</b>.
       </p>
       <div className="flex justify-end gap-2">
         <button type="button" className="btn" onClick={onClose}>
@@ -351,11 +351,11 @@ function DeleteUserDialog({ u, onClose, act }: { u: UserRow; onClose: () => void
   const [deleteData, setDeleteData] = useState(false);
   return (
     <Dialog title={`Xóa người dùng ${u.email}?`}>
-      <p className="m-0 text-[13px] leading-relaxed text-ink-soft">Dừng và xóa container, người này không vào được Zalo MCP và token MCP không dùng được nữa.</p>
+      <p className="m-0 text-[13px] leading-relaxed text-ink-soft">Dừng và xóa container, người này không vào được WhatsApp MCP và token MCP không dùng được nữa.</p>
       <label className="flex items-start gap-2 text-[13.5px]">
         <input type="checkbox" className="mt-1" checked={deleteData} onChange={(e) => setDeleteData(e.target.checked)} />
         <span>
-          Xóa luôn dữ liệu (tin nhắn, file, cookie Zalo{u.stats ? `: ${fmtBytes(u.stats.diskBytes)}` : ""}). <b className="text-red-700">Không khôi phục được.</b> Không chọn thì giữ
+          Xóa luôn dữ liệu (tin nhắn, file, khóa WhatsApp{u.stats ? `: ${fmtBytes(u.stats.diskBytes)}` : ""}). <b className="text-red-700">Không khôi phục được.</b> Không chọn thì giữ
           dữ liệu, thêm lại email là dùng tiếp.
         </span>
       </label>
@@ -409,7 +409,7 @@ function AccessTab({ ov, act }: { ov: Overview; act: Act }) {
             Thêm admin
           </button>
         </div>
-        <p className="m-0 text-[13px] text-ink-soft">Admin không cần có Zalo MCP riêng. Không tự bỏ quyền của mình; admin ban đầu chỉ đổi được trong cấu hình server.</p>
+        <p className="m-0 text-[13px] text-ink-soft">Admin không cần có WhatsApp MCP riêng. Không tự bỏ quyền của mình; admin ban đầu chỉ đổi được trong cấu hình server.</p>
         <p className="m-0 mt-2 text-[12.5px] font-semibold text-ink-soft">Tên miền email được đăng nhập</p>
         <div className="flex flex-wrap gap-2">
           {ov.domains.map((d) => (
@@ -421,7 +421,7 @@ function AccessTab({ ov, act }: { ov: Overview; act: Act }) {
       </section>
       <section className="card flex flex-col gap-3 p-5">
         <h2 className="m-0 text-[16px] font-bold">IP văn phòng</h2>
-        <p className="m-0 text-[13px] text-ink-soft">Áp dụng cho trang web, đăng nhập Google và quét QR Zalo. /mcp không giới hạn IP (bảo vệ bằng token).</p>
+        <p className="m-0 text-[13px] text-ink-soft">Áp dụng cho trang web, đăng nhập Google và liên kết WhatsApp. /mcp không giới hạn IP (bảo vệ bằng token).</p>
         {ov.officeIps.map((x) => (
           <div key={x.text} className="flex items-center gap-3 border-b border-tile py-2 text-[13.5px]">
             <code className="flex-1">{x.text}</code>
@@ -540,7 +540,7 @@ function Row({ k, v }: { k: string; v: string }) {
 
 function EmailBox() {
   const [s, setS] = useState<EmailSettingsView | null>(null);
-  const [form, setForm] = useState({ from: "", displayName: "Zalo MCP", appPassword: "", recipients: "", notifyRequests: true });
+  const [form, setForm] = useState({ from: "", displayName: "WhatsApp MCP", appPassword: "", recipients: "", notifyRequests: true });
   const [msg, setMsg] = useState<string | null>(null);
   const apply = (v: EmailSettingsView) => {
     setS(v);
@@ -650,7 +650,7 @@ function LogTab() {
             key={label}
             type="button"
             onClick={() => setKind(k)}
-            className={`rounded-full px-3 py-1 text-[13px] ${kind === k ? "bg-zalo-500 text-white" : "bg-tile"}`}
+            className={`rounded-full px-3 py-1 text-[13px] ${kind === k ? "bg-brand-500 text-white" : "bg-tile"}`}
           >
             {label}
           </button>
@@ -676,7 +676,7 @@ function LogTab() {
           ))}
         </tbody>
       </table>
-      <p className="m-0 text-[12.5px] text-ink-soft">Không ghi nội dung tin nhắn. Nhật ký gọi MCP của từng người nằm trong Zalo MCP của chính người đó.</p>
+      <p className="m-0 text-[12.5px] text-ink-soft">Không ghi nội dung tin nhắn. Nhật ký gọi MCP của từng người nằm trong WhatsApp MCP của chính người đó.</p>
     </section>
   );
 }

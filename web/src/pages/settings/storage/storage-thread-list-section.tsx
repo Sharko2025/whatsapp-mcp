@@ -62,7 +62,7 @@ export function StorageThreadListSection() {
       </p>
 
       <div className="mt-3 flex gap-2">
-        <label className="flex flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-zalo-500">
+        <label className="flex flex-1 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-brand-500">
           <IconSearch size={17} className="text-ink-soft" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nhập tên hội thoại" className="w-full bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-soft" />
         </label>
@@ -131,7 +131,7 @@ export function StorageThreadListSection() {
 
 function Check({ on }: { on: boolean }) {
   return (
-    <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border-2 ${on ? "border-zalo-500 bg-zalo-500 text-white" : "border-line bg-surface"}`}>
+    <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border-2 ${on ? "border-brand-500 bg-brand-500 text-white" : "border-line bg-surface"}`}>
       {on && <IconCheck size={12} strokeWidth={3} />}
     </span>
   );

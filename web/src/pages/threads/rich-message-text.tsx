@@ -12,7 +12,7 @@ function segmentClass(s: SegmentStyle): string {
   return [
     s.bold ? "font-semibold" : "",
     // Nhắc tên (@Tên) tô xanh như Zalo
-    s.mention ? "text-[#0068ff] dark:text-zalo-600" : "",
+    s.mention ? "text-brand-600 dark:text-brand-600" : "",
     s.italic ? "italic" : "",
     s.underline && s.strike ? "underline line-through" : s.underline ? "underline" : s.strike ? "line-through" : "",
     s.size ? SIZE_CLASS[s.size] : "",
@@ -26,7 +26,7 @@ function renderSegments(segments: RichSegment[]): ReactNode[] {
     const style: CSSProperties | undefined = seg.style.color && !seg.href ? { color: seg.style.color } : undefined;
     const cls = segmentClass(seg.style);
     return seg.href ? (
-      <a key={i} href={seg.href} target="_blank" rel="noopener noreferrer nofollow" title={seg.href} className={`text-[#0068ff] hover:underline dark:text-zalo-600 ${cls}`}>
+      <a key={i} href={seg.href} target="_blank" rel="noopener noreferrer nofollow" title={seg.href} className={`text-brand-600 hover:underline dark:text-brand-600 ${cls}`}>
         {shortenLongUrl(seg.text)}
       </a>
     ) : cls || style ? (

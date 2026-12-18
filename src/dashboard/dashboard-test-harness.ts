@@ -58,7 +58,7 @@ export async function createDashboardHarness(
     accounts: () => [...nicks.keys()].map((id) => ({ ...status().account!, id, active: id === state.activeId, readOnly: state.readOnly.has(id) })),
     isReadOnly: (id) => state.readOnly.has(id),
     setReadOnly: (id, readOnly) => {
-      if (!nicks.has(id)) throw new UnknownAccountError(`Không có nick ${id}`);
+      if (!nicks.has(id)) throw new UnknownAccountError(`Không có số ${id}`);
       if (readOnly) state.readOnly.add(id);
       else state.readOnly.delete(id);
     },
@@ -73,7 +73,7 @@ export async function createDashboardHarness(
     reconnectActive: () => false,
     logoutActive: () => {},
     switchTo: async (id) => {
-      if (!nicks.has(id)) throw new UnknownAccountError(`Không có nick ${id}`);
+      if (!nicks.has(id)) throw new UnknownAccountError(`Không có số ${id}`);
       state.activeId = id;
     },
   };
@@ -106,7 +106,7 @@ export async function createDashboardHarness(
   const login = async (): Promise<string> => {
     const res = await call("/api/auth/login", json({ password: TEST_PASSWORD }));
     assert.equal(res.status, 200);
-    return res.headers.get("set-cookie")!.split(";")[0]!;
+    return res.headers.get("set-khóa liên kết")!.split(";")[0]!;
   };
   const nick = (id: string) => nicks.get(id)!;
   return { dataDir, state, call, json, login, nick, instanceDb };

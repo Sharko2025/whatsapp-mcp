@@ -9,7 +9,7 @@ import { btnClass, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { MCP_CLIENTS, mcpClientSnippet, type McpClientId } from "./mcp-client-snippets";
 
 const OUTCOME: Record<McpCallItem["outcome"], { label: string; cls: string }> = {
-  ok: { label: "✓ OK", cls: "bg-zalo-50 text-zalo-700 dark:bg-zalo-500/15" },
+  ok: { label: "✓ OK", cls: "bg-brand-50 text-brand-700 dark:bg-brand-500/15" },
   tool_error: { label: "! Tool báo lỗi / từ chối", cls: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
   rate_limited: { label: "! Gọi quá nhanh", cls: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
   unauthorized: { label: "✕ Token sai", cls: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300" },
@@ -28,12 +28,12 @@ const TONE = {
     text: "text-emerald-800 dark:text-emerald-300",
   },
   token: {
-    border: "border-zalo-200 dark:border-zalo-500/30",
-    head: "border-zalo-100 bg-zalo-50 dark:border-zalo-500/20 dark:bg-zalo-500/10",
-    card: "bg-zalo-50 dark:bg-zalo-500/10",
-    dot: "bg-zalo-600",
-    chip: "bg-zalo-100 text-zalo-700 dark:bg-zalo-500/20 dark:text-zalo-200",
-    text: "text-zalo-700 dark:text-zalo-200",
+    border: "border-brand-200 dark:border-brand-500/30",
+    head: "border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10",
+    card: "bg-brand-50 dark:bg-brand-500/10",
+    dot: "bg-brand-600",
+    chip: "bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200",
+    text: "text-brand-700 dark:text-brand-200",
   },
   off: {
     border: "border-line",
@@ -126,15 +126,15 @@ export function McpConnectionSection() {
               <IconWarning size={18} />
               <span className="min-w-0 flex-1">
                 {info.readOnly === null ? (
-                  "Chưa có nick Zalo nào: AI chưa đọc được gì. Đăng nhập nick ở Tài khoản Zalo."
+                  "Chưa có số WhatsApp nào: AI chưa đọc được gì. Đăng nhập số ở Tài khoản WhatsApp."
                 ) : (
                   <>
-                    Nick đang <b>Chỉ đọc</b>: {twoWays ? <>cả <N n={1} /> và <N n={2} /></> : "mọi token"} chỉ đọc được, không gửi tin. Muốn AI gửi tin: Tài khoản Zalo › Mở gửi tin.
+                    Nick đang <b>Chỉ đọc</b>: {twoWays ? <>cả <N n={1} /> và <N n={2} /></> : "mọi token"} chỉ đọc được, không gửi tin. Muốn AI gửi tin: Tài khoản WhatsApp › Mở gửi tin.
                   </>
                 )}
               </span>
               <button type="button" onClick={() => openSettings("account")} className={btnClass("secondary", "sm")}>
-                Mở Tài khoản Zalo
+                Mở Tài khoản WhatsApp
               </button>
             </div>
           )}
@@ -322,7 +322,7 @@ function OAuthPart(p: {
         </>
       ) : (
         <div className="space-y-2 text-[13.5px] leading-relaxed text-ink-soft">
-          <p>ChatGPT web tạm thời không gọi được Zalo MCP; các kết nối OAuth đang có sẽ chạy lại khi IT bật.</p>
+          <p>ChatGPT web tạm thời không gọi được WhatsApp MCP; các kết nối OAuth đang có sẽ chạy lại khi IT bật.</p>
           <p>
             Cần dùng ngay: dùng cách <N n={2} /> Token với ChatGPT Desktop, hoặc liên hệ IT.
           </p>
@@ -537,7 +537,7 @@ function CreateTokenForm({
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
             placeholder="vd: Claude Desktop - laptop"
-            className="h-9 rounded-lg border border-line bg-surface px-3 text-[13.5px] text-ink outline-none focus:border-zalo-500"
+            className="h-9 rounded-lg border border-line bg-surface px-3 text-[13.5px] text-ink outline-none focus:border-brand-500"
           />
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-ink-soft">
@@ -545,7 +545,7 @@ function CreateTokenForm({
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="h-9 rounded-lg border border-line bg-surface px-2 text-[13.5px] text-ink outline-none focus:border-zalo-500"
+            className="h-9 rounded-lg border border-line bg-surface px-2 text-[13.5px] text-ink outline-none focus:border-brand-500"
           >
             {lifetimes.map((d) => (
               <option key={d} value={d}>
@@ -569,7 +569,7 @@ function CreatedTokenCard({ url, token, name, pointToOauth, onDone }: { url: str
   const current = MCP_CLIENTS.find((c) => c.id === client) ?? MCP_CLIENTS[0]!;
   const snippet = mcpClientSnippet(client, url, token);
   return (
-    <div className="space-y-3 rounded-xl border-2 border-zalo-500 p-4 ring-4 ring-zalo-50 dark:ring-zalo-500/15">
+    <div className="space-y-3 rounded-xl border-2 border-brand-500 p-4 ring-4 ring-brand-50 dark:ring-brand-500/15">
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="mr-auto text-[15px] font-semibold text-ink">Token mới: “{name}”</h4>
         <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[12.5px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">

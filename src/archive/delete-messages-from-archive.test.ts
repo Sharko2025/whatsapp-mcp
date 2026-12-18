@@ -74,7 +74,7 @@ describe("xóa tin khỏi kho từ dashboard", () => {
   it("tin đã xóa không quay lại: đồng bộ điện thoại / lấy bù ghi lại tin, cảm xúc, thu hồi đều bị bỏ", () => {
     const { db, mediaDir, idOf } = setup();
     deleteMessagesFromArchive(db, mediaDir, [idOf("100")], AT);
-    for (const source of ["mobile_sync", "old_messages", "live"] as const) {
+    for (const source of ["import", "history_sync", "live"] as const) {
       upsertMessage(db, sampleMessage({ msgId: "100", threadId: "u-lan", text: "tin 100" }), { source, receivedAt: AT });
     }
     applyReaction(db, { actionId: "r1", targetMsgIds: ["100"], reactorId: "u-lan", icon: "/-heart", reactedAt: AT, threadId: "u-lan", threadType: "user" });

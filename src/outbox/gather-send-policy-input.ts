@@ -12,9 +12,8 @@ const toDate = (iso: string | null) => (iso ? new Date(iso) : null);
 /** Hội thoại đã có tin trong kho, hoặc người trong danh bạ điện thoại / nhóm mình đang ở (`is_friend`) */
 export function isKnownRecipient(db: DatabaseSync, threadId: string, threadType: "user" | "group"): boolean {
   const t = db.prepare("SELECT is_friend FROM threads WHERE thread_id = ? AND thread_type = ?").get(threadId, threadType) as { is_friend: number } | undefined;
-  if (threadType === "group") return t?.is_friend === 1;
   if (t?.is_friend === 1) return true;
-  return db.prepare("SELECT 1 FROM messages WHERE thread_id = ? AND thread_type = 'user' LIMIT 1").get(threadId) !== undefined;
+  return db.prepare("SELECT 1 FROM messages WHERE thread_id = ? AND thread_type = ? LIMIT 1").get(threadId, threadType) !== undefined;
 }
 
 /** Đọc mọi dữ kiện cổng gửi cần cho MỘT mục, tại thời điểm `now` */

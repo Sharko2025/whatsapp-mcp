@@ -5,6 +5,7 @@ import { defaultSendSettings } from "../storage/send-settings-store.js";
 import { evaluateSendPolicy, randomGapMs, type SendPolicyInput } from "./send-policy.js";
 
 const settings = defaultSendSettings(parseEnv({}));
+const batchOn = { ...settings, batchDailyCap: 10 };
 const NOW = new Date("2026-10-28T03:00:00.000Z");
 
 const base = (o: Partial<SendPolicyInput> = {}): SendPolicyInput => ({
@@ -13,7 +14,7 @@ const base = (o: Partial<SendPolicyInput> = {}): SendPolicyInput => ({
   killed: false,
   killReason: null,
   mode: "single",
-  recipient: { threadType: "user" },
+  recipient: { threadType: "user", known: true },
   lastAttemptAt: null,
   lastBatchAttemptAt: null,
   batchGapMs: 60_000,
@@ -24,15 +25,22 @@ const base = (o: Partial<SendPolicyInput> = {}): SendPolicyInput => ({
   ...o,
 });
 
-describe("evaluateSendPolicy - tin lẻ (người dùng chốt: thả cửa)", () => {
-  it("gửi được cho cả người không phải bạn bè, lúc nửa đêm, dù đã gửi nhiều", () => {
+describe("evaluateSendPolicy - tin lẻ", () => {
+  it("tới hội thoại đã có: gửi được cả lúc nửa đêm, dù đã gửi nhiều", () => {
     assert.deepEqual(evaluateSendPolicy(base({ localHour: 2, batchSentToday: 9999 })), { action: "send" });
   });
 
+  it("người lạ (không có hội thoại, không trong danh bạ): từ chối - luật WhatsApp", () => {
+    const d = evaluateSendPolicy(base({ recipient: { threadType: "user", known: false } }));
+    assert.equal(d.action, "reject");
+    assert.match(d.action === "reject" ? d.reason : "", /hội thoại đã có/);
+  });
+
   it("chỉ chờ đủ vài giây kể từ tin trước", () => {
+    const gap = settings.singleMinGapSeconds * 1000;
     const d = evaluateSendPolicy(base({ lastAttemptAt: new Date(NOW.getTime() - 1_000) }));
-    assert.deepEqual(d.action === "wait" && [d.scope, d.retryAt], ["global", "2026-10-28T03:00:02.000Z"]);
-    assert.equal(evaluateSendPolicy(base({ lastAttemptAt: new Date(NOW.getTime() - 3_000) })).action, "send");
+    assert.deepEqual(d.action === "wait" && [d.scope, d.retryAt], ["global", new Date(NOW.getTime() - 1_000 + gap).toISOString()]);
+    assert.equal(evaluateSendPolicy(base({ lastAttemptAt: new Date(NOW.getTime() - gap) })).action, "send");
   });
 
   it("kill switch chặn cả tin lẻ, và kiểm lại sau 2 giây để mở khóa là tin đi ngay", () => {
@@ -43,22 +51,28 @@ describe("evaluateSendPolicy - tin lẻ (người dùng chốt: thả cửa)", (
 });
 
 describe("evaluateSendPolicy - lô gửi nhiều người", () => {
-  const batch = (o: Partial<SendPolicyInput> = {}) =>
-    base({ mode: "batch", recipient: { threadType: "user" }, ...o });
+  const batch = (o: Partial<SendPolicyInput> = {}) => base({ mode: "batch", settings: batchOn, ...o });
 
-  it("lô tới người chưa kết bạn được gửi", () => {
-    assert.equal(evaluateSendPolicy(batch()).action, "send");
+  it("mặc định TẮT (trần ngày 0): từ chối ngay, không treo chờ", () => {
+    const d = evaluateSendPolicy(base({ mode: "batch" }));
+    assert.equal(d.action, "reject");
+    assert.match(d.action === "reject" ? d.reason : "", /đang tắt/);
   });
 
-  it("lô vào nhóm vẫn bị từ chối", () => {
-    assert.equal(evaluateSendPolicy(batch({ recipient: { threadType: "group" } })).action, "reject");
+  it("bật: tới hội thoại đã có thì gửi; người lạ vẫn bị từ chối", () => {
+    assert.equal(evaluateSendPolicy(batch()).action, "send");
+    assert.equal(evaluateSendPolicy(batch({ recipient: { threadType: "user", known: false } })).action, "reject");
+  });
+
+  it("lô vào nhóm bị từ chối", () => {
+    assert.equal(evaluateSendPolicy(batch({ recipient: { threadType: "group", known: true } })).action, "reject");
   });
 
   it("ngoài khung giờ / đủ trần ngày / chưa đủ nhịp: chỉ dời riêng tin lô (scope item)", () => {
     for (const o of [
-      { localHour: settings.batchWindowEndHour },
-      { localHour: settings.batchWindowStartHour - 1 },
-      { batchSentToday: settings.batchDailyCap },
+      { localHour: batchOn.batchWindowEndHour },
+      { localHour: batchOn.batchWindowStartHour - 1 },
+      { batchSentToday: batchOn.batchDailyCap },
       { lastBatchAttemptAt: new Date(NOW.getTime() - 10_000) },
     ]) {
       const d = evaluateSendPolicy(batch(o));

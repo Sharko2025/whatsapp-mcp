@@ -8,7 +8,8 @@ import { getKillSwitch, setKillSwitch } from "../storage/send-control-store.js";
 import { replaceFriendDirectory } from "../storage/thread-directory-store.js";
 import { OutboxSender, type SendTextFn, type TypingFn } from "./outbox-sender-loop.js";
 
-const env = parseEnv({});
+// Bật gửi lô + nhịp như zalo-mcp để giữ nguyên các ca kiểm nhịp / khung giờ (mặc định WhatsApp: lô tắt)
+const env = parseEnv({ SEND_BATCH_DAILY_CAP: "10", SEND_SINGLE_MIN_GAP_SECONDS: "3", SEND_BATCH_MIN_GAP_SECONDS: "45", SEND_BATCH_WINDOW_START_HOUR: "7", SEND_BATCH_WINDOW_END_HOUR: "22" });
 // 10:00 giờ VN
 const AT_10AM = new Date("2026-10-28T03:00:00.000Z");
 
@@ -31,8 +32,8 @@ function setup(opts: { now?: Date; connected?: boolean; send?: SendTextFn; typin
         sent.push([threadId, text]);
         return { msgId: String(1000 + sent.length) };
       }),
-    forwardText: async (threadId, _type, text) => {
-      sent.push([threadId, `[chuyển tiếp] ${text}`]);
+    forward: async (item) => {
+      sent.push([item.threadId, `[chuyển tiếp] #${item.forwardOf}`]);
       return { msgId: String(1000 + sent.length) };
     },
     sendTyping: opts.typing ?? (async () => {}),
@@ -75,29 +76,38 @@ describe("OutboxSender", () => {
     assert.equal(sent.length, 0);
   });
 
-  it("tin lẻ: nhiều tin cho cùng một người, kể cả người lạ, lúc nửa đêm - chỉ cách nhau vài giây", async () => {
+  it("tin lẻ: nhiều tin cho cùng một người trong danh bạ, lúc nửa đêm - chỉ cách nhau vài giây", async () => {
     const { sender, sent, queue, advance } = setup({ now: new Date("2026-10-28T17:00:00.000Z") }); // 0h giờ VN
-    queue("u-nguoi-la", "Một");
-    queue("u-nguoi-la", "Hai");
+    queue("u-lan", "Một");
+    queue("u-lan", "Hai");
     await sender.tick();
     assert.ok((await sender.tick()) > 0, "tin thứ hai chờ đủ 3 giây");
     assert.equal(sent.length, 1);
     advance(3_000);
     await sender.tick();
-    assert.deepEqual(sent, [["u-nguoi-la", "Một"], ["u-nguoi-la", "Hai"]]);
+    assert.deepEqual(sent, [["u-lan", "Một"], ["u-lan", "Hai"]]);
   });
 
-  it("lô: gửi được tới người chưa kết bạn; tin lô đang chờ nhịp không chặn tin lẻ", async () => {
+  it("người lạ (chưa có hội thoại, không trong danh bạ): từ chối, không gọi WhatsApp, không khóa", async () => {
+    const { db, sender, sent, queue } = setup();
+    const id = queue("u-nguoi-la", "Xin chào");
+    await sender.tick();
+    assert.equal(sent.length, 0);
+    assert.equal(getOutboxItem(db, id)!.status, "failed");
+    assert.equal(getKillSwitch(db).killed, false);
+  });
+
+  it("lô (khi bật): gửi tới người trong danh bạ; tin lô đang chờ nhịp không chặn tin lẻ", async () => {
     const { db, sender, sent, queue, advance } = setup();
-    const stranger = queue("u-nguoi-la", "lô tới người chưa kết bạn", "batch");
+    const first = queue("u-binh", "lô tới Bình", "batch");
     queue("u-lan", "lô 1", "batch");
-    await sender.tick(); // người chưa kết bạn -> gửi (chưa có tin lô nào trước đó)
-    assert.equal(getOutboxItem(db, stranger)!.status, "sent");
+    await sender.tick(); // chưa có tin lô nào trước đó -> gửi
+    assert.equal(getOutboxItem(db, first)!.status, "sent");
     queue("u-lan", "tin lẻ chen ngang");
     advance(5_000);
     await sender.tick(); // lô 1 chưa đủ nhịp 45 giây -> bị dời riêng
     await sender.tick(); // tin lẻ đi ngay
-    assert.deepEqual(sent.map((s) => s[1]), ["lô tới người chưa kết bạn", "tin lẻ chen ngang"]);
+    assert.deepEqual(sent.map((s) => s[1]), ["lô tới Bình", "tin lẻ chen ngang"]);
   });
 
   it("người dùng khóa trong lúc 'đang soạn': không gửi, trả tin về approved, không tính là lần thử", async () => {
@@ -149,7 +159,7 @@ describe("OutboxSender", () => {
     const { db, sender, queue, advance } = setup({
       send: async () => {
         calls++;
-        throw new Error("Zalo báo quá nhiều yêu cầu");
+        throw new Error("rate-overlimit");
       },
     });
     const id = queue("u-lan", "x");
@@ -162,7 +172,7 @@ describe("OutboxSender", () => {
     assert.equal(calls, 1, "kill switch chặn mọi lần gửi sau");
   });
 
-  it("Zalo không trả msgId: coi là hỏng và khóa (không đoán là đã gửi)", async () => {
+  it("WhatsApp không trả mã tin: coi là hỏng và khóa (không đoán là đã gửi)", async () => {
     const { db, sender, queue } = setup({ send: async () => ({ msgId: null }) });
     const id = queue("u-lan", "x");
     await sender.tick();

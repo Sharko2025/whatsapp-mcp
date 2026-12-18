@@ -25,19 +25,19 @@ function dm(db: ReturnType<typeof openArchiveDatabase>, peer: string, at: string
   return msgId;
 }
 
-function group(db: ReturnType<typeof openArchiveDatabase>, at: string, from: string, raw: object = {}, text = "chào cả nhà") {
+function group(db: ReturnType<typeof openArchiveDatabase>, at: string, from: string, extras: object = {}, text = "chào cả nhà") {
   const msgId = String(++seq);
   const self = from === ME;
   upsertMessage(
     db,
-    sampleMessage({ msgId, cliMsgId: `c${msgId}`, threadId: "g1", threadType: "group", senderId: from, senderName: from, isSelf: self, sentAt: at, text, rawJson: JSON.stringify(raw) }),
+    sampleMessage({ msgId, cliMsgId: `c${msgId}`, threadId: "g1", threadType: "group", senderId: from, senderName: from, isSelf: self, sentAt: at, text, extrasJson: Object.keys(extras).length ? JSON.stringify(extras) : null }),
     live,
   );
   return msgId;
 }
 
-const call = (action: string, params: object) =>
-  ({ msgType: "chat.recommended", text: "", rawJson: JSON.stringify({ content: { action, params: JSON.stringify(params) } }) }) as const;
+const call = (missedIncoming: boolean) =>
+  ({ msgType: "call", text: missedIncoming ? "Cuộc gọi thoại nhỡ" : "Cuộc gọi thoại đến (0:30)", extrasJson: JSON.stringify({ call: { missedIncoming, video: false } }) }) as const;
 
 function freshDb() {
   const db = openArchiveDatabase(":memory:");
@@ -61,29 +61,29 @@ describe("listUnrepliedThreads - 1-1", () => {
     assert.deepEqual(lan?.pending.map((p) => p.preview), ["mai đi không", "anh ơi"]);
   });
 
-  it("bỏ qua thiệp sinh nhật / thẻ Zalo; tin treo cũ hơn khoảng hỏi thì không tính", () => {
+  it("bỏ qua tin hệ thống; tin treo cũ hơn khoảng hỏi thì không tính", () => {
     const db = freshDb();
     dm(db, "u-sn", "2026-11-05T01:00:00.000Z", true);
-    dm(db, "u-sn", "2026-11-06T01:00:00.000Z", false, { msgType: "chat.ecard", text: "Sinh nhật của Sn" });
+    dm(db, "u-sn", "2026-11-06T01:00:00.000Z", false, { msgType: "system", text: "Mã bảo mật đã thay đổi" });
     dm(db, "u-cu", "2026-10-01T01:00:00.000Z", false, { text: "tin tháng trước" });
-    dm(db, "u-cu", "2026-11-06T01:00:00.000Z", false, { msgType: "chat.list.action", text: "Thẻ tin" });
+    dm(db, "u-cu", "2026-11-06T01:00:00.000Z", false, { msgType: "system", text: "Tin hệ thống" });
     assert.deepEqual(ids(db), []);
   });
 
   it("nghe máy là đã phản hồi; cuộc gọi nhỡ thì vẫn chờ", () => {
     const db = freshDb();
     dm(db, "u-goi", "2026-11-05T01:00:00.000Z", false, { text: "gọi em nhé" });
-    dm(db, "u-goi", "2026-11-05T02:00:00.000Z", false, call("recommened.calltime", { isCaller: 0, duration: 30 }));
-    dm(db, "u-nho", "2026-11-05T01:00:00.000Z", false, call("recommened.misscall", { isCaller: 0 }));
+    dm(db, "u-goi", "2026-11-05T02:00:00.000Z", false, call(false));
+    dm(db, "u-nho", "2026-11-05T01:00:00.000Z", false, call(true));
     const list = listUnrepliedThreads(db, { sinceIso: SINCE });
     assert.deepEqual(list.map((t) => t.thread.threadId), ["u-nho"]);
     assert.equal(list[0]?.pending[0]?.missedCall, true);
   });
 
-  it("đã thả cảm xúc vào tin cuối của họ thì coi như đã phản hồi; My Documents không tính", () => {
+  it("đã thả cảm xúc vào tin cuối của họ thì coi như đã phản hồi; hội thoại với chính mình không tính", () => {
     const db = freshDb();
     const last = dm(db, "u-tim", "2026-11-05T01:00:00.000Z", false, { text: "xong rồi nha" });
-    applyReaction(db, { actionId: "a1", targetMsgIds: [last], reactorId: ME, icon: "/-heart", reactedAt: "2026-11-05T01:01:00.000Z", threadId: "u-tim", threadType: "user" });
+    applyReaction(db, { actionId: "a1", targetMsgIds: [last], reactorId: ME, icon: "❤️", reactedAt: "2026-11-05T01:01:00.000Z", threadId: "u-tim", threadType: "user" });
     setMeta(db, MY_DOCUMENTS_META_KEY, "u-mydoc");
     dm(db, "u-mydoc", "2026-11-05T01:00:00.000Z", false, { text: "ghi chú" });
     assert.deepEqual(ids(db), []);
@@ -91,15 +91,15 @@ describe("listUnrepliedThreads - 1-1", () => {
 });
 
 describe("listUnrepliedThreads - nhóm", () => {
-  const mention = (uid: string, type = 0) => ({ mentions: [{ uid, pos: 0, len: 4, type }] });
+  const mention = (uid: string) => ({ mentions: [uid] });
 
-  it("chỉ tin nhắc tên mình (không @All) hoặc trả lời tin mình, gửi sau lần cuối mình nhắn", () => {
+  it("chỉ tin nhắc tên mình hoặc trả lời tin mình, gửi sau lần cuối mình nhắn", () => {
     const db = freshDb();
     group(db, "2026-11-05T01:00:00.000Z", "u-a", mention(ME), "@Khê cũ");
     group(db, "2026-11-05T02:00:00.000Z", ME);
-    group(db, "2026-11-05T03:00:00.000Z", "u-a", mention("-1", 1), "@All họp");
+    group(db, "2026-11-05T03:00:00.000Z", "u-a", {}, "@all họp");
     group(db, "2026-11-05T04:00:00.000Z", "u-b", mention("u-c"), "@Chi ơi");
-    group(db, "2026-11-05T05:00:00.000Z", "u-b", { quote: { ownerId: ME, msg: "x" } }, "đồng ý với anh");
+    group(db, "2026-11-05T05:00:00.000Z", "u-b", { quote: { msgId: "q", senderId: ME, text: "x" } }, "đồng ý với anh");
     group(db, "2026-11-05T06:00:00.000Z", "u-a", mention(ME), "@Khê xem giúp");
     group(db, "2026-11-05T07:00:00.000Z", "u-d", {}, "tin thường");
     const list = listUnrepliedThreads(db, { sinceIso: SINCE });
@@ -111,7 +111,7 @@ describe("listUnrepliedThreads - nhóm", () => {
   it("tin nhắc mình đã được mình thả cảm xúc thì bỏ", () => {
     const db = freshDb();
     const m = group(db, "2026-11-05T01:00:00.000Z", "u-a", mention(ME), "@Khê ok chưa");
-    applyReaction(db, { actionId: "a2", targetMsgIds: [m], reactorId: ME, icon: "/-strong", reactedAt: "2026-11-05T01:05:00.000Z", threadId: "g1", threadType: "group" });
+    applyReaction(db, { actionId: "a2", targetMsgIds: [m], reactorId: ME, icon: "👍", reactedAt: "2026-11-05T01:05:00.000Z", threadId: "g1", threadType: "group" });
     assert.deepEqual(ids(db), []);
   });
 });

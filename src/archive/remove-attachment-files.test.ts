@@ -4,9 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { sampleMessage } from "../storage/archive-store-test-helpers.js";
-import { claimNextAttachment } from "../storage/attachment-queue-store.js";
-import { failedAttachmentsForRecovery } from "../storage/attachment-local-recovery-store.js";
-import { requestAttachmentRetry } from "../storage/attachment-renewal-store.js";
+import { claimNextAttachment, requestAttachmentRetry } from "../storage/attachment-queue-store.js";
 import { readThread } from "../storage/message-read-queries.js";
 import { upsertMessage } from "../storage/message-write-store.js";
 import { openArchiveDatabase } from "../storage/open-archive-database.js";
@@ -67,7 +65,7 @@ describe("dọn dữ liệu: xóa file, giữ tin", () => {
   it("bảng đính kèm nhận trạng thái 'removed' + giờ xóa, đủ chỉ mục sau khi dựng lại", () => {
     const { db } = setup();
     const idx = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'attachments'").all() as Array<{ name: string }>).map((r) => r.name);
-    for (const name of ["attachments_queue", "attachments_fetched", "attachments_renew_ok", "attachments_local_path"]) assert.ok(idx.includes(name), name);
+    for (const name of ["attachments_queue", "attachments_fetched", "attachments_local_path"]) assert.ok(idx.includes(name), name);
   });
 
   it("file riêng: xóa cả bản HD đi kèm, giải phóng đúng dung lượng trên ổ; tin + chữ vẫn còn, chỗ file thành 'removed'", () => {
@@ -110,18 +108,17 @@ describe("dọn dữ liệu: xóa file, giữ tin", () => {
     fs.rmSync(s.mediaDir, { recursive: true, force: true });
   });
 
-  it("file đã xóa không quay lại: không vào hàng tải, không xin lại link, không lấy từ Zalo PC, đồng bộ lại tin không thêm đính kèm", () => {
+  it("file đã xóa không quay lại: không vào hàng tải, không Thử lại được, tin tới lại (đợt lịch sử / nhập) không thêm đính kèm", () => {
     const s = setup();
     removeAttachmentFiles(s.db, s.mediaDir, { attachmentIds: [s.attOf("101")] }, AT);
-    // Hàng tải chỉ lấy 'pending'; xin lại link chỉ nhận 'failed'; lấy từ Zalo PC chỉ nhận 'failed'
+    // Hàng tải chỉ lấy 'pending'; Thử lại chỉ nhận 'failed' / 'expired'
     assert.equal(claimNextAttachment(s.db, "2030-01-01T00:00:00.000Z"), null);
     assert.equal(requestAttachmentRetry(s.db, s.attOf("101"), AT), false);
-    assert.ok(!failedAttachmentsForRecovery(s.db).some((c) => c.msgId === "101"));
-    // Đồng bộ điện thoại ghi lại đúng tin đó (link khác): không thêm đính kèm mới
+    // Tin tới lại (khóa tệp khác): không thêm đính kèm mới
     upsertMessage(
       s.db,
-      sampleMessage({ msgId: "101", threadId: "u-lan", senderId: "u-lan", text: "ảnh A", attachments: [{ kind: "photo", remoteUrl: "https://khac.zdn.vn/x", fileName: null, declaredSize: null }] }),
-      { source: "mobile_sync", receivedAt: AT },
+      sampleMessage({ msgId: "101", threadId: "u-lan", senderId: "u-lan", text: "ảnh A", attachments: [{ kind: "photo", remoteUrl: "/v/t62/khac", fileName: null, declaredSize: null }] }),
+      { source: "import", receivedAt: AT },
     );
     const rows = s.db.prepare("SELECT status FROM attachments WHERE msg_id = '101'").all() as Array<{ status: string }>;
     assert.deepEqual(rows.map((r) => r.status), ["removed"]);

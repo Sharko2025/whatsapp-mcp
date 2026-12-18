@@ -122,11 +122,11 @@ function unwrap(message: Obj | null): { content: Obj | null; viewOnce: boolean }
   return { content, viewOnce };
 }
 
-/** Loại nội dung: khóa đầu tiên là "conversation" hoặc kết thúc bằng "Message" (bỏ khóa mã hóa nhóm) */
+/** Loại nội dung như Baileys `getContentType`: khóa đầu tiên là "conversation" hoặc chứa "Message" (bỏ khóa mã hóa nhóm) */
 function contentType(content: Obj): string | null {
   return (
     Object.keys(content).find(
-      (k) => (k === "conversation" || k.endsWith("Message") || k === "callLogMesssage") && k !== "senderKeyDistributionMessage" && content[k] != null,
+      (k) => (k === "conversation" || k.includes("Message") || k === "callLogMesssage") && k !== "senderKeyDistributionMessage" && content[k] != null,
     ) ?? null
   );
 }

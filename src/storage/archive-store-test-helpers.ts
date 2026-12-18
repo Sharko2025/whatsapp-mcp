@@ -3,11 +3,11 @@ import type { NormalizedMessage } from "../archive/archived-message-types.js";
 /** Tin mẫu cho test; ghi đè trường cần thiết qua `overrides` */
 export function sampleMessage(overrides: Partial<NormalizedMessage> = {}): NormalizedMessage {
   const base: NormalizedMessage = {
-    msgId: "3EB0A0000000000000001000",
+    msgId: "1000",
     cliMsgId: null,
-    threadId: "84901110001@s.whatsapp.net",
+    threadId: "u-lan",
     threadType: "user",
-    senderId: "84901110001@s.whatsapp.net",
+    senderId: "u-lan",
     senderName: "Lan",
     isSelf: false,
     msgType: "text",

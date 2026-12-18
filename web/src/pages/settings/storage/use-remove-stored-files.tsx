@@ -32,7 +32,7 @@ export function useRemoveStoredFiles(onRemoved: () => void) {
           title: `Xóa ${p.files.toLocaleString("vi-VN")} file khỏi kho?`,
           message:
             `Giải phóng khoảng ${formatFileSize(p.bytes)} trên ổ.${shared} Tin nhắn vẫn giữ, chỗ file hiện "Đã xóa file khỏi kho". ` +
-            "Chỉ xóa trong kho, Zalo vẫn còn. Không khôi phục được, và kho sẽ không tải lại các file này.",
+            "Chỉ xóa trong kho, WhatsApp vẫn còn. Không khôi phục được, và kho sẽ không tải lại các file này.",
           confirmLabel: "Xóa dữ liệu",
         });
         if (!ok) return;

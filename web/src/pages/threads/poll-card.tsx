@@ -21,7 +21,7 @@ export function PollCard({ pollId }: { pollId: string }) {
   const [open, setOpen] = useState(false);
   const end = view ? pollEndTimeLabel(view.expiresAt, tz) : null;
   const moreOptions = view ? view.options.length - CARD_OPTIONS : 0;
-  const link = "font-medium text-zalo-600 hover:underline dark:text-zalo-500";
+  const link = "font-medium text-brand-600 hover:underline dark:text-brand-500";
   return (
     <div className="mx-auto my-3 w-full max-w-[420px] space-y-2.5 rounded-2xl bg-bubble p-4 shadow-sm">
       {error && <p className="text-[13px] text-red-600 dark:text-red-400">{error}</p>}

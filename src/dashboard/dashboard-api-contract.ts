@@ -125,7 +125,7 @@ export type UnreadSummaryResponse = { unreadThreads: number };
 export type MarkAllReadResponse = UnreadSummaryResponse & { marked: number };
 /**
  * GET /api/seen-sync, PUT /api/seen-sync { enabled }, POST /api/seen-sync/check (nhờ daemon hỏi Zalo): nút "Đồng bộ đã đọc
- * sang điện thoại" của nick đang dùng. `zaloShowsSeen`: Zalo đang cho người khác thấy "Đã xem" (null = chưa biết)
+ * sang điện thoại" của số đang dùng. `zaloShowsSeen`: Zalo đang cho người khác thấy "Đã xem" (null = chưa biết)
  */
 export type SeenSyncResponse = { enabled: boolean; zaloShowsSeen: boolean | null; checking: boolean };
 

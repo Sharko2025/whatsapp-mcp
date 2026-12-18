@@ -48,7 +48,7 @@ export function syncStatusTool(ctx: ReadToolContext & { readonly readOnly: boole
   const media = attachmentStatusCounts(db);
 
   const lines = [
-    `Tài khoản: ${getMeta(db, "self_display_name") ?? "?"} (uid ${getMeta(db, "self_uid") ?? "?"}), thư mục ${ctx.accountId}.`,
+    `Tài khoản: ${getMeta(db, "self_display_name") ?? "?"} (số ${getMeta(db, "self_uid") ?? "?"}), thư mục ${ctx.accountId}.`,
     `Kho: ${counts.messages} tin, ${counts.threads} hội thoại, từ ${t(counts.oldest)} tới ${t(counts.newest)} (giờ ${tz}).`,
     `Theo nguồn: ${bySource.map((s) => `${s.source}=${s.n}`).join(", ") || "chưa có"}.`,
     `Listener: heartbeat cuối ${t(heartbeat)}.`,
@@ -58,7 +58,7 @@ export function syncStatusTool(ctx: ReadToolContext & { readonly readOnly: boole
     `Hàng đợi gửi: ${outbox.map((o) => `${o.status}=${o.n}`).join(", ") || "trống"}.`,
     // Nick Chỉ đọc: daemon chạy vẫn không gửi gì, nên không được để model hiểu "running" là gửi được
     ctx.readOnly
-      ? `Daemon: ${sessionState ?? "chưa từng chạy"}. Nick này CHỈ ĐỌC: không soạn, không gửi tin nào (người dùng tự mở gửi trên dashboard).`
+      ? `Daemon: ${sessionState ?? "chưa từng chạy"}. Số này CHỈ ĐỌC: không soạn, không gửi tin nào (người dùng tự mở gửi trên dashboard).`
       : `Daemon: ${sessionState ?? "chưa từng chạy"} (running = đang gửi được); kill switch ${kill.killed ? `ĐANG KHÓA (${kill.reason})` : "mở"}.`,
     "Lưu ý: kho chỉ có tin từ lúc bắt đầu chạy listener; tin cũ hơn chưa có.",
   ];

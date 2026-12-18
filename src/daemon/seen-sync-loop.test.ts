@@ -9,13 +9,13 @@ import { MAX_SEEN_MESSAGES, nextSeenRequest, type SeenMessage, type SeenRequest 
 import { readZaloSeenStatus, requestZaloSeenStatus, setSeenSyncEnabled } from "../storage/seen-sync-setting-store.js";
 import { setKillSwitch } from "../storage/send-control-store.js";
 import { markAllThreadsRead, markThreadRead } from "../storage/thread-read-state-store.js";
-import { SeenSync, seenShownOf, toSeenParams } from "./start-seen-sync-loop.js";
+import { SeenSync } from "./start-seen-sync-loop.js";
 
 const t = (min: number) => new Date(Date.UTC(2026, 11, 17, 1, min)).toISOString();
 const put = (db: DatabaseSync, id: number, o: Parameters<typeof sampleMessage>[0] = {}) =>
   upsertMessage(
     db,
-    sampleMessage({ msgId: String(id), cliMsgId: String(9000 + id), sentAt: t(id), rawJson: JSON.stringify({ st: 3, at: 5, cmd: 501, ts: `17${id}` }), ...o }),
+    sampleMessage({ msgId: String(id), sentAt: t(id), rawJson: JSON.stringify({ key: { remoteJid: "u-lan", id: String(id), fromMe: false } }), ...o }),
     { source: "live", receivedAt: t(id) },
   );
 
@@ -37,15 +37,15 @@ function setup(o: { enabled?: boolean } = {}) {
     },
     readStatus: async () => {
       if (state.fail) throw new Error("mã lỗi 114");
-      return seenShownOf({ display_seen_status: state.status });
+      return state.status === 1 ? true : state.status === 0 ? false : null;
     },
   });
   const ids = () => calls.map((c) => [c.req.threadId, c.messages.map((m) => m.msgId)]);
   return { db, state, calls, sync, ids };
 }
 
-describe("đọc trên dashboard thì báo đã xem về Zalo", () => {
-  it("báo tin của người khác đã đọc mà chưa báo; không có tin mới thì không gọi Zalo lần nữa", async () => {
+describe("đọc trên dashboard thì báo đã đọc về WhatsApp", () => {
+  it("báo tin của người khác đã đọc mà chưa báo; không có tin mới thì không gọi WhatsApp lần nữa", async () => {
     const s = setup();
     put(s.db, 1);
     put(s.db, 2, { isSelf: true, senderId: "me" });
@@ -66,10 +66,9 @@ describe("đọc trên dashboard thì báo đã xem về Zalo", () => {
     assert.deepEqual(s.ids()[1], ["u-lan", ["4"]]);
   });
 
-  it("bỏ tin không có mã Zalo thật và thông báo nhóm; tối đa 50 tin mới nhất mỗi lần", async () => {
+  it("bỏ tin nhập từ máy (không có khóa WhatsApp) và thông báo nhóm; tối đa 50 tin mới nhất mỗi lần; gửi khóa gốc của tin", async () => {
     const s = setup();
-    put(s.db, 1, { msgId: "mb_1600000000101" });
-    put(s.db, 2, { cliMsgId: null });
+    upsertMessage(s.db, sampleMessage({ msgId: "IMP", sentAt: t(1) }), { source: "import", receivedAt: t(1) });
     put(s.db, 3, { msgType: "group_event" });
     markThreadRead(s.db, "u-lan", t(50));
     await s.sync.tick();
@@ -81,6 +80,7 @@ describe("đọc trên dashboard thì báo đã xem về Zalo", () => {
     await s.sync.tick();
     assert.equal(s.calls[0]!.messages.length, MAX_SEEN_MESSAGES);
     assert.equal(s.calls[0]!.messages[0]!.msgId, String(100 + MAX_SEEN_MESSAGES + 5));
+    assert.deepEqual(s.calls[0]!.messages[0]!.key, { remoteJid: "u-lan", id: String(100 + MAX_SEEN_MESSAGES + 5), fromMe: false, participant: null });
   });
 
   it("tất cả đã đọc: mỗi lượt một hội thoại", async () => {
@@ -150,7 +150,7 @@ describe("đọc trên dashboard thì báo đã xem về Zalo", () => {
     assert.deepEqual(s.ids(), [["u-lan", ["1"]], ["u-lan", ["2"]]]);
   });
 
-  it("cài đặt Đã xem của Zalo: chỉ hỏi khi dashboard nhờ, kể cả đã tắt / Chỉ đọc; Zalo lỗi hay giá trị lạ là không biết", async () => {
+  it("cài đặt Thông báo đã xem: chỉ hỏi khi dashboard nhờ, kể cả đã tắt / Chỉ đọc; WhatsApp lỗi hay giá trị lạ là không biết", async () => {
     const s = setup({ enabled: false });
     await s.sync.tick();
     assert.equal(readZaloSeenStatus(s.db), null);
@@ -167,14 +167,5 @@ describe("đọc trên dashboard thì báo đã xem về Zalo", () => {
     assert.equal(await ask(), null);
     s.state.fail = true;
     assert.equal(await ask(), null);
-  });
-
-  it("tham số cho zca-js: 1-1 từ người kia tới mình, nhóm từ người gửi tới nhóm", () => {
-    const req = { requestedAt: "", readUpTo: "", sentUpTo: "" };
-    const m: SeenMessage = { msgId: "1", cliMsgId: "9001", senderId: "u-x", msgType: "webchat", sentAt: t(1), st: 3, at: 5, cmd: 501, ts: "171" };
-    const user = toSeenParams({ ...req, threadId: "u-x", threadType: "user" }, [m], "me")[0]!;
-    assert.deepEqual([user.uidFrom, user.idTo, user.ts], ["u-x", "me", "171"]);
-    const group = toSeenParams({ ...req, threadId: "g-1", threadType: "group" }, [m], "me")[0]!;
-    assert.deepEqual([group.uidFrom, group.idTo], ["u-x", "g-1"]);
   });
 });

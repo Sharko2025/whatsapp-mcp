@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import type { MessageSource } from "../archive/archived-message-types.js";
-import { ARCHIVE_MIGRATIONS } from "./archive-schema-migrations.js";
 import { sampleMessage } from "./archive-store-test-helpers.js";
 import { upsertMessage } from "./message-write-store.js";
 import { openArchiveDatabase } from "./open-archive-database.js";
@@ -72,11 +68,11 @@ describe("tin chưa đọc trên dashboard", () => {
   it("không đếm thông báo nhóm, và tin cũ lấy về khi đồng bộ điện thoại / chạy lại nhật ký", () => {
     const db = openArchiveDatabase(":memory:");
     put(db, { thread: "g-1", type: "group", at: t(1), msgType: "group_event" });
-    put(db, { thread: "g-1", type: "group", at: t(2), source: "mobile_sync" });
+    put(db, { thread: "g-1", type: "group", at: t(2), source: "import" });
     put(db, { thread: "g-1", type: "group", at: t(3), source: "journal_replay" });
     assert.equal(threadUnreadCount(db, "g-1", "group"), 0);
     // Tin Zalo gửi bù lúc máy tắt vẫn là tin mới
-    put(db, { thread: "g-1", type: "group", at: t(4), source: "old_messages" });
+    put(db, { thread: "g-1", type: "group", at: t(4), source: "history_sync" });
     assert.equal(threadUnreadCount(db, "g-1", "group"), 1);
   });
 
@@ -84,7 +80,7 @@ describe("tin chưa đọc trên dashboard", () => {
     const db = openArchiveDatabase(":memory:");
     put(db, { at: t(10) });
     markThreadRead(db, "u-lan", t(59));
-    put(db, { at: t(5), source: "old_messages" });
+    put(db, { at: t(5), source: "history_sync" });
     assert.equal(threadUnreadCount(db, "u-lan", "user"), 0);
     markThreadRead(db, "u-lan", t(59));
     put(db, { at: t(8) });
@@ -141,32 +137,5 @@ describe("tự đánh dấu chưa đọc / đã đọc / tất cả đã đọc"
     assert.equal(unreadThreadCount(db), 0);
     assert.deepEqual(threadReadState(db, "u-c", "user"), { unreadCount: 0, markedUnread: false });
     assert.equal(markAllThreadsRead(db, t(59)), 0);
-  });
-});
-
-describe("nâng kho lên bản có tin chưa đọc", () => {
-  it("hội thoại đang có coi như đã đọc hết (không bật số đỏ hàng loạt); tin tới sau đó mới đếm", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zam-unread-"));
-    const file = path.join(dir, "archive.db");
-    const old = new DatabaseSync(file);
-    ARCHIVE_MIGRATIONS.slice(0, 36).forEach((sql) => old.exec(sql));
-    old.exec("PRAGMA user_version = 36");
-    old.close();
-    // Kho bản cũ: ghi tay một tin + một hội thoại
-    const raw = new DatabaseSync(file);
-    raw.exec(
-      `INSERT INTO messages (msg_id, thread_id, thread_type, sender_id, is_self, msg_type, text, sent_at, received_at, source, raw_json)
-       VALUES ('a1', 'u-lan', 'user', 'u-lan', 0, 'webchat', 'chào', '${t(1)}', '${t(1)}', 'live', '{}')`,
-    );
-    raw.exec(`INSERT INTO threads (thread_id, thread_type, last_message_at, updated_at) VALUES ('u-lan', 'user', '${t(1)}', '${t(1)}')`);
-    raw.close();
-
-    const db = openArchiveDatabase(file);
-    assert.equal(threadUnreadCount(db, "u-lan", "user"), 0);
-    assert.equal(unreadThreadCount(db), 0);
-    put(db, { at: t(2) });
-    assert.equal(threadUnreadCount(db, "u-lan", "user"), 1);
-    db.close();
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

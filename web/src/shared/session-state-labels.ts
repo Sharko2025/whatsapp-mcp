@@ -2,10 +2,10 @@ import type { SessionState, SessionStatus } from "../archive-api-types";
 import { formatClock } from "./format-archive-time";
 import type { BadgeTone } from "./ui-bits";
 
-/** Nhãn tiếng Việt cho từng trạng thái phiên Zalo - dùng chung sidebar + trang Tài khoản */
+/** Nhãn tiếng Việt cho từng trạng thái phiên WhatsApp - dùng chung sidebar + trang Tài khoản */
 export const SESSION_STATE_LABEL: Record<SessionState, string> = {
   logged_out: "Chưa đăng nhập",
-  qr_pending: "Đang chờ quét QR",
+  qr_pending: "Đang chờ liên kết",
   logging_in: "Đang đăng nhập",
   running: "Đang chạy",
   stopped: "Đã dừng",
@@ -44,7 +44,7 @@ export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
   green: "bg-emerald-500",
   amber: "bg-amber-500",
   red: "bg-red-500",
-  blue: "bg-zalo-500",
+  blue: "bg-brand-500",
   gray: "bg-slate-300 dark:bg-slate-600",
 };
 
@@ -55,5 +55,5 @@ export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
 export function listenerRetryText(s: SessionStatus | null, timeZone: string): string | null {
   if (!s || s.state !== "running" || s.listenerConnected || !s.listenerRetryAt) return null;
   const why = s.listenerCloseCode !== null ? ` (mã ${s.listenerCloseCode}${s.listenerCloseReason ? ` - ${s.listenerCloseReason}` : ""})` : "";
-  return `Zalo đóng kết nối nghe tin${why}, kho tự nối lại lúc ${formatClock(s.listenerRetryAt, timeZone)}`;
+  return `WhatsApp đóng kết nối${why}, kho tự nối lại lúc ${formatClock(s.listenerRetryAt, timeZone)}`;
 }

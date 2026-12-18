@@ -5,11 +5,11 @@ import { openArchiveDatabase } from "./open-archive-database.js";
 import { defaultSendSettings, getSendSettings, sendSettingsSchema, updateSendSettings } from "./send-settings-store.js";
 
 describe("cài đặt tra số điện thoại", () => {
-  it("mặc định tra số 100/ngày, nhịp 5-20 giây", () => {
+  it("mặc định tra số RẤT thấp cho WhatsApp: 5/ngày, nhịp 60-180 giây", () => {
     const s = getSendSettings(openArchiveDatabase(":memory:"), parseEnv({}));
-    assert.equal(s.lookupDailyCap, 100);
-    assert.equal(s.lookupMinGapSeconds, 5);
-    assert.equal(s.lookupMaxGapSeconds, 20);
+    assert.equal(s.lookupDailyCap, 5);
+    assert.equal(s.lookupMinGapSeconds, 60);
+    assert.equal(s.lookupMaxGapSeconds, 180);
   });
 
   it("env đổi được mặc định", () => {

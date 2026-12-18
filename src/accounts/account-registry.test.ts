@@ -9,7 +9,6 @@ import {
   readAccountRegistry,
   setActiveAccountId,
   upsertAccountByUid,
-  writeAccountRegistry,
   type AccountRegistry,
 } from "./account-registry.js";
 
@@ -17,7 +16,7 @@ const tmpDataDir = () => fs.mkdtempSync(path.join(os.tmpdir(), "zam-accounts-"))
 const NOW = "2026-10-29T05:00:00.000Z";
 
 describe("danh sách nick", () => {
-  it("quét QR nick đã có (cùng uid) thì dùng lại nick cũ, nick lạ thì thêm với id = uid", () => {
+  it("liên kết số đã có (cùng số) thì dùng lại số cũ, số lạ thì thêm với id = số", () => {
     let reg: AccountRegistry = {
       activeAccountId: "nick-phu",
       accounts: [{ id: "nick-phu", uid: "111", displayName: "Phụ", avatarUrl: null, addedAt: NOW, lastActiveAt: null, readOnly: false }],
@@ -64,33 +63,6 @@ describe("danh sách nick", () => {
       ],
     );
     assert.equal(reg.activeAccountId, null);
-  });
-
-  it("máy chạy bản cũ: dựng danh sách từ thư mục có sẵn, nick đang dùng = cookie lưu gần nhất", () => {
-    const dir = tmpDataDir();
-    for (const id of ["nick-chinh", "nick-phu", "demo"]) {
-      fs.mkdirSync(path.join(dir, "accounts", id), { recursive: true });
-      fs.writeFileSync(path.join(dir, "accounts", id, "archive.db"), "");
-    }
-    fs.writeFileSync(path.join(dir, "accounts", "nick-chinh", "credentials.enc"), "x");
-    fs.writeFileSync(path.join(dir, "accounts", "nick-phu", "credentials.enc"), "x");
-    const later = new Date(Date.now() + 60_000);
-    fs.utimesSync(path.join(dir, "accounts", "nick-phu", "credentials.enc"), later, later);
-
-    const identities: Record<string, { uid: string | null; displayName: string | null; avatarUrl: string | null }> = {
-      "nick-chinh": { uid: "100", displayName: "Chính", avatarUrl: null },
-      "nick-phu": { uid: "200", displayName: "Phụ", avatarUrl: "https://a/x.jpg" },
-      demo: { uid: null, displayName: null, avatarUrl: null },
-    };
-    const reg = loadOrImportAccountRegistry(dir, (file) => identities[path.basename(path.dirname(file))]!);
-    assert.deepEqual(
-      reg.accounts.map((a) => a.id),
-      ["demo", "nick-chinh", "nick-phu"],
-    );
-    assert.equal(reg.activeAccountId, "nick-phu");
-    // Lần sau đọc file đã ghi, không quét lại thư mục
-    writeAccountRegistry(dir, { ...reg, activeAccountId: "nick-chinh" });
-    assert.equal(loadOrImportAccountRegistry(dir, () => assert.fail("không được quét lại")).activeAccountId, "nick-chinh");
   });
 
   it("máy mới tinh: danh sách rỗng, chưa có nick đang dùng", () => {

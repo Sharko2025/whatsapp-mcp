@@ -37,7 +37,7 @@ export function FirstPasswordSetupForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit}>
-      <p className="mb-4 rounded-xl bg-zalo-50 px-3.5 py-3 text-[13px] leading-relaxed text-ink dark:bg-zalo-500/15">
+      <p className="mb-4 rounded-xl bg-brand-50 px-3.5 py-3 text-[13px] leading-relaxed text-ink dark:bg-brand-500/15">
         Lần đầu sử dụng: tạo mật khẩu để mở kho tin nhắn. Mật khẩu chỉ lưu trên máy này, ở dạng đã mã hóa.
       </p>
 

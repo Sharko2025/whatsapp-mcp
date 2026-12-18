@@ -72,7 +72,7 @@ export const LOOKUP_FIELDS: SettingField[] = [
   {
     key: "lookupDailyCap",
     label: "Tra số mỗi ngày tối đa",
-    help: "Claude nhờ kho tra số điện thoại trên Zalo (lookup_phones): tối đa ngần này số một ngày, chỉ trong khung giờ gửi lô. Đặt 0 là ngừng tra.",
+    help: "Claude nhờ kho tra số điện thoại có dùng WhatsApp không (lookup_phones): tối đa ngần này số một ngày (tra nhiều dễ bị khóa số - để thấp). Đặt 0 là ngừng tra.",
     unit: "số",
     min: 0,
     max: 1000,

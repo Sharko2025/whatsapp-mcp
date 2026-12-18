@@ -52,7 +52,7 @@ export function ChatItemList(p: {
             <button
               type="button"
               onClick={() => setOpenRuns((s) => new Set(s).add(run.runStart))}
-              className="rounded-full bg-bubble px-3.5 py-1 text-[13px] font-medium text-zalo-600 shadow-sm hover:bg-tile dark:text-zalo-500"
+              className="rounded-full bg-bubble px-3.5 py-1 text-[13px] font-medium text-brand-600 shadow-sm hover:bg-tile dark:text-brand-500"
             >
               Xem thêm ({run.hiddenCount})
             </button>

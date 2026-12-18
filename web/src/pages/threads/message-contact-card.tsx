@@ -12,7 +12,7 @@ export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage
   const [qrFailed, setQrFailed] = useState(false);
   return (
     <div className="w-[320px] max-w-full overflow-hidden rounded-lg border border-black/5 bg-bubble shadow-[0_1px_1px_rgba(0,0,0,0.05)] dark:border-white/5">
-      <div className="flex min-h-[136px] gap-3 bg-gradient-to-br from-[#0068ff] to-[#3d8bff] p-4 text-white">
+      <div className="flex min-h-[136px] gap-3 bg-gradient-to-br from-brand-600 to-brand-500 p-4 text-white">
         <div className="h-fit shrink-0 self-start rounded-full ring-2 ring-white/80">
           <ContactAvatar name={card.name} seed={card.userId} url={card.avatarUrl} size="lg" />
         </div>
@@ -23,7 +23,7 @@ export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage
         {card.qrUrl && !qrFailed && (
           <img
             src={card.qrUrl}
-            alt={`Mã QR Zalo của ${card.name}`}
+            alt={`Mã QR của ${card.name}`}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setQrFailed(true)}

@@ -1,8 +1,8 @@
-/** Tên app trên tab trình duyệt (trước là "Kho Zalo") */
-export const APP_TAB_NAME = "Zalo MCP";
+/** Tên app trên tab trình duyệt (trước là "Kho WhatsApp") */
+export const APP_TAB_NAME = "WhatsApp MCP";
 
 /**
- * Tên tab như Zalo Web: "(3) PEB IT NTB Bao · Zalo MCP". Số trong ngoặc = số HỘI THOẠI có tin chưa đọc; `page` = hội thoại
+ * Tên tab như Zalo Web: "(3) PEB IT NTB Bao · WhatsApp MCP". Số trong ngoặc = số HỘI THOẠI có tin chưa đọc; `page` = hội thoại
  * đang mở hoặc tên trang (Hàng đợi gửi, Tổng quan), null = chỉ tên app.
  */
 export function tabTitle(unreadThreads: number, page: string | null): string {
@@ -26,6 +26,6 @@ export function threadBadgeLabel(unreadCount: number): string {
 export function routeTabLabel(pathname: string): string | null {
   if (pathname.startsWith("/outbox")) return "Hàng đợi gửi";
   if (pathname.startsWith("/overview")) return "Tổng quan";
-  if (pathname.startsWith("/zalo")) return "Tài khoản Zalo";
+  if (pathname.startsWith("/zalo")) return "Tài khoản WhatsApp";
   return null;
 }

@@ -41,3 +41,6 @@ auth/
 auth_info*/
 live-test-data/
 *.creds.json
+
+# Ảnh chụp dashboard của test L4
+e2e-shots/

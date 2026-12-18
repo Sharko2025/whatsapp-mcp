@@ -28,13 +28,13 @@ export function PollOptionsList({
           <li key={o.id}>
             <div className="flex items-center gap-3">
               <div
-                className={`relative flex min-h-[42px] min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg px-3 py-2 ${o.votedByMe ? "bg-zalo-50 dark:bg-zalo-500/15" : "bg-tile"}`}
+                className={`relative flex min-h-[42px] min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg px-3 py-2 ${o.votedByMe ? "bg-brand-50 dark:bg-brand-500/15" : "bg-tile"}`}
               >
-                <div aria-hidden="true" className="absolute inset-y-0 left-0 bg-zalo-500/15" style={{ width: `${pct}%` }} />
+                <div aria-hidden="true" className="absolute inset-y-0 left-0 bg-brand-500/15" style={{ width: `${pct}%` }} />
                 <span className="relative min-w-0 flex-1 text-[14px] leading-snug text-ink [overflow-wrap:anywhere]">{o.content}</span>
                 {variant === "dialog" && o.voters.length > 0 && <VoterStack voters={o.voters} />}
                 {o.votedByMe && (
-                  <span title="Bạn đã chọn" className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zalo-500 text-white">
+                  <span title="Bạn đã chọn" className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
                     <IconCheck size={12} strokeWidth={3} />
                   </span>
                 )}

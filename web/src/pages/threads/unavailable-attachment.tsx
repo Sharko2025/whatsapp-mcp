@@ -16,14 +16,14 @@ const EXPIRED_LABEL: Record<AttachmentInfo["kind"], string> = {
   file: "File đã hết hạn",
 };
 const EXPIRED_HINT =
-  "Zalo chỉ giữ file trên máy chủ một thời gian rồi xóa. File này bị xóa trước khi kho kịp tải nên không xem được nữa.";
+  "WhatsApp chỉ giữ file trên máy chủ một thời gian. File này hết hạn trước khi kho kịp tải; bấm Thử lại để xin điện thoại gửi lại (điện thoại phải còn file).";
 
-const REMOVED_HINT = "Bạn đã xóa file này khỏi kho (Cài đặt > Quản lý dữ liệu) để giải phóng dung lượng. Tin nhắn vẫn giữ, Zalo vẫn còn file.";
+const REMOVED_HINT = "Bạn đã xóa file này khỏi kho (Cài đặt > Quản lý dữ liệu) để giải phóng dung lượng. Tin nhắn vẫn giữ, WhatsApp vẫn còn file.";
 
 /** Nhãn trạng thái của file chưa xem được; link hết hạn có nhãn riêng */
 function statusLabel(att: AttachmentInfo, retried: boolean): string {
   if (retried || att.renewState === "waiting") return "Đang xin lại link";
-  if (att.renewState === "gave_up") return "Link hết hạn, Zalo không cấp lại";
+  if (att.renewState === "gave_up") return "File đã hết hạn trên máy chủ WhatsApp";
   return mediaStatusLabel(att.status);
 }
 
@@ -76,8 +76,8 @@ export function UnavailableAttachment({
       type="button"
       disabled={r.busy}
       onClick={r.retry}
-      title="Xin Zalo cấp lại link rồi tải lại file"
-      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-zalo-500 hover:bg-black/5 disabled:opacity-50 dark:hover:bg-white/10"
+      title="Tải lại file (xin điện thoại gửi lại nếu đã hết hạn)"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-brand-500 hover:bg-black/5 disabled:opacity-50 dark:hover:bg-white/10"
     >
       <IconRefresh size={13} /> {r.busy ? "Đang gửi..." : "Thử lại"}
     </button>

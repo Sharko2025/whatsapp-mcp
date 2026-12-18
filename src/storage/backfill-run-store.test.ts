@@ -7,7 +7,7 @@ import { openArchiveDatabase } from "./open-archive-database.js";
 const GAP_END = "2026-03-10T09:00:00.000Z";
 const at = (minutesAfterGapEnd: number) => new Date(Date.parse(GAP_END) + minutesAfterGapEnd * 60_000).toISOString();
 const run = (o: Partial<BackfillRun>): BackfillRun => ({
-  queue: "user_messages",
+  queue: "history_sync",
   startedAt: at(0),
   finishedAt: at(0.2),
   pages: 1,
@@ -22,49 +22,33 @@ beforeEach(() => {
   db = openArchiveDatabase(":memory:");
 });
 
-describe("backfillForGap", () => {
-  it("lấy bù cả tin 1-1 lẫn tin nhóm xong ngay sau khoảng: đã lấy bù đủ, cộng số tin Zalo gửi lại", () => {
-    recordBackfillRun(db, run({ queue: "user_messages", items: 1 }));
-    recordBackfillRun(db, run({ queue: "group_messages", startedAt: at(0.1), items: 10 }));
+describe("backfillForGap (đợt lịch sử WhatsApp gửi khi nối lại)", () => {
+  it("đợt lịch sử xong ngay sau khoảng: đã lấy bù đủ, kèm số tin", () => {
+    recordBackfillRun(db, run({ items: 11 }));
     assert.deepEqual(backfillForGap(db, GAP_END), { status: "filled", items: 11, detail: null });
   });
 
-  it("một hàng chờ tin dừng dở: có thể thiếu, kèm lý do", () => {
-    recordBackfillRun(db, run({ queue: "user_messages" }));
-    recordBackfillRun(db, run({ queue: "group_messages", outcome: "incomplete", detail: "chạm trần trang" }));
-    assert.deepEqual(backfillForGap(db, GAP_END), { status: "incomplete", items: 0, detail: "chạm trần trang" });
+  it("đợt lịch sử dừng dở: có thể thiếu, kèm lý do", () => {
+    recordBackfillRun(db, run({ outcome: "incomplete", detail: "Mất kết nối giữa đợt lịch sử" }));
+    assert.deepEqual(backfillForGap(db, GAP_END), { status: "incomplete", items: 0, detail: "Mất kết nối giữa đợt lịch sử" });
   });
 
-  it("dừng dở rồi lần nối lại sau (trong cửa sổ) lấy bù xong: đã lấy bù đủ", () => {
-    recordBackfillRun(db, run({ queue: "group_messages", outcome: "incomplete", detail: "mất kết nối giữa chừng" }));
-    recordBackfillRun(db, run({ queue: "user_messages" }));
-    recordBackfillRun(db, run({ queue: "group_messages", startedAt: at(3), items: 2 }));
+  it("dừng dở rồi lần nối lại sau (trong cửa sổ) xong: đã lấy bù đủ", () => {
+    recordBackfillRun(db, run({ outcome: "incomplete", detail: "Mất kết nối giữa đợt lịch sử" }));
+    recordBackfillRun(db, run({ startedAt: at(3), items: 2 }));
     assert.equal(backfillForGap(db, GAP_END).status, "filled");
   });
 
-  it("đăng nhập lại bằng QR (phiên mới): có thể thiếu dù lượt lấy bù trả hết", () => {
+  it("vừa liên kết lại thiết bị (phiên mới): có thể thiếu dù đợt lịch sử xong", () => {
     recordNewSessionBackfill(db, at(-0.1));
-    recordBackfillRun(db, run({ queue: "user_messages" }));
-    recordBackfillRun(db, run({ queue: "group_messages" }));
+    recordBackfillRun(db, run({}));
     const r = backfillForGap(db, GAP_END);
     assert.equal(r.status, "incomplete");
-    assert.match(r.detail ?? "", /QR/);
+    assert.match(r.detail ?? "", /liên kết lại/);
   });
 
-  it("không có lượt lấy bù nào quanh lúc nối lại (khoảng cũ, hoặc nối lại liền bị bỏ qua): chưa rõ", () => {
-    recordBackfillRun(db, run({ queue: "user_messages", startedAt: at(120) }));
+  it("không có đợt lịch sử nào quanh lúc nối lại: chưa rõ", () => {
+    recordBackfillRun(db, run({ startedAt: at(120) }));
     assert.equal(backfillForGap(db, GAP_END).status, "unknown");
-  });
-
-  it("chỉ có một hàng chờ tin: chưa rõ", () => {
-    recordBackfillRun(db, run({ queue: "user_messages" }));
-    assert.equal(backfillForGap(db, GAP_END).status, "unknown");
-  });
-
-  it("lượt lấy bù cảm xúc / sự kiện nhóm không tính vào tin", () => {
-    recordBackfillRun(db, run({ queue: "user_messages" }));
-    recordBackfillRun(db, run({ queue: "group_messages" }));
-    recordBackfillRun(db, run({ queue: "group_reactions", outcome: "incomplete", detail: "Zalo không trả trang" }));
-    assert.equal(backfillForGap(db, GAP_END).status, "filled");
   });
 });

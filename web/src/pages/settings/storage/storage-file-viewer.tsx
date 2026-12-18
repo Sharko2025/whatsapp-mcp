@@ -90,7 +90,7 @@ export function StorageFileViewer(props: {
           role="checkbox"
           aria-checked={selected}
           onClick={() => props.onToggle(file)}
-          className={`${BAR_BTN} ${selected ? "bg-zalo-500 hover:bg-zalo-600" : ""}`}
+          className={`${BAR_BTN} ${selected ? "bg-brand-500 hover:bg-brand-600" : ""}`}
         >
           <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? "border-white" : "border-white/70"}`}>
             {selected && <IconCheck size={12} strokeWidth={3} />}

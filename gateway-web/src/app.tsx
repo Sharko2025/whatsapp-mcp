@@ -31,7 +31,7 @@ export function App() {
             <Title vi="Chỉ admin" en="Admins only" />
             <Soft vi={<>Tài khoản <b className="text-ink">{me.email}</b> không có quyền vào trang Quản trị.</>} en={<>The account <b>{me.email}</b> cannot open the admin page.</>} />
             <a className="btn h-auto min-h-11 py-1.5" href="/">
-              <BtnLabel vi="Về Zalo MCP" en="Back to Zalo MCP" />
+              <BtnLabel vi="Về WhatsApp MCP" en="Back to WhatsApp MCP" />
             </a>
           </Card>
         </Center>
@@ -59,11 +59,11 @@ function SignIn({ next }: { next: string }) {
     <Center>
       <Card>
         {app && (
-          <p className="m-0 rounded-lg bg-zalo-50 px-3 py-2 text-[13px] text-zalo-600">
+          <p className="m-0 rounded-lg bg-brand-50 px-3 py-2 text-[13px] text-brand-600">
             <b>
               {app.name} ({app.host})
             </b>{" "}
-            đang xin kết nối kho Zalo · <span lang="en">{app.name} is requesting access</span>
+            đang xin kết nối kho WhatsApp · <span lang="en">{app.name} is requesting access</span>
           </p>
         )}
         <Logo />
@@ -77,8 +77,8 @@ function SignIn({ next }: { next: string }) {
           </>
         ) : (
           <>
-            <h1 className="m-0 text-[20px] font-bold">Zalo MCP</h1>
-            <Soft vi="Tin nhắn Zalo và kết nối AI cho nhân viên Pebsteel" en="Zalo messages and AI connections for Pebsteel staff" />
+            <h1 className="m-0 text-[20px] font-bold">WhatsApp MCP</h1>
+            <Soft vi="Tin nhắn WhatsApp và kết nối AI cho nhân viên Pebsteel" en="WhatsApp messages and AI connections for Pebsteel staff" />
           </>
         )}
         <a className="btn h-auto min-h-12 py-1.5 text-[15px]" href={`/auth/login?next=${encodeURIComponent(next)}`}>
@@ -103,8 +103,8 @@ function SignIn({ next }: { next: string }) {
 
 const DENIED: Record<DeniedReason, { vi: (email: string | null) => ReactNode; en: (email: string | null) => ReactNode }> = {
   domain: {
-    vi: (e) => <>Tài khoản <b className="text-ink">{e}</b> không được dùng Zalo MCP. Hãy dùng email công ty, hoặc liên hệ IT.</>,
-    en: (e) => <>The account <b>{e}</b> cannot use Zalo MCP. Please use your company email, or contact IT.</>,
+    vi: (e) => <>Tài khoản <b className="text-ink">{e}</b> không được dùng WhatsApp MCP. Hãy dùng email công ty, hoặc liên hệ IT.</>,
+    en: (e) => <>The account <b>{e}</b> cannot use WhatsApp MCP. Please use your company email, or contact IT.</>,
   },
   expired: { vi: () => "Đăng nhập quá lâu hoặc bị gián đoạn. Thử lại.", en: () => "Sign-in took too long or was interrupted. Please try again." },
   cancelled: { vi: () => "Đăng nhập bị hủy hoặc Google từ chối.", en: () => "Sign-in was cancelled or refused by Google." },
@@ -151,10 +151,10 @@ function AccountState({ me, onChange }: { me: Extract<Me, { signedIn: true }>; o
     return (
       <Center>
         <Card>
-          <Title vi="Zalo MCP đang tạm dừng" en="Zalo MCP is paused" />
+          <Title vi="WhatsApp MCP đang tạm dừng" en="WhatsApp MCP is paused" />
           <Soft
-            vi={<>IT đã tạm dừng Zalo MCP của {who}. Dữ liệu vẫn giữ nguyên; liên hệ IT để chạy lại.</>}
-            en={<>IT has paused Zalo MCP for <b>{me.email}</b>. Your data is kept; contact IT to resume it.</>}
+            vi={<>IT đã tạm dừng WhatsApp MCP của {who}. Dữ liệu vẫn giữ nguyên; liên hệ IT để chạy lại.</>}
+            en={<>IT has paused WhatsApp MCP for <b>{me.email}</b>. Your data is kept; contact IT to resume it.</>}
           />
           <SignOut />
         </Card>
@@ -169,7 +169,7 @@ function AccountState({ me, onChange }: { me: Extract<Me, { signedIn: true }>; o
           <Title vi="Đã gửi yêu cầu" en="Request sent" />
           <Soft
             vi={<>Yêu cầu tạo tài khoản cho {who} đã gửi lúc {fmtTime(req.createdAt)}. IT duyệt xong là dùng được; tải lại trang để kiểm tra.</>}
-            en={<>Your account request for <b>{me.email}</b> was sent at {fmtTime(req.createdAt)}. You can use Zalo MCP once IT approves it; reload this page to check.</>}
+            en={<>Your account request for <b>{me.email}</b> was sent at {fmtTime(req.createdAt)}. You can use WhatsApp MCP once IT approves it; reload this page to check.</>}
           />
           <button type="button" className="btn h-auto min-h-11 py-1.5" onClick={onChange}>
             <BtnLabel vi="Tải lại" en="Reload" />
@@ -182,7 +182,7 @@ function AccountState({ me, onChange }: { me: Extract<Me, { signedIn: true }>; o
   return (
     <Center>
       <Card>
-        <Title vi="Chưa có tài khoản Zalo MCP" en="No Zalo MCP account yet" />
+        <Title vi="Chưa có tài khoản WhatsApp MCP" en="No WhatsApp MCP account yet" />
         {req?.status === "rejected" ? (
           <div className="rounded-lg bg-amber-50 px-3 py-2 text-left text-[13px] text-amber-900">
             <p className="m-0">Yêu cầu trước bị từ chối: {req.reason}. Bạn có thể gửi lại.</p>
@@ -193,7 +193,7 @@ function AccountState({ me, onChange }: { me: Extract<Me, { signedIn: true }>; o
         ) : null}
         {forApp ? (
           <Soft
-            vi={<>{forApp} cần một kho Zalo của {who} để kết nối. Gửi yêu cầu, IT duyệt xong bạn kết nối lại từ {forApp}.</>}
+            vi={<>{forApp} cần một kho WhatsApp của {who} để kết nối. Gửi yêu cầu, IT duyệt xong bạn kết nối lại từ {forApp}.</>}
             en={<>Request an account; once IT approves it, connect again from {forApp}.</>}
           />
         ) : (

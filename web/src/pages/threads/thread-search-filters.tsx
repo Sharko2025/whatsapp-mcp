@@ -31,7 +31,7 @@ function FilterDropdown({ icon, label, active, children }: { icon: ReactNode; la
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[13.5px] ${active ? "bg-zalo-50 text-zalo-500 dark:bg-zalo-500/15" : "bg-tile text-ink hover:bg-line"}`}
+        className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[13.5px] ${active ? "bg-brand-50 text-brand-500 dark:bg-brand-500/15" : "bg-tile text-ink hover:bg-line"}`}
       >
         {icon}
         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
@@ -70,7 +70,7 @@ export function SenderFilter({ threadId, value, onChange }: { threadId: string; 
             )}
             <button type="button" onClick={() => (onChange(null), close())} className={OPTION}>
               <span className="flex-1">Tất cả</span>
-              {!value && <IconCheck size={15} className="text-zalo-500" />}
+              {!value && <IconCheck size={15} className="text-brand-500" />}
             </button>
             {error && <p className="px-3 py-2 text-[12px] text-red-600 dark:text-red-400">{error}</p>}
             {!senders && !error && <p className="px-3 py-2 text-[13px] text-ink-soft">Đang tải...</p>}
@@ -78,7 +78,7 @@ export function SenderFilter({ threadId, value, onChange }: { threadId: string; 
               <button key={s.senderId} type="button" onClick={() => (onChange({ senderId: s.senderId, name: nameOf(s) }), close())} className={OPTION}>
                 <ContactAvatar name={nameOf(s)} seed={s.senderId} url={s.avatarUrl} size="sm" />
                 <span className="min-w-0 flex-1 truncate">{nameOf(s)}</span>
-                {value?.senderId === s.senderId && <IconCheck size={15} className="text-zalo-500" />}
+                {value?.senderId === s.senderId && <IconCheck size={15} className="text-brand-500" />}
               </button>
             ))}
           </div>
@@ -99,12 +99,12 @@ export function DateFilter({ timeZone, value, onChange }: { timeZone: string; va
         <div>
           <button type="button" onClick={() => (onChange(null), close())} className={OPTION}>
             <span className="flex-1">Tất cả</span>
-            {!value && <IconCheck size={15} className="text-zalo-500" />}
+            {!value && <IconCheck size={15} className="text-brand-500" />}
           </button>
           {DATE_PRESETS.map((p) => (
             <button key={p.id} type="button" onClick={() => (onChange(presetRange(p.id, today)), close())} className={OPTION}>
               <span className="flex-1">{p.label}</span>
-              {value?.label === p.label && <IconCheck size={15} className="text-zalo-500" />}
+              {value?.label === p.label && <IconCheck size={15} className="text-brand-500" />}
             </button>
           ))}
           <div className="border-t border-line px-3 pb-2 pt-2">
@@ -118,7 +118,7 @@ export function DateFilter({ timeZone, value, onChange }: { timeZone: string; va
               type="button"
               disabled={!from || !to}
               onClick={() => (onChange(customRange(from, to)), close())}
-              className="mt-2 w-full rounded-md bg-zalo-500 py-1.5 text-[13.5px] font-semibold text-white hover:bg-zalo-600 disabled:opacity-50"
+              className="mt-2 w-full rounded-md bg-brand-500 py-1.5 text-[13.5px] font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
             >
               Áp dụng
             </button>
