@@ -1,0 +1,15 @@
+# pnpm v11 đọc các thiết lập supply-chain từ file này, KHÔNG đọc từ .npmrc
+minimumReleaseAge: 1440 # chờ 24h trước khi cài bản mới phát hành
+strictPeerDependencies: false # peer lệch phiên bản chỉ cảnh báo, không làm hỏng cài đặt
+audit:
+  level: moderate # pnpm audit báo từ mức moderate trở lên
+
+# Danh sách được chạy build script (pnpm v11 chặn mặc định).
+# SQLite dùng node:sqlite có sẵn nên không cần native dep nào.
+allowBuilds:
+  esbuild: true # binary của tsx
+  baileys: false # preinstall chỉ kiểm Node >= 20 (engines đã đòi 22.13) - không cần chạy
+  protobufjs: false # postinstall chỉ in cảnh báo phiên bản - không cần chạy
+
+# baileys được ghim ĐÚNG phiên bản (package.json) - chỉ gói chính thức của WhiskeySockets, không dùng bản fork.
+# Đã kiểm 2026-12-19: baileys, libsignal, baileys-core, protococktail đều MIT, cùng repo WhiskeySockets/Baileys.

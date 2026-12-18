@@ -1,0 +1,43 @@
+node_modules/
+dist/
+
+# Dữ liệu thật: tin nhắn, media, DB, cookie mã hóa, nhật ký sự kiện. KHÔNG BAO GIỜ commit.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.enc
+*.jsonl
+
+# Biến môi trường thật
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.gateway.example
+
+*.log
+.DS_Store
+web/dist/
+
+# Ghi chép nghiên cứu / kế hoạch nội bộ, chỉ để trên máy
+plans/
+
+# Chrome riêng cho chrome-devtools-mcp: file chạy + cấu hình MCP theo máy này
+chrome-mcp/
+.mcp.json
+
+# Dữ liệu của container chạy thử (docker-compose.dev.yml)
+data-dev/
+
+# Build trang gateway
+gateway-web/dist
+# Dữ liệu gateway khi chạy thử trên máy
+gateway-data/
+.env.gateway
+
+# WhatsApp: trạng thái đăng nhập Baileys (khóa Signal) và dữ liệu test sống. KHÔNG BAO GIỜ commit.
+auth/
+auth_info*/
+live-test-data/
+*.creds.json
