@@ -2,7 +2,14 @@
 
 An archive of every message and file of a personal WhatsApp account, with a web dashboard and MCP tools so Claude can read, search and send. It is the WhatsApp version of zalo-mcp, not a chatbot that replies to people on its own.
 
-Status: planning is finished; no code yet. Read `docs/plan.md` (the full approved plan) and `docs/research-whatsapp-options.md` (routes, existing projects, risks, sources) before starting.
+Status (2026-12-19): P0 done on branch `p0-skeleton` (PR open): everything runs on the fake WhatsApp (`WHATSAPP_FAKE=true`), tests L1-L4 automated, CI in `.github/workflows/ci.yml`. Next: P1 needs spare number A linked by the user (`pnpm login` or dashboard). Plan: `docs/plan.md`; research: `docs/research-whatsapp-options.md`.
+
+## Layout notes (WhatsApp-specific, not obvious from zalo-mcp)
+- `src/whatsapp/whatsapp-port.ts` is the only seam to WhatsApp: `BaileysConnector` (real) and `FakeWhatsAppConnector` (tests, demo). Sessions buffer events until the listener subscribes; `link()` returns identity only, so the first connection after linking (the one that receives history sync) is opened from the account folder.
+- Auth keys: `data/accounts/<number>/whatsapp-auth.db`, each value AES-256-GCM encrypted with the key in `data/app-secrets.json`.
+- Canonical thread/contact id is the PN JID; LID ids are merged via `wa_lid_map` (`src/storage/whatsapp-directory-store.ts`).
+- Message display data lives in `messages.extras_json` (`src/archive/message-extras.ts`); WA text formatting is parsed at read time.
+- Fresh schema (single migration v1), not zalo-mcp's migration chain.
 Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
 
 ## Reference repo
@@ -20,7 +27,7 @@ Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
   - on a server for many users (one container per user behind the Google-login gateway + provisioner).
 - Multi-account: several accounts per user, **one listening at a time**, switched on the dashboard (same as zalo-mcp).
 - Testing: automate as much as possible (layers L1–L7 in `docs/plan.md`). The user only gets the two spare numbers, links each once (QR or pairing code), keeps the phone online, and does a 5-minute phone check per release.
-- Repo: the user creates it; don't `git init` or add a remote unless asked.
+- Repo: public https://github.com/Sharko2025/whatsapp-mcp (user approved 2026-12-19). One branch + PR per checkpoint; never merge, never push to main.
 
 ## Rules carried over from zalo-mcp
 - **Read sync respects the account's own privacy setting.** On real Zalo (2026-12-17), with the app's read-receipt display off, the sender saw nothing and the phone's unread count still cleared, so read sync is ON by default with no extra hiding logic. Verify the same for WhatsApp (read receipts off) with the live loopback test before relying on it.
