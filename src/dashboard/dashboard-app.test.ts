@@ -222,14 +222,21 @@ describe("dashboard API", () => {
     const reader = res.body!.getReader();
     const dec = new TextDecoder();
     let seen = "";
+    // Gọi app trong tiến trình: không có server HTTP giữ vòng sự kiện, mà nhịp dò kho được unref - giữ một timer để
+    // Node (22) không tưởng là hết việc giữa chừng
     const readUntil = async (needle: string) => {
-      const deadline = Date.now() + 4_000;
-      while (!seen.includes(needle) && Date.now() < deadline) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        seen += dec.decode(value);
+      const keepAlive = setInterval(() => {}, 50);
+      try {
+        const deadline = Date.now() + 4_000;
+        while (!seen.includes(needle) && Date.now() < deadline) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          seen += dec.decode(value);
+        }
+        return seen.includes(needle);
+      } finally {
+        clearInterval(keepAlive);
       }
-      return seen.includes(needle);
     };
     assert.ok(await readUntil("event: ready"));
     upsertMessage(s.db, sampleMessage({ msgId: "9", threadId: "u-binh", senderId: "u-binh" }), { source: "live", receivedAt: "2026-10-30T01:00:00.000Z" });

@@ -27,7 +27,9 @@
     "gateway:admin": "tsx --disable-warning=ExperimentalWarning src/bin/gateway-admin.ts",
     "build:gateway-web": "vite build gateway-web",
     "autostart": "tsx --disable-warning=ExperimentalWarning src/bin/autostart.ts",
-    "e2e:shots": "tsx --disable-warning=ExperimentalWarning e2e/dashboard-shots.mts"
+    "e2e:shots": "tsx --disable-warning=ExperimentalWarning e2e/dashboard-shots.mts",
+    "live:report": "tsx --disable-warning=ExperimentalWarning src/bin/live-spike-report.ts",
+    "live:record-fixtures": "tsx --disable-warning=ExperimentalWarning src/bin/live-record-fixtures.ts"
   },
   "packageManager": "pnpm@11.28.7+sha512.2161a30a2dc64b0c0f09786496fbce5f061be96b8ff11f0bc98e6bc675e0074ceb225b9197a278f2f171e6c9fb971bd1df8932e5bc31053baccdd52b15a1ae26",
   "dependencies": {
