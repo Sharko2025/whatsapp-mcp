@@ -1,0 +1,15 @@
+node_modules
+web/node_modules
+web/dist
+data
+data-dev
+.git
+.env
+.env.*
+*.log
+plans
+chrome-mcp
+.mcp.json
+docs
+gateway-web/dist
+gateway-data
