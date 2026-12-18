@@ -13,6 +13,7 @@ export type PendingAttachment = {
  * Giành một file chờ tải: chuyển sang `downloading` NGAY trong cùng câu lệnh
  * nên không có hai vòng tải cùng lấy một file.
  */
+/** File của tin nhập từ máy (`import:`) không bao giờ tải từ WhatsApp: bộ nhập tự chép file vào kho */
 export function claimNextAttachment(db: DatabaseSync, nowIso: string): PendingAttachment | null {
   const row = db
     .prepare(
@@ -20,6 +21,7 @@ export function claimNextAttachment(db: DatabaseSync, nowIso: string): PendingAt
        WHERE id = (
          SELECT id FROM attachments
          WHERE status = 'pending' AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+           AND remote_url NOT LIKE 'import:%'
          ORDER BY id LIMIT 1
        )
        RETURNING id, msg_id, kind, remote_url, file_name, attempts`,
