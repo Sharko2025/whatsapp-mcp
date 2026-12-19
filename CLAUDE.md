@@ -2,7 +2,7 @@
 
 An archive of every message and file of a personal WhatsApp account, with a web dashboard and MCP tools so Claude can read, search and send. It is the WhatsApp version of zalo-mcp, not a chatbot that replies to people on its own.
 
-Status (2026-12-19): P0 done on branch `p0-skeleton` (PR open): everything runs on the fake WhatsApp (`WHATSAPP_FAKE=true`), tests L1-L4 automated, CI in `.github/workflows/ci.yml`. P1 started 2026-12-19: spare number A linked (`live-test-data/a`), first run done, history sync complete but tiny (1 message; ~1,100 contacts, ~900 LID mappings), first anonymised fixture recorded. Next: P4 manual loopback (`pnpm live:loopback:manual`) with the user at their personal phone. Plan: `docs/plan.md`; research: `docs/research-whatsapp-options.md`.
+Status (2026-12-19): P0 done on branch `p0-skeleton` (PR open): everything runs on the fake WhatsApp (`WHATSAPP_FAKE=true`), tests L1-L4 automated, CI in `.github/workflows/ci.yml`. P1 started 2026-12-19: spare number A linked (`live-test-data/a`), first run done, history sync complete but tiny (1 message; ~1,100 contacts, ~900 LID mappings), first anonymised fixture recorded. P4 manual loopback (`pnpm live:loopback:manual`) passed 13/13 on 2026-12-19 after fixing four real-data bugs (enum names, new-style edits, secretEncryptedMessage, Zalo-only cliMsgId in recall). Plan: `docs/plan.md`; research: `docs/research-whatsapp-options.md`.
 
 ## Layout notes (WhatsApp-specific, not obvious from zalo-mcp)
 - `src/whatsapp/whatsapp-port.ts` is the only seam to WhatsApp: `BaileysConnector` (real) and `FakeWhatsAppConnector` (tests, demo). Sessions buffer events until the listener subscribes; `link()` returns identity only, so the first connection after linking (the one that receives history sync) is opened from the account folder.
@@ -31,7 +31,7 @@ Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
 - Repo: public https://github.com/Sharko2025/whatsapp-mcp (user approved 2026-12-19). One branch + PR per checkpoint; never merge, never push to main.
 
 ## Rules carried over from zalo-mcp
-- **Read sync respects the account's own privacy setting.** On real Zalo (2026-12-17), with the app's read-receipt display off, the sender saw nothing and the phone's unread count still cleared, so read sync is ON by default with no extra hiding logic. Verify the same for WhatsApp (read receipts off) with the live loopback test before relying on it.
+- **Read sync respects the account's own privacy setting.** On real Zalo (2026-12-17), with the app's read-receipt display off, the sender saw nothing and the phone's unread count still cleared, so read sync is ON by default with no extra hiding logic. Verified on real WhatsApp (2026-12-19, manual loopback): with A's read receipts on, the sender saw blue ticks; with them off, the sender saw none. So the same default (read sync ON, no extra hiding) holds for WhatsApp.
 - New accounts start **read-only**; the kill switch stops the outbox; the first send error engages it.
 - Message content returned to Claude is wrapped as untrusted data (prompt-injection defence).
 - WhatsApp is stricter on bans than Zalo: single sends only to existing chats or contacts, batch sends off by default, `onWhatsApp` number checks capped very low.
