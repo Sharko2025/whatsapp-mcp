@@ -39,6 +39,8 @@ import {
 
 /** Giữ tối đa chừng này sự kiện tới trước khi listener gắn (một lần đồng bộ lịch sử là vài chục sự kiện) */
 const MAX_EARLY_EVENTS = 20_000;
+/** Liên kết xong: chờ Baileys ghi nốt khóa trước khi đóng file khóa */
+const LINK_SETTLE_MS = 1500;
 
 /**
  * Cổng WhatsApp thật trên Baileys (gói `baileys` chính thức của WhiskeySockets, ghim đúng phiên bản).
@@ -479,6 +481,7 @@ export class BaileysConnector implements WhatsAppConnector {
     let sock: WASocket | null = null;
     let aborted = false;
     let pairingRequested = false;
+    let finished = false;
     let settle: (c: LinkedDevice | null) => void = () => {};
     let fail: (e: Error) => void = () => {};
     const done = new Promise<LinkedDevice | null>((resolve, reject) => {
@@ -490,7 +493,13 @@ export class BaileysConnector implements WhatsAppConnector {
 
     // Xong: đóng socket liên kết (WhatsApp vừa đòi khởi động lại, lịch sử CHƯA gửi), chuyển khóa sang authFile
     const finish = async () => {
+      if (finished) return;
+      finished = true;
       const me = auth.state.creds.me?.id;
+      // Baileys còn ghi vài khóa ngay sau khi nối (phiên LID của chính mình): đợi xong rồi mới đóng file, kẻo ghi vào file
+      // đã đóng (ERR_INVALID_STATE). Thiếu khóa đó thì lần nối sau tự tạo lại, nên chỉ cần chờ ngắn
+      await new Promise((r) => setTimeout(r, LINK_SETTLE_MS));
+      if (aborted) return;
       sock?.end(undefined);
       store.close();
       if (!me) throw new Error("Liên kết xong nhưng không biết là số nào");
@@ -511,7 +520,7 @@ export class BaileysConnector implements WhatsAppConnector {
       });
       sock.ev.on("creds.update", () => auth.saveCreds());
       sock.ev.on("connection.update", (u) => {
-        if (aborted) return;
+        if (aborted || finished) return;
         if (u.qr) {
           if (opts.phone && !pairingRequested && !auth.state.creds.registered) {
             pairingRequested = true;

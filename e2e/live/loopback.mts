@@ -58,10 +58,10 @@ async function step(name: string, fn: () => Promise<void>): Promise<void> {
     console.log(`  ✗ hỏng: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
-async function until<T>(what: string, fn: () => T | null | undefined | false, ms = WAIT): Promise<T> {
+async function until<T>(what: string, fn: () => T | null | undefined | false | Promise<T | null | undefined | false>, ms = WAIT): Promise<T> {
   const end = Date.now() + ms;
   for (;;) {
-    const v = fn();
+    const v = await fn();
     if (v) return v;
     if (Date.now() > end) throw new Error(`hết giờ chờ: ${what}`);
     await sleep(500);
@@ -358,13 +358,15 @@ await step("A đánh dấu đã đọc -> biên nhận theo cài đặt Thông b
   await fromB("seen", () => bSend({ text }), `gửi cho A tin:  ${text}   (rồi để yên, đừng mở chat trên điện thoại A)`, () => incoming(text));
   assert.equal((await call(`/api/threads/${encodeURIComponent(peerThread)}/read`, {})).status, 200, "không đánh dấu đã đọc được");
   await sleep(15_000);
-  const meta = aDb.prepare("SELECT value FROM meta WHERE key = 'wa_read_receipts'").get() as { value: string } | undefined;
-  let shown: boolean | null = null;
-  try {
-    shown = (JSON.parse(meta?.value ?? "null") as { shown?: boolean | null } | null)?.shown ?? null;
-  } catch {
-    /* chưa biết */
-  }
+  // Nhờ daemon hỏi WhatsApp cài đặt Thông báo đã xem của A ngay lúc này (như nút trên dashboard), chờ có kết quả
+  assert.equal((await call("/api/seen-sync/check", {})).status, 200, "không nhờ daemon xem cài đặt đã xem được");
+  type SeenSync = { enabled: boolean; zaloShowsSeen: boolean | null; checking: boolean };
+  const status = await until("daemon đọc cài đặt Thông báo đã xem của A", async () => {
+    const s = (await (await call("/api/seen-sync")).json()) as SeenSync;
+    return s.checking ? undefined : s;
+  }, 60_000);
+  assert.ok(status.enabled, "đồng bộ đã đọc đang tắt trên dashboard của A - bật lại rồi chạy lại");
+  const shown = status.zaloShowsSeen;
   const read = b ? bReceipts.some((r) => r.id === sent.seen && r.status >= 4) : await seen(`Tin "${text}" trên điện thoại cá nhân có hai dấu tick XANH (đã xem)?`);
   console.log(`    Thông báo đã xem của A: ${shown === null ? "chưa biết" : shown ? "bật" : "tắt"}; B thấy đã xem: ${read ? "có" : "không"}`);
   if (shown === false) assert.equal(read, false, "A tắt Thông báo đã xem mà B vẫn thấy đã xem");

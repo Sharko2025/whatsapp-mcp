@@ -14,6 +14,14 @@
  */
 const KEEP_KEYS = new Set(["mimetype", "kind", "source", "upsertType", "action", "admin", "syncType"]);
 /** Khóa có giá trị là MÃ TIN (đổi nhất quán, không phải chữ) */
+/**
+ * Tên enum protobuf (INITIAL_BOOTSTRAP, E2E_ENCRYPTED…) ở trường `type` / `…Type`: nhãn của WhatsApp, không phải dữ liệu
+ * người dùng - giữ nguyên. Chỉ ở các trường này: chữ IN HOA trong nội dung tin (conversation, caption…) vẫn bị thay.
+ */
+export const isEnumField = (key: string | null, s: string): boolean =>
+  key !== null && (key === "type" || /[a-z]Type$/.test(key)) && /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/.test(s);
+/** Mốc thời gian dạng chuỗi số ở trường …Timestamp / timestamp */
+const isTimestampString = (key: string | null, s: string): boolean => key !== null && /timestamp$/i.test(key) && /^\d{9,13}$/.test(s);
 const ID_KEYS = new Set(["id", "stanzaId", "messageId", "callId", "msgId"]);
 const JID_RE = /^(\d+)(:\d+)?@(s\.whatsapp\.net|c\.us|lid|g\.us|broadcast|newsletter)$/;
 const SUFFIX_BASE: Record<string, string> = { "s.whatsapp.net": "849000", "c.us": "849000", lid: "1000000", "g.us": "1203630000", broadcast: "1", newsletter: "1200000" };
@@ -34,17 +42,20 @@ export class WaAnonymizer {
    */
   prime(values: unknown[]): void {
     let min = Infinity;
-    const walk = (v: unknown) => {
-      if (typeof v === "number") {
-        const s = isSeconds(v) ? v : isMillis(v) ? Math.floor(v / 1000) : null;
-        if (s !== null && s < min) min = s;
-      } else if (typeof v === "string") {
+    const seeTime = (n: number) => {
+      const s = isSeconds(n) ? n : isMillis(n) ? Math.floor(n / 1000) : null;
+      if (s !== null && s < min) min = s;
+    };
+    const walk = (v: unknown, key: string | null) => {
+      if (typeof v === "number") seeTime(v);
+      else if (typeof v === "string") {
+        if (isTimestampString(key, v)) seeTime(Number(v));
         const jid = JID_RE.exec(v);
         if (jid) this.user(jid[1]!, jid[3]!);
-      } else if (Array.isArray(v)) v.forEach(walk);
-      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+      } else if (Array.isArray(v)) v.forEach((x) => walk(x, key));
+      else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, k);
     };
-    values.forEach(walk);
+    values.forEach((v) => walk(v, null));
     if (this.shiftS === null) this.shiftS = Number.isFinite(min) ? FAKE_EPOCH_S - min : 0;
   }
 
@@ -82,7 +93,9 @@ export class WaAnonymizer {
   }
 
   private string(s: string, key: string | null): string {
-    if (key !== null && KEEP_KEYS.has(key)) return s;
+    if ((key !== null && KEEP_KEYS.has(key)) || isEnumField(key, s)) return s;
+    // Mốc thời gian dạng chuỗi (Long của protobuf ghi ra JSON thành "1766…"): dời như số, không xóa thành 0
+    if (isTimestampString(key, s)) return String(this.number(Number(s)));
     const jid = JID_RE.exec(s);
     if (jid) return `${this.user(jid[1]!, jid[3]!)}${jid[2] ?? ""}@${jid[3]}`;
     if (key !== null && ID_KEYS.has(key)) return this.id(s);
@@ -162,7 +175,7 @@ export function findLeaks(original: unknown, anonymized: unknown): string[] {
   const leaks = new Set<string>();
   const walk = (v: unknown, key: string | null) => {
     if (typeof v === "string") {
-      if (key !== null && KEEP_KEYS.has(key)) return;
+      if ((key !== null && KEEP_KEYS.has(key)) || isEnumField(key, v)) return;
       for (const token of v.split(/[\s,.;:!?()[\]{}"'<>/\\|@=+&#*_~`-]+/)) {
         const sensitive = (token.length >= 4 && /\p{L}/u.test(token) && !/^x+$/i.test(token)) || /^\d{6,}$/.test(token);
         if (sensitive && !STRUCTURAL_TOKEN.test(token) && out.includes(token)) leaks.add(token);

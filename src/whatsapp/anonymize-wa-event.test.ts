@@ -106,6 +106,30 @@ describe("ẩn danh sự kiện WhatsApp cho fixture (repo công khai)", () => {
     assert.equal(out.y[1], out.x.replace("@lid", ":3@lid"));
   });
 
+  it("giữ tên enum ở trường type / …Type, nhưng chữ IN HOA trong nội dung tin vẫn bị thay", () => {
+    const real = {
+      protocolMessage: { type: "INITIAL_SECURITY_NOTIFICATION_SETTING_SYNC" },
+      historySyncNotification: { syncType: "INITIAL_BOOTSTRAP" },
+      messageStubType: "E2E_ENCRYPTED",
+      conversation: "HELLO_BOSS GIAM_DOC",
+      extendedTextMessage: { text: "ANH_HOA", previewType: "NONE" },
+    };
+    const anon = new WaAnonymizer().anonymize(real) as typeof real;
+    assert.equal(anon.protocolMessage.type, "INITIAL_SECURITY_NOTIFICATION_SETTING_SYNC");
+    assert.equal(anon.messageStubType, "E2E_ENCRYPTED");
+    assert.equal(anon.extendedTextMessage.previewType, "NONE");
+    assert.doesNotMatch(anon.conversation, /HELLO|BOSS|GIAM|DOC/);
+    assert.doesNotMatch(anon.extendedTextMessage.text, /ANH|HOA/);
+    assert.deepEqual(findLeaks(real, anon), []);
+  });
+
+  it("mốc thời gian dạng chuỗi cũng dời (không thành 0)", () => {
+    const anon = new WaAnonymizer().anonymize({ messageTimestamp: "1766156214", receiptTimestamp: "1766156220" }) as Record<string, string>;
+    const t = Number(anon.messageTimestamp);
+    assert.ok(t >= Date.parse("2026-01-01T00:00:00Z") / 1000 && t < Date.parse("2026-02-01T00:00:00Z") / 1000, String(t));
+    assert.equal(Number(anon.receiptTimestamp) - t, 6, "giữ khoảng cách");
+  });
+
   it("bản ẩn danh vẫn chuẩn hóa được như bản gốc (cùng loại tin)", () => {
     const ctx = { selfJid: ME, selfLid: null, resolve: (j: string) => j };
     const actx = { selfJid: (anon.messages[0] as any).message.extendedTextMessage.contextInfo.mentionedJid[0], selfLid: null, resolve: (j: string) => j };
