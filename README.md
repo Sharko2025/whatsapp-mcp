@@ -10,13 +10,16 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
-| P0 | Khung chạy trên WhatsApp giả: kho, dashboard, hàng đợi gửi, MCP, test L1-L4 | xong (nhánh `p0-skeleton`) |
-| P1 | Chạy thử với số phụ A: liên kết, ghi mẫu tin thật (ẩn danh), đo đồng bộ lịch sử / media / LID | công cụ sẵn sàng, **cần điện thoại** |
-| P2-P3 | Nhận tin + bề mặt đọc trên số thật | sau P1 |
-| P4 | Gửi tin thật + test vòng lặp A ↔ B (`pnpm live:loopback:manual` hoặc `live:loopback`) | công cụ sẵn sàng, **cần điện thoại** |
+| P0 | Khung chạy trên WhatsApp giả: kho, dashboard, hàng đợi gửi, MCP, test L1-L4 | xong |
+| P1 | Số phụ A: liên kết, đồng bộ lịch sử, mẫu tin thật (ẩn danh) cho test L1 | xong |
+| P2-P3 | Nhận tin + bề mặt đọc trên số thật | xong |
+| P4 | Gửi tin thật + vòng lặp A ↔ B (`pnpm live:loopback:manual`) | xong, 13/13 |
 | P5 | MCP HTTP + token, nhiều số, server (gateway, Docker) | có sẵn, đã test trên bản giả |
 | P6 | Nhập file "Xuất đoạn chat" (iPhone, Android) | xong (`pnpm import:chat`) |
-| P7 | Canary hằng ngày, Claude làm tester, hướng dẫn, phát hành v0.1.0 | sau P4 |
+| P7 | Hướng dẫn, phát hành v0.1.0 | hướng dẫn xong; canary hằng ngày (L6), Claude làm tester (L7) còn lại |
+
+**Hướng dẫn sử dụng: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).** Kiểm tra điện thoại trước mỗi bản phát hành:
+[docs/kiem-tra-dien-thoai.md](docs/kiem-tra-dien-thoai.md). Thay đổi: [CHANGELOG.md](CHANGELOG.md).
 
 Kế hoạch đầy đủ: [docs/plan.md](docs/plan.md). Nghiên cứu: [docs/research-whatsapp-options.md](docs/research-whatsapp-options.md).
 
@@ -97,7 +100,8 @@ Các tầng test (chi tiết ở docs/plan.md):
 - L2: cả daemon trên WhatsApp giả: liên kết, lịch sử, tin tới, media, cổng gửi, kill switch (`src/whatsapp/whatsapp-daemon-e2e.test.ts`)
 - L3: đúng lệnh `pnpm mcp` qua stdio trên kho demo (`src/e2e/mcp-stdio-e2e.test.ts`)
 - L4: dashboard qua Chrome headless (`e2e/dashboard-shots.mts`)
-- L5-L7 (số thật, cần điện thoại): vòng lặp gửi giữa số A và B, chạy canary, `claude -p` gọi MCP
+- L5 (số thật, cần điện thoại): vòng lặp gửi giữa số A và B (`pnpm live:loopback:manual`, xem docs/kiem-tra-dien-thoai.md)
+- L6-L7 (chưa làm): canary hằng ngày, `claude -p` gọi MCP
 
 ### Chạy thử với số thật (P1, P4)
 
