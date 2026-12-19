@@ -170,8 +170,10 @@ await step("token MCP (wmcp_) + gọi /mcp qua gateway", async () => {
   await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), { requestInit: { headers: { authorization: `Bearer ${t.token}` } } }));
   const tools = await client.listTools();
   assert.ok(tools.tools.some((x) => x.name === "list_threads"), "thiếu tool list_threads");
-  const r = (await client.callTool({ name: "sync_status", arguments: {} })) as { isError?: boolean };
-  assert.ok(!r.isError, "sync_status báo lỗi");
+  // Chưa liên kết số nào (bước trước không quét QR): tool phải trả lời nhắc liên kết, không phải lỗi hệ thống
+  const r = (await client.callTool({ name: "sync_status", arguments: {} })) as { isError?: boolean; content: Array<{ text?: string }> };
+  const said = r.content.map((c) => c.text ?? "").join(" ");
+  assert.match(said, /Chưa có số WhatsApp nào/, `sync_status trả lời lạ: ${said.slice(0, 200)}`);
   await client.close();
   const bad = await fetch(`${BASE}/mcp`, { method: "POST", headers: { authorization: `Bearer wmcp_${instanceId}_${"A".repeat(43)}`, "content-type": "application/json" }, body: "{}" });
   assert.equal(bad.status, 401, "token sai phải bị 401");

@@ -14,6 +14,17 @@
 Quy tắc: mỗi lần chạy, anh Lợi duyệt plan trước; Claude thực hiện. Lệnh đụng nginx luôn chạy `nginx -t` trước `reload`
 (reload không ngắt kết nối của site khác).
 
+## 0. Trước mỗi lần deploy (trên máy anh Lợi)
+
+```bash
+pnpm test && pnpm typecheck
+pnpm e2e:server   # Docker thật: gateway + provisioner + container người dùng, đúng image sẽ đưa lên (khoảng 5 phút)
+```
+Cả hai phải đạt. `e2e:server` tự dọn sạch, chỉ đụng container / volume có nhãn `wa-mcp.instance`.
+
+Máy dùng chung với zalo-mcp: mọi tên của wa-mcp tách riêng (`wa-gateway`, `wamcp-*`, cổng 3161, mạng 172.31.251.0/24),
+và provisioner từ chối dừng / xóa container hay volume không mang nhãn `wa-mcp.instance` của chính nó.
+
 ## 1. Đưa code lên
 
 ```bash
