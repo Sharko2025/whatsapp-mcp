@@ -1,4 +1,4 @@
-// Dừng daemon đang chạy (kể cả daemon chạy ẩn khi đăng nhập Windows).
+// Dừng daemon đang chạy (kể cả daemon tự chạy khi đăng nhập máy - pnpm autostart).
 // Cách dùng: pnpm stop
 // Lần chạy sau daemon tự dọn: ghi bù khoảng không nghe tin, tin đang gửi dở đánh failed (KHÔNG gửi lại).
 import path from "node:path";
@@ -20,4 +20,4 @@ if (isAlive(pid)) {
   console.error(`Daemon (pid ${pid}) chưa dừng sau 10 giây.`);
   process.exit(1);
 }
-console.log(`Đã dừng daemon (pid ${pid}). Chạy lại: pnpm start, hoặc đăng nhập lại Windows nếu đã cài tự chạy.`);
+console.log(`Đã dừng daemon (pid ${pid}). Chạy lại: pnpm start (đã cài tự chạy - pnpm autostart - thì lần đăng nhập máy sau tự chạy lại).`);
