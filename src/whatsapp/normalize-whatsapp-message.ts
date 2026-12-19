@@ -90,8 +90,18 @@ const STUB_NOTICE: Record<number, GroupNoticeKind> = {
   [STUB.GROUP_PARTICIPANT_ACCEPT]: "joined",
 };
 
-const PROTOCOL_REVOKE = 0;
-const PROTOCOL_EDIT = 14;
+const PROTOCOL = { REVOKE: 0, MESSAGE_EDIT: 14 } as const;
+
+/**
+ * Mã enum protobuf. Baileys có lúc đưa SỐ (đối tượng thường), có lúc đưa TÊN: tin dạng proto (lịch sử, tin tới) qua
+ * JSON.stringify gọi toJSON của protobufjs, enum thành tên ("REVOKE", "MESSAGE_EDIT") và Long thành chuỗi. Nhận cả hai.
+ * Tên lạ (vd "E2E_ENCRYPTED") = -1: có mã nhưng kho không cần.
+ */
+export function enumCode(v: unknown, names: Readonly<Record<string, number>>): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v) return names[v] ?? (/^\d+$/.test(v) ? Number(v) : -1);
+  return null;
+}
 
 /** Lớp bọc WhatsApp đặt quanh nội dung thật (tin tự hủy, xem một lần, tài liệu có chú thích, bản sửa...) */
 const WRAPPERS = [
@@ -200,7 +210,7 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
   const base = { msgId, cliMsgId: null, threadId, threadType, senderId, senderName: pushName, isSelf: fromMe, quoteMsgId: null as string | null, sentAt, attachments: [] as AttachmentDescriptor[], rawJson };
 
   // Tin hệ thống (không có nội dung): thông báo nhóm, cuộc gọi nhỡ, tin đã bị xóa
-  const stub = typeof m.messageStubType === "number" ? m.messageStubType : null;
+  const stub = enumCode(m.messageStubType, STUB);
   const params = Array.isArray(m.messageStubParameters) ? m.messageStubParameters.filter((p): p is string => typeof p === "string") : [];
   if (stub !== null && !obj(m.message)) {
     if (stub === STUB.REVOKE) return { kind: "recall", recall: { msgId, threadId, recalledBy: senderId, recalledAt: sentAt, rawJson } };
@@ -228,14 +238,17 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
   if (!type) return { kind: "skip", reason: "không có nội dung" };
   const body = obj(content[type]) ?? {};
 
+  // Vỏ mã hóa riêng (bản sửa, cập nhật sự kiện… kiểu mới): Baileys giải mã rồi báo phần thật qua messages.update
+  if (type === "secretEncryptedMessage") return { kind: "skip", reason: "vỏ mã hóa riêng (nội dung tới qua messages.update)" };
   // Lệnh trên tin khác: xóa với mọi người, sửa
   if (type === "protocolMessage") {
     const target = obj(body.key);
     const targetId = str(target?.id);
-    if (body.type === PROTOCOL_REVOKE && targetId) {
+    const protocolType = enumCode(body.type, PROTOCOL);
+    if (protocolType === PROTOCOL.REVOKE && targetId) {
       return { kind: "recall", recall: { msgId: targetId, threadId, recalledBy: senderId, recalledAt: sentAt, rawJson } };
     }
-    if (body.type === PROTOCOL_EDIT && targetId) {
+    if (protocolType === PROTOCOL.MESSAGE_EDIT && targetId) {
       const editedAtSec = timestampSeconds(body.timestampMs) !== null ? timestampSeconds(body.timestampMs)! / 1000 : seconds;
       return { kind: "edit", edit: { msgId: targetId, threadId, text: plainTextOf(obj(body.editedMessage)), editedAt: toIso(editedAtSec) } };
     }

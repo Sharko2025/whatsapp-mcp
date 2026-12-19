@@ -38,6 +38,18 @@ function contextOf(db: DatabaseSync): NormalizeContext {
  * Ghi một sự kiện vào kho. Lỗi của TỪNG tin được bắt riêng: một tin lạ không được làm mất cả đợt lịch sử đi kèm.
  * `sourceOverride` dùng khi chạy lại nhật ký: tin mới được thêm lúc đó ghi `journal_replay` (tin đã có giữ nguồn cũ).
  */
+/**
+ * Bản sửa kiểu mới (điện thoại gửi `secretEncryptedMessage`, Baileys giải mã rồi báo qua messages.update với mã của TIN
+ * GỐC): `{ editedMessage: { message: { conversation } } }`. Không đổi thì kho thấy trùng mã tin và bỏ qua - nên dựng lại
+ * thành protocolMessage MESSAGE_EDIT như kiểu cũ để chuẩn hóa chung.
+ */
+function editAsProtocol(key: WaKey, message: unknown, ts: unknown): unknown {
+  const inner = (message as { editedMessage?: { message?: Record<string, unknown> } } | null | undefined)?.editedMessage?.message;
+  if (!inner || typeof inner !== "object" || "protocolMessage" in inner) return null;
+  const seconds = typeof ts === "number" ? ts : Number(ts);
+  return { protocolMessage: { type: 14, key, editedMessage: inner, ...(Number.isFinite(seconds) ? { timestampMs: seconds * 1000 } : {}) } };
+}
+
 export function ingestArchiveEvent(db: DatabaseSync, event: ArchiveEvent, receivedAt: Date, log: Logger, sourceOverride?: MessageSource): IngestStats {
   const stats: IngestStats = { stored: 0, recalls: 0, edits: 0, reactions: 0, skipped: 0, deleted: 0, orphanFiles: [] };
   const receivedIso = receivedAt.toISOString();
@@ -84,8 +96,10 @@ export function ingestArchiveEvent(db: DatabaseSync, event: ArchiveEvent, receiv
         const o = u as { key?: WaKey; update?: { message?: unknown; messageStubType?: unknown; messageTimestamp?: unknown } } | null;
         if (!o?.key || !o.update) continue;
         // Bản sửa / lệnh xóa với mọi người tới dưới dạng cập nhật: dựng lại thành một WAMessage để chuẩn hóa chung
-        if (o.update.message || typeof o.update.messageStubType === "number") {
-          storeOne({ key: o.key, message: o.update.message ?? undefined, messageStubType: o.update.messageStubType, messageTimestamp: o.update.messageTimestamp ?? Math.floor(receivedAt.getTime() / 1000) }, "live");
+        const hasStub = o.update.messageStubType !== undefined && o.update.messageStubType !== null;
+        if (o.update.message || hasStub) {
+          const ts = o.update.messageTimestamp ?? Math.floor(receivedAt.getTime() / 1000);
+          storeOne({ key: o.key, message: editAsProtocol(o.key, o.update.message, ts) ?? o.update.message ?? undefined, messageStubType: o.update.messageStubType, messageTimestamp: ts }, "live");
         }
       }
       break;

@@ -235,7 +235,7 @@ class BaileysSession implements WhatsAppConnection {
       }),
     );
     ev.on("messages.update", (updates) => {
-      const useful = updates.filter((u) => u.update.message || typeof u.update.messageStubType === "number");
+      const useful = updates.filter((u) => u.update.message || (u.update.messageStubType !== undefined && u.update.messageStubType !== null));
       if (useful.length) this.emit({ type: "message_updates", updates: useful.map(toPlainJson) });
     });
     ev.on("messages.delete", (d) => {

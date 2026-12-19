@@ -181,4 +181,24 @@ describe("normalizeWhatsAppMessage", () => {
     assert.equal(m.msgType, "unknown:someFutureMessage");
     assert.equal(m.text, "tin kiểu mới");
   });
+
+  it("dạng THẬT qua JSON: enum là TÊN, Long là chuỗi (REVOKE, MESSAGE_EDIT, cuộc gọi nhỡ, E2E)", () => {
+    const recall = normalizeWhatsAppMessage(dm({ protocolMessage: { type: "REVOKE", key: { remoteJid: LAN, fromMe: false, id: "OLD" } } }, { messageTimestamp: String(at) }), ctx);
+    assert.equal(recall.kind, "recall");
+    const edit = normalizeWhatsAppMessage(dm({ protocolMessage: { type: "MESSAGE_EDIT", key: { id: "OLD" }, editedMessage: { conversation: "đã sửa" } } }), ctx);
+    assert.equal(edit.kind, "edit");
+    assert.equal(edit.kind === "edit" && edit.edit.text, "đã sửa");
+    const stub = normalizeWhatsAppMessage({ key: { remoteJid: LAN, fromMe: false, id: "S1" }, messageTimestamp: String(at), messageStubType: "REVOKE" }, ctx);
+    assert.equal(stub.kind, "recall");
+    const call = msgOf({ key: { remoteJid: LAN, fromMe: false, id: "C1" }, messageTimestamp: at, messageStubType: "CALL_MISSED_VIDEO" });
+    assert.equal(call.msgType, "call");
+    const e2e = normalizeWhatsAppMessage({ key: { remoteJid: LAN, fromMe: false, id: "E1" }, messageTimestamp: at, messageStubType: "E2E_ENCRYPTED" }, ctx);
+    assert.equal(e2e.kind, "skip");
+  });
+
+  it("vỏ secretEncryptedMessage không thành tin lạ (bản sửa kiểu mới tới qua messages.update)", () => {
+    const r = normalizeWhatsAppMessage(dm({ secretEncryptedMessage: { targetMessageKey: { id: "OLD" }, encPayload: "x", secretEncType: "MESSAGE_EDIT" } }), ctx);
+    assert.equal(r.kind, "skip");
+  });
 });
+
