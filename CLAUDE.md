@@ -26,6 +26,7 @@ Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
   - on one computer (127.0.0.1 dashboard, stdio MCP, autostart; add launchd for macOS);
   - on a server for many users (one container per user behind the Google-login gateway + provisioner).
 - Multi-account: several accounts per user, **one listening at a time**, switched on the dashboard (same as zalo-mcp).
+- Phones (2026-12-19): one test phone (spare number A) and the user's personal phone. The personal number is **never linked** to this computer; L5 uses `pnpm live:loopback:manual`, where the user sends from the personal phone by hand.
 - Testing: automate as much as possible (layers L1–L7 in `docs/plan.md`). The user only gets the two spare numbers, links each once (QR or pairing code), keeps the phone online, and does a 5-minute phone check per release.
 - Repo: public https://github.com/Sharko2025/whatsapp-mcp (user approved 2026-12-19). One branch + PR per checkpoint; never merge, never push to main.
 

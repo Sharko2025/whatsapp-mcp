@@ -13,7 +13,7 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 | P0 | Khung chạy trên WhatsApp giả: kho, dashboard, hàng đợi gửi, MCP, test L1-L4 | xong (nhánh `p0-skeleton`) |
 | P1 | Chạy thử với số phụ A: liên kết, ghi mẫu tin thật (ẩn danh), đo đồng bộ lịch sử / media / LID | công cụ sẵn sàng, **cần điện thoại** |
 | P2-P3 | Nhận tin + bề mặt đọc trên số thật | sau P1 |
-| P4 | Gửi tin thật + test vòng lặp với số phụ B (`pnpm live:loopback`) | công cụ sẵn sàng, **cần điện thoại** |
+| P4 | Gửi tin thật + test vòng lặp A ↔ B (`pnpm live:loopback:manual` hoặc `live:loopback`) | công cụ sẵn sàng, **cần điện thoại** |
 | P5 | MCP HTTP + token, nhiều số, server (gateway, Docker) | có sẵn, đã test trên bản giả |
 | P6 | Nhập file "Xuất đoạn chat" (iPhone, Android) | xong (`pnpm import:chat`) |
 | P7 | Canary hằng ngày, Claude làm tester, hướng dẫn, phát hành v0.1.0 | sau P4 |
@@ -104,17 +104,17 @@ Các tầng test (chi tiết ở docs/plan.md):
 Thư mục `live-test-data/` (đã nằm trong `.gitignore`) giữ hai số phụ, tách khỏi `data/` dùng hằng ngày.
 
 ```bash
-# Một lần cho mỗi số (cần điện thoại): quét mã QR / nhập mã ghép
+# Một lần (cần điện thoại): quét mã QR / nhập mã ghép bằng WhatsApp của số phụ A
 DATA_DIR=live-test-data/a pnpm login
-DATA_DIR=live-test-data/b pnpm login
 
 # P1: chạy số A một lúc để nhận lịch sử, rồi đo và ghi mẫu sự kiện (đã ẩn danh) cho test L1
 DATA_DIR=live-test-data/a pnpm start            # Ctrl+C sau khi đợt lịch sử xong
 DATA_DIR=live-test-data/a pnpm live:report      # số liệu: lịch sử, media hết hạn, LID, kết nối (không có nội dung tin)
 DATA_DIR=live-test-data/a pnpm live:record-fixtures   # tự soát lộ dữ liệu; vẫn đọc lại file trước khi commit
 
-# P4 (L5): B nhắn mọi loại tin cho A, A trả lời qua MCP, kiểm đồng bộ đã đọc
-pnpm live:loopback
+# P4 (L5): B nhắn mọi loại tin cho A, A trả lời qua MCP, kiểm đồng bộ đã đọc. B là một trong hai:
+pnpm live:loopback:manual   # điện thoại CÁ NHÂN của bạn, không liên kết gì: script bảo gửi gì, tự kiểm A, hỏi bạn thấy gì (~10 phút)
+pnpm live:loopback          # số phụ thứ hai, tự động hoàn toàn: trước đó DATA_DIR=live-test-data/b pnpm login, A và B lưu danh bạ nhau
 ```
 
 Nhập tin cũ hơn phần lịch sử điện thoại gửi: trên điện thoại **Xuất đoạn chat > Kèm phương tiện**, chép file về máy rồi
