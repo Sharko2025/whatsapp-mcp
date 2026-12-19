@@ -1,0 +1,52 @@
+# L6 (phần CI): mỗi thứ Hai so phiên bản Baileys đang ghim với bản mới nhất trên npm. Có bản mới thì mở MỘT issue nhắc:
+# nâng trên một nhánh, chạy test tự động, rồi chạy vòng lặp thật (pnpm live:loopback:manual) trước khi gộp.
+# Không tự nâng gì: Baileys đổi là phần dễ làm hỏng kết nối WhatsApp nhất.
+name: Baileys watch
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: So bản ghim với npm, mở issue nếu có bản mới
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pinned="$(node -p "require('./package.json').dependencies.baileys")"
+          latest="$(npm view baileys dist-tags.latest)"
+          echo "Đang ghim: $pinned - mới nhất trên npm: $latest"
+          if [ "$pinned" = "$latest" ]; then
+            echo "Không có bản mới."
+            exit 0
+          fi
+          title="Baileys $latest đã phát hành (đang ghim $pinned)"
+          open="$(gh issue list --state open --search "in:title \"Baileys $latest\"" --json number --jq 'length')"
+          if [ "$open" != "0" ]; then
+            echo "Đã có issue mở cho bản này."
+            exit 0
+          fi
+          body="$(printf '%s\n' \
+            "Baileys **$latest** đã có trên npm; repo đang ghim **$pinned**." \
+            "" \
+            "Ghi chú phát hành: https://github.com/WhiskeySockets/Baileys/releases" \
+            "" \
+            "Việc cần làm (không gộp khi chưa xong):" \
+            "- [ ] Nhánh mới: \`pnpm add baileys@$latest --save-exact\` (đợi bản ra đủ 24 giờ - minimumReleaseAge)" \
+            "- [ ] \`pnpm typecheck\` và \`pnpm test\` đạt" \
+            "- [ ] \`pnpm live:canary\` đạt trên số test A" \
+            "- [ ] \`pnpm live:loopback:manual\` đạt 13/13 (người dùng cầm điện thoại cá nhân)" \
+            "- [ ] Mở PR, người dùng duyệt và gộp")"
+          gh issue create --title "$title" --body "$body"

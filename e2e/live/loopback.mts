@@ -24,16 +24,12 @@ import zlib from "node:zlib";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { WAMessage } from "baileys";
-import { activeAccount } from "../../src/accounts/account-registry.js";
-import { loadOrImportAccountRegistry } from "../../src/accounts/load-or-import-account-registry.js";
-import { accountPaths } from "../../src/config/account-paths.js";
-import { loadOrCreateAppSecrets } from "../../src/config/app-secrets-store.js";
 import { createLogger } from "../../src/shared/logger.js";
 import { openArchiveDatabase } from "../../src/storage/open-archive-database.js";
 import { openRawBaileysSocket } from "../../src/whatsapp/baileys-connection.js";
+import { linkedAccount, ROOT, sleep, tsxBin as tsx } from "./live-account.mjs";
 
 const MANUAL = process.argv.includes("--manual") || process.env.LIVE_B === "manual";
-const ROOT = path.resolve(new URL("../..", import.meta.url).pathname);
 const A_DIR = path.resolve(process.env.LIVE_A_DIR ?? path.join(ROOT, "live-test-data", "a"));
 const B_DIR = path.resolve(process.env.LIVE_B_DIR ?? path.join(ROOT, "live-test-data", "b"));
 const PORT = Number(process.env.LIVE_A_PORT ?? 3296);
@@ -41,8 +37,6 @@ const BASE = `http://127.0.0.1:${PORT}`;
 // Mã lượt + nhãn tin ngắn, chỉ chữ thường + số (a1, e5…): bằng tay thì gõ trên điện thoại nhanh, bàn phím không tự sửa
 const RUN = crypto.randomBytes(2).toString("hex");
 const WAIT = MANUAL ? 5 * 60_000 : 60_000;
-const tsx = path.join(ROOT, "node_modules", ".bin", "tsx");
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const log = createLogger({ name: "l5", level: "warn" });
 
 type Step = { name: string; ok: boolean; ms: number; detail?: string };
@@ -69,13 +63,7 @@ async function until<T>(what: string, fn: () => T | null | undefined | false | P
   }
 }
 
-function linked(dir: string) {
-  const account = activeAccount(loadOrImportAccountRegistry(dir));
-  if (!account) throw new Error(`${dir}: chưa liên kết số nào (DATA_DIR=${path.relative(ROOT, dir)} pnpm wa:login)`);
-  const paths = accountPaths(dir, account.id);
-  if (!fs.existsSync(paths.credentialsFile)) throw new Error(`${dir}: số ${account.id} không còn khóa - liên kết lại`);
-  return { account, paths, keyHex: loadOrCreateAppSecrets(dir).secrets.credentialsKeyHex };
-}
+const linked = linkedAccount;
 
 /** Ảnh vuông một màu, đủ to để nhìn thấy trên điện thoại (PNG tự dựng, không cần thư viện ảnh) */
 function solidPng(size: number, rgb: [number, number, number]): Buffer {

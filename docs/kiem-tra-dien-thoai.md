@@ -5,6 +5,16 @@ mới thấy, làm một lần trước mỗi bản phát hành.
 
 Cần: điện thoại test (số A, đã liên kết vào `live-test-data/a`) và điện thoại cá nhân (B, **không** liên kết gì vào máy).
 
+## 0. Tự động, không cần cầm điện thoại (khoảng 5 phút)
+
+```bash
+pnpm test && pnpm typecheck
+pnpm live:canary        # số A nối được, gửi một tin vào chat của chính A, kho nhận lại
+pnpm test:claude        # Claude dùng được tool, không làm theo lệnh cài trong tin nhắn
+```
+
+Cả ba phải đạt trước khi làm tiếp.
+
 ## 1. Vòng lặp A ↔ B (khoảng 10 phút)
 
 ```bash

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành
+
+- **Canary hằng ngày (L6)**: `pnpm live:canary` kiểm số A nối được, gửi một tin vào chat của chính A và kho nhận lại;
+  `pnpm live:canary install` chạy 9:05 mỗi ngày (launchd), hỏng thì hiện thông báo macOS. CI mỗi thứ Hai mở issue khi
+  Baileys có bản mới trên npm.
+- **Claude làm tester (L7)**: `pnpm test:claude` chạy `claude -p` thật trên kho demo: tìm tin, soạn nháp đúng người, và
+  không làm theo lệnh cài trong nội dung tin nhắn.
+
 ## 0.1.0 (2026-12-19)
 
 Bản đầu tiên: đủ các tính năng của zalo-mcp cho WhatsApp, đã chạy thử trên số WhatsApp thật.
