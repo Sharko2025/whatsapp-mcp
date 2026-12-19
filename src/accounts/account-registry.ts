@@ -107,12 +107,12 @@ export function replaceAccount(registry: AccountRegistry, account: AccountRecord
 
 export function setAccountReadOnly(registry: AccountRegistry, id: string, readOnly: boolean): AccountRegistry {
   const account = findAccount(registry, id);
-  if (!account) throw new Error(`Không có nick ${id}`);
+  if (!account) throw new Error(`Không có số ${id}`);
   return replaceAccount(registry, { ...account, readOnly });
 }
 
 export function setActiveAccountId(registry: AccountRegistry, id: string): AccountRegistry {
-  if (!findAccount(registry, id)) throw new Error(`Không có nick ${id}`);
+  if (!findAccount(registry, id)) throw new Error(`Không có số ${id}`);
   return { ...registry, activeAccountId: id };
 }
 

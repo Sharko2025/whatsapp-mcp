@@ -1,5 +1,5 @@
 import { MENTION_ATTR, type RichValue } from "./composer-rich-content-reader";
-import { EDITOR_FONT_SIZE, zaloStylesToSpans } from "./composer-zalo-format";
+import { EDITOR_FONT_SIZE, stylesToSpans } from "./composer-text-format";
 
 /**
  * Chữ + mã định dạng Zalo -> HTML để chèn vào ô soạn (dán khi đang bật Định dạng). HTML này do kho tự dựng từ chữ thuần
@@ -14,7 +14,7 @@ export const mentionHtml = (userId: string, label: string) =>
   `<span ${MENTION_ATTR}="${esc(userId)}" contenteditable="false" class="${MENTION_CLASS}">${esc(label)}</span>`;
 
 export function richValueToEditorHtml({ text, styles, mentions = [] }: RichValue): string {
-  const spans = zaloStylesToSpans(styles, text.length);
+  const spans = stylesToSpans(styles, text.length);
   const inlineSpans = spans.filter((s) => s.bold || s.italic || s.underline || s.strike || s.color || s.size);
   const starts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);

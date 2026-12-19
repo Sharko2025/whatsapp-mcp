@@ -95,7 +95,7 @@ function squareLayout(count: number): AlbumLayout {
 }
 
 /** Bố cục khung album ở bề rộng ALBUM_WIDTH; ô theo đúng thứ tự `photos` */
-export function zaloAlbumLayout(photos: AlbumPhotoSize[]): AlbumLayout {
+export function albumLayout(photos: AlbumPhotoSize[]): AlbumLayout {
   if (photos.length === 0) return { width: 0, height: 0, cells: [] };
   if (photos.length >= SQUARE_LAYOUT_FROM) return squareLayout(photos.length);
   const contain = new Set<number>();

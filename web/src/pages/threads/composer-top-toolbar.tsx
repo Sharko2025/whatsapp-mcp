@@ -1,5 +1,5 @@
 import { IconClock, IconFileText } from "../../shared/action-and-media-icons";
-import { IconZaloPhoto, IconZaloTextFormat } from "../../shared/composer-zalo-style-icons";
+import { IconPhoto, IconTextFormat } from "../../shared/composer-icons";
 import { ComposerAttachMenu } from "./composer-attach-menu";
 import { ComposerToolButton } from "./composer-tool-button";
 
@@ -25,11 +25,11 @@ export function ComposerTopToolbar(p: {
   return (
     <div className="flex items-center gap-3 border-b border-line px-2 py-1">
       <ComposerToolButton title="Gửi hình ảnh" disabled={p.busy} onClick={p.onPhoto}>
-        <IconZaloPhoto size={24} />
+        <IconPhoto size={24} />
       </ComposerToolButton>
       <ComposerAttachMenu disabled={p.busy} onPickFiles={p.onPickFiles} onPickFolder={p.onPickFolder} />
       <ComposerToolButton title="Định dạng tin nhắn (Ctrl + Shift + X)" active={p.formatOn} onClick={p.onToggleFormat}>
-        <IconZaloTextFormat size={24} />
+        <IconTextFormat size={24} />
       </ComposerToolButton>
       <ComposerToolButton title="Hẹn giờ gửi tin này" active={p.scheduleOpen} disabled={p.busy} onClick={p.onSchedule}>
         <IconClock size={24} />

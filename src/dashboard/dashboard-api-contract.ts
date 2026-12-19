@@ -125,18 +125,9 @@ export type UnreadSummaryResponse = { unreadThreads: number };
 export type MarkAllReadResponse = UnreadSummaryResponse & { marked: number };
 /**
  * GET /api/seen-sync, PUT /api/seen-sync { enabled }, POST /api/seen-sync/check (nhờ daemon hỏi Zalo): nút "Đồng bộ đã đọc
- * sang điện thoại" của số đang dùng. `zaloShowsSeen`: Zalo đang cho người khác thấy "Đã xem" (null = chưa biết)
+ * sang điện thoại" của số đang dùng. `accountShowsSeen`: Zalo đang cho người khác thấy "Đã xem" (null = chưa biết)
  */
-export type SeenSyncResponse = { enabled: boolean; zaloShowsSeen: boolean | null; checking: boolean };
-
-/**
- * GET /api/labels: thẻ Phân loại mình gắn trên Zalo (daemon đồng bộ cùng lượt danh sách bạn bè, chỉ đọc), để chọn nhanh hội
- * thoại cho chế độ trình chiếu. `threadIds`: các hội thoại kho có trong thẻ. `syncedAt` null = chưa đồng bộ lần nào.
- */
-export type ZaloLabelsResponse = {
-  labels: Array<{ id: number; name: string; color: string | null; emoji: string | null; threadIds: string[] }>;
-  syncedAt: string | null;
-};
+export type SeenSyncResponse = { enabled: boolean; accountShowsSeen: boolean | null; checking: boolean };
 
 export type AttachmentInfo = {
   id: number;
@@ -420,23 +411,3 @@ export type SettingsResponse = {
   settings: SendSettings;
   killSwitch: { killed: boolean; reason: string | null; changedAt: string };
 };
-
-/** Lấy lại media Zalo đã xóa từ bản Zalo PC đã tải về máy (chỉ đọc thư mục Zalo PC) */
-export type ZaloPcImportProgress = { total: number; processed: number; recovered: number; notFound: number; rejected: number; failed: number };
-export type ZaloPcMediaImportStatus = {
-  /** Thư mục ZaloDownloads của nick (null khi không xác định được) */
-  downloadsDir: string | null;
-  /** Có thư mục đó trên máy */
-  available: boolean;
-  running: boolean;
-  startedAt: string | null;
-  finishedAt: string | null;
-  progress: ZaloPcImportProgress | null;
-  error: string | null;
-  /** Thư mục Zalo PC lưu file (Zalo Received Files) người dùng chọn cho nick này; null = chưa chọn */
-  receivedFilesDir: string | null;
-  /** Các thư mục Zalo Received Files kho sẽ dò (đã chọn trước, rồi chỗ tự tìm), chỉ những thư mục có trên máy */
-  receivedFilesDirs: string[];
-};
-// POST /api/zalo-pc-media/received-files-dir       { dir: string | null } -> ZaloPcMediaImportStatus | 400 { error }
-// POST /api/zalo-pc-media/received-files-dir/pick  {} (mở hộp thoại Windows, chờ chọn / Hủy) -> ZaloPcMediaImportStatus | 409 | 500

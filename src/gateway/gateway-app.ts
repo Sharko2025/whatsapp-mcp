@@ -85,7 +85,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   };
   const officeRanges = () => listOfficeIps(db).map((x) => parseIpRange(x.text)!).filter(Boolean);
   const devLogin = env.DEV_LOGIN && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(env.PUBLIC_URL);
-  const instanceBase = (u: GatewayUser) => `http://zmcp-${u.instanceId}:${env.INSTANCE_PORT}`;
+  const instanceBase = (u: GatewayUser) => `http://wamcp-${u.instanceId}:${env.INSTANCE_PORT}`;
 
   const session = (c: Context): Session | null => unsignValue<Session>(env.SESSION_SECRET, getCookie(c, SESSION_COOKIE));
   const cookieOpts = (maxAgeSec: number) => ({ httpOnly: true, secure, sameSite: "Lax" as const, path: "/", maxAge: maxAgeSec });

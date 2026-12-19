@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import {
   isSeenSyncEnabled,
-  isZaloSeenStatusRequested,
-  readZaloSeenStatus,
-  requestZaloSeenStatus,
+  isAccountSeenStatusRequested,
+  readAccountSeenStatus,
+  requestAccountSeenStatus,
   setSeenSyncEnabled,
 } from "../../storage/seen-sync-setting-store.js";
 import type { SeenSyncResponse } from "../dashboard-api-contract.js";
@@ -18,8 +18,8 @@ export function seenSyncRoute(ctx: DashboardContext): Hono {
   const { db } = ctx;
   const response = (): SeenSyncResponse => ({
     enabled: isSeenSyncEnabled(db),
-    zaloShowsSeen: readZaloSeenStatus(db)?.shown ?? null,
-    checking: isZaloSeenStatusRequested(db),
+    accountShowsSeen: readAccountSeenStatus(db)?.shown ?? null,
+    checking: isAccountSeenStatusRequested(db),
   });
 
   app.get("/seen-sync", (c) => c.json(response()));
@@ -32,7 +32,7 @@ export function seenSyncRoute(ctx: DashboardContext): Hono {
   });
 
   app.post("/seen-sync/check", (c) => {
-    requestZaloSeenStatus(db, new Date().toISOString());
+    requestAccountSeenStatus(db, new Date().toISOString());
     return c.json(response());
   });
   return app;

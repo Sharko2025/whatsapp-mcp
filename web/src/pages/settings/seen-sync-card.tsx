@@ -24,7 +24,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
     const poll = (left: number) => (r: SeenSyncResponse) => {
       if (stopped) return;
       // Chỉ lấy phần Zalo: câu trả lời tới muộn không đè nút vừa bấm
-      setState((cur) => (cur ? { ...cur, zaloShowsSeen: r.zaloShowsSeen } : r));
+      setState((cur) => (cur ? { ...cur, accountShowsSeen: r.accountShowsSeen } : r));
       if (r.checking && left > 0) timer = setTimeout(() => void api.seenSync().then(poll(left - 1), fail), POLL_MS);
       else setChecking(false);
     };
@@ -78,7 +78,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
                 ? "Bạn đọc tin trên web thì số chưa đọc trên điện thoại tự mất. Nếu tắt, số đó vẫn còn cho tới khi bạn mở tin trên điện thoại."
                 : "Bạn đọc tin trên web rồi nhưng số chưa đọc trên điện thoại VẪN CÒN, cho tới khi bạn mở tin trên điện thoại. Bật lại để số đó tự mất."}
             </p>
-            <SeenStatusNote shown={state.zaloShowsSeen} checking={checking} enabled={state.enabled} />
+            <SeenStatusNote shown={state.accountShowsSeen} checking={checking} enabled={state.enabled} />
           </>
         )
       )}

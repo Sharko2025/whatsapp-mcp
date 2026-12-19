@@ -10,7 +10,7 @@ const gatewayEnv = {
   DEPLOY_MODE: "gateway",
   GATEWAY_OWNER_EMAIL: OWNER,
   GATEWAY_SHARED_SECRET: SECRET,
-  DASHBOARD_ALLOWED_HOSTS: "zmcp-u3:3210",
+  DASHBOARD_ALLOWED_HOSTS: "wamcp-u3:3210",
   MCP_INSTANCE_ID: "u3",
   PUBLIC_URL: "https://zalo-mcp.dev.pebsteel.com",
 };
@@ -18,18 +18,18 @@ const gatewayEnv = {
 async function gatewaySetup() {
   const h = await createDashboardHarness({ passwordSet: false, env: gatewayEnv });
   const as = (email: string, url: string, init: RequestInit = {}) =>
-    h.call(url, { ...init, host: "zmcp-u3:3210", headers: { ...(init.headers as Record<string, string>), [GATEWAY_IDENTITY_HEADER]: signGatewayIdentity(SECRET, email) } });
+    h.call(url, { ...init, host: "wamcp-u3:3210", headers: { ...(init.headers as Record<string, string>), [GATEWAY_IDENTITY_HEADER]: signGatewayIdentity(SECRET, email) } });
   return { ...h, as };
 }
 
 describe("chế độ gateway (DEPLOY_MODE=gateway)", () => {
   it("không có / sai header gateway: 401 cả API lẫn trang web; đúng chủ thì vào thẳng, không cần mật khẩu", async () => {
     const h = await gatewaySetup();
-    assert.equal((await h.call("/api/threads", { host: "zmcp-u3:3210" })).status, 401);
-    assert.equal((await h.call("/", { host: "zmcp-u3:3210" })).status, 401);
+    assert.equal((await h.call("/api/threads", { host: "wamcp-u3:3210" })).status, 401);
+    assert.equal((await h.call("/", { host: "wamcp-u3:3210" })).status, 401);
     assert.equal((await h.as("an.tran@pebsteel.com", "/api/threads")).status, 401, "email khác chủ container");
     const forged = signGatewayIdentity("00".repeat(32), OWNER);
-    assert.equal((await h.call("/api/threads", { host: "zmcp-u3:3210", headers: { [GATEWAY_IDENTITY_HEADER]: forged } })).status, 401);
+    assert.equal((await h.call("/api/threads", { host: "wamcp-u3:3210", headers: { [GATEWAY_IDENTITY_HEADER]: forged } })).status, 401);
 
     assert.equal((await h.as(OWNER, "/api/threads")).status, 200);
     const me = (await (await h.as(OWNER, "/api/auth/me")).json()) as MeResponse;
@@ -40,10 +40,9 @@ describe("chế độ gateway (DEPLOY_MODE=gateway)", () => {
 
   it("/healthz không cần đăng nhập; route chỉ dành cho máy cá nhân (Zalo PC) trả 404; Host lạ vẫn bị chặn", async () => {
     const h = await gatewaySetup();
-    const health = await h.call("/healthz", { host: "zmcp-u3:3210" });
+    const health = await h.call("/healthz", { host: "wamcp-u3:3210" });
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { ok: true, version: "0.0.0", mode: "gateway" });
-    assert.equal((await h.as(OWNER, "/api/zalo-pc-media")).status, 404);
     assert.equal((await h.call("/healthz", { host: "evil.example:3210" })).status, 403);
   });
 
@@ -54,14 +53,14 @@ describe("chế độ gateway (DEPLOY_MODE=gateway)", () => {
 
     assert.equal((await h.as(OWNER, "/api/mcp/tokens", h.json({ name: "x", days: 7 }))).status, 400);
     const created = (await (await h.as(OWNER, "/api/mcp/tokens", h.json({ name: "Claude Code", days: 90 }))).json()) as McpCreateTokenResponse;
-    assert.match(created.token, /^zmcp_u3_/);
+    assert.match(created.token, /^wmcp_u3_/);
     const list = (await (await h.as(OWNER, "/api/mcp/tokens")).json()) as McpTokensResponse;
     assert.equal(list.tokens.length, 1);
     assert.ok(!JSON.stringify(list).includes(created.token.slice(12)), "danh sách không chứa token");
 
     const mcp = (token: string) =>
       h.call("/mcp", {
-        host: "zmcp-u3:3210",
+        host: "wamcp-u3:3210",
         method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json", accept: "application/json, text/event-stream" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),

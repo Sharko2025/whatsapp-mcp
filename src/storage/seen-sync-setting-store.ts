@@ -13,7 +13,7 @@ const CHECK_REQUESTED = "wa_read_receipts_requested_at";
 const STATUS = "wa_read_receipts";
 
 /** `shown`: Zalo đang cho người khác thấy "Đã xem"; null = hỏi Zalo mà không biết được */
-export type ZaloSeenStatus = { shown: boolean | null; checkedAt: string };
+export type AccountSeenStatus = { shown: boolean | null; checkedAt: string };
 
 /** Chưa chọn gì thì là bật; chỉ người dùng tự tắt mới là tắt */
 export const isSeenSyncEnabled = (db: DatabaseSync): boolean => getMeta(db, ENABLED) !== "0";
@@ -25,20 +25,20 @@ export function setSeenSyncEnabled(db: DatabaseSync, enabled: boolean): void {
 }
 
 /** Dashboard nhờ daemon hỏi Zalo cài đặt "Đã xem" hiện tại */
-export function requestZaloSeenStatus(db: DatabaseSync, nowIso: string): void {
+export function requestAccountSeenStatus(db: DatabaseSync, nowIso: string): void {
   setMeta(db, CHECK_REQUESTED, nowIso);
 }
 
-export const isZaloSeenStatusRequested = (db: DatabaseSync): boolean => !!getMeta(db, CHECK_REQUESTED);
+export const isAccountSeenStatusRequested = (db: DatabaseSync): boolean => !!getMeta(db, CHECK_REQUESTED);
 
-export function saveZaloSeenStatus(db: DatabaseSync, status: ZaloSeenStatus): void {
+export function saveAccountSeenStatus(db: DatabaseSync, status: AccountSeenStatus): void {
   setMeta(db, STATUS, JSON.stringify(status));
   setMeta(db, CHECK_REQUESTED, "");
 }
 
-export function readZaloSeenStatus(db: DatabaseSync): ZaloSeenStatus | null {
+export function readAccountSeenStatus(db: DatabaseSync): AccountSeenStatus | null {
   try {
-    const v = JSON.parse(getMeta(db, STATUS) ?? "null") as ZaloSeenStatus | null;
+    const v = JSON.parse(getMeta(db, STATUS) ?? "null") as AccountSeenStatus | null;
     return v && typeof v.checkedAt === "string" ? v : null;
   } catch {
     return null;

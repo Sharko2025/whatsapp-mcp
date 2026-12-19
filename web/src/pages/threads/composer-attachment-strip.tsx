@@ -1,4 +1,4 @@
-import { IconZaloFileTile } from "../../shared/composer-zalo-style-icons";
+import { IconFileTile } from "../../shared/composer-icons";
 import { IconClose, IconPlus } from "../../shared/dashboard-icons";
 import { formatFileSize } from "../../shared/format-file-size";
 import { MAX_FILES_PER_SEND } from "./composer-attachment-rules";
@@ -34,7 +34,7 @@ export function ComposerAttachmentStrip({
               <img src={a.previewUrl} alt={a.file.name} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-1 px-1.5">
-                <IconZaloFileTile size={22} />
+                <IconFileTile size={22} />
                 <div className="w-full truncate text-center text-[12px] leading-tight text-ink">{a.file.name}</div>
               </div>
             )}

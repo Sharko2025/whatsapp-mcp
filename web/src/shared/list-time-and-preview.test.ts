@@ -1,23 +1,23 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { LastMessagePreview } from "../archive-api-types";
-import { previewParts, zaloListTime } from "./zalo-list-time-and-preview";
+import { previewParts, listTime } from "./list-time-and-preview";
 
 const TZ = "Asia/Ho_Chi_Minh";
 const NOW = new Date("2026-10-29T04:00:00.000Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
 
-describe("zaloListTime", () => {
+describe("listTime", () => {
   it("giây, phút, giờ, ngày (tới 7), rồi ngày/tháng; khác năm thêm năm", () => {
-    assert.equal(zaloListTime(ago(20_000), TZ, NOW), "Vài giây");
-    assert.equal(zaloListTime(ago(20 * 60_000), TZ, NOW), "20 phút");
-    assert.equal(zaloListTime(ago(3 * 3_600_000), TZ, NOW), "3 giờ");
-    assert.equal(zaloListTime(ago(7 * 86_400_000), TZ, NOW), "7 ngày");
-    assert.equal(zaloListTime("2026-10-21T03:00:00.000Z", TZ, NOW), "21/10");
+    assert.equal(listTime(ago(20_000), TZ, NOW), "Vài giây");
+    assert.equal(listTime(ago(20 * 60_000), TZ, NOW), "20 phút");
+    assert.equal(listTime(ago(3 * 3_600_000), TZ, NOW), "3 giờ");
+    assert.equal(listTime(ago(7 * 86_400_000), TZ, NOW), "7 ngày");
+    assert.equal(listTime("2026-10-21T03:00:00.000Z", TZ, NOW), "21/10");
     // 18h UTC ngày 31/12/2025 là 1h sáng 01/01/2026 giờ VN: tính năm theo giờ của kho
-    assert.equal(zaloListTime("2025-12-31T18:00:00.000Z", TZ, NOW), "01/01");
-    assert.equal(zaloListTime("2025-03-05T03:00:00.000Z", TZ, NOW), "05/03/25");
-    assert.equal(zaloListTime(null, TZ, NOW), "");
+    assert.equal(listTime("2025-12-31T18:00:00.000Z", TZ, NOW), "01/01");
+    assert.equal(listTime("2025-03-05T03:00:00.000Z", TZ, NOW), "05/03/25");
+    assert.equal(listTime(null, TZ, NOW), "");
   });
 });
 

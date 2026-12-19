@@ -5,7 +5,7 @@ import { IconLink } from "../../shared/action-and-media-icons";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { IconChevronDown, IconUsers } from "../../shared/dashboard-icons";
 import { formatNumber } from "../../shared/ui-bits";
-import { zaloListTime } from "../../shared/zalo-list-time-and-preview";
+import { listTime } from "../../shared/list-time-and-preview";
 
 /** Một trang danh sách của bảng thông tin: xem gọn `preview` mục, "Xem tất cả" thì tải tiếp từng trang */
 function usePagedPanelList<T>(fetchPage: (offset: number, limit: number) => Promise<{ items: T[]; total: number }>, preview: number, page: number) {
@@ -78,7 +78,7 @@ export function ThreadLinksSection({ threadId, timeZone }: { threadId: string; t
                 <span className="block truncate text-[14px] font-medium text-ink">{l.title || l.url}</span>
                 <span className="flex justify-between gap-2 text-[12px]">
                   <span className="truncate text-brand-500">{l.domain}</span>
-                  <span className="shrink-0 text-ink-soft">{zaloListTime(l.sentAt, timeZone)}</span>
+                  <span className="shrink-0 text-ink-soft">{listTime(l.sentAt, timeZone)}</span>
                 </span>
               </span>
             </a>

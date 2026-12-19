@@ -4,7 +4,7 @@ import type { LastMessagePreview, ThreadKind } from "../archive-api-types";
  * Thời gian ở danh sách hội thoại theo kiểu Zalo: "Vài giây", "20 phút", "3 giờ",
  * "7 ngày", rồi ngày "21/10" (khác năm thì "21/10/25"). Module thuần.
  */
-export function zaloListTime(iso: string | null | undefined, timeZone: string, now: Date = new Date()): string {
+export function listTime(iso: string | null | undefined, timeZone: string, now: Date = new Date()): string {
   if (!iso) return "";
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return "";

@@ -10,7 +10,7 @@ import { MemberAvatarStack } from "../../shared/member-avatar-stack";
 import { snippetAround } from "../../shared/search-snippet";
 import { ThreadAvatar } from "../../shared/thread-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
-import { zaloListTime } from "../../shared/zalo-list-time-and-preview";
+import { listTime } from "../../shared/list-time-and-preview";
 
 /**
  * Các dòng kết quả tìm kiếm kiểu Zalo, dùng chung cho tìm chung (cột trái) và tìm trong một hội thoại
@@ -55,7 +55,7 @@ export function MessageHitRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-soft">{title}</span>
-            <span className="shrink-0 text-[12px] text-ink-soft">{zaloListTime(m.sentAt, timeZone)}</span>
+            <span className="shrink-0 text-[12px] text-ink-soft">{listTime(m.sentAt, timeZone)}</span>
           </span>
           <span className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-ink [overflow-wrap:anywhere]">
             {!inThread && `${senderLabel(m)}: `}

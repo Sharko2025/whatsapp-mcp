@@ -81,7 +81,7 @@ export const envSchema = z
     DASHBOARD_PORT: int(3210, 1, 65535),
     // Dashboard tự cập nhật (SSE): khi có tab đang mở, dò kho tìm tin / cảm xúc / file mới mỗi chừng này ms
     DASHBOARD_LIVE_CHECK_MS: int(1000, 200, 60_000),
-    /** Host thêm được phép (cách nhau dấu phẩy), vd tên container mà gateway gọi tới: "zmcp-u3:3210" */
+    /** Host thêm được phép (cách nhau dấu phẩy), vd tên container mà gateway gọi tới: "wamcp-u3:3210" */
     DASHBOARD_ALLOWED_HOSTS: z
       .string()
       .default("")

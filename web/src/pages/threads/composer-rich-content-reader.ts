@@ -1,4 +1,4 @@
-import { colorToHex, isZaloColor, SIZE_CODE, SIZE_PX, sizeFromFontAttr, type ZaloSize, type ZaloStyle } from "./composer-zalo-format";
+import { colorToHex, isPaletteColor, SIZE_CODE, SIZE_PX, sizeFromFontAttr, type TextSize, type TextStyle } from "./composer-text-format";
 
 /**
  * Đọc nội dung có định dạng (ô soạn tin, hoặc HTML khi dán) thành chữ + mã định dạng Zalo. Chỉ nhận ĐÚNG bộ định dạng của Zalo:
@@ -19,13 +19,13 @@ export type NodeLike = {
 /** Khối nhắc tên (@) trong ô soạn: `start` tính trên chữ đã cắt khoảng trắng hai đầu, `text` là "@Tên" */
 export type ComposerMention = { userId: string; text: string; start: number };
 /** `mentions` chỉ có khi ô soạn có khối nhắc tên */
-export type RichValue = { text: string; styles: ZaloStyle[]; mentions?: ComposerMention[] };
+export type RichValue = { text: string; styles: TextStyle[]; mentions?: ComposerMention[] };
 /** Thẻ của khối nhắc tên trong ô soạn: `<span data-zl-mention="<mã người>" contenteditable="false">@Tên</span>` */
 export const MENTION_ATTR = "data-zl-mention";
 /** `collapseWhitespace`: HTML dán từ nơi khác (khoảng trắng / xuống dòng trong mã HTML không phải chữ); ô soạn thì giữ nguyên */
 export type ReadOptions = { collapseWhitespace: boolean };
 
-type Inline = { b: boolean; i: boolean; u: boolean; s: boolean; color: string | null; size: ZaloSize | null };
+type Inline = { b: boolean; i: boolean; u: boolean; s: boolean; color: string | null; size: TextSize | null };
 type Ctx = { inline: Inline; listType: "bullet" | "number" | null; inLi: boolean; listDepth: number; quoteDepth: number; attrIndent: number; pre: boolean };
 type Line = { runs: Array<{ text: string; inline: Inline; mention?: string }>; list: "bullet" | "number" | null; indent: number };
 
@@ -39,12 +39,12 @@ const PLAIN: Inline = { b: false, i: false, u: false, s: false, color: null, siz
 
 const paletteOrNull = (value: string) => {
   const hex = colorToHex(value);
-  return isZaloColor(hex) ? hex : null;
+  return isPaletteColor(hex) ? hex : null;
 };
-function sizeFromPx(value: string): ZaloSize | null {
+function sizeFromPx(value: string): TextSize | null {
   const px = /^([\d.]+)px$/.exec(value.trim())?.[1];
   if (!px) return null;
-  return (Object.keys(SIZE_PX) as ZaloSize[]).find((k) => Math.abs(SIZE_PX[k] - Number(px)) < 0.6) ?? null;
+  return (Object.keys(SIZE_PX) as TextSize[]).find((k) => Math.abs(SIZE_PX[k] - Number(px)) < 0.6) ?? null;
 }
 
 function inlineOf(el: NodeLike, parent: Inline): Inline {
@@ -143,8 +143,8 @@ export function readRichContent(root: NodeLike, opts: ReadOptions): RichValue {
   // Ghép chữ + mã: định dạng chữ gộp các đoạn liền nhau cùng mã; danh sách / thụt lề mỗi dòng một mục phủ trọn dòng
   let text = "";
   const mentions: ComposerMention[] = [];
-  const inline: ZaloStyle[] = [];
-  const block: ZaloStyle[] = [];
+  const inline: TextStyle[] = [];
+  const block: TextStyle[] = [];
   lines.forEach((line, idx) => {
     if (idx > 0) text += "\n";
     if (opts.collapseWhitespace) {

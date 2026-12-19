@@ -4,11 +4,11 @@ import { canOpenInNewTab, MessageAttachmentView, sameOriginUrl } from "./message
 import { useMediaViewer } from "./media-viewer-context";
 import { viewerItemFromMessage } from "./media-viewer-items";
 import { VideoPosterFace } from "./video-poster-face";
-import { albumScale, zaloAlbumLayout, type AlbumCell } from "./zalo-photo-album-layout";
+import { albumScale, albumLayout, type AlbumCell } from "./photo-album-layout";
 
 /**
  * Album ảnh (nhiều ảnh gửi cùng lúc) như Zalo PC: ảnh xếp thành các hàng cùng chiều cao, rộng theo tỉ lệ ảnh
- * (`zaloAlbumLayout`), khe 2px, chỉ bo góc ngoài; khung thu nhỏ theo chỗ trống. Bấm ảnh mở cửa sổ xem ảnh của hội
+ * (`albumLayout`), khe 2px, chỉ bo góc ngoài; khung thu nhỏ theo chỗ trống. Bấm ảnh mở cửa sổ xem ảnh của hội
  * thoại. Ảnh chưa tải được (đang chờ, hỏng, link hết hạn) hiện trạng thái + nút Thử lại ngay trong ô.
  */
 export function MessageAlbumGrid({
@@ -20,7 +20,7 @@ export function MessageAlbumGrid({
   onMediaLoad: () => void;
   onMediaRetried: () => void;
 }) {
-  const layout = useMemo(() => zaloAlbumLayout(album.map((m) => ({ width: m.album?.width ?? null, height: m.album?.height ?? null }))), [album]);
+  const layout = useMemo(() => albumLayout(album.map((m) => ({ width: m.album?.width ?? null, height: m.album?.height ?? null }))), [album]);
   const box = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(layout.width);
   // Đo chỗ trống trước khi vẽ (useLayoutEffect) để khung không nhảy cỡ; cột tin hẹp lại thì đo lại

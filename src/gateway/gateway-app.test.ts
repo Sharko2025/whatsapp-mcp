@@ -34,7 +34,7 @@ function setup(extraEnv: Record<string, string> = {}) {
   // Docker giả: nhớ Env của từng container để container giả kiểm được chữ ký
   const containers = new Map<string, string[]>();
   const docker: DockerApi = async (method, path, body) => {
-    const name = /zmcp-u\d+/.exec(path)?.[0];
+    const name = /wamcp-u\d+/.exec(path)?.[0];
     if (method === "POST" && path.startsWith("/containers/create")) containers.set(name!, (body as { Env: string[] }).Env);
     if (method === "DELETE" && path.startsWith("/containers/")) containers.delete(name!);
     if (path.startsWith("/containers/json")) return { status: 200, json: [] };
@@ -43,7 +43,7 @@ function setup(extraEnv: Record<string, string> = {}) {
     return { status: 204, json: null };
   };
   const prov = provisionerApp({ docker, config: { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: env.PUBLIC_URL, memoryMb: 512 }, secretHex: PROV_SECRET });
-  const provisioner = provisionerClient("http://zmcp-provisioner:3170", PROV_SECRET, async (url, init) => prov.fetch(new Request(String(url), init)));
+  const provisioner = provisionerClient("http://wamcp-provisioner:3170", PROV_SECRET, async (url, init) => prov.fetch(new Request(String(url), init)));
 
   // Container giả: kiểm danh tính đúng như container thật, trả lại những gì nó nhận; nhớ token MCP đã cấp
   const issued = new Map<string, Array<{ id: number; name: string; days: number; client: string | null; token: string }>>();
@@ -68,7 +68,7 @@ function setup(extraEnv: Record<string, string> = {}) {
     issued.set(name, mine);
     if (u.pathname === "/api/mcp/tokens" && init?.method === "POST") {
       const b = JSON.parse(String(init.body)) as { name: string; days: number; client?: string };
-      const token = `zmcp_${name.slice(5)}_${String(mine.length).padStart(43, "T")}`;
+      const token = `wmcp_${name.slice("wamcp-".length)}_${String(mine.length).padStart(43, "T")}`;
       mine.push({ id: mine.length + 1, name: b.name, days: b.days, client: b.client ?? null, token });
       return Response.json({ token, item: { name: b.name } });
     }
@@ -221,19 +221,19 @@ describe("gateway: chuyển tới đúng container, tách người dùng", () =>
     const forged = signGatewayIdentity("00".repeat(32), "binh.le@pebsteel.com.vn");
     const r = await s.call("/api/threads?x=1", { email: "an.tran@pebsteel.com", headers: { [GATEWAY_IDENTITY_HEADER]: forged } });
     assert.equal(r.status, 200);
-    assert.deepEqual(await r.json(), { instance: `zmcp-${a}`, email: "an.tran@pebsteel.com", path: "/api/threads", ip: OFFICE, cookie: null });
+    assert.deepEqual(await r.json(), { instance: `wamcp-${a}`, email: "an.tran@pebsteel.com", path: "/api/threads", ip: OFFICE, cookie: null });
     const rb = (await (await s.call("/api/threads", { email: "binh.le@pebsteel.com.vn" })).json()) as { instance: string };
-    assert.equal(rb.instance, `zmcp-${b}`);
+    assert.equal(rb.instance, `wamcp-${b}`);
   });
 
   it("/mcp: token chọn container theo mã người dùng, giữ header Authorization; token của mã không tồn tại 401", async () => {
     const s = setup();
     await s.addUser("an.tran@pebsteel.com");
     const b = await s.addUser("binh.le@pebsteel.com");
-    const token = `zmcp_${b}_${"A".repeat(43)}`;
+    const token = `wmcp_${b}_${"A".repeat(43)}`;
     const r = (await (await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer ${token}` } })).json()) as Record<string, string>;
-    assert.deepEqual(r, { instance: `zmcp-${b}`, auth: `Bearer ${token}`, ip: OUTSIDE });
-    assert.equal((await s.call("/mcp", { method: "POST", headers: { authorization: `Bearer zmcp_u99_${"A".repeat(43)}` } })).status, 401);
+    assert.deepEqual(r, { instance: `wamcp-${b}`, auth: `Bearer ${token}`, ip: OUTSIDE });
+    assert.equal((await s.call("/mcp", { method: "POST", headers: { authorization: `Bearer wmcp_u99_${"A".repeat(43)}` } })).status, 401);
   });
 
   it("chưa đăng nhập / chưa có tài khoản / đang tạm dừng: không tới container nào", async () => {
@@ -246,7 +246,7 @@ describe("gateway: chuyển tới đúng container, tách người dùng", () =>
     const id = await s.addUser("an.tran@pebsteel.com");
     assert.equal((await s.call("/gw/api/admin/users/an.tran%40pebsteel.com/pause", { email: s.ADMIN, body: {} })).status, 200);
     assert.equal((await s.call("/api/threads", { email: "an.tran@pebsteel.com" })).status, 403);
-    assert.equal((await s.call("/mcp", { method: "POST", headers: { authorization: `Bearer zmcp_${id}_${"A".repeat(43)}` } })).status, 503);
+    assert.equal((await s.call("/mcp", { method: "POST", headers: { authorization: `Bearer wmcp_${id}_${"A".repeat(43)}` } })).status, 503);
   });
 });
 
@@ -419,7 +419,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
 
     const info = (await (await s.call(`/gw/api/oauth/consent?r=${encodeURIComponent(c1.r)}`, { email: USER })).json()) as Record<string, unknown>;
     assert.deepEqual(info.app, { name: "ChatGPT", host: "chatgpt.com" });
-    assert.deepEqual(info.nick, { name: `Nick zmcp-${inst}`, readOnly: true });
+    assert.deepEqual(info.nick, { name: `Nick wamcp-${inst}`, readOnly: true });
     assert.equal((await s.call(`/gw/api/oauth/consent?r=${encodeURIComponent(c1.r)}`, { email: "binh.le@pebsteel.com" })).status, 400, "liên kết của người khác");
 
     const wrong = await token(s, { grant_type: "authorization_code", code: "khong-co", client_id: body.client_id!, redirect_uri: CHATGPT, code_verifier: VERIFIER });
@@ -429,9 +429,9 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(t.headers.get("cache-control"), "no-store");
     assert.equal(t.body.token_type, "Bearer");
     assert.equal(t.body.expires_in, 180 * 86_400);
-    assert.match(String(t.body.access_token), new RegExp(`^zmcp_${inst}_`));
+    assert.match(String(t.body.access_token), new RegExp(`^wmcp_${inst}_`));
     assert.deepEqual(
-      s.issued.get(`zmcp-${inst}`)!.map((x) => ({ name: x.name, days: x.days, client: x.client })),
+      s.issued.get(`wamcp-${inst}`)!.map((x) => ({ name: x.name, days: x.days, client: x.client })),
       [{ name: "ChatGPT web", days: 180, client: "chatgpt.com" }],
     );
     const again = await token(s, { grant_type: "authorization_code", code, client_id: body.client_id!, redirect_uri: CHATGPT, code_verifier: VERIFIER });
@@ -441,7 +441,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const use = await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer ${String(t.body.access_token)}` } });
     assert.equal(use.status, 200);
     assert.deepEqual(((await use.json()) as { path: string }).path, "/mcp-oauth");
-    const bad = await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer zmcp_${inst}_${"Z".repeat(43)}` } });
+    const bad = await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer wmcp_${inst}_${"Z".repeat(43)}` } });
     assert.equal(bad.status, 401);
     assert.match(bad.headers.get("www-authenticate")!, /resource_metadata=/, "container từ chối thì vẫn chỉ đường OAuth để ChatGPT đăng nhập lại");
 
@@ -470,7 +470,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(back.searchParams.get("error"), "access_denied");
     assert.equal(back.searchParams.get("code"), null);
     assert.ok(listLog(s.db, "oauth", 5).some((x) => x.text === "Từ chối kết nối ChatGPT web (chatgpt.com)"));
-    assert.equal(s.issued.get("zmcp-u1")?.length ?? 0, 0);
+    assert.equal(s.issued.get("wamcp-u1")?.length ?? 0, 0);
   });
 
   it("client_id là URL tài liệu mô tả (CIMD): chỉ tải từ tên miền cho phép", async () => {
@@ -493,10 +493,10 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const off = await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: false } });
     assert.deepEqual(await off.json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth", allowedHosts: ["chatgpt.com", "openai.com", "claude.ai", "claude.com"] });
     assert.equal((await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE })).status, 404);
-    assert.equal((await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer zmcp_${inst}_${"A".repeat(43)}` } })).status, 404);
+    assert.equal((await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer wmcp_${inst}_${"A".repeat(43)}` } })).status, 404);
     assert.equal((await s.call(authorizeUrl(body.client_id!), { email: USER })).headers.get("location"), "/gw/oauth/error?reason=disabled");
     assert.equal((await register(s)).status, 404);
-    assert.equal((await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer zmcp_${inst}_${"A".repeat(43)}` } })).status, 200);
+    assert.equal((await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer wmcp_${inst}_${"A".repeat(43)}` } })).status, 200);
     assert.deepEqual(await (await s.call("/gw/api/oauth/info", { email: USER })).json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth" });
     assert.ok(listLog(s.db, "admin", 5).some((x) => x.text.startsWith("Tắt kết nối OAuth")));
     await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: true } });

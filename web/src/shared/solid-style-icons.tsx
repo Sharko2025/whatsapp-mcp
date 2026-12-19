@@ -6,7 +6,7 @@ import { iconBase, type IconProps } from "./dashboard-icons";
  */
 
 /** Ảnh: khung vuông bo góc, chấm tròn góc trên, đường sóng ở dưới */
-export const IconZaloImage = (p: IconProps) => (
+export const IconImageSolid = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
     <circle cx="8.4" cy="8.4" r="1.4" fill="currentColor" stroke="none" />
@@ -15,7 +15,7 @@ export const IconZaloImage = (p: IconProps) => (
 );
 
 /** Video: chữ nhật nằm ngang bo góc, tam giác phát bên trong */
-export const IconZaloVideo = (p: IconProps) => (
+export const IconVideo = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <rect x="2.8" y="5" width="18.4" height="14" rx="2.6" />
     <path d="M10 9.1v5.8l4.7-2.9Z" />
@@ -23,7 +23,7 @@ export const IconZaloVideo = (p: IconProps) => (
 );
 
 /** Sticker: ô vuông bo góc có góc gấp phía trên phải, mặt cười */
-export const IconZaloSticker = (p: IconProps) => (
+export const IconSticker = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <path d="M14.6 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h10a3.5 3.5 0 0 0 3.5-3.5V9.4Z" />
     <path d="M14.6 3.5v2.7a3.2 3.2 0 0 0 3.2 3.2h2.7" />
@@ -33,7 +33,7 @@ export const IconZaloSticker = (p: IconProps) => (
 );
 
 /** Tin nhắn thoại: micro */
-export const IconZaloVoice = (p: IconProps) => (
+export const IconVoice = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <rect x="9" y="3.2" width="6" height="10.8" rx="3" />
     <path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V20.8M8.8 20.8h6.4" />
@@ -41,7 +41,7 @@ export const IconZaloVoice = (p: IconProps) => (
 );
 
 /** Nhóm: ba người dạng đặc, người giữa to hơn (trước tên nhóm trong danh sách, như Zalo PC) */
-export const IconZaloGroup = (p: IconProps) => (
+export const IconGroup = (p: IconProps) => (
   <svg {...iconBase(p)} fill="currentColor" stroke="none">
     <circle cx="12" cy="7.4" r="3.4" />
     <path d="M6.6 18.6c.4-3.4 2.5-5.2 5.4-5.2s5 1.8 5.4 5.2a.8.8 0 0 1-.8.9H7.4a.8.8 0 0 1-.8-.9Z" />
@@ -53,7 +53,7 @@ export const IconZaloGroup = (p: IconProps) => (
 );
 
 /** Tin nhắn ở thanh bên: bong bóng thoại; đang chọn thì đặc trắng kèm hai vạch chữ màu ô chọn như Zalo PC */
-export function IconZaloChat({ active = false, ...p }: IconProps & { active?: boolean }) {
+export function IconChatSolid({ active = false, ...p }: IconProps & { active?: boolean }) {
   const bubble = "M12 3.4c-5 0-9 3.5-9 7.8 0 2.4 1.2 4.5 3.1 5.9l-.6 3.4 3.6-1.8c.9.3 1.9.4 2.9.4 5 0 9-3.5 9-7.9S17 3.4 12 3.4Z";
   if (!active) {
     return (

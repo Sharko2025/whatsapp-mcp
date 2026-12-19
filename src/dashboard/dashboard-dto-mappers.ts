@@ -60,7 +60,7 @@ export function toAttachmentInfo(a: AttachmentRow): AttachmentInfo {
     url: a.status === "done" ? mediaUrl(a) : null,
     // Cùng kiểu file mà /api/media trả: khung chat biết file nào phát / mở trong tab được
     mime: effectiveMime(a.mime, a.fileName),
-    renewState: a.renewPending ? "waiting" : a.zaloDeleted ? "deleted" : a.renewed && a.status === "failed" ? "gave_up" : null,
+    renewState: a.renewPending ? "waiting" : a.expiredOnServer ? "deleted" : a.renewed && a.status === "failed" ? "gave_up" : null,
   };
 }
 

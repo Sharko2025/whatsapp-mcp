@@ -6,7 +6,7 @@ import { sampleMessage } from "../storage/archive-store-test-helpers.js";
 import { upsertMessage } from "../storage/message-write-store.js";
 import { openArchiveDatabase } from "../storage/open-archive-database.js";
 import { MAX_SEEN_MESSAGES, nextSeenRequest, type SeenMessage, type SeenRequest } from "../storage/seen-sync-store.js";
-import { readZaloSeenStatus, requestZaloSeenStatus, setSeenSyncEnabled } from "../storage/seen-sync-setting-store.js";
+import { readAccountSeenStatus, requestAccountSeenStatus, setSeenSyncEnabled } from "../storage/seen-sync-setting-store.js";
 import { setKillSwitch } from "../storage/send-control-store.js";
 import { markAllThreadsRead, markThreadRead } from "../storage/thread-read-state-store.js";
 import { SeenSync } from "./start-seen-sync-loop.js";
@@ -153,11 +153,11 @@ describe("đọc trên dashboard thì báo đã đọc về WhatsApp", () => {
   it("cài đặt Thông báo đã xem: chỉ hỏi khi dashboard nhờ, kể cả đã tắt / Chỉ đọc; WhatsApp lỗi hay giá trị lạ là không biết", async () => {
     const s = setup({ enabled: false });
     await s.sync.tick();
-    assert.equal(readZaloSeenStatus(s.db), null);
+    assert.equal(readAccountSeenStatus(s.db), null);
     const ask = async () => {
-      requestZaloSeenStatus(s.db, t(50));
+      requestAccountSeenStatus(s.db, t(50));
       await s.sync.tick();
-      return readZaloSeenStatus(s.db)?.shown;
+      return readAccountSeenStatus(s.db)?.shown;
     };
     s.state.readOnly = true;
     assert.equal(await ask(), false);

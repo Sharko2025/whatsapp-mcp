@@ -9,7 +9,7 @@ import {
   type SeenMessage,
   type SeenRequest,
 } from "../storage/seen-sync-store.js";
-import { isSeenSyncEnabled, isZaloSeenStatusRequested, saveZaloSeenStatus } from "../storage/seen-sync-setting-store.js";
+import { isSeenSyncEnabled, isAccountSeenStatusRequested, saveAccountSeenStatus } from "../storage/seen-sync-setting-store.js";
 import { getKillSwitch } from "../storage/send-control-store.js";
 
 /**
@@ -67,12 +67,12 @@ export class SeenSync {
 
   private async checkStatus(): Promise<void> {
     const { db, log } = this.d;
-    if (!isZaloSeenStatusRequested(db) || !this.d.isListenerConnected()) return;
+    if (!isAccountSeenStatusRequested(db) || !this.d.isListenerConnected()) return;
     const shown = await this.d.readStatus().catch((err: unknown) => {
       log.warn({ err }, "Không đọc được cài đặt Thông báo đã xem của tài khoản");
       return null;
     });
-    saveZaloSeenStatus(db, { shown, checkedAt: new Date().toISOString() });
+    saveAccountSeenStatus(db, { shown, checkedAt: new Date().toISOString() });
   }
 }
 

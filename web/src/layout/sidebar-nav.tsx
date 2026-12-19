@@ -6,7 +6,7 @@ import { sessionShortText, sessionTone, TONE_DOT_CLASS } from "../shared/session
 import { useDashboardShell, type KillSwitchState } from "./dashboard-shell-context";
 import { usePresentationMode } from "./presentation-mode-context";
 import { SidebarSettingsMenu } from "./sidebar-settings-menu";
-import { IconZaloChat } from "../shared/zalo-style-icons";
+import { IconChatSolid } from "../shared/solid-style-icons";
 
 /**
  * Thanh icon kiểu Zalo PC: cột xanh hẹp sát mép trái (từ lg). Trên cùng avatar nick đang dùng (bấm mở Cài đặt > Tài khoản
@@ -40,7 +40,7 @@ function RailLink({ item }: { item: NavItem }) {
       className={({ isActive }) => `${RAIL_BTN} ${isActive ? "bg-black/25 hover:bg-black/25" : ""}`}
     >
       {({ isActive }) =>
-        item.to === "/threads" ? <IconZaloChat size={28} strokeWidth={1.9} active={isActive} /> : <item.icon size={26} strokeWidth={1.9} />
+        item.to === "/threads" ? <IconChatSolid size={28} strokeWidth={1.9} active={isActive} /> : <item.icon size={26} strokeWidth={1.9} />
       }
     </NavLink>
   );

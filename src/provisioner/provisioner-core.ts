@@ -17,8 +17,8 @@ export type ProvisionerConfig = {
 
 const ID = /^u\d{1,6}$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/;
-const containerName = (id: string) => `zmcp-${id}`;
-const volumeName = (id: string) => `zmcp-data-${id}`;
+const containerName = (id: string) => `wamcp-${id}`;
+const volumeName = (id: string) => `wamcp-data-${id}`;
 export const INSTANCE_LABEL = "wa-mcp.instance";
 
 export class ProvisionError extends Error {
@@ -119,7 +119,7 @@ export async function deleteInstance(docker: DockerApi, id: string, deleteData: 
 export type InstanceStats = { id: string; state: string; health: string | null; memoryBytes: number; memoryLimitBytes: number; cpuPercent: number; diskBytes: number };
 export type HostStats = { memTotalBytes: number; cpus: number; instances: InstanceStats[] };
 
-/** 6. Đọc tài nguyên: RAM, CPU của từng container zmcp-*, dung lượng volume dữ liệu, RAM + CPU của máy */
+/** 6. Đọc tài nguyên: RAM, CPU của từng container wamcp-*, dung lượng volume dữ liệu, RAM + CPU của máy */
 export async function readStats(docker: DockerApi): Promise<HostStats> {
   const filters = encodeURIComponent(JSON.stringify({ label: [INSTANCE_LABEL] }));
   const list = (await call(docker, "GET", `/containers/json?all=true&filters=${filters}`)) as Array<{ Labels: Record<string, string>; State: string; Status: string }>;

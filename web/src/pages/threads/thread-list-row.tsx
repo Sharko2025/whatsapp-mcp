@@ -2,11 +2,11 @@ import { useCallback, useState } from "react";
 import type { ThreadListItem } from "../../archive-api-types";
 import { IconLink, IconPaperclip } from "../../shared/action-and-media-icons";
 import { IconPin } from "../../shared/dashboard-icons";
-import { IconZaloGroup, IconZaloImage, IconZaloSticker, IconZaloVideo, IconZaloVoice } from "../../shared/zalo-style-icons";
+import { IconGroup, IconImageSolid, IconSticker, IconVideo, IconVoice } from "../../shared/solid-style-icons";
 import { ThreadAvatar } from "../../shared/thread-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
 import { threadBadgeLabel } from "../../shared/tab-title-format";
-import { previewParts, zaloListTime, type PreviewIcon } from "../../shared/zalo-list-time-and-preview";
+import { previewParts, listTime, type PreviewIcon } from "../../shared/list-time-and-preview";
 import { draftPreviewText } from "./composer-draft-store";
 import { ThreadRowMenu, type ThreadRowMenuAt } from "./thread-row-menu";
 
@@ -84,14 +84,14 @@ export function ThreadListRow({
           <span className="flex items-baseline gap-2">
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               {/* Nhóm có biểu tượng người trước tên, như Zalo PC */}
-              {t.threadType === "group" && <IconZaloGroup size={18} className="shrink-0 text-ink-soft" />}
+              {t.threadType === "group" && <IconGroup size={18} className="shrink-0 text-ink-soft" />}
               <span className={`min-w-0 truncate text-[16px] text-ink ${unread ? "font-semibold" : ""}`}>{name}</span>
             </span>
             {/* Rê chuột / mở menu: giờ nhường chỗ cho nút ⋯ (giữ chỗ để tên không nhảy) */}
             <span
               className={`shrink-0 text-[12px] ${unread ? "font-semibold text-brand-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
             >
-              {zaloListTime(t.lastMessageAt, timeZone)}
+              {listTime(t.lastMessageAt, timeZone)}
             </span>
           </span>
           <span className={`mt-1 flex min-w-0 items-center gap-1 pr-6 text-[14px] ${unread && !draftText ? "font-medium text-ink" : "text-ink-soft"}`}>
@@ -156,6 +156,6 @@ export function ThreadListRow({
 
 /** Biểu tượng nhỏ trước chữ xem trước, vẽ theo Zalo PC: file, ảnh, video, link, sticker, tin thoại */
 function PreviewIconGlyph({ icon }: { icon: PreviewIcon }) {
-  const Glyph = { file: IconPaperclip, image: IconZaloImage, video: IconZaloVideo, link: IconLink, sticker: IconZaloSticker, voice: IconZaloVoice }[icon];
+  const Glyph = { file: IconPaperclip, image: IconImageSolid, video: IconVideo, link: IconLink, sticker: IconSticker, voice: IconVoice }[icon];
   return <Glyph size={17} strokeWidth={1.6} className="shrink-0" />;
 }

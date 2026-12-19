@@ -24,7 +24,7 @@ export function resolveDataDir(env: AppEnv): string {
 }
 
 export function accountPaths(dataDir: string, accountId: string): AccountPaths {
-  if (!ACCOUNT_ID_PATTERN.test(accountId)) throw new Error(`Tên nick không hợp lệ: ${accountId}`);
+  if (!ACCOUNT_ID_PATTERN.test(accountId)) throw new Error(`Mã số WhatsApp không hợp lệ: ${accountId}`);
   const root = path.join(dataDir, "accounts", accountId);
   return {
     root,

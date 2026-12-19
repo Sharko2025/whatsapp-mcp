@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { MCP_CLIENTS, mcpClientSnippet } from "./mcp-client-snippets";
 
 const URL = "https://zalo-mcp.dev.pebsteel.com/mcp";
-const T = "zmcp_u3_abc";
+const T = "wmcp_u3_abc";
 
 describe("đoạn cấu hình MCP cho từng ứng dụng AI", () => {
   it("Claude Code: lệnh claude mcp add qua http kèm header Bearer", () => {

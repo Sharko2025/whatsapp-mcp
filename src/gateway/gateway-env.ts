@@ -26,9 +26,9 @@ export const gatewayEnvSchema = z.object({
   /** Admin đầu tiên (cách nhau dấu phẩy): luôn là admin, không bỏ quyền được trên trang */
   BOOTSTRAP_ADMINS: z.string().min(1).transform((v) => csv(v).map((e) => e.toLowerCase())),
   /** Chỉ tin header X-Real-IP khi kết nối tới từ các IP này (nginx trên máy, qua Docker) */
-  TRUSTED_PROXY_IPS: z.string().default("127.0.0.1,::1,::ffff:127.0.0.1,172.31.250.1").transform(csv),
+  TRUSTED_PROXY_IPS: z.string().default("127.0.0.1,::1,::ffff:127.0.0.1,172.31.251.1").transform(csv),
   GATEWAY_DATA_DIR: z.string().min(1).default("./gateway-data"),
-  PROVISIONER_URL: z.string().url().default("http://zmcp-provisioner:3170"),
+  PROVISIONER_URL: z.string().url().default("http://wamcp-provisioner:3170"),
   PROVISIONER_SECRET: z.string().regex(/^[0-9a-fA-F]{64,}$/, "phải là hex >= 64 ký tự"),
   /** Cổng dashboard trong mỗi container người dùng */
   INSTANCE_PORT: z.coerce.number().int().default(3210),
