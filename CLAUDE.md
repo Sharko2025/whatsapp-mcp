@@ -2,7 +2,7 @@
 
 An archive of every message and file of a personal WhatsApp account, with a web dashboard and MCP tools so Claude can read, search and send. It is the WhatsApp version of zalo-mcp, not a chatbot that replies to people on its own.
 
-Status (2026-12-19): P0 done on branch `p0-skeleton` (PR open): everything runs on the fake WhatsApp (`WHATSAPP_FAKE=true`), tests L1-L4 automated, CI in `.github/workflows/ci.yml`. Next: P1 needs spare number A linked by the user (`pnpm login` or dashboard). Plan: `docs/plan.md`; research: `docs/research-whatsapp-options.md`.
+Status (2026-12-19): P0 done on branch `p0-skeleton` (PR open): everything runs on the fake WhatsApp (`WHATSAPP_FAKE=true`), tests L1-L4 automated, CI in `.github/workflows/ci.yml`. Next: P1 needs spare number A linked by the user (`pnpm wa:login` or dashboard). Plan: `docs/plan.md`; research: `docs/research-whatsapp-options.md`.
 
 ## Layout notes (WhatsApp-specific, not obvious from zalo-mcp)
 - `src/whatsapp/whatsapp-port.ts` is the only seam to WhatsApp: `BaileysConnector` (real) and `FakeWhatsAppConnector` (tests, demo). Sessions buffer events until the listener subscribes; `link()` returns identity only, so the first connection after linking (the one that receives history sync) is opened from the account folder.

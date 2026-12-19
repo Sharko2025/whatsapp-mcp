@@ -9,7 +9,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "login": "tsx --disable-warning=ExperimentalWarning src/bin/link-whatsapp-device.ts",
+    "wa:login": "tsx --disable-warning=ExperimentalWarning src/bin/link-whatsapp-device.ts",
     "start": "tsx --disable-warning=ExperimentalWarning src/bin/run-archive-daemon.ts",
     "mcp": "tsx --disable-warning=ExperimentalWarning src/bin/run-mcp-stdio-server.ts",
     "outbox": "tsx --disable-warning=ExperimentalWarning src/bin/outbox-admin.ts",

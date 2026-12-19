@@ -1,7 +1,7 @@
 // Liên kết một số WhatsApp ngay trong terminal (máy không mở được dashboard, hoặc server qua SSH).
 // Cách dùng:
-//   pnpm login                     mã QR hiện trong terminal: WhatsApp trên điện thoại > Thiết bị liên kết > Liên kết thiết bị
-//   pnpm login -- 84901234567      mã ghép 8 ký tự thay cho QR (số có mã nước, không dấu +)
+//   pnpm wa:login                  mã QR hiện trong terminal: WhatsApp trên điện thoại > Thiết bị liên kết > Liên kết thiết bị
+//   pnpm wa:login -- 84901234567   mã ghép 8 ký tự thay cho QR (số có mã nước, không dấu +)
 //   Mã QR in đen trên nền trắng (terminal tối vẫn quét được); trên macOS còn mở thêm trang QR trong trình duyệt
 //   (thêm --no-browser để tắt).
 // Daemon phải đang TẮT (pnpm stop): mỗi thư mục data chỉ một tiến trình giữ phiên WhatsApp. Daemon đang chạy thì liên
@@ -71,7 +71,7 @@ const flow = connector.link({
       console.clear();
       console.log(terminalQr(qrMatrix(e.qr)));
       console.log("Quét bằng WhatsApp trên điện thoại: Cài đặt > Thiết bị liên kết > Liên kết thiết bị. Mã đổi khoảng 20 giây một lần.");
-      console.log(`Không quét được? Mở mã trong trình duyệt: file://${qrPage}  - hoặc dùng mã ghép: pnpm login -- <số có mã nước>`);
+      console.log(`Không quét được? Mở mã trong trình duyệt: file://${qrPage}  - hoặc dùng mã ghép: pnpm wa:login -- <số có mã nước>`);
     } else if (e.type === "pairing_code") {
       console.log(`\nMã ghép: ${e.code.slice(0, 4)}-${e.code.slice(4)}`);
       console.log("Trên điện thoại: Thiết bị liên kết > Liên kết thiết bị > Liên kết bằng số điện thoại, rồi nhập mã trên.");
@@ -81,13 +81,16 @@ const flow = connector.link({
     }
   },
 });
-process.on("SIGINT", () => {
-  flow.abort();
-  removeAuthFile(linkFile);
-  dropQrPage();
-  console.log("\nĐã hủy.");
-  process.exit(130);
-});
+// Ctrl+C, đóng cửa sổ terminal, hay bị dừng: bỏ khóa đang liên kết dở + trang QR
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]] as const) {
+  process.on(signal, () => {
+    flow.abort();
+    removeAuthFile(linkFile);
+    dropQrPage();
+    console.log("\nĐã hủy.");
+    process.exit(code);
+  });
+}
 
 try {
   const device = await flow.done.finally(dropQrPage);

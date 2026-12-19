@@ -2,11 +2,11 @@
 // Khoảng 20 tin một lượt, chỉ giữa A và B: rủi ro khóa số thấp. B có hai cách:
 //
 //   Tự động  (pnpm live:loopback)          B là số phụ thứ hai liên kết vào máy này, bộ test điều khiển (socket Baileys thô).
-//            Chuẩn bị: DATA_DIR=live-test-data/a pnpm login ; DATA_DIR=live-test-data/b pnpm login ; A và B lưu nhau
+//            Chuẩn bị: DATA_DIR=live-test-data/a pnpm wa:login ; DATA_DIR=live-test-data/b pnpm wa:login ; A và B lưu nhau
 //            trong danh bạ (luật gửi của kho chỉ cho gửi tới người quen).
 //   Bằng tay (pnpm live:loopback:manual)   B là điện thoại CÁ NHÂN của bạn, KHÔNG liên kết gì vào máy này. Script bảo bạn
 //            gửi gì (chữ, ảnh, file, trả lời, cảm xúc, sửa, xóa), tự kiểm phía A, rồi hỏi bạn thấy gì trên điện thoại.
-//            Chuẩn bị: chỉ cần DATA_DIR=live-test-data/a pnpm login. Khoảng 10 phút.
+//            Chuẩn bị: chỉ cần DATA_DIR=live-test-data/a pnpm wa:login. Khoảng 10 phút.
 //
 // live-test-data/ nằm trong .gitignore - KHÔNG bao giờ commit.
 // Kiểm: B->A chữ, định dạng, ảnh, tài liệu, trả lời, cảm xúc, sửa, xóa với mọi người (A lưu đúng, tải + giải mã file);
@@ -70,7 +70,7 @@ async function until<T>(what: string, fn: () => T | null | undefined | false, ms
 
 function linked(dir: string) {
   const account = activeAccount(loadOrImportAccountRegistry(dir));
-  if (!account) throw new Error(`${dir}: chưa liên kết số nào (DATA_DIR=${path.relative(ROOT, dir)} pnpm login)`);
+  if (!account) throw new Error(`${dir}: chưa liên kết số nào (DATA_DIR=${path.relative(ROOT, dir)} pnpm wa:login)`);
   const paths = accountPaths(dir, account.id);
   if (!fs.existsSync(paths.credentialsFile)) throw new Error(`${dir}: số ${account.id} không còn khóa - liên kết lại`);
   return { account, paths, keyHex: loadOrCreateAppSecrets(dir).secrets.credentialsKeyHex };

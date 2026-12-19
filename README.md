@@ -36,7 +36,7 @@ pnpm start            # daemon + dashboard ở http://127.0.0.1:3210
 Lần đầu mở dashboard: tạo mật khẩu, rồi **Cài đặt > Tài khoản WhatsApp > Liên kết bằng mã QR** (hoặc nhập số điện thoại để
 lấy mã ghép 8 ký tự). Trên điện thoại: **Cài đặt > Thiết bị liên kết > Liên kết thiết bị**.
 
-- Liên kết trong terminal (server, SSH): `pnpm stop`, rồi `pnpm login` (mã QR) hoặc `pnpm login -- 84901234567` (mã ghép).
+- Liên kết trong terminal (server, SSH): `pnpm stop`, rồi `pnpm wa:login` (mã QR) hoặc `pnpm wa:login -- 84901234567` (mã ghép).
 - Tự chạy khi đăng nhập macOS: `pnpm autostart install` (gỡ: `pnpm autostart uninstall`).
 - Dừng: `pnpm stop`. Quên mật khẩu dashboard: `pnpm reset-password`.
 
@@ -105,7 +105,7 @@ Thư mục `live-test-data/` (đã nằm trong `.gitignore`) giữ hai số ph�
 
 ```bash
 # Một lần (cần điện thoại): quét mã QR / nhập mã ghép bằng WhatsApp của số phụ A
-DATA_DIR=live-test-data/a pnpm login
+DATA_DIR=live-test-data/a pnpm wa:login
 
 # P1: chạy số A một lúc để nhận lịch sử, rồi đo và ghi mẫu sự kiện (đã ẩn danh) cho test L1
 DATA_DIR=live-test-data/a pnpm start            # Ctrl+C sau khi đợt lịch sử xong
@@ -114,7 +114,7 @@ DATA_DIR=live-test-data/a pnpm live:record-fixtures   # tự soát lộ dữ li�
 
 # P4 (L5): B nhắn mọi loại tin cho A, A trả lời qua MCP, kiểm đồng bộ đã đọc. B là một trong hai:
 pnpm live:loopback:manual   # điện thoại CÁ NHÂN của bạn, không liên kết gì: script bảo gửi gì, tự kiểm A, hỏi bạn thấy gì (~10 phút)
-pnpm live:loopback          # số phụ thứ hai, tự động hoàn toàn: trước đó DATA_DIR=live-test-data/b pnpm login, A và B lưu danh bạ nhau
+pnpm live:loopback          # số phụ thứ hai, tự động hoàn toàn: trước đó DATA_DIR=live-test-data/b pnpm wa:login, A và B lưu danh bạ nhau
 ```
 
 Nhập tin cũ hơn phần lịch sử điện thoại gửi: trên điện thoại **Xuất đoạn chat > Kèm phương tiện**, chép file về máy rồi
