@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import readline from "node:readline/promises";
 import zlib from "node:zlib";
@@ -235,7 +236,8 @@ await step("chữ", async () => {
 await step("định dạng *b2* _c3_ ~d4~ giữ nguyên dấu", async () => {
   const text = `L5 ${RUN} *b2* _c3_ ~d4~`;
   const row = await fromB("fmt", () => bSend({ text }), `gửi cho A tin:  ${text}`, () => incoming(`L5 ${RUN} *`));
-  assert.match(String(row.text), /\*b2\* _c3_ ~d4~/i);
+  // Kiểm DẤU định dạng còn nguyên (gõ tay trên điện thoại có thể sai chữ bên trong, vd ~4~)
+  assert.match(String(row.text), /\*[^*\s]+\* _[^_\s]+_ ~[^~\s]+~/, "kho phải giữ nguyên dấu * _ ~ của WhatsApp");
 });
 await step("ảnh: tải + giải mã ngay", async () => {
   const caption = `L5 ${RUN} e5`;
@@ -313,7 +315,8 @@ await step("send_message", async () => {
   }
 });
 await step("send_file", async () => {
-  const file = path.join(A_DIR, `l5-${RUN}.png`);
+  // Thư mục tạm, KHÔNG trong thư mục data của A: kho chặn gửi file nằm trong data (DB, khóa đăng nhập)
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "wa-l5-")), `l5-${RUN}.png`);
   fs.writeFileSync(file, PNG);
   try {
     await tool("send_file", { thread_id: peerThread, file_paths: [file], text: `L5 ${RUN} kem anh` });
@@ -325,7 +328,7 @@ await step("send_file", async () => {
       await confirm(`Điện thoại cá nhân nhận một ẢNH vuông màu xanh lá, rồi tin chữ "L5 ${RUN} kem anh"?`);
     }
   } finally {
-    fs.rmSync(file, { force: true });
+    fs.rmSync(path.dirname(file), { recursive: true, force: true });
   }
 });
 await step("react_to_message", async () => {

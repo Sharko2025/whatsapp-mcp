@@ -15,7 +15,7 @@ const env = parseEnv({});
 const NOW = new Date("2026-03-08T02:40:00.000Z");
 const live = { source: "live" as const, receivedAt: NOW.toISOString() };
 
-/** Kho đã gửi tin #1 vào nhóm g-1 (msgId 9001), listener đã ghi lại (cliMsgId c9001); #2 còn là nháp */
+/** Kho đã gửi tin #1 vào nhóm g-1 (msgId 9001), listener đã ghi lại (WhatsApp không có cliMsgId); #2 còn là nháp */
 function setup(opts: { readOnly?: boolean; zaloFails?: boolean } = {}) {
   const db = openArchiveDatabase(":memory:");
   setMeta(db, "daemon_session_state", "running");
@@ -25,7 +25,7 @@ function setup(opts: { readOnly?: boolean; zaloFails?: boolean } = {}) {
   const sent = queue("approved");
   claimForSending(db, sent, NOW.toISOString());
   markSent(db, sent, "9001");
-  upsertMessage(db, sampleMessage({ msgId: "9001", cliMsgId: "c9001", threadId: "g-1", threadType: "group", isSelf: true, senderId: "me" }), live);
+  upsertMessage(db, sampleMessage({ msgId: "9001", cliMsgId: null, threadId: "g-1", threadType: "group", isSelf: true, senderId: "me" }), live);
   const draft = queue("draft");
   const calls: SentMessageRef[] = [];
   const recaller = new OutboxRecaller({
@@ -42,18 +42,18 @@ function setup(opts: { readOnly?: boolean; zaloFails?: boolean } = {}) {
 }
 
 describe("thu hồi tin kho đã gửi", () => {
-  it("lệnh MCP ghi yêu cầu, daemon thu hồi đúng tin (mã tin + mã tin phía client), tool báo đã thu hồi", async () => {
+  it("lệnh MCP ghi yêu cầu, daemon thu hồi đúng tin (hội thoại + mã tin, không cần cliMsgId), tool báo đã thu hồi", async () => {
     const { db, sent, calls, recaller } = setup();
     // Giả daemon: mỗi nhịp chờ của tool thì vòng thu hồi chạy một lần
     const r = await recallMessageTool({ db, env, readOnly: false, now: () => NOW, sleep: () => recaller.tick(), waitTimeoutMs: 5_000 }, { id: sent });
     assert.equal(r.ok, true);
-    assert.deepEqual(calls, [{ threadId: "g-1", threadType: "group", msgId: "9001", cliMsgId: "c9001" }]);
+    assert.deepEqual(calls, [{ threadId: "g-1", threadType: "group", msgId: "9001" }]);
     assert.equal(getOutboxItem(db, sent)!.recalledAt, NOW.toISOString());
     const again = await recallMessageTool({ db, env, readOnly: false, now: () => NOW }, { id: sent });
     assert.equal(again.ok, false, "đã thu hồi rồi thì không gọi Zalo lần nữa");
   });
 
-  it("không thu hồi: tin chưa gửi, nick Chỉ đọc; Zalo từ chối thì báo lỗi và cho yêu cầu lại", async () => {
+  it("không thu hồi: tin chưa gửi, nick Chỉ đọc; WhatsApp từ chối thì báo lỗi và cho yêu cầu lại", async () => {
     const { db, sent, draft } = setup();
     assert.equal((await recallMessageTool({ db, env, readOnly: false, now: () => NOW }, { id: draft })).ok, false);
     assert.equal((await recallMessageTool({ db, env, readOnly: true, now: () => NOW }, { id: sent })).ok, false);

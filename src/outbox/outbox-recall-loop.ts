@@ -6,9 +6,10 @@ import { markRecalled, markRecallFailed, nextRecallRequest, sentMessageRecord } 
 /**
  * Thu hồi tin kho đã gửi, CHỈ khi người dùng yêu cầu (người dùng chốt 2026-11-08): lệnh MCP `recall_message` (Claude Code /
  * Claude Desktop hỏi duyệt mỗi lần vì lệnh đánh dấu phá hủy) hoặc nút Thu hồi trên dashboard ghi yêu cầu vào hàng đợi;
- * vòng này trong daemon lấy yêu cầu ra và gọi Zalo bằng phiên đang chạy. Chỉ thu hồi được tin chính kho đã gửi.
+ * vòng này trong daemon lấy yêu cầu ra và gọi WhatsApp bằng phiên đang chạy. Chỉ thu hồi được tin chính kho đã gửi.
  */
-export type SentMessageRef = { threadId: string; threadType: "user" | "group"; msgId: string; cliMsgId: string };
+/** WhatsApp xóa với mọi người chỉ cần hội thoại + mã tin (Zalo còn cần cliMsgId - WhatsApp không có) */
+export type SentMessageRef = { threadId: string; threadType: "user" | "group"; msgId: string };
 export type RecallFn = (m: SentMessageRef) => Promise<void>;
 
 const INTERVAL_MS = 2_000;
@@ -19,7 +20,6 @@ export function recallProblem(db: DatabaseSync, item: OutboxItem): string | null
   if (item.recalledAt) return "Tin này đã thu hồi rồi.";
   const record = sentMessageRecord(db, item.sentMsgId);
   if (record?.recalledAt) return "Tin này đã thu hồi rồi.";
-  if (!record?.cliMsgId) return "Kho chưa ghi lại tin đã gửi này (thiếu mã tin phía client) - thử lại sau ít giây.";
   return null;
 }
 
@@ -49,9 +49,8 @@ export class OutboxRecaller {
       if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, "Số đang ở chế độ Chỉ đọc - không thu hồi.");
       const problem = recallProblem(db, item);
       if (problem) return void markRecallFailed(db, item.id, problem);
-      const cliMsgId = sentMessageRecord(db, item.sentMsgId!)!.cliMsgId!;
       try {
-        await this.d.recall({ threadId: item.threadId, threadType: item.threadType, msgId: item.sentMsgId!, cliMsgId });
+        await this.d.recall({ threadId: item.threadId, threadType: item.threadType, msgId: item.sentMsgId! });
         markRecalled(db, item.id, (this.d.now ?? (() => new Date()))().toISOString());
         log.info({ id: item.id, msgId: item.sentMsgId }, "Đã thu hồi tin theo yêu cầu");
       } catch (err) {

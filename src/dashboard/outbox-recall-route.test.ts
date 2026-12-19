@@ -14,7 +14,7 @@ async function setup() {
   const sent = queue("approved");
   claimForSending(db, sent, "2026-03-08T02:10:24.000Z");
   markSent(db, sent, "9001");
-  upsertMessage(db, sampleMessage({ msgId: "9001", cliMsgId: "c9001", threadId: "g-1", threadType: "group", isSelf: true, senderId: "me" }), {
+  upsertMessage(db, sampleMessage({ msgId: "9001", cliMsgId: null, threadId: "g-1", threadType: "group", isSelf: true, senderId: "me" }), {
     source: "live",
     receivedAt: "2026-03-08T02:10:25.000Z",
   });
