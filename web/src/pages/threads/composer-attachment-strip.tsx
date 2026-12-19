@@ -5,7 +5,7 @@ import { MAX_FILES_PER_SEND } from "./composer-attachment-rules";
 import type { PendingAttachment } from "./use-composer-attachments";
 
 /**
- * Khay file chờ gửi dưới ô nhập, như Zalo PC: dòng "2 file" (toàn ảnh thì "2 ảnh"), mỗi file một ô vuông nền xám - ảnh hiện
+ * Khay file chờ gửi dưới ô nhập: dòng "2 file" (toàn ảnh thì "2 ảnh"), mỗi file một ô vuông nền xám - ảnh hiện
  * ảnh nhỏ, file khác hiện tờ giấy xanh + tên; rê chuột vào ô thì hiện nút X để bỏ; ô "+" viền đứt để thêm file cùng loại.
  * Chưa gửi gì: bấm Enter / nút gửi mới gửi cả khay (kèm chữ đang gõ, chữ đi sau cùng).
  */

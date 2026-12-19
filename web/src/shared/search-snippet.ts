@@ -24,7 +24,7 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Mẫu khớp của từng từ trong từ khóa, giống cách server tìm: từ có dấu nối ("admin@example.com") khớp các mẩu chữ / số
- * LIỀN nhau đúng thứ tự, dấu ở giữa là gì cũng được ("admin.example.com" cũng khớp, như Zalo PC).
+ * LIỀN nhau đúng thứ tự, dấu ở giữa là gì cũng được ("admin.example.com" cũng khớp).
  */
 function wordPatterns(query: string): RegExp[] {
   return searchWords(query).flatMap((w) => {
@@ -50,7 +50,7 @@ export function firstMatchIndex(text: string, query: string): number {
 }
 
 /**
- * Đoạn trích quanh chỗ khớp như kết quả tìm của Zalo: gộp xuống dòng thành dấu cách, chỗ khớp nằm xa
+ * Đoạn trích quanh chỗ khớp trong kết quả tìm: gộp xuống dòng thành dấu cách, chỗ khớp nằm xa
  * đầu thì cắt bớt phía trước (tại ranh giới từ) và mở đầu bằng "...", để chữ khớp luôn lọt vào hai
  * dòng hiện được. `lead`: số ký tự giữ lại trước chỗ khớp.
  */

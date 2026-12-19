@@ -21,8 +21,8 @@ const MEDIA_STATUS: Record<AttachmentInfo["status"], string> = {
 export const mediaStatusLabel = (status: string) => lookup(MEDIA_STATUS, status);
 
 /**
- * File chưa xem được, chữ ngắn cho danh sách (kết quả tìm, mục File của hội thoại) để biết trước khi bấm: Zalo đã xóa
- * khỏi máy chủ thì "Đã hết hạn" như Zalo PC; file đã tải thì null.
+ * File chưa xem được, chữ ngắn cho danh sách (kết quả tìm, mục File của hội thoại) để biết trước khi bấm: đã bị xóa
+ * khỏi máy chủ thì "Đã hết hạn"; file đã tải thì null.
  */
 export function unavailableFileLabel(a: Pick<AttachmentInfo, "status" | "renewState">): string | null {
   if (a.status === "done") return null;

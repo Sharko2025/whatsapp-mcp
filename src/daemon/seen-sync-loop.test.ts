@@ -131,7 +131,7 @@ describe("đọc trên dashboard thì báo đã đọc về WhatsApp", () => {
     assert.equal(s.calls.length, 1);
   });
 
-  it("Zalo báo lỗi: không thử lại ngay, lần đọc sau báo lại; đọc lần nữa trong lúc đang báo thì yêu cầu mới còn chờ", async () => {
+  it("WhatsApp báo lỗi: không thử lại ngay, lần đọc sau báo lại; đọc lần nữa trong lúc đang báo thì yêu cầu mới còn chờ", async () => {
     const s = setup();
     put(s.db, 1);
     markThreadRead(s.db, "u-lan", t(50));

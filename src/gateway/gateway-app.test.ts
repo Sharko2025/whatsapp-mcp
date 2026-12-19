@@ -37,6 +37,12 @@ function setup(extraEnv: Record<string, string> = {}) {
     const name = /wamcp-u\d+/.exec(path)?.[0];
     if (method === "POST" && path.startsWith("/containers/create")) containers.set(name!, (body as { Env: string[] }).Env);
     if (method === "DELETE" && path.startsWith("/containers/")) containers.delete(name!);
+    // Hỏi container / volume: trả nhãn wa-mcp.instance như Docker thật (provisioner kiểm nhãn trước khi dừng / xóa)
+    if (method === "GET" && name && path.endsWith("/json")) {
+      return containers.has(name) ? { status: 200, json: { Config: { Env: containers.get(name), Labels: { "wa-mcp.instance": name.slice("wamcp-".length) } } } } : { status: 404, json: { message: "no such container" } };
+    }
+    const vol = /^\/volumes\/wamcp-data-(u\d+)$/.exec(path)?.[1];
+    if (method === "GET" && vol) return { status: 200, json: { Labels: { "wa-mcp.instance": vol } } };
     if (path.startsWith("/containers/json")) return { status: 200, json: [] };
     if (path.startsWith("/system/df")) return { status: 200, json: { Volumes: [] } };
     if (path === "/info") return { status: 200, json: { MemTotal: 8e9, NCPU: 8 } };
@@ -84,8 +90,8 @@ function setup(extraEnv: Record<string, string> = {}) {
   const sent: Mail[] = [];
   const fetched: string[] = [];
   const clientDocs: Record<string, unknown> = {
-    "https://chatgpt.com/oauth/zalo-client.json": {
-      client_id: "https://chatgpt.com/oauth/zalo-client.json",
+    "https://chatgpt.com/oauth/wa-client.json": {
+      client_id: "https://chatgpt.com/oauth/wa-client.json",
       client_name: "ChatGPT",
       redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"],
     },
@@ -476,7 +482,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
   it("client_id là URL tài liệu mô tả (CIMD): chỉ tải từ tên miền cho phép", async () => {
     const s = setup();
     await s.addUser(USER);
-    const cimd = "https://chatgpt.com/oauth/zalo-client.json";
+    const cimd = "https://chatgpt.com/oauth/wa-client.json";
     const c = await consent(s, cimd);
     const t = await token(s, { grant_type: "authorization_code", code: new URL(c.redirect).searchParams.get("code")!, client_id: cimd, code_verifier: VERIFIER });
     assert.equal(t.status, 200);

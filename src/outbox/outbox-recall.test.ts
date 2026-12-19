@@ -50,7 +50,7 @@ describe("thu hồi tin kho đã gửi", () => {
     assert.deepEqual(calls, [{ threadId: "g-1", threadType: "group", msgId: "9001" }]);
     assert.equal(getOutboxItem(db, sent)!.recalledAt, NOW.toISOString());
     const again = await recallMessageTool({ db, env, readOnly: false, now: () => NOW }, { id: sent });
-    assert.equal(again.ok, false, "đã thu hồi rồi thì không gọi Zalo lần nữa");
+    assert.equal(again.ok, false, "đã thu hồi rồi thì không gọi WhatsApp lần nữa");
   });
 
   it("không thu hồi: tin chưa gửi, nick Chỉ đọc; WhatsApp từ chối thì báo lỗi và cho yêu cầu lại", async () => {

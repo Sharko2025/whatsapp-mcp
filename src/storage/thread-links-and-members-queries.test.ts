@@ -33,7 +33,7 @@ describe("mục Link của bảng thông tin", () => {
 });
 
 describe("mục Thành viên của nhóm", () => {
-  it("ai đã biết tên (tên gợi nhớ / danh bạ) đứng trước; tổng theo số Zalo báo; đánh dấu mình", () => {
+  it("ai đã biết tên (tên gợi nhớ / danh bạ) đứng trước; tổng theo số WhatsApp báo; đánh dấu mình", () => {
     const db = openArchiveDatabase(":memory:");
     upsertMessage(db, sampleMessage({ msgId: "1", threadId: "g-1", threadType: "group", senderId: "u-a", senderName: "A" }), live);
     db.prepare("INSERT INTO meta (key, value) VALUES ('self_uid', 'me')").run();

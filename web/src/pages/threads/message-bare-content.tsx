@@ -9,7 +9,7 @@ import { MessageStickerRun } from "./message-sticker-run";
 import { mergeAlbumReactions } from "./photo-album-grouping";
 
 /**
- * Tin hiện TRẦN, không khung bong bóng, như Zalo PC: ảnh / gif / sticker / video không chữ, album ảnh (chú thích dưới khung
+ * Tin hiện TRẦN, không khung bong bóng: ảnh / gif / sticker / video không chữ, album ảnh (chú thích dưới khung
  * lưới), danh thiếp, cụm sticker gửi liền nhau. Trong nhóm, tên người gửi là viên nhỏ phía trên; giờ là viên nhỏ bên dưới.
  */
 export function MessageBareContent({

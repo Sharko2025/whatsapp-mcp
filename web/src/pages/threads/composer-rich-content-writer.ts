@@ -2,7 +2,7 @@ import { MENTION_ATTR, type RichValue } from "./composer-rich-content-reader";
 import { EDITOR_FONT_SIZE, stylesToSpans } from "./composer-text-format";
 
 /**
- * Chữ + mã định dạng Zalo -> HTML để chèn vào ô soạn (dán khi đang bật Định dạng). HTML này do kho tự dựng từ chữ thuần
+ * Chữ + mã định dạng -> HTML để chèn vào ô soạn (dán khi đang bật Định dạng). HTML này do kho tự dựng từ chữ thuần
  * (đã thoát ký tự) và đúng vài thẻ ô soạn hiểu: b, i, u, s, font (màu / cỡ), ul / ol / li, blockquote (thụt lề), div, br -
  * không bao giờ chép HTML của nơi khác vào trang. Thuần.
  */

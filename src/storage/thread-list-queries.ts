@@ -9,7 +9,7 @@ export type ThreadSummary = {
   name: string | null;
   avatarUrl: string | null;
   isFriend: boolean;
-  /** Hội thoại My Documents của Zalo (cất đồ riêng): không phải "người lạ" */
+  /** Hội thoại nhắn cho chính mình (cất đồ riêng): không phải "người lạ" */
   isMyDocuments: boolean;
   lastMessageAt: string | null;
   messageCount: number;
@@ -18,7 +18,7 @@ export type ThreadSummary = {
 };
 
 /**
- * Hội thoại kèm tên + avatar. Hội thoại 1-1: tên gợi nhớ mình đặt cho người đó (như Zalo PC) đứng
+ * Hội thoại kèm tên + avatar. Hội thoại 1-1: tên gợi nhớ (tên lưu trong danh bạ điện thoại) đứng
  * trước, rồi tên trong danh sách hội thoại / danh bạ; avatar lấy từ danh bạ người `contacts`. Nhóm:
  * lấy từ chính dòng `threads`. `other_name`: tên thật khi đang hiện tên gợi nhớ - tìm theo tên nào cũng ra.
  */
@@ -34,12 +34,12 @@ export function listThreads(db: DatabaseSync, opts: { query?: string; limit: num
 
 /**
  * Như `listThreads` nhưng có phân trang và tổng số (cho dashboard). `pinnedFirst`: hội thoại đã ghim
- * lên đầu (ghim sau đứng trước) như danh sách Zalo - chỉ dashboard dùng, MCP vẫn mới nhất trước.
+ * lên đầu (ghim sau đứng trước) - chỉ dashboard dùng, MCP vẫn mới nhất trước.
  *
- * Không có `query`: chỉ hội thoại ĐÃ có tin - bạn bè chưa từng nhắn (có hàng trăm
- * trên nick chính) không làm ngập danh sách. Có `query`: tìm cả họ, để gửi tin mới.
+ * Không có `query`: chỉ hội thoại ĐÃ có tin - người trong danh bạ chưa từng nhắn (có hàng trăm
+ * trên số chính) không làm ngập danh sách. Có `query`: tìm cả họ, để gửi tin mới.
  */
-/** Lọc danh sách hội thoại như các tab của hộp Chia sẻ Zalo: chỉ nhóm, hoặc chỉ bạn bè */
+/** Lọc danh sách hội thoại: chỉ nhóm, hoặc chỉ người trong danh bạ (`is_friend`) */
 export type ThreadListKind = "group" | "friend";
 
 export function listThreadsPage(

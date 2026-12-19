@@ -22,7 +22,7 @@ function saveInfoOpen(open: boolean): void {
 }
 
 /**
- * Cột bên phải khung chat, như Zalo PC: bảng "Thông tin hội thoại" hoặc bảng "Tìm kiếm trong trò
+ * Cột bên phải khung chat: bảng "Thông tin hội thoại" hoặc bảng "Tìm kiếm trong trò
  * chuyện" (mở bảng tìm thì nó thế chỗ bảng thông tin, đóng lại thì bảng thông tin quay về nếu trước
  * đó đang mở). Bảng thông tin mở hay đóng được nhớ, chỉ tự mở lại trên màn rộng (xl), nơi bảng là một
  * cột riêng; màn hẹp bảng phủ lên khung chat.

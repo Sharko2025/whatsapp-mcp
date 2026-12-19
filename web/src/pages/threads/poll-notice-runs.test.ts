@@ -31,7 +31,7 @@ describe("gộp dòng bình chọn liền nhau", () => {
 describe("chỗ đặt thẻ bình chọn", () => {
   const ev = (id: number, pollId: string, action: string) => ({ id, msgType: "group.poll", poll: { pollId, action } });
 
-  it("mỗi cuộc bình chọn một thẻ, ở dòng MỚI nhất của cuộc đó như Zalo PC (không ở tin tạo nếu đã có người bình chọn sau)", () => {
+  it("mỗi cuộc bình chọn một thẻ, ở dòng MỚI nhất của cuộc đó (không ở tin tạo nếu đã có người bình chọn sau)", () => {
     const msgs = [ev(1, "A", "create"), ev(2, "A", "vote"), text(3), ev(4, "B", "create"), ev(5, "A", "vote"), text(6)];
     assert.deepEqual([...pollCardAnchors(msgs)].sort(), [4, 5]);
   });

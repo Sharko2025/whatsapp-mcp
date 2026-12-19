@@ -5,7 +5,7 @@ import { createJsonFileExclusive, readJsonFile } from "../shared/json-file-store
 /**
  * Khóa của app, tự sinh lần chạy đầu và cất ở `data/app-secrets.json` - người dùng
  * không phải tạo hay chép khóa vào `.env`:
- * - `credentialsKeyHex`: mã hóa cookie Zalo của mọi nick (AES-256-GCM).
+ * - `credentialsKeyHex`: mã hóa khóa liên kết WhatsApp của mọi số (AES-256-GCM).
  * - `sessionSecretHex`: ký cookie phiên dashboard.
  *
  * Máy đã chạy bản cũ có `CREDENTIALS_ENCRYPTION_KEY` trong `.env`: lần đầu lấy đúng

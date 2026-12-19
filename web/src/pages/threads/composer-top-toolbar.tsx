@@ -4,8 +4,8 @@ import { ComposerAttachMenu } from "./composer-attach-menu";
 import { ComposerToolButton } from "./composer-tool-button";
 
 /**
- * Hàng công cụ phía trên ô soạn, thứ tự như Zalo PC: Gửi hình ảnh, Đính kèm File, Định dạng tin nhắn; rồi Hẹn giờ, Lưu nháp của
- * kho. Số đo như Zalo Web: nút 32x32 cách nhau 12px, icon 24px, lề trái 8px, lề trên / dưới 4px.
+ * Hàng công cụ phía trên ô soạn, thứ tự: Gửi hình ảnh, Đính kèm File, Định dạng tin nhắn; rồi Hẹn giờ, Lưu nháp của
+ * kho. Số đo: nút 32x32 cách nhau 12px, icon 24px, lề trái 8px, lề trên / dưới 4px.
  */
 export function ComposerTopToolbar(p: {
   busy: boolean;

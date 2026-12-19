@@ -74,7 +74,7 @@ describe("outbox store", () => {
     assert.equal(peekNextDue(db, "2099-01-01T00:00:00.000Z"), null);
   });
 
-  it("đếm lần thử gửi tính cả mục hỏng sau khi đã gọi Zalo, theo người nhận", () => {
+  it("đếm lần thử gửi tính cả mục hỏng sau khi đã gọi WhatsApp, theo người nhận", () => {
     const db = openArchiveDatabase(":memory:");
     const ids = [enqueueOutboxItem(db, draft("u-a")), enqueueOutboxItem(db, draft("u-a")), enqueueOutboxItem(db, draft("u-b"))];
     for (const id of ids) approveDraft(db, id);
@@ -86,7 +86,7 @@ describe("outbox store", () => {
     assert.equal(countSendAttemptsSince(db, since), 2);
     assert.equal(countSendAttemptsSince(db, since, { threadId: "u-a" }), 2);
     assert.equal(countSendAttemptsSince(db, since, { threadId: "u-b" }), 0);
-    // Bị chặn trước khi gọi Zalo (approved -> failed) thì không tính vào trần
+    // Bị chặn trước khi gọi WhatsApp (approved -> failed) thì không tính vào trần
     markSendFailed(db, ids[2]!, "không trong allowlist");
     assert.equal(countSendAttemptsSince(db, since), 2);
   });

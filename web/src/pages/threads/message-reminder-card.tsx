@@ -14,7 +14,7 @@ const REPEAT_LABEL: Record<NonNullable<Reminder["repeat"]>, string> = {
 };
 
 /**
- * Thẻ nhắc hẹn của nhóm như Zalo PC (tin Zalo gửi lúc tới giờ hẹn): ô lịch "THỨ TƯ / 11 / THÁNG 3", tên hẹn, "Hôm nay lúc
+ * Thẻ nhắc hẹn của nhóm (tin báo lúc tới giờ hẹn): ô lịch "THỨ TƯ / 11 / THÁNG 3", tên hẹn, "Hôm nay lúc
  * 10:15", kiểu lặp. CHỈ XEM: không có số người tham gia / từ chối (không có trong tin) và không có nút Tham gia / Từ chối.
  */
 export function MessageReminderCard({ reminder, title }: { reminder: Reminder; title: string }) {

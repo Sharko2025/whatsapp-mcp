@@ -19,7 +19,7 @@ describe("đoạn trích quanh chữ khớp", () => {
     assert.equal(snippetAround("không khớp gì cả", "xyz"), "không khớp gì cả");
   });
 
-  it("từ có dấu nối: khớp các mẩu liền nhau với dấu nào ở giữa cũng được, như server và Zalo PC", () => {
+  it("từ có dấu nối: khớp các mẩu liền nhau với dấu nào ở giữa cũng được, như server", () => {
     const q = "admin@example.com";
     assert.deepEqual(matchRanges("Hỏi admin@example.com để", q), [[4, 21]]);
     assert.deepEqual(matchRanges("https://admin.example.com/login", q), [[8, 25]]);

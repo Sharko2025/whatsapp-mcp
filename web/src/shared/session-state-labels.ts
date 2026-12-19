@@ -49,7 +49,7 @@ export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
 };
 
 /**
- * Listener đang chờ tự nối lại (Zalo vừa đóng kết nối): "Zalo đóng kết nối (mã 3000 - NOT_AUTHENTICATED),
+ * Listener đang chờ tự nối lại (WhatsApp vừa đóng kết nối): "WhatsApp đóng kết nối (mã <mã> - <lý do>),
  * kho tự nối lại lúc 08:30". null khi không ở tình huống đó (đang kết nối, đã dừng, cần đăng nhập lại...).
  */
 export function listenerRetryText(s: SessionStatus | null, timeZone: string): string | null {

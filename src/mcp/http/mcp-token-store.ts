@@ -2,8 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
 /**
- * Token cho MCP qua HTTPS (`/mcp`), mỗi container (người dùng) một kho riêng: `data/instance.db` - không gắn với nick
- * Zalo (đổi nick vẫn dùng token cũ; quyền gửi theo nick đang dùng: Chỉ đọc / Mở gửi tin).
+ * Token cho MCP qua HTTPS (`/mcp`), mỗi container (người dùng) một kho riêng: `data/instance.db` - không gắn với số
+ * WhatsApp (đổi số vẫn dùng token cũ; quyền gửi theo số đang dùng: Chỉ đọc / Mở gửi tin).
  *
  * Token = `wmcp_<mã người dùng>_<32 byte ngẫu nhiên base64url>`. Gateway nhìn mã người dùng để chuyển tới đúng
  * container; container so khớp phần còn lại. Chỉ lưu SHA-256 của cả token (token đủ ngẫu nhiên nên không cần băm chậm),

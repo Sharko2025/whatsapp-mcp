@@ -96,7 +96,7 @@ export function outboxAndSettingsRoutes(ctx: DashboardContext): Hono {
     return c.json(toOutboxItemDto(db, itemOr404(id)!));
   });
 
-  // Thu hồi tin đã gửi: chỉ ghi yêu cầu, daemon thu hồi bằng phiên Zalo đang chạy (web tự hỏi lại kết quả)
+  // Thu hồi tin đã gửi: chỉ ghi yêu cầu, daemon thu hồi bằng phiên WhatsApp đang chạy (web tự hỏi lại kết quả)
   app.post("/outbox/:id/recall", (c) => {
     if (ctx.readOnly()) return c.json({ error: READ_ONLY_ERROR }, 409);
     const item = itemOr404(Number(c.req.param("id")));

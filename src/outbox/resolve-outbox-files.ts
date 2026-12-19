@@ -10,7 +10,7 @@ import { secretFileReason } from "./blocked-secret-files.js";
  * đường dẫn + tên hiển thị + cỡ; daemon đọc file lúc gửi.
  */
 export const MAX_FILES = 10;
-/** Daemon đọc trọn file vào bộ nhớ để tải lên (zca-js cũng làm vậy): chặn file quá lớn để tiến trình không phình. Zalo còn trần riêng */
+/** Trần cỡ một file gửi đi: chặn file quá lớn (Baileys đọc file theo luồng từ đường dẫn). WhatsApp còn trần riêng theo loại file */
 export const MAX_FILE_BYTES = 500 * 1024 * 1024;
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 const VIDEO_EXT = new Set([".mp4"]);

@@ -1,6 +1,6 @@
 import { IconEye, IconEyeOff } from "../../shared/dashboard-icons";
 
-/** Tin đã thu hồi như Zalo: chữ xám thay cho nội dung, nút con mắt để xem lại nội dung kho đã lưu */
+/** Tin đã thu hồi: chữ xám thay cho nội dung, nút con mắt để xem lại nội dung kho đã lưu */
 export function RecalledNote({ onReveal }: { onReveal: () => void }) {
   return (
     <div className="flex items-center gap-2 text-[14.5px] text-chat-time">

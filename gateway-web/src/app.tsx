@@ -5,7 +5,7 @@ import { OAuthConsentPage, OAuthErrorPage, oauthAppFromNext } from "./oauth-page
 import { BtnLabel, Card, Center, Logo, SignOut, Soft, Title } from "./ui";
 
 /**
- * Trang của zalo-gateway, theo mockup: Đăng nhập bằng Google · Không có quyền · Chưa có tài khoản (gửi yêu cầu) · Đang tạm
+ * Trang của gateway (đăng nhập Google), theo mockup: Đăng nhập bằng Google · Không có quyền · Chưa có tài khoản (gửi yêu cầu) · Đang tạm
  * dừng · Quản trị (/admin). Đường dẫn: /gw/login, /gw/denied, /gw/ (trạng thái tài khoản), /admin.
  */
 export function App() {

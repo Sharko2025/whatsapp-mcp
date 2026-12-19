@@ -8,9 +8,9 @@ const POLL_MS = 1_000;
 const MAX_POLLS = 12;
 
 /**
- * Cài đặt > Đồng bộ: bật thì đọc trên web sẽ báo Zalo để điện thoại hết số chưa đọc (bật mặc định); thẻ nói rõ
+ * Cài đặt > Đồng bộ: bật thì đọc trên web sẽ báo WhatsApp để điện thoại hết số chưa đọc (bật mặc định); thẻ nói rõ
  * tắt thì số trên điện thoại vẫn còn. Mở thẻ là nhờ daemon hỏi
- * Zalo xem nick đang bật hay tắt "Hiển thị trạng thái Đã xem", để cảnh báo người gửi có thể thấy "Đã xem".
+ * WhatsApp xem số đang bật hay tắt "Thông báo đã xem", để cảnh báo người gửi có thể thấy dấu tích xanh.
  */
 export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
   const [state, setState] = useState<SeenSyncResponse | null>(null);
@@ -23,7 +23,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
     let stopped = false;
     const poll = (left: number) => (r: SeenSyncResponse) => {
       if (stopped) return;
-      // Chỉ lấy phần Zalo: câu trả lời tới muộn không đè nút vừa bấm
+      // Chỉ lấy phần cài đặt WhatsApp (`accountShowsSeen`): câu trả lời tới muộn không đè nút vừa bấm
       setState((cur) => (cur ? { ...cur, accountShowsSeen: r.accountShowsSeen } : r));
       if (r.checking && left > 0) timer = setTimeout(() => void api.seenSync().then(poll(left - 1), fail), POLL_MS);
       else setChecking(false);
@@ -91,7 +91,7 @@ function SeenStatusNote({ shown, checking, enabled }: { shown: boolean | null; c
   if (shown === false) {
     return <p className="mt-2 text-[13px] text-ink-soft">WhatsApp của bạn đang TẮT "Thông báo đã xem": người gửi không thấy dấu tích xanh khi bạn đọc trên web.</p>;
   }
-  // Đã tắt đồng bộ thì không báo gì về Zalo, không có gì để cảnh báo
+  // Đã tắt đồng bộ thì không báo gì về WhatsApp, không có gì để cảnh báo
   if (!enabled) return null;
   return (
     <p className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-amber-700 dark:text-amber-400">

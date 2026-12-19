@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 /**
  * Khóa đăng nhập WhatsApp (khóa Signal của thiết bị liên kết = toàn quyền đọc / gửi tin của tài khoản): lưu trong một
- * file SQLite riêng của nick, MỖI giá trị mã hóa AES-256-GCM bằng CREDENTIALS_ENCRYPTION_KEY (như cookie Zalo trong
+ * file SQLite riêng của số, MỖI giá trị mã hóa AES-256-GCM bằng CREDENTIALS_ENCRYPTION_KEY (như cookie đăng nhập trong
  * zalo-mcp). Dòng: [iv 12 byte][authTag 16 byte][ciphertext]. SQLite cho ghi nguyên tử: chết giữa chừng không để khóa
  * hỏng nửa vời (Baileys ghi khóa liên tục trong lúc chạy).
  *

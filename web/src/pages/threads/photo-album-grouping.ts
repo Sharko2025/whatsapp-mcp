@@ -12,9 +12,9 @@ export const itemMessages = (item: ChatItem): ArchivedMessage[] => item.album ??
 const albumKey = (m: ArchivedMessage) => (m.album ? `${m.senderId}:${m.album.id}` : null);
 
 /**
- * Gộp ảnh / video của cùng một chùm như Zalo PC: các tin cùng người gửi, cùng mã chùm tới LIỀN nhau thành MỘT mục
+ * Gộp ảnh / video của cùng một chùm: các tin cùng người gửi, cùng mã chùm tới LIỀN nhau thành MỘT mục
  * (đặt ở chỗ món tới đầu tiên), xếp theo vị trí trong chùm. Có tin khác chen giữa (vd một tin chữ tới lúc chùm
- * còn đang tới) thì tách: các món trước tin đó một khung, các món sau một khung khác - đúng như Zalo PC hiện. Một
+ * còn đang tới) thì tách: các món trước tin đó một khung, các món sau một khung khác. Một
  * khúc chỉ có một món thì hiện như ảnh / video thường.
  */
 export function collapseAlbums(messages: ArchivedMessage[]): ChatItem[] {
@@ -40,9 +40,9 @@ export function collapseAlbums(messages: ArchivedMessage[]): ChatItem[] {
 }
 
 /**
- * Cảm xúc trên các món của chùm gộp thành một dải, theo loại. Bấm cảm xúc lên chùm thì Zalo gắn lần bấm đó vào MỌI món của
+ * Cảm xúc trên các món của chùm gộp thành một dải, theo loại. Một lần bấm lên chùm có thể gắn vào MỌI món của
  * khung, nên số đếm là số lần bấm khác nhau (theo `tapIds`), không cộng số của từng món: bấm tim 2 lần lên khung 10 món là
- * ❤️ 2 như Zalo PC, không phải 20. Lần bấm chỉ gắn vào một món riêng vẫn được đếm.
+ * ❤️ 2, không phải 20. Lần bấm chỉ gắn vào một món riêng vẫn được đếm.
  */
 export function mergeAlbumReactions(album: ArchivedMessage[]): ArchivedMessage["reactions"] {
   const byIcon = new Map<string, ArchivedMessage["reactions"][number]>();

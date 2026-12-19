@@ -16,7 +16,7 @@ import type { EditorCommand, FormatState } from "./composer-editor-commands";
 
 /**
  * Thanh "Định dạng tin nhắn" dưới ô soạn - chỉ những gì WhatsApp hiện được: đậm, nghiêng, gạch ngang, gạch đầu dòng,
- * đánh số, thụt lề (gửi đi thành *chữ*, _chữ_, ~chữ~, "- ", "1. "). Không có màu, cỡ chữ, gạch chân như Zalo. Mọi nút
+ * đánh số, thụt lề (gửi đi thành *chữ*, _chữ_, ~chữ~, "- ", "1. "). WhatsApp không có màu, cỡ chữ, gạch chân. Mọi nút
  * chặn mousedown để vùng chữ đang chọn không mất. `trailing`: nút bên phải cùng hàng (nút gửi).
  */
 export function ComposerFormatToolbar({

@@ -50,7 +50,7 @@ export function useComposerSend(o: {
     setError(null);
     o.tracking.clear();
 
-    // Tin chữ gửi ngay: như Zalo, ô soạn trống liền để gõ tin sau; lỗi thì trả lại (nếu chưa gõ gì mới)
+    // Tin chữ gửi ngay: ô soạn trống liền để gõ tin sau; lỗi thì trả lại (nếu chưa gõ gì mới)
     if (when === "now" && files.length === 0) {
       ed.clear();
       o.onCancelReply?.();

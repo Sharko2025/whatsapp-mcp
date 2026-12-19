@@ -22,7 +22,7 @@ const MAX_TOKENS = 16;
 /**
  * Biến câu tìm của người dùng/model thành biểu thức FTS5 an toàn. Các từ cách nhau bằng dấu cách: mỗi từ phải có
  * (AND ngầm), không cần liền nhau. Trong MỘT từ, các mẩu nối bằng dấu (`@ . / - :`...) phải đứng LIỀN nhau đúng thứ tự
- * (cụm FTS5): "admin@example.com" chỉ ra tin có đúng địa chỉ đó (cả "admin.example.com" như Zalo PC), không
+ * (cụm FTS5): "admin@example.com" chỉ ra tin có đúng địa chỉ đó (cả "admin.example.com"), không
  * ra tin chỉ có "admin" ở một chỗ và "example.com" ở chỗ khác; tương tự link, số điện thoại "0900.000.111", ngày
  * "13/10". Mỗi cụm nằm trong ngoặc kép và chỉ gồm chữ / số, nên ký tự đặc biệt của cú pháp FTS5 (`*`, `:`, `NEAR`,
  * `-`...) không bao giờ được hiểu là toán tử.

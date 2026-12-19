@@ -44,7 +44,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
   useEffect(() => {
     if (accountId) saveDraftReplyTarget(accountId, threadId, acts.replyTarget);
   }, [accountId, threadId, acts.replyTarget]);
-  // Đang mở + tab đang hiện: đánh dấu đã đọc (báo về Zalo khi nick bật đồng bộ đã đọc). Tên tab: tên hội thoại
+  // Đang mở + tab đang hiện: đánh dấu đã đọc (báo về WhatsApp khi số bật đồng bộ đã đọc). Tên tab: tên hội thoại
   useMarkThreadReadWhileVisible(threadId);
   const tabName = t.thread ? threadDisplayName(t.thread.name) : null;
   useEffect(() => {
@@ -160,7 +160,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         onToggleSearch={side.toggleSearch}
       />
 
-      {/* Vùng tin nhắn bọc riêng để nút "Tin mới nhất" neo vào góc dưới của nó, ngay trên ô soạn (như Zalo) */}
+      {/* Vùng tin nhắn bọc riêng để nút "Tin mới nhất" neo vào góc dưới của nó, ngay trên ô soạn */}
       <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
@@ -183,7 +183,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         {t.error && <ErrorNote message={t.error} onRetry={() => void t.reload()} />}
         {!t.loading && !t.error && t.messages.length === 0 && <EmptyState text="Hội thoại này chưa có tin nào trong kho." />}
 
-        {/* Cuộn gần lên đầu là tự tải tin cũ hơn, như Zalo; hỏng thì có nút thử lại */}
+        {/* Cuộn gần lên đầu là tự tải tin cũ hơn; hỏng thì có nút thử lại */}
         <div ref={olderRef} aria-hidden="true" className="h-px" />
         {t.loadingOlder && <p className="pb-1 text-center text-[12px] text-chat-time">Đang tải tin cũ hơn...</p>}
         {t.olderError && (
@@ -195,7 +195,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
           </p>
         )}
 
-        {/* Đã cuộn tới tin đầu tiên trong kho: thẻ đầu nhóm như Zalo PC */}
+        {/* Đã cuộn tới tin đầu tiên trong kho: thẻ đầu nhóm */}
         {t.thread?.threadType === "group" && !t.hasOlder && !t.loading && t.messages.length > 0 && <ThreadStartCard thread={t.thread} />}
         <ChatItemList
           items={items}
@@ -216,7 +216,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         {t.loadingNewer && <p className="pt-1 text-center text-[12px] text-chat-time">Đang tải tin mới hơn...</p>}
       </div>
 
-      {/* Kéo lên đọc tin cũ, hoặc đang xem đoạn cũ vừa nhảy tới: nút về tin mới nhất như Zalo */}
+      {/* Kéo lên đọc tin cũ, hoặc đang xem đoạn cũ vừa nhảy tới: nút về tin mới nhất */}
       {(!t.atLatest || awayFromBottom) && !t.loading && t.messages.length > 0 && <JumpToLatestButton onClick={goToLatest} />}
       </div>
 

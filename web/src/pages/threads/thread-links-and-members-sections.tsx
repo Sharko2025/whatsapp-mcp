@@ -13,7 +13,7 @@ function usePagedPanelList<T>(fetchPage: (offset: number, limit: number) => Prom
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Trang về thiếu: hết thật (số Zalo báo có thể lớn hơn số kho biết, vd thành viên nhóm)
+  // Trang về thiếu: hết thật (số WhatsApp báo có thể lớn hơn số kho biết, vd thành viên nhóm)
   const [exhausted, setExhausted] = useState(false);
   // Chưa tải xong lần đầu thì chưa nói "0" hay "chưa có" (tránh nháy chữ sai)
   const [loaded, setLoaded] = useState(false);
@@ -36,7 +36,7 @@ function usePagedPanelList<T>(fetchPage: (offset: number, limit: number) => Prom
   return { items, total, error, busy, loaded, hasMore: !exhausted && items.length < total, more: () => load(items.length, page) };
 }
 
-/** Khung một mục: tiêu đề bấm để thu gọn / mở như Zalo PC, kèm số mục */
+/** Khung một mục: tiêu đề bấm để thu gọn / mở, kèm số mục */
 function InfoSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
@@ -59,7 +59,7 @@ const MoreButton = ({ label, onClick, busy }: { label: string; onClick: () => vo
   </button>
 );
 
-/** Mục "Link" như Zalo PC: các link đã gửi trong hội thoại (mở ở thẻ mới), tên miền, ngày gửi */
+/** Mục "Link": các link đã gửi trong hội thoại (mở ở thẻ mới), tên miền, ngày gửi */
 export function ThreadLinksSection({ threadId, timeZone }: { threadId: string; timeZone: string }) {
   const fetchPage = useCallback((offset: number, limit: number) => api.threadLinks(threadId, { offset, limit }), [threadId]);
   const list = usePagedPanelList<SharedLink>(fetchPage, 3, 20);

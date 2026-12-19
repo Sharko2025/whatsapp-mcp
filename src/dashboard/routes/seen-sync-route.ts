@@ -10,8 +10,8 @@ import type { SeenSyncResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
 
 /**
- * Cài đặt > Đồng bộ: nút "Đồng bộ đã đọc sang điện thoại" của nick đang dùng, kèm trạng thái "Đã xem" trong Zalo. Route chỉ
- * ghi vào kho; daemon báo đã xem và hỏi cài đặt Zalo (web tự hỏi lại tới khi có kết quả).
+ * Cài đặt > Đồng bộ: nút "Đồng bộ đã đọc sang điện thoại" của số đang dùng, kèm trạng thái "Thông báo đã xem" trong WhatsApp. Route chỉ
+ * ghi vào kho; daemon báo đã xem và hỏi cài đặt WhatsApp (web tự hỏi lại tới khi có kết quả).
  */
 export function seenSyncRoute(ctx: DashboardContext): Hono {
   const app = new Hono();

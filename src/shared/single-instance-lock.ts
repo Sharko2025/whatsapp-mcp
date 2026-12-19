@@ -1,8 +1,8 @@
 import fs from "node:fs";
 
 /**
- * Khóa một-tiến-trình theo file pid. Zalo chỉ cho MỘT listener mỗi tài khoản:
- * hai daemon cùng account sẽ đá nhau liên tục - đúng kiểu hành vi dễ bị gắn cờ.
+ * Khóa một-tiến-trình theo file pid: MỘT listener mỗi tài khoản -
+ * hai daemon cùng khóa liên kết sẽ đá nhau liên tục - đúng kiểu hành vi dễ bị gắn cờ.
  *
  * File khóa của tiến trình đã chết (mất điện, kill -9) được nhận ra qua
  * `process.kill(pid, 0)` và ghi đè. Khóa ghi đúng pid của CHÍNH tiến trình này cũng là khóa cũ: trong container tiến trình

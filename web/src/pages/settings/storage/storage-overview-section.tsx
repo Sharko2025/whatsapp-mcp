@@ -15,7 +15,7 @@ import { StorageFileTile } from "./storage-file-tile";
 const POLL_MS = 2_000;
 
 /**
- * Quản lý dữ liệu - màn chính, như Zalo PC: tổng dung lượng kho, thanh ổ đĩa (kho / ứng dụng khác / trống), các thẻ: file theo
+ * Quản lý dữ liệu - màn chính: tổng dung lượng kho, thanh ổ đĩa (kho / ứng dụng khác / trống), các thẻ: file theo
  * hội thoại, file lớn hơn 5 MB (xem trước), tin nhắn (DB), bản sao cũ + nhật ký. Dung lượng ổ đo ở nền: đang đo thì hỏi lại.
  */
 export function StorageOverviewSection() {
@@ -149,7 +149,7 @@ function Legend({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-/** Thẻ một loại dữ liệu như Zalo PC; có `onOpen` thì bấm vào được (mũi tên) */
+/** Thẻ một loại dữ liệu; có `onOpen` thì bấm vào được (mũi tên) */
 function Card({ onOpen, icon, title, hint, size, children }: { onOpen?: () => void; icon: ReactNode; title: string; hint: string; size: string; children?: ReactNode }) {
   const body = (
     <div className="flex items-start gap-4">

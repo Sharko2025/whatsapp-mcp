@@ -41,7 +41,7 @@ describe("previewParts", () => {
     });
   });
 
-  it("tin người khác trong nhóm: TÊN ĐẦY ĐỦ (như Zalo PC) + dòng đầu; 1-1 thì không có tiền tố", () => {
+  it("tin người khác trong nhóm: TÊN ĐẦY ĐỦ + dòng đầu; 1-1 thì không có tiền tố", () => {
     assert.deepEqual(previewParts(last({ text: "\nchào cả nhà\ndòng 2" }), "group"), { prefix: "Lã Văn Khê: ", icon: null, text: "chào cả nhà" });
     assert.equal(previewParts(last({ text: "hi" }), "user").prefix, "");
   });
@@ -57,7 +57,7 @@ describe("previewParts", () => {
     assert.equal(previewParts(last({ msgType: "chat.recommended", text: "Bạn bị nhỡ\nCuộc gọi thoại" }), "user").icon, null);
   });
 
-  it("sticker, thu hồi hiện nhãn như Zalo", () => {
+  it("sticker, thu hồi hiện nhãn", () => {
     assert.equal(previewParts(last({ msgType: "chat.sticker", text: "[sticker]", attachmentKind: "sticker" }), "user").text, "Sticker");
     assert.equal(previewParts(last({ text: "x", recalled: true }), "user").text, "Tin nhắn đã được thu hồi");
   });

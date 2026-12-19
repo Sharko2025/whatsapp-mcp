@@ -128,13 +128,12 @@ export const api = {
   /** `kind`: chỉ nhóm / chỉ bạn bè (tab của hộp Chia sẻ); `ids`: chỉ các hội thoại này, cách nhau dấu phẩy (chế độ trình chiếu) */
   threads: (p: { query?: string; limit: number; offset: number; kind?: "group" | "friend"; ids?: string }) =>
     request<ThreadListResponse>(withQuery("/api/threads", p)),
-  /** Thẻ Phân loại của Zalo (chỉ đọc) để chọn nhanh hội thoại cho chế độ trình chiếu */
   threadMessages: (threadId: string, p: { beforeId?: number; afterId?: number; aroundId?: number; limit: number }) =>
     request<ThreadMessagesResponse>(withQuery(`/api/threads/${enc(threadId)}/messages`, p)),
   setThreadPinned: (threadId: string, pinned: boolean) => post<{ pinned: boolean }>(`/api/threads/${enc(threadId)}/pin`, { pinned }),
   /** Số hội thoại có tin chưa đọc (tên + icon tab) */
   unread: () => request<UnreadSummaryResponse>("/api/unread"),
-  /** Đánh dấu đã đọc hội thoại (nick bật đồng bộ đã đọc thì daemon báo về Zalo); trả số hội thoại còn chưa đọc */
+  /** Đánh dấu đã đọc hội thoại (số bật đồng bộ đã đọc thì daemon báo về WhatsApp); trả số hội thoại còn chưa đọc */
   markThreadRead: (threadId: string) => post<UnreadSummaryResponse>(`/api/threads/${enc(threadId)}/read`),
   /** Tự đánh dấu chưa đọc (chấm đỏ không số) */
   markThreadUnread: (threadId: string) => post<UnreadSummaryResponse>(`/api/threads/${enc(threadId)}/unread`),
@@ -193,7 +192,7 @@ export const api = {
   outboxSendNow: (id: number) => post<OutboxItem>(`/api/outbox/${id}/send-now`),
   outboxRecall: (id: number) => post<OutboxItem>(`/api/outbox/${id}/recall`),
 
-  /** Xóa tin khỏi KHO (không đụng Zalo): xem trước cho hộp xác nhận, rồi xóa */
+  /** Xóa tin khỏi KHO (không đụng WhatsApp): xem trước cho hộp xác nhận, rồi xóa */
   messageDeletePreview: (ids: number[]) => post<MessageDeletePreview>("/api/messages/delete-preview", { ids }),
   messageDelete: (ids: number[]) => post<MessageDeleteResult>("/api/messages/delete", { ids }),
   /** Thả cảm xúc (6 cảm xúc nhanh); trả về khi daemon đã thả xong */
@@ -210,10 +209,10 @@ export const api = {
   storageRemovePreview: (body: StorageRemoveRequest) => post<StorageRemovePreview>("/api/storage/remove-preview", body),
   storageRemove: (body: StorageRemoveRequest) => post<StorageRemoveResult>("/api/storage/remove", body),
   storageDeleteBackups: (names: string[]) => post<StorageOverviewResponse>("/api/storage/backups/delete", { names }),
-  /** Chi tiết một cuộc bình chọn (chỉ xem) - daemon lấy từ Zalo sau mỗi đợt hoạt động */
+  /** Chi tiết một cuộc bình chọn (chỉ xem) - máy chủ trả từ kho */
   poll: (pollId: string) => request<PollView>(`/api/polls/${encodeURIComponent(pollId)}`),
 
-  /** Nút "Đồng bộ đã đọc sang điện thoại"; check: nhờ daemon xem cài đặt "Đã xem" trong Zalo */
+  /** Nút "Đồng bộ đã đọc sang điện thoại"; check: nhờ daemon xem cài đặt "Thông báo đã xem" trong WhatsApp */
   seenSync: () => request<SeenSyncResponse>("/api/seen-sync"),
   checkSeenSync: () => post<SeenSyncResponse>("/api/seen-sync/check"),
   setSeenSync: (enabled: boolean) => request<SeenSyncResponse>("/api/seen-sync", { method: "PUT", body: JSON.stringify({ enabled }) }),

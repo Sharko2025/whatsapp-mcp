@@ -49,7 +49,7 @@ export function formatMessage(m: MessageRow, timeZone: string): string {
     m.source !== "live" ? `nguồn: ${m.source}` : null,
   ].filter(Boolean);
   const head = `[#${m.id} ${formatLocalTime(m.sentAt, timeZone)}] ${who}${flags.length ? ` (${flags.join(", ")})` : ""}:`;
-  // Tin có danh sách / thụt lề: thêm lại "- " / "1. " (Zalo không lưu dấu đó trong chữ)
+  // Tin có danh sách / thụt lề trong textStyles: thêm lại "- " / "1. " (tin WhatsApp giữ sẵn dấu trong chữ)
   const text = m.text ? textWithListMarkers(m.text, m.textStyles ?? []) : "";
   const body = text ? ` ${text}` : "";
   return [head + body, ...m.attachments.map(formatAttachment), ...formatReactions(m)].join("\n");

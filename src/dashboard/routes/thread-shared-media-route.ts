@@ -28,7 +28,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
       limit: clampInt(c.req.query("limit"), 8, 1, 120),
       offset: clampInt(c.req.query("offset"), 0, 0, 1_000_000),
     });
-    // Cảm xúc của tin chứa ảnh / video - cửa sổ xem ảnh hiện ở góc dưới như Zalo
+    // Cảm xúc của tin chứa ảnh / video - cửa sổ xem ảnh hiện ở góc dưới
     const reactions = reactionSummaries(ctx.db, page.items.map((a) => a.msgId), getMeta(ctx.db, "self_uid"));
     const items = page.items.map((a) => ({
       ...toAttachmentInfo(a),

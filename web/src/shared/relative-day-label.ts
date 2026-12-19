@@ -1,7 +1,7 @@
 import { dayKey, formatDayMonthYear } from "./format-archive-time";
 
 /**
- * Ngày nói gần như Zalo PC: "Hôm nay", "Ngày mai", "Hôm qua", ngày khác thì "dd/MM/yyyy" (theo múi giờ kho). Dùng cho
+ * Ngày nói gần: "Hôm nay", "Ngày mai", "Hôm qua", ngày khác thì "dd/MM/yyyy" (theo múi giờ kho). Dùng cho
  * hạn bình chọn ("Kết thúc lúc 00:00 Ngày mai") và giờ nhắc hẹn ("Hôm nay lúc 10:15"). Module thuần.
  */
 export function relativeDayLabel(iso: string, timeZone: string, now: Date = new Date()): string {
@@ -15,7 +15,7 @@ export function relativeDayLabel(iso: string, timeZone: string, now: Date = new 
 
 const WEEKDAYS = ["CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY"];
 
-/** Ô lịch của thẻ nhắc hẹn như Zalo PC: "THỨ TƯ" / "11" / "THÁNG 11" (theo múi giờ kho) */
+/** Ô lịch của thẻ nhắc hẹn: "THỨ TƯ" / "11" / "THÁNG 11" (theo múi giờ kho) */
 export function calendarTileParts(iso: string, timeZone: string): { weekday: string; day: string; month: string } {
   const [y, m, d] = dayKey(iso, timeZone).split("-").map(Number);
   const weekday = WEEKDAYS[new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay()]!;

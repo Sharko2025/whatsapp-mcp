@@ -22,7 +22,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 
 export type Theme = "light" | "dark";
-/** Lựa chọn trong Cài đặt > Giao diện như Zalo PC: sáng, tối, hoặc theo hệ điều hành (chưa / bỏ tự chọn) */
+/** Lựa chọn trong Cài đặt > Giao diện: sáng, tối, hoặc theo hệ điều hành (chưa / bỏ tự chọn) */
 export type ThemeChoice = Theme | "system";
 
 const KEY = "wa-archive-theme";

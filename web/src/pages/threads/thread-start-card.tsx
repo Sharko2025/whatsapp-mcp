@@ -4,12 +4,12 @@ import { api } from "../../dashboard-api-client";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
 
-/** Zalo PC hiện 7 avatar thành viên + ô "+N" (4 mỗi hàng) */
+/** Hiện 7 avatar thành viên + ô "+N" (4 mỗi hàng) */
 const SHOWN = 7;
 
 /**
- * Thẻ đầu hội thoại nhóm như Zalo PC, hiện khi đã cuộn tới tin đầu tiên trong kho: tên nhóm, lưới avatar thành viên (7 người
- * + "+N"). Ngày của tin đầu nằm ngay ở vạch giờ bên dưới. Thành viên lấy từ danh sách thành viên của kho (người nhóm Zalo
+ * Thẻ đầu hội thoại nhóm, hiện khi đã cuộn tới tin đầu tiên trong kho: tên nhóm, lưới avatar thành viên (7 người
+ * + "+N"). Ngày của tin đầu nằm ngay ở vạch giờ bên dưới. Thành viên lấy từ danh sách thành viên của kho (người WhatsApp
  * trả về); chưa lấy được thì chỉ hiện tên nhóm.
  */
 export function ThreadStartCard({ thread }: { thread: ThreadMessagesResponse["thread"] }) {

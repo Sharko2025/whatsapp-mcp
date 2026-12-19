@@ -11,11 +11,11 @@ import { draftPreviewText } from "./composer-draft-store";
 import { ThreadRowMenu, type ThreadRowMenuAt } from "./thread-row-menu";
 
 /**
- * Một dòng hội thoại kiểu Zalo: avatar (nhóm không có ảnh thì ghép avatar thành
+ * Một dòng hội thoại: avatar (nhóm không có ảnh thì ghép avatar thành
  * viên), tên, giờ tương đối, và dòng xem trước tin cuối ("Bạn: 📎 file.mp4").
  * Không có nhãn nhóm/bạn bè - nhìn avatar và dòng tin là đủ hiểu.
  *
- * Có tin chưa đọc: số đỏ góc avatar (quá 5 ghi "5+"), tên + dòng xem trước đậm, giờ xanh - như Zalo PC. Hội thoại đang mở
+ * Có tin chưa đọc: số đỏ góc avatar (quá 5 ghi "5+"), tên + dòng xem trước đậm, giờ xanh. Hội thoại đang mở
  * không hiện số (đang xem là đã đọc). Tự đánh dấu chưa đọc: chấm đỏ không số (hiện cả ở hội thoại đang mở, tới khi đổi
  * hội thoại rồi quay lại). Có chữ gõ dở chưa gửi: dòng xem trước thành "Đang soạn: ..." chữ đỏ.
  *
@@ -83,7 +83,7 @@ export function ThreadListRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              {/* Nhóm có biểu tượng người trước tên, như Zalo PC */}
+              {/* Nhóm có biểu tượng người trước tên */}
               {t.threadType === "group" && <IconGroup size={18} className="shrink-0 text-ink-soft" />}
               <span className={`min-w-0 truncate text-[16px] text-ink ${unread ? "font-semibold" : ""}`}>{name}</span>
             </span>
@@ -111,7 +111,7 @@ export function ThreadListRow({
           </span>
         </span>
       </button>
-      {/* Đinh ghim ở góc dưới phải như Zalo; rê chuột thì thành nút ghim / bỏ ghim */}
+      {/* Đinh ghim ở góc dưới phải; rê chuột thì thành nút ghim / bỏ ghim */}
       <button
         type="button"
         onClick={() => onTogglePin(t)}
@@ -154,7 +154,7 @@ export function ThreadListRow({
   );
 }
 
-/** Biểu tượng nhỏ trước chữ xem trước, vẽ theo Zalo PC: file, ảnh, video, link, sticker, tin thoại */
+/** Biểu tượng nhỏ trước chữ xem trước: file, ảnh, video, link, sticker, tin thoại */
 function PreviewIconGlyph({ icon }: { icon: PreviewIcon }) {
   const Glyph = { file: IconPaperclip, image: IconImageSolid, video: IconVideo, link: IconLink, sticker: IconSticker, voice: IconVoice }[icon];
   return <Glyph size={17} strokeWidth={1.6} className="shrink-0" />;

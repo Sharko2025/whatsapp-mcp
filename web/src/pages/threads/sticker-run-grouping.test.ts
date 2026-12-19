@@ -41,7 +41,7 @@ function msg(minute: number, over: Partial<ArchivedMessage> = {}): ArchivedMessa
 const text = (minute: number, over: Partial<ArchivedMessage> = {}) => msg(minute, { msgType: "text", text: "chào", attachments: [], ...over });
 const shape = (items: ReturnType<typeof collapseStickerRuns>) => items.map((x) => (x.stickers ? `run${x.stickers.length}` : x.msg.msgType === "sticker" ? "sticker" : "text"));
 
-describe("gộp sticker gửi liền nhau như Zalo PC", () => {
+describe("gộp sticker gửi liền nhau", () => {
   it("sticker liên tiếp cùng người, cùng cụm thành một mục; tin chữ chen giữa thì ngắt; sticker lẻ giữ nguyên", () => {
     const items = collapseAlbums([msg(0), msg(0), msg(1), text(2), msg(3), text(4), msg(5), msg(5)]);
     assert.deepEqual(shape(collapseStickerRuns(items, TZ)), ["run3", "text", "sticker", "text", "run2"]);

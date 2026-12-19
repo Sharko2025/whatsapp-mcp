@@ -25,7 +25,7 @@ const BTN = "flex h-9 w-9 items-center justify-center rounded-md text-white/85 h
 const Divider = () => <span className="mx-1 h-5 w-px bg-white/20" aria-hidden="true" />;
 
 /**
- * Thanh dưới cửa sổ xem như Zalo PC: người gửi + giờ; giữa là tải về, xoay, phóng to / thu nhỏ (ảnh);
+ * Thanh dưới cửa sổ xem: người gửi + giờ; giữa là tải về, xoay, phóng to / thu nhỏ (ảnh);
  * phải là cảm xúc, ẩn / hiện dải ảnh và menu "..." (Copy ảnh, Xem tin nhắn gốc, Lưu về máy). Kho chỉ
  * lưu nên không có Chia sẻ hay Xóa.
  */

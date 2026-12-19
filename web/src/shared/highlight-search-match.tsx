@@ -4,7 +4,7 @@ import { matchRanges } from "./search-snippet";
 /**
  * Tô các đoạn khớp từ khóa trong một đoạn văn - KHÔNG phân biệt dấu/hoa thường (gõ "chuc mung" phải tô được "Chúc mừng"),
  * từ có dấu nối khớp mọi kiểu dấu ở giữa ("admin@example.com" tô cả "admin.example.com"), giống cách server tìm.
- * Chữ khớp đậm và xanh như Zalo PC.
+ * Chữ khớp đậm và xanh.
  *
  * Trả về mảng React node (chuỗi + <mark>) - không bao giờ dựng HTML từ chuỗi.
  */

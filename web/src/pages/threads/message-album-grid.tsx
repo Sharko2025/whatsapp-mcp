@@ -7,7 +7,7 @@ import { VideoPosterFace } from "./video-poster-face";
 import { albumScale, albumLayout, type AlbumCell } from "./photo-album-layout";
 
 /**
- * Album ảnh (nhiều ảnh gửi cùng lúc) như Zalo PC: ảnh xếp thành các hàng cùng chiều cao, rộng theo tỉ lệ ảnh
+ * Album ảnh (nhiều ảnh gửi cùng lúc): ảnh xếp thành các hàng cùng chiều cao, rộng theo tỉ lệ ảnh
  * (`albumLayout`), khe 2px, chỉ bo góc ngoài; khung thu nhỏ theo chỗ trống. Bấm ảnh mở cửa sổ xem ảnh của hội
  * thoại. Ảnh chưa tải được (đang chờ, hỏng, link hết hạn) hiện trạng thái + nút Thử lại ngay trong ô.
  */
@@ -79,7 +79,7 @@ function AlbumPhoto({
       </div>
     );
   }
-  // Video trong chùm như Zalo PC: khung hình đầu + thời lượng + nút phát; bấm mở cửa sổ xem và phát ở đó
+  // Video trong chùm: khung hình đầu + thời lượng + nút phát; bấm mở cửa sổ xem và phát ở đó
   const isVideo = att.kind === "video";
   const img = isVideo ? (
     <VideoPosterFace url={url} durationMs={msg.video?.durationMs ?? null} onMediaLoad={onMediaLoad} compact />

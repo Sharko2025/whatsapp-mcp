@@ -10,14 +10,14 @@ import { usePollView } from "./use-poll-view";
 
 /** Dòng trạng thái chung cho thẻ và cửa sổ: chưa lấy được chi tiết / lấy hỏng */
 export function PollStatusNote({ view }: { view: PollView }) {
-  if (view.status === "pending") return <p className="text-[13px] text-ink-soft">Đang chờ lấy kết quả bình chọn từ Zalo...</p>;
-  if (view.status === "error") return <p className="text-[13px] text-red-600 dark:text-red-400">Không lấy được kết quả từ Zalo: {view.error}</p>;
+  if (view.status === "pending") return <p className="text-[13px] text-ink-soft">Đang chờ lấy kết quả bình chọn từ WhatsApp...</p>;
+  if (view.status === "error") return <p className="text-[13px] text-red-600 dark:text-red-400">Không lấy được kết quả từ WhatsApp: {view.error}</p>;
   return null;
 }
 
 /**
- * Cửa sổ "Bình chọn" như Zalo PC nhưng CHỈ XEM: câu hỏi, người tạo, chọn nhiều phương án, số người / lượt bình chọn, các phương
- * án với số phiếu + avatar người chọn, dấu tích phương án mình đã chọn. Không có Thêm lựa chọn / Xác nhận - bình chọn trên Zalo.
+ * Cửa sổ "Bình chọn" CHỈ XEM: câu hỏi, người tạo, chọn nhiều phương án, số người / lượt bình chọn, các phương
+ * án với số phiếu + avatar người chọn, dấu tích phương án mình đã chọn. Không có Thêm lựa chọn / Xác nhận - bình chọn trên điện thoại.
  */
 export function PollDetailDialog({ pollId, onClose }: { pollId: string; onClose: () => void }) {
   const tz = useArchiveTimeZone();
@@ -76,7 +76,7 @@ export function PollDetailDialog({ pollId, onClose }: { pollId: string; onClose:
           )}
         </div>
         <footer className="border-t border-line px-5 py-2.5 text-[12px] text-ink-soft">
-          Chỉ xem trong kho - bình chọn trên Zalo.
+          Chỉ xem trong kho - bình chọn trên WhatsApp.
           {view?.fetchedAt ? ` Kết quả cập nhật lúc ${formatDateTime(view.fetchedAt, tz)}.` : ""}
         </footer>
       </div>

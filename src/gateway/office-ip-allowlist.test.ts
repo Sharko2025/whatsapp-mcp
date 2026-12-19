@@ -30,7 +30,7 @@ describe("IP văn phòng", () => {
 
   it("cấu hình gateway: thiếu IP văn phòng hoặc IP sai thì không chạy", () => {
     const base = {
-      PUBLIC_URL: "https://zalo-mcp.dev.pebsteel.com/",
+      PUBLIC_URL: "https://wa-mcp.dev.pebsteel.com/",
       GOOGLE_CLIENT_ID: "id",
       GOOGLE_CLIENT_SECRET: "secret",
       SESSION_SECRET: "a".repeat(64),
@@ -41,7 +41,7 @@ describe("IP văn phòng", () => {
     assert.throws(() => parseGatewayEnv({ ...base, OFFICE_IPS: "1.2.3.4, sai" }), /OFFICE_IPS/);
     const env = parseGatewayEnv({ ...base, OFFICE_IPS: "1.2.3.4, 10.0.0.0/8" });
     assert.deepEqual(env.officeIps, ["1.2.3.4", "10.0.0.0/8"]);
-    assert.equal(env.PUBLIC_URL, "https://zalo-mcp.dev.pebsteel.com");
+    assert.equal(env.PUBLIC_URL, "https://wa-mcp.dev.pebsteel.com");
     assert.deepEqual(env.ALLOWED_EMAIL_DOMAINS, ["pebsteel.com", "pebsteel.com.vn"]);
     assert.deepEqual(env.BOOTSTRAP_ADMINS, ["loi@pebsteel.com.vn"]);
   });

@@ -1,8 +1,9 @@
 import { colorToHex, isPaletteColor, SIZE_CODE, SIZE_PX, sizeFromFontAttr, type TextSize, type TextStyle } from "./composer-text-format";
 
 /**
- * Đọc nội dung có định dạng (ô soạn tin, hoặc HTML khi dán) thành chữ + mã định dạng Zalo. Chỉ nhận ĐÚNG bộ định dạng của Zalo:
- * đậm / nghiêng / gạch chân / gạch ngang, 4 màu, 3 cỡ chữ, danh sách gạch đầu dòng / đánh số, thụt lề 1-5 bậc. Mọi thứ khác
+ * Đọc nội dung có định dạng (ô soạn tin, hoặc HTML khi dán) thành chữ + mã định dạng (dạng `{start, len, st}` chung với
+ * zalo-mcp, xem composer-text-format.ts). Chỉ nhận ĐÚNG bộ mã đó: đậm / nghiêng / gạch chân / gạch ngang, 4 màu, 3 cỡ chữ,
+ * danh sách gạch đầu dòng / đánh số, thụt lề 1-5 bậc. Mọi thứ khác
  * (ảnh, bảng, màu lạ, cỡ lạ, link...) chỉ còn là chữ. Thuần, làm việc trên "giống DOM" (`NodeLike`) để test không cần trình duyệt.
  *
  * Dòng: thẻ khối (div, p, li, blockquote...) và `<br>` ngắt dòng như trình duyệt vẽ; `<br>` cuối một khối không thành dòng

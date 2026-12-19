@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Nút trên hàng công cụ của khung soạn, theo số đo trên Zalo Web: 32x32 bo 3px, icon 24px màu chữ chính, tên hiện khi rê
+ * Nút trên hàng công cụ của khung soạn: 32x32 bo 3px, icon 24px màu chữ chính, tên hiện khi rê
  * chuột; rê chuột nền xám nhạt, đang bật nền xanh nhạt + icon xanh.
  */
 export function ComposerToolButton({

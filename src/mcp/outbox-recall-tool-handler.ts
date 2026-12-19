@@ -8,7 +8,7 @@ import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 
 /**
  * Lệnh `recall_message`: thu hồi một tin kho đã gửi, CHỈ khi người dùng bảo (người dùng chốt 2026-11-08). Tool chỉ GHI yêu
- * cầu; daemon thu hồi bằng phiên Zalo đang chạy rồi tool báo kết quả thật. Hết giờ chờ mà daemon chưa làm thì bỏ yêu cầu,
+ * cầu; daemon thu hồi bằng phiên WhatsApp đang chạy rồi tool báo kết quả thật. Hết giờ chờ mà daemon chưa làm thì bỏ yêu cầu,
  * để tin không bị thu hồi muộn ngoài ý người dùng.
  */
 const DEFAULT_WAIT_MS = 30_000;

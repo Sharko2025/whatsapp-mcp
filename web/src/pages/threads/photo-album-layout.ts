@@ -1,6 +1,5 @@
 /**
- * Xếp chùm ảnh (album) như Zalo PC - chép thuật toán và cấu hình mặc định `media_group_layout` của Zalo PC
- * 26.11.10: khung rộng 450px, hàng nhắm cao 180px, khe 2px; chia ảnh thành các hàng "đều" nhau (chia dãy tỉ lệ
+ * Xếp chùm ảnh (album): khung rộng 450px, hàng nhắm cao 180px, khe 2px; chia ảnh thành các hàng "đều" nhau (chia dãy tỉ lệ
  * sao cho hàng nặng nhất nhẹ nhất), ảnh trong một hàng cùng chiều cao và lấp đủ chiều rộng theo tỉ lệ ảnh - nên
  * gần như không cắt ảnh. Ảnh quá dọc / quá ngang có khung tỉ lệ riêng và hiện nguyên ảnh (contain). Hơn 10 ảnh thì
  * lưới ô vuông 90px. Bố cục tính ở bề rộng 450px; nơi vẽ thu nhỏ theo chỗ trống (`albumScale`).
@@ -11,7 +10,7 @@ export type AlbumCell = { x: number; y: number; width: number; height: number; f
 export type AlbumLayout = { width: number; height: number; cells: AlbumCell[] };
 
 export const ALBUM_WIDTH = 450;
-/** Khung không nhỏ hơn chừng này dù chỗ hẹp (Zalo PC) */
+/** Khung không nhỏ hơn chừng này dù chỗ hẹp */
 export const ALBUM_MIN_WIDTH = 270;
 const TARGET_HEIGHT = 180;
 const SPACING = 2;
@@ -35,7 +34,7 @@ const ratioOf = (p: AlbumPhotoSize) => (p.width && p.height ? p.width / p.height
 
 /**
  * Chia dãy `seq` (giữ thứ tự) thành `k` đoạn sao cho tổng của đoạn lớn nhất là nhỏ nhất - bài "linear partition"
- * quen thuộc của lưới ảnh; cùng cách chọn khi hòa như Zalo (lấy điểm cắt đầu tiên).
+ * quen thuộc của lưới ảnh; hòa thì lấy điểm cắt đầu tiên.
  */
 export function linearPartition(seq: number[], k: number): number[][] {
   const n = seq.length;
@@ -118,7 +117,7 @@ export function albumLayout(photos: AlbumPhotoSize[]): AlbumLayout {
   for (let s = 0; s < rows.length; s++) {
     const row = [...carry, ...rows[s]!];
     const isLast = s === rows.length - 1;
-    // Zalo PC chỉ cộng tỉ lệ của hàng hiện tại (bỏ sót ảnh gộp từ hàng trước); ở đây cộng cả hàng
+    // Cộng tỉ lệ của cả hàng, kể cả ảnh gộp từ hàng trước
     let h = Math.round((ALBUM_WIDTH - SPACING * (row.length - 1)) / sum(row));
     if (h > TALL_ROW) {
       const tooMany = !isLast && row.length + rows[s + 1]!.length > MAX_MERGED_ROW;
@@ -180,7 +179,7 @@ function singleRow(ratios: number[], contain: Set<number>): AlbumLayout {
 }
 
 /**
- * Hệ số thu nhỏ khung theo bề rộng còn trống (`available`), như Zalo PC: không phóng to quá cỡ bố cục, khung
+ * Hệ số thu nhỏ khung theo bề rộng còn trống (`available`): không phóng to quá cỡ bố cục, khung
  * `ALBUM_WIDTH` không nhỏ hơn `ALBUM_MIN_WIDTH` (chỗ quá hẹp thì khung tràn ra chứ không bé tí)
  */
 export function albumScale(available: number, layoutWidth = ALBUM_WIDTH): number {

@@ -3,8 +3,7 @@ import { IconAttach, IconFileOutline, IconFolderOutline } from "../../shared/com
 import { ComposerToolButton } from "./composer-tool-button";
 
 /**
- * Nút Đính kèm File như Zalo PC: bấm mở menu nhỏ ngay trên nút với 2 mục Chọn File / Chọn Thư mục (Zalo còn mục Chọn Sản
- * phẩm của cửa hàng - kho không có). Nút sáng nền khi menu đang mở; bấm ra ngoài hoặc Esc thì đóng.
+ * Nút Đính kèm File: bấm mở menu nhỏ ngay trên nút với 2 mục Chọn File / Chọn Thư mục. Nút sáng nền khi menu đang mở; bấm ra ngoài hoặc Esc thì đóng.
  */
 export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { disabled: boolean; onPickFiles: () => void; onPickFolder: () => void }) {
   const [open, setOpen] = useState(false);

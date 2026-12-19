@@ -1,6 +1,6 @@
 // MCP server của kho qua stdio, để Claude Code / Claude Desktop trên cùng máy gọi.
 // stdout là kênh giao thức: MỌI log phải ra stderr (logger đã làm vậy).
-// Không cần khóa mã hóa: server này không đăng nhập Zalo, chỉ đọc kho và xếp tin vào hàng đợi.
+// Không cần khóa mã hóa: server này không kết nối WhatsApp, chỉ đọc kho và xếp tin vào hàng đợi.
 // Luôn theo nick đang dùng trên dashboard (đổi nick không cần khởi động lại MCP).
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { resolveDataDir } from "../config/account-paths.js";

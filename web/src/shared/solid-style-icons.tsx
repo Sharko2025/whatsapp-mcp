@@ -1,7 +1,7 @@
 import { iconBase, type IconProps } from "./dashboard-icons";
 
 /**
- * Biểu tượng vẽ theo hình Zalo PC (đo từ ảnh chụp): dòng xem trước trong danh sách hội thoại (ảnh, video, sticker, tin thoại),
+ * Biểu tượng đặc: dòng xem trước trong danh sách hội thoại (ảnh, video, sticker, tin thoại),
  * biểu tượng nhóm trước tên nhóm, và biểu tượng tin nhắn của thanh bên (nét khi chưa chọn, đặc khi đang chọn).
  */
 
@@ -40,7 +40,7 @@ export const IconVoice = (p: IconProps) => (
   </svg>
 );
 
-/** Nhóm: ba người dạng đặc, người giữa to hơn (trước tên nhóm trong danh sách, như Zalo PC) */
+/** Nhóm: ba người dạng đặc, người giữa to hơn (trước tên nhóm trong danh sách) */
 export const IconGroup = (p: IconProps) => (
   <svg {...iconBase(p)} fill="currentColor" stroke="none">
     <circle cx="12" cy="7.4" r="3.4" />
@@ -52,7 +52,7 @@ export const IconGroup = (p: IconProps) => (
   </svg>
 );
 
-/** Tin nhắn ở thanh bên: bong bóng thoại; đang chọn thì đặc trắng kèm hai vạch chữ màu ô chọn như Zalo PC */
+/** Tin nhắn ở thanh bên: bong bóng thoại; đang chọn thì đặc trắng kèm hai vạch chữ màu ô chọn */
 export function IconChatSolid({ active = false, ...p }: IconProps & { active?: boolean }) {
   const bubble = "M12 3.4c-5 0-9 3.5-9 7.8 0 2.4 1.2 4.5 3.1 5.9l-.6 3.4 3.6-1.8c.9.3 1.9.4 2.9.4 5 0 9-3.5 9-7.9S17 3.4 12 3.4Z";
   if (!active) {

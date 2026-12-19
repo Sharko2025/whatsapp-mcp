@@ -1,8 +1,10 @@
 import type { TextStyleSpan } from "../../archive-api-types";
 
 /**
- * Bộ định dạng đúng như thanh "Định dạng tin nhắn" của Zalo (đo trên Zalo Web): 4 màu + màu mặc định, 4 cỡ chữ (Nhỏ 13px,
- * Trung bình 15px = không mã, Lớn 18px, Rất lớn 20px). Mã gửi đi là mã Zalo dùng trong `textProperties`. Module thuần.
+ * Bộ mã định dạng của ô soạn (dạng `{start, len, st}` chung với zalo-mcp): b / i / u / s, 4 màu + màu mặc định, 4 cỡ chữ
+ * (Nhỏ 13px, Trung bình 15px = không mã, Lớn 18px, Rất lớn 20px), danh sách, thụt lề. Khi gửi, daemon chỉ giữ đậm / nghiêng /
+ * gạch ngang / danh sách / thụt lề (đổi sang dấu WhatsApp, src/whatsapp/outbox-whatsapp-content.ts); màu, cỡ, gạch chân bị bỏ.
+ * Module thuần.
  */
 export type TextStyle = { start: number; len: number; st: string };
 export type TextSize = "small" | "big" | "xbig";
@@ -16,7 +18,7 @@ export const ZALO_COLORS = [
 const PALETTE = new Set<string>(ZALO_COLORS.map((c) => c.hex));
 export const isPaletteColor = (hex: string | null | undefined): hex is string => !!hex && PALETTE.has(hex);
 
-/** Thứ tự như menu Cỡ chữ của Zalo; `null` = Trung bình */
+/** Thứ tự menu Cỡ chữ; `null` = Trung bình */
 export const ZALO_SIZES: ReadonlyArray<{ size: TextSize | null; label: string }> = [
   { size: "xbig", label: "Rất lớn" },
   { size: "big", label: "Lớn" },
@@ -28,7 +30,7 @@ export const SIZE_PX: Record<TextSize, number> = { small: 13, big: 18, xbig: 20 
 
 /**
  * Giá trị `fontSize` của execCommand mà ô soạn dùng cho từng cỡ (trình duyệt bọc chữ trong `<font size="N">`, CSS của ô soạn
- * đổi N sang đúng px của Zalo). "3" = Trung bình: ô soạn gỡ bỏ thẻ đó ngay sau lệnh.
+ * đổi N sang đúng px của `SIZE_PX`). "3" = Trung bình: ô soạn gỡ bỏ thẻ đó ngay sau lệnh.
  */
 export const EDITOR_FONT_SIZE: Record<TextSize | "normal", string> = { small: "2", normal: "3", big: "5", xbig: "6" };
 export function sizeFromFontAttr(n: string | null): TextSize | null {
@@ -47,7 +49,7 @@ export function colorToHex(value: string | null | undefined): string | null {
   return [rgb[1], rgb[2], rgb[3]].map((x) => Math.min(255, Number(x)).toString(16).padStart(2, "0")).join("");
 }
 
-/** Mã Zalo -> đoạn hiển thị (bong bóng tạm vừa gửi hiện đúng định dạng như tin thật sẽ hiện) */
+/** Mã định dạng -> đoạn hiển thị (bong bóng tạm vừa gửi hiện đúng định dạng như tin thật sẽ hiện) */
 export function stylesToSpans(styles: TextStyle[], textLength: number): TextStyleSpan[] {
   const spans: TextStyleSpan[] = [];
   for (const s of styles) {

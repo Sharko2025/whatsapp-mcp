@@ -1,4 +1,4 @@
-// CHỈ ĐỂ CHẠY THỬ TRÊN MÁY (giai đoạn 1, chưa có zalo-gateway thật): giả gateway trước một container ở chế độ gateway.
+// CHỈ ĐỂ CHẠY THỬ TRÊN MÁY (giai đoạn 1, chưa có wa-gateway thật): giả gateway trước một container ở chế độ gateway.
 // Nghe 127.0.0.1:<DEV_PROXY_PORT>, chuyển mọi yêu cầu tới DEV_TARGET và ký email DEV_GATEWAY_EMAIL bằng DEV_GATEWAY_SECRET,
 // như gateway thật làm sau khi đăng nhập Google. Không bao giờ nghe ngoài 127.0.0.1.
 // Cách dùng: DEV_GATEWAY_SECRET=... pnpm dev:gateway-proxy

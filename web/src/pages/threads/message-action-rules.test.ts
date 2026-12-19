@@ -58,7 +58,7 @@ describe("thao tác trên tin (thanh nút khi rê chuột)", () => {
     assert.equal(copyTextOf(album[0]!, album), "ảnh 1\nảnh 3");
   });
 
-  it("menu Thêm như Zalo: mép thẳng nút Thêm, mở lên khi phía dưới chật, luôn nằm trong cửa sổ", () => {
+  it("menu Thêm: mép thẳng nút Thêm, mở lên khi phía dưới chật, luôn nằm trong cửa sổ", () => {
     const vp = { width: 1500, height: 800 };
     const btn = (left: number, top: number) => ({ left, right: left + 28, top, bottom: top + 28 });
     // Tin người khác ở cuối khung: mép trái theo nút, đáy menu ngay trên nút

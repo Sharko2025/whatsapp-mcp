@@ -7,7 +7,7 @@ const ROUND =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-ink-soft shadow-sm hover:text-brand-500 disabled:opacity-40 disabled:hover:text-ink-soft";
 
 /**
- * Ba nút cạnh bong bóng khi rê chuột vào tin, như Zalo PC: Trả lời, Chuyển tiếp, Thêm (Copy tin nhắn, Chọn nhiều tin
+ * Ba nút cạnh bong bóng khi rê chuột vào tin: Trả lời, Chuyển tiếp, Thêm (Copy tin nhắn, Chọn nhiều tin
  * nhắn, Xóa khỏi kho). Cha phải có lớp `group`; menu đang mở thì thanh nút giữ hiện. Album: chuyển tiếp / chọn / xóa cả album.
  */
 export function MessageHoverActions({ msg, album, actions, self }: { msg: ArchivedMessage; album: ArchivedMessage[] | null; actions: MessageActions; self: boolean }) {
@@ -68,7 +68,7 @@ function MoreButton({ self, menuAt, onMenuAt, children }: { self: boolean; menuA
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
-    // Menu đứng yên trên màn hình: khung chat cuộn thì menu lệch khỏi tin - đóng luôn như Zalo
+    // Menu đứng yên trên màn hình: khung chat cuộn thì menu lệch khỏi tin - đóng luôn
     document.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     return () => {

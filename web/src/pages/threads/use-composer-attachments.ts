@@ -7,7 +7,7 @@ import { pasteProblem, pickProblem, sendAsForPasted, type SendAs } from "./compo
 export type PendingAttachment = { key: string; file: File; as: SendAs; previewUrl: string | null };
 
 /**
- * Khay file chờ gửi như Zalo: file chọn bằng nút ảnh / file / thư mục, dán hay kéo thả đều nằm chờ dưới ô nhập, còn bỏ / thêm
+ * Khay file chờ gửi: file chọn bằng nút ảnh / file / thư mục, dán hay kéo thả đều nằm chờ dưới ô nhập, còn bỏ / thêm
  * được; bấm Enter / nút gửi mới gửi (ảnh thành chùm, file khác thành thẻ file, chữ đi sau cùng). Ảnh xem trước dùng URL tạm của trình duyệt, bỏ file / gửi xong thì thu hồi.
  */
 export function useComposerAttachments(

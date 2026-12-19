@@ -22,7 +22,7 @@ import { useOutboxItemTracking } from "./use-outbox-item-tracking";
 const NOOP = () => {};
 /** Khớp MAX_TEXT_LENGTH phía server (src/outbox/enqueue-outbox-request.ts) */
 const MAX_TEXT = 2000;
-/** Bật / tắt thanh định dạng nhớ trong trình duyệt này (như Zalo nhớ lần bật trước) */
+/** Bật / tắt thanh định dạng nhớ trong trình duyệt này (giữ lần bật trước) */
 const FORMAT_KEY = "kho.composer-format-on";
 const loadFormatOn = () => {
   try {
@@ -33,7 +33,7 @@ const loadFormatOn = () => {
 };
 
 /**
- * Khung soạn tin kiểu Zalo PC: hàng công cụ (ảnh, Đính kèm File, Định dạng, Hẹn giờ, Lưu nháp), ô nhập có định dạng, khay file
+ * Khung soạn tin: hàng công cụ (ảnh, Đính kèm File, Định dạng, Hẹn giờ, Lưu nháp), ô nhập có định dạng, khay file
  * chờ gửi dưới ô nhập. Enter gửi, Shift+Enter xuống dòng. Mọi nút chỉ ghi vào hàng đợi; daemon mới gửi thật. Đang trả lời một
  * tin thì có dải trích dẫn phía trên ô nhập.
  */
@@ -78,7 +78,7 @@ export function MessageComposer({
       if (accountRef.current) saveDraftAttachments(accountRef.current, threadId, items);
     },
   });
-  // Chọn ảnh / file / thư mục xong thì vào khay chờ (không gửi ngay) như Zalo
+  // Chọn ảnh / file / thư mục xong thì vào khay chờ (không gửi ngay)
   const pickers = useComposerFilePickers((files, as) => {
     setAttachError(null);
     attachments.add(files, as);
@@ -103,7 +103,7 @@ export function MessageComposer({
   const canSubmit = (!content.empty || attachments.items.length > 0) && content.length <= MAX_TEXT && send.busy === null;
   const error = send.error ?? attachError;
 
-  // Vừa bấm Trả lời một tin: đưa con trỏ vào ô nhập để gõ luôn, như Zalo
+  // Vừa bấm Trả lời một tin: đưa con trỏ vào ô nhập để gõ luôn
   useEffect(() => {
     if (replyTarget) editor.current?.focus();
   }, [replyTarget]);
@@ -200,7 +200,7 @@ export function MessageComposer({
 
       {replyTarget && onCancelReply && <ComposerReplyStrip target={replyTarget} onCancel={onCancelReply} />}
 
-      {/* Số đo như Zalo Web: lề 10/12px; thường cao 50px; bật định dạng cao cố định 178px, Mở rộng khoảng 57% chiều cao màn
+      {/* Số đo: lề 10/12px; thường cao 50px; bật định dạng cao cố định 178px, Mở rộng khoảng 57% chiều cao màn
           hình; chữ ở trên, thanh định dạng + nút gửi ở dưới. Ô soạn luôn là con đầu: bật / tắt định dạng không mất chữ */}
       <div className={formatOn ? `flex min-h-[178px] flex-col gap-2 px-3 py-2.5 ${expanded ? "h-[57vh]" : "h-[178px]"}` : "flex items-center gap-2 px-3 py-2.5"}>
         <ComposerRichEditor

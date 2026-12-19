@@ -1,6 +1,6 @@
 import type { ArchivedMessage } from "../../archive-api-types";
 
-/** Từ bao nhiêu dòng bình chọn liền nhau thì gộp (như Zalo PC: nhiều người lần lượt bình chọn chỉ hiện dòng mới nhất) */
+/** Từ bao nhiêu dòng bình chọn liền nhau thì gộp (nhiều người lần lượt bình chọn chỉ hiện dòng mới nhất) */
 export const POLL_RUN_MIN = 3;
 
 /** Vai trò của một tin trong một chuỗi dòng bình chọn được gộp: ẩn, hoặc dòng cuối (hiện kèm "Xem thêm" ở trên) */
@@ -31,7 +31,7 @@ export function foldablePollRuns(msgs: Array<Pick<ArchivedMessage, "id" | "msgTy
 }
 
 /**
- * Chỗ đặt thẻ bình chọn như Zalo PC: mỗi cuộc bình chọn chỉ có MỘT thẻ, ngay dưới dòng mới nhất của cuộc đó (tạo, tham gia,
+ * Chỗ đặt thẻ bình chọn: mỗi cuộc bình chọn chỉ có MỘT thẻ, ngay dưới dòng mới nhất của cuộc đó (tạo, tham gia,
  * đổi lựa chọn...) trong phần khung chat đang có; có người bình chọn thêm thì thẻ tự dời xuống. Trả mã các tin mang thẻ.
  */
 export function pollCardAnchors(msgs: Array<Pick<ArchivedMessage, "id" | "msgType" | "poll">>): Set<number> {

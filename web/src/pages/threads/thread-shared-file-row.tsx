@@ -13,7 +13,7 @@ const ROW = "flex items-center gap-3 rounded-md px-1 py-1.5 hover:bg-tile";
 
 /**
  * Một file trong mục File của bảng thông tin hội thoại: PDF / ảnh / nhạc / video bấm là mở tab mới bằng trình xem của trình
- * duyệt, file Word (.docx) mở cửa sổ đọc ngay trong kho, loại khác tải về; file không xem được (Zalo đã xóa: "Đã hết hạn")
+ * duyệt, file Word (.docx) mở cửa sổ đọc ngay trong kho, loại khác tải về; file không xem được (hết hạn trên máy chủ WhatsApp: "Đã hết hạn")
  * báo ngay và làm mờ.
  */
 export function SharedFileRow({ a, timeZone }: { a: SharedAttachment; timeZone: string }) {

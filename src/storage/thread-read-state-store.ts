@@ -3,9 +3,9 @@ import { inTransaction } from "../shared/db-transaction.js";
 import { NOT_CONVERSATION_SQL } from "./unreplied-thread-queries.js";
 
 /**
- * Tin chưa đọc trên dashboard, như số đỏ của Zalo, lưu trong kho (`threads.last_read_at`, `threads.marked_unread_at`).
- * Đánh dấu đã đọc còn ghi yêu cầu báo "đã xem" (`seen_requested_at`): daemon báo về Zalo để số trên điện thoại mất
- * theo (`seen-sync-store.ts`), nick đã tắt đồng bộ đã đọc hay Chỉ đọc thì bỏ. Chiều ngược lại chưa có: đọc trên điện
+ * Tin chưa đọc trên dashboard (số đỏ), lưu trong kho (`threads.last_read_at`, `threads.marked_unread_at`).
+ * Đánh dấu đã đọc còn ghi yêu cầu báo "đã xem" (`seen_requested_at`): daemon báo về WhatsApp để số trên điện thoại mất
+ * theo (`seen-sync-store.ts`), số đã tắt đồng bộ đã đọc hay Chỉ đọc thì bỏ. Chiều ngược lại chưa có: đọc trên điện
  * thoại không xóa số ở đây.
  *
  * Tin chưa đọc = tin của người khác, gửi SAU mốc đã đọc VÀ sau lần cuối mình nhắn trong hội thoại (mình trả lời, kể cả từ
@@ -71,13 +71,13 @@ function candidates(db: DatabaseSync): Array<{ thread_id: string; thread_type: s
     .all() as Array<{ thread_id: string; thread_type: string }>;
 }
 
-/** Số HỘI THOẠI chưa đọc (có tin chưa đọc hoặc tự đánh dấu), như "(3) Zalo" trên tab Zalo Web */
+/** Số HỘI THOẠI chưa đọc (có tin chưa đọc hoặc tự đánh dấu) - hiện thành "(3)" trên tab trình duyệt */
 export function unreadThreadCount(db: DatabaseSync): number {
   return candidates(db).filter((t) => isUnread(threadReadState(db, t.thread_id, t.thread_type))).length;
 }
 
 /**
- * Đánh dấu đã đọc tới tin mới nhất đang có (theo giờ gửi của Zalo, không theo giờ máy - lệch giờ máy không làm sót tin),
+ * Đánh dấu đã đọc tới tin mới nhất đang có (theo giờ gửi của tin, không theo giờ máy - lệch giờ máy không làm sót tin),
  * bỏ luôn dấu "chưa đọc" tự đánh, và ghi yêu cầu báo "đã xem" cho daemon. Mốc chỉ tiến, không lùi. Trả false nếu kho chưa
  * có hội thoại này.
  */

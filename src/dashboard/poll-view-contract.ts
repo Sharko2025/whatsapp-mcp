@@ -1,7 +1,7 @@
 /**
  * Cửa sổ "Xem" bình chọn trên dashboard (chỉ xem, kho không bình chọn).
  * GET /api/polls/:pollId -> PollView | 404 (kho chưa thấy cuộc bình chọn này)
- * Chi tiết do daemon lấy từ Zalo (getPollDetail) sau mỗi đợt hoạt động: `status` "pending" = chưa lấy được lần nào,
+ * Chi tiết do daemon lấy (getPollDetail của zalo-mcp; wa-mcp chưa có route này) sau mỗi đợt hoạt động: `status` "pending" = chưa lấy được lần nào,
  * "error" = lần lấy gần nhất hỏng và chưa có chi tiết cũ (vd nhóm đã rời).
  */
 export type PollPerson = { userId: string; name: string | null; avatarUrl: string | null; isSelf: boolean };

@@ -5,7 +5,7 @@ import type { AccountPaths } from "../config/account-paths.js";
 import { getMeta, setMeta } from "../storage/thread-directory-store.js";
 
 /**
- * Tổng dung lượng kho của một nick trên ổ (như dòng "Dữ liệu Zalo" của Zalo PC): media, DB tin nhắn, nhật ký thô, bản sao
+ * Tổng dung lượng kho của một số trên ổ: media, DB tin nhắn, nhật ký thô, bản sao
  * DB cũ, thư mục tạm; cùng dung lượng ổ đĩa. Đi hết thư mục media mất khá lâu khi kho nhiều file nên tính BẤT ĐỒNG BỘ ở nền
  * (không chặn daemon đang nghe tin), nhớ kết quả vào `meta` kèm giờ tính - trang hiện ngay số lần trước + "Làm mới".
  */

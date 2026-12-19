@@ -13,7 +13,7 @@ import { threadDisplayName } from "../../shared/thread-kind-badge";
 import { listTime } from "../../shared/list-time-and-preview";
 
 /**
- * Các dòng kết quả tìm kiếm kiểu Zalo, dùng chung cho tìm chung (cột trái) và tìm trong một hội thoại
+ * Các dòng kết quả tìm kiếm, dùng chung cho tìm chung (cột trái) và tìm trong một hội thoại
  * (bảng bên phải): tin nhắn (đoạn trích quanh chữ khớp, tô xanh), file (ô màu theo loại, dung lượng,
  * người gửi, ngày) và liên hệ.
  */
@@ -22,7 +22,7 @@ const ROW = "flex w-full gap-3 px-4 py-2.5 text-left hover:bg-tile/70";
 export const senderLabel = (m: SearchResult) => (m.isSelf ? "Bạn" : m.senderName?.trim() || m.senderId);
 
 /**
- * Một tin khớp. `inThread`: đang tìm trong một hội thoại - avatar + tên là NGƯỜI GỬI (như Zalo);
+ * Một tin khớp. `inThread`: đang tìm trong một hội thoại - avatar + tên là NGƯỜI GỬI;
  * tìm chung thì avatar + tên là HỘI THOẠI, dòng dưới mở đầu bằng tên người gửi.
  */
 export function MessageHitRow({
@@ -72,7 +72,7 @@ export function FileHitRow({ m, query, timeZone, onClick }: { m: SearchResult; q
   const file = m.attachments.find((a) => a.kind === "file");
   const name = file?.fileName ?? m.text;
   const sender = m.isSelf ? m.senderName?.trim() || "Bạn" : senderLabel(m);
-  // File không xem được (Zalo đã xóa, tải hỏng...): báo ngay ở đây cho khỏi bấm vào mới biết
+  // File không xem được (hết hạn trên máy chủ WhatsApp, tải hỏng...): báo ngay ở đây cho khỏi bấm vào mới biết
   const unavailable = file ? unavailableFileLabel(file) : null;
   return (
     <li>
@@ -126,7 +126,7 @@ export function ContactHitRow({
   );
 }
 
-/** Nút to cuối mỗi mục như Zalo: "Xem tất cả tin nhắn", "Xem thêm"... */
+/** Nút to cuối mỗi mục: "Xem tất cả tin nhắn", "Xem thêm"... */
 export function WideButton({ label, onClick, busy = false }: { label: string; onClick: () => void; busy?: boolean }) {
   return (
     <div className="px-4 pb-3 pt-1">

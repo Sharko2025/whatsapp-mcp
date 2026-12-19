@@ -2,7 +2,7 @@ import type { ArchivedMessage } from "../../archive-api-types";
 import { isSystemMessage, sameGroup } from "./message-grouping";
 import type { ChatItem } from "./photo-album-grouping";
 
-/** Số sticker mỗi hàng của cụm, như Zalo PC (đo từ ảnh chụp: 9 sticker liền nhau thành 3 hàng 3 cái) */
+/** Số sticker mỗi hàng của cụm (9 sticker liền nhau thành 3 hàng 3 cái) */
 export const STICKERS_PER_ROW = 3;
 
 /** Mục chỉ là MỘT tin sticker trần: sticker đã tải, không trích dẫn, chưa thu hồi */
@@ -14,7 +14,7 @@ function loneSticker(item: ChatItem): ArchivedMessage | null {
 }
 
 /**
- * Gộp sticker gửi liền nhau như Zalo PC: các tin sticker liên tiếp của cùng một người, cùng cụm (cùng ngày, cách nhau không
+ * Gộp sticker gửi liền nhau: các tin sticker liên tiếp của cùng một người, cùng cụm (cùng ngày, cách nhau không
  * quá vài phút) thành MỘT mục, vẽ thành hàng ngang tối đa STICKERS_PER_ROW cái. Một sticker lẻ giữ nguyên như cũ.
  */
 export function collapseStickerRuns(items: ChatItem[], tz: string): ChatItem[] {

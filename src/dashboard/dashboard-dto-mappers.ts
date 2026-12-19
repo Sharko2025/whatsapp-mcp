@@ -84,7 +84,7 @@ export function toOutboxItemDto(db: DatabaseSync, item: StoredOutboxItem): Outbo
     finishedAt: item.finishedAt,
     sentMsgId: item.sentMsgId,
     error: item.error,
-    // Thu hồi qua kho, hoặc người dùng tự thu hồi trên Zalo (listener đánh dấu tin)
+    // Thu hồi qua kho, hoặc người dùng tự thu hồi trên điện thoại (listener đánh dấu tin)
     recalledAt: item.recalledAt ?? (item.sentMsgId ? (sentMessageRecord(db, item.sentMsgId)?.recalledAt ?? null) : null),
     recallRequestedAt: item.recallRequestedAt,
     recallError: item.recallError,

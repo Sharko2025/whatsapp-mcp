@@ -35,7 +35,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [gateError, setGateError] = useState<string | null>(null);
-  // Cửa sổ Cài đặt mở đè lên trang đang xem (như Zalo PC); null = đóng
+  // Cửa sổ Cài đặt mở đè lên trang đang xem; null = đóng
   const [settingsAt, setSettingsAt] = useState<SettingsSection | null>(null);
   const openSettings = useCallback((section: SettingsSection = "send") => setSettingsAt(section), []);
   const closeSettings = useCallback(() => setSettingsAt(null), []);
@@ -106,7 +106,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               </Link>
             </header>
 
-            {/* Trang Hội thoại chiếm sát mép như Zalo PC; trang khác nền trơn + khoảng đệm */}
+            {/* Trang Hội thoại chiếm sát mép; trang khác nền trơn + khoảng đệm */}
             <main
               className={
                 fullBleed

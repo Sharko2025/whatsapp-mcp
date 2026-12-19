@@ -9,8 +9,7 @@
  * radius 12, nền off-white, không shadow) nhưng đổi hệ màu: neutral warm ->
  * cool, primary = xanh lá của wa-mcp (brand-*).
  *
- * Font: bộ font hệ thống giống hệt Zalo PC/Web (bundle chat.zalo.me khai báo chữ tin nhắn là
- * "14px / 21px SegoeuiPc, Segoe UI, San Francisco, Helvetica Neue...") - Windows ra Segoe UI, Mac ra
+ * Font: bộ font hệ thống - Windows ra Segoe UI, Mac ra
  * San Francisco. Chữ hẹp, đậm vừa nên nhìn gọn; không phải tải font ngoài, đủ dấu tiếng Việt.
  */
 @theme {
@@ -25,12 +24,12 @@
 
   --color-canvas: #f6f8fb;      /* nền trang */
   --color-surface: #ffffff;     /* nền card/panel - KHÔNG dùng bg-white trực tiếp */
-  --color-ink: #081c36;         /* chữ chính - đúng màu chữ của Zalo PC */
-  --color-ink-soft: #5a6478;    /* chữ phụ - đo từ ảnh Zalo PC (dòng xem trước, giờ): đậm hơn xám xanh cũ */
+  --color-ink: #081c36;         /* chữ chính */
+  --color-ink-soft: #5a6478;    /* chữ phụ (dòng xem trước, giờ): đậm hơn xám xanh cũ */
   --color-line: #e4e8ef;        /* border card */
   --color-tile: #eef1f6;        /* nền tile/hover */
 
-  /* Khung chat theo bảng màu Zalo: nền xám nhạt, tin người khác nền trắng, tin của mình xanh nhạt */
+  /* Khung chat: nền xám nhạt, tin người khác nền trắng, tin của mình xanh nhạt */
   --color-chat: #ebecf0;
   --color-bubble: #ffffff;
   --color-bubble-self: #e5efff;
@@ -44,7 +43,7 @@
  * Nhờ vậy `bg-surface`, `text-ink`, `border-line`... trong mọi file tự đổi
  * theo, không phải rắc `dark:` khắp nơi rồi sót chỗ này chỗ kia.
  *
- * Tông xanh đêm (không phải xám trung tính) để giữ đúng chất Zalo. Nền card sáng hơn nền trang một bậc - đó là thứ tạo ra chiều sâu
+ * Tông xanh đêm (không phải xám trung tính). Nền card sáng hơn nền trang một bậc - đó là thứ tạo ra chiều sâu
  * khi không có bóng đổ.
  */
 .dark {
@@ -73,7 +72,7 @@
 body {
   @apply bg-canvas font-sans text-ink antialiased;
   font-size: 15px;
-  /* Chữ thường đậm 400 như Zalo; tiêu đề / tên đặt font-medium, font-semibold tường minh */
+  /* Chữ thường đậm 400; tiêu đề / tên đặt font-medium, font-semibold tường minh */
   font-weight: 400;
 }
 
@@ -87,7 +86,7 @@ body {
 }
 
 /*
- * Scrollbar mảnh như Zalo PC (skill scroll-and-scrollbar-architecture). Dashboard là app-shell: trang
+ * Scrollbar mảnh (skill scroll-and-scrollbar-architecture). Dashboard là app-shell: trang
  * Hội thoại cuộn trong từng cột (danh sách, khung chat, bảng thông tin), không cuộn cả trang.
  * Màu theo theme; Chromium dùng ::-webkit-scrollbar (thumb ~6px nổi giữa rãnh trong suốt). Firefox
  * dùng scrollbar-width/color - CHỈ đặt khi trình duyệt không có ::-webkit-scrollbar, vì Chrome 121+
@@ -156,7 +155,7 @@ summary,
 }
 
 /* Ô soạn tin có định dạng (composer-rich-editor.tsx): trình duyệt bọc chữ trong <font size|color>, <b>, <ul>, <blockquote>...
-   Đổi về đúng cỡ của Zalo (Nhỏ 13px, Trung bình 15px, Lớn 18px, Rất lớn 20px) và vẽ lại danh sách / thụt lề mà preflight
+   Đổi về đúng cỡ (Nhỏ 13px, Trung bình 15px, Lớn 18px, Rất lớn 20px) và vẽ lại danh sách / thụt lề mà preflight
    của Tailwind đã xóa. Không trong @layer để thắng preflight. */
 .composer-rich-editor {
   white-space: pre-wrap;

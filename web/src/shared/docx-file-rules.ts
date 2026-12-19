@@ -5,7 +5,7 @@
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /**
- * File Word đời mới (.docx) kho đọc được: theo đuôi tên, hoặc kiểu file Zalo gửi kèm. File .doc đời cũ (định dạng nhị phân)
+ * File Word đời mới (.docx) kho đọc được: theo đuôi tên, hoặc kiểu file (MIME) gửi kèm trong tin. File .doc đời cũ (định dạng nhị phân)
  * và .docm (có macro) không tính - vẫn tải về như trước.
  */
 export function isDocxFile(fileName: string | null | undefined, mime: string | null | undefined): boolean {

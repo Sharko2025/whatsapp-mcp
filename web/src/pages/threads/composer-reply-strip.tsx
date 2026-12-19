@@ -2,7 +2,7 @@ import type { ArchivedMessage } from "../../archive-api-types";
 import { IconQuote } from "../../shared/message-action-icons";
 import { IconClose } from "../../shared/dashboard-icons";
 
-/** Nhãn của tin không có chữ, như ô trích dẫn Zalo */
+/** Nhãn của tin không có chữ, dùng trong ô trích dẫn */
 const KIND_LABEL: Record<string, string> = {
   photo: "[Hình ảnh]",
   video: "[Video]",
@@ -21,7 +21,7 @@ export function replyTargetText(msg: ArchivedMessage): string {
 }
 
 /**
- * Dải "Trả lời <tên>" phía trên ô nhập, như Zalo: cho biết tin sắp gửi sẽ trích dẫn tin nào; bấm X để bỏ trả lời.
+ * Dải "Trả lời <tên>" phía trên ô nhập: cho biết tin sắp gửi sẽ trích dẫn tin nào; bấm X để bỏ trả lời.
  */
 export function ComposerReplyStrip({ target, onCancel }: { target: ArchivedMessage; onCancel: () => void }) {
   // Như ô trích dẫn: tên thật cả khi trả lời tin của chính mình, chỉ không biết tên mới ghi "Bạn"

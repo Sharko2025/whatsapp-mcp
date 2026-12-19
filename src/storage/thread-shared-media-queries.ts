@@ -5,7 +5,7 @@ import { toAttachmentRow } from "./message-row-mapping.js";
 
 /**
  * Ảnh/video và file đã gửi trong một hội thoại, mới nhất trước - cho bảng "Thông tin hội thoại"
- * kiểu Zalo PC (lưới Ảnh/Video, danh sách File). Sticker và gif không tính là ảnh của hội thoại.
+ * trên dashboard (lưới Ảnh/Video, danh sách File). Sticker và gif không tính là ảnh của hội thoại.
  */
 export type SharedMediaKind = "visual" | "file";
 export type SharedAttachmentRow = AttachmentRow & {

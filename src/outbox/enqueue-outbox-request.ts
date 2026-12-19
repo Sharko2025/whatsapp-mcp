@@ -13,7 +13,7 @@ import { resolveOutboxMentions, type MentionRequest } from "./resolve-outbox-men
 
 /**
  * Kiểm tra + đưa yêu cầu gửi vào hàng đợi. Dùng CHUNG cho MCP (Claude), dashboard
- * và CLI để mọi đường vào có đúng một bộ luật. Không gọi Zalo: daemon gửi sau.
+ * và CLI để mọi đường vào có đúng một bộ luật. Không gọi WhatsApp: daemon gửi sau.
  */
 export const MAX_TEXT_LENGTH = 2000;
 const MAX_SCHEDULE_DAYS_AHEAD = 60;
@@ -67,7 +67,7 @@ function isDuplicatePending(db: DatabaseSync, threadId: string, text: string): n
 
 /**
  * Một tin tới một hội thoại (tin lẻ: không trần, không khung giờ); vào nhóm thì có thể nhắc tên (@) người trong nhóm.
- * `replyToMessageId` = số tin trong kho của tin được trả lời (tin mới mang ô trích dẫn tin đó, như Trả lời trên Zalo).
+ * `replyToMessageId` = số tin trong kho của tin được trả lời (tin mới mang ô trích dẫn tin đó).
  * `styles` = định dạng chữ theo chữ GỐC chưa cắt khoảng trắng (thanh Định dạng tin nhắn của dashboard).
  */
 export function enqueueSingle(

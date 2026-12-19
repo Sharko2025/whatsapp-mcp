@@ -1,8 +1,8 @@
 import { iconBase, type IconProps } from "./dashboard-icons";
 
 /**
- * Icon khung soạn tin vẽ theo DÁNG icon của Zalo PC / Zalo Web (khung ảnh, kẹp giấy, chữ A có bút, thanh định dạng) cho người
- * dùng quen tay. Tự vẽ bằng nét, cùng kiểu với dashboard-icons.tsx - không chép font icon của Zalo.
+ * Icon khung soạn tin (khung ảnh, kẹp giấy, chữ A có bút, thanh định dạng). Tự vẽ bằng nét, cùng kiểu với
+ * dashboard-icons.tsx - không chép font icon của ứng dụng khác.
  */
 
 export const IconPhoto = (p: IconProps) => (
@@ -92,7 +92,7 @@ export const IconRedo = (p: IconProps) => (
   </svg>
 );
 
-/** Mở rộng ô soạn tin (đang mở rộng thì nút sáng nền, icon giữ nguyên như Zalo) */
+/** Mở rộng ô soạn tin (đang mở rộng thì nút sáng nền, icon giữ nguyên) */
 export const IconExpand = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" />
@@ -114,7 +114,7 @@ export const IconFolderOutline = (p: IconProps) => (
   </svg>
 );
 
-/** Ô file trong khay chờ gửi: tờ giấy xanh có kẹp giấy trắng (vẽ theo dáng ô file của Zalo PC) */
+/** Ô file trong khay chờ gửi: tờ giấy xanh có kẹp giấy trắng */
 export const IconFileTile = ({ size = 28 }: { size?: number }) => (
   <svg width={size} height={(size * 32) / 26} viewBox="0 0 26 32" aria-hidden="true">
     <path d="M3 0h13l10 10v19a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3Z" fill="#4db2f2" />

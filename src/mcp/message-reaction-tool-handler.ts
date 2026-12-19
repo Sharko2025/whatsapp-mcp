@@ -4,7 +4,6 @@ import { daemonSendReadiness } from "../storage/daemon-liveness.js";
 import type { SendToolContext } from "./outbox-send-tool-handlers.js";
 import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 
-/** Sáu cảm xúc nhanh của Zalo theo tên dễ gọi -> mã Zalo (khớp QUICK_REACTIONS) */
 /** 6 cảm xúc nhanh của WhatsApp (khớp QUICK_REACTIONS); `remove` = gỡ cảm xúc của mình */
 export const REACTION_CODES = {
   like: "👍",

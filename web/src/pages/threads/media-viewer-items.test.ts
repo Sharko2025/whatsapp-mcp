@@ -25,7 +25,7 @@ const att = (o: Partial<AttachmentInfo>): AttachmentInfo => ({
 const msg = { id: 42, sentAt: "2026-10-30T06:11:00.000Z", senderId: "u-1", senderName: "Quế Ngạn", senderAvatarUrl: null, isSelf: false, reactions: [] } as unknown as ArchivedMessage;
 
 describe("cửa sổ xem ảnh / video", () => {
-  it("thời lượng video như Zalo", () => {
+  it("thời lượng video dạng mm:ss / h:mm:ss", () => {
     assert.equal(formatVideoDuration(33_000), "00:33");
     assert.equal(formatVideoDuration(725_400), "12:05");
     assert.equal(formatVideoDuration(3_723_000), "1:02:03");

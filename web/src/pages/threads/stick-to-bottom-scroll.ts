@@ -19,7 +19,7 @@ export function nextStickToBottom(o: {
   return o.scrollTop < o.prevScrollTop ? false : o.stick;
 }
 
-/** Kéo lên cách đáy hơn ngần này (cỡ vài tin) thì hiện nút về tin mới nhất, như Zalo */
+/** Kéo lên cách đáy hơn ngần này (cỡ vài tin) thì hiện nút về tin mới nhất */
 export const JUMP_TO_LATEST_PX = 300;
 
 /**

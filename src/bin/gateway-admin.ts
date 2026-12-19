@@ -1,7 +1,7 @@
 // Quản trị gateway bằng dòng lệnh - dự phòng khi trang Quản trị lỗi. Chạy TRONG container gateway:
-//   docker exec zalo-gateway pnpm gateway:admin list
-//   docker exec zalo-gateway pnpm gateway:admin add-user <email> [--admin]
-//   docker exec zalo-gateway pnpm gateway:admin remove-user <email> [--delete-data]
+//   docker exec wa-gateway pnpm gateway:admin list
+//   docker exec wa-gateway pnpm gateway:admin add-user <email> [--admin]
+//   docker exec wa-gateway pnpm gateway:admin remove-user <email> [--delete-data]
 import { openGatewayRuntime } from "../gateway/gateway-runtime.js";
 import { addAdmin, deleteUser, getUser, insertUser, isAdmin, listUsers, log, nextInstanceId } from "../gateway/gateway-store.js";
 import { encryptSecret } from "../gateway/signed-value.js";

@@ -10,7 +10,7 @@ import { ThreadLinksSection, ThreadMembersSection } from "./thread-links-and-mem
 import { ThreadSharedMediaSection } from "./thread-shared-media-section";
 
 /**
- * Bảng "Thông tin hội thoại" bên phải khung chat như Zalo PC: ảnh đại diện, tên, số thành viên,
+ * Bảng "Thông tin hội thoại" bên phải khung chat: ảnh đại diện, tên, số thành viên,
  * Thành viên (nhóm), lưới Ảnh/Video, danh sách File và Link gần đây. Từ xl là một cột cố định; nhỏ hơn thì phủ lên khung chat.
  */
 export function ThreadInfoPanel({

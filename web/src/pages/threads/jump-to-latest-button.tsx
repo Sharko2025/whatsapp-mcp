@@ -1,7 +1,7 @@
 import { IconChevronsDown } from "../../shared/dashboard-icons";
 
 /**
- * Nút tròn ở góc dưới vùng tin nhắn, ngay trên ô soạn (như Zalo): hiện khi đã kéo lên đọc tin cũ hoặc đang xem
+ * Nút tròn ở góc dưới vùng tin nhắn, ngay trên ô soạn: hiện khi đã kéo lên đọc tin cũ hoặc đang xem
  * đoạn cũ vừa nhảy tới (`showJumpToLatest`); bấm để về tin mới nhất.
  */
 export function JumpToLatestButton({ onClick }: { onClick: () => void }) {

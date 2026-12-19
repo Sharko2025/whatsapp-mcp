@@ -70,17 +70,17 @@ describe("dashboard API", () => {
     const s = await setup();
     const cookie = await login(s);
     const live = { source: "live" as const, receivedAt: "2026-12-10T03:00:00.000Z" };
-    upsertMessage(s.db, sampleMessage({ msgId: "g1", cliMsgId: "cg1", threadId: "700", threadType: "group", senderId: "701", senderName: "Lê Quân" }), live);
+    upsertMessage(s.db, sampleMessage({ msgId: "g1", cliMsgId: "cg1", threadId: "700", threadType: "group", senderId: "84900000701@s.whatsapp.net", senderName: "Lê Quân" }), live);
     const cands = await (await s.call("/api/threads/700/mention-candidates?q=quan", { cookie })).json();
-    assert.deepEqual(cands, { candidates: [{ userId: "701", name: "Lê Quân", alias: null, avatarUrl: null }] });
+    assert.deepEqual(cands, { candidates: [{ userId: "84900000701@s.whatsapp.net", name: "Lê Quân", alias: null, avatarUrl: null }] });
     assert.deepEqual(await (await s.call("/api/threads/u-lan/mention-candidates?q=", { cookie })).json(), { candidates: [] });
     const send = (body: object) => s.call("/api/outbox", { ...s.json({ when: "draft", ...body }), cookie });
-    const ok = await send({ threadId: "700", text: "Chào @Lê Quân nhé", mentions: [{ userId: "701", text: "@Lê Quân" }] });
+    const ok = await send({ threadId: "700", text: "Chào @Lê Quân nhé", mentions: [{ userId: "84900000701@s.whatsapp.net", text: "@Lê Quân" }] });
     assert.equal(ok.status, 200);
     const id = ((await ok.json()) as { id: number }).id;
-    assert.deepEqual(getOutboxItem(s.db, id)!.mentions, [{ uid: "701", pos: 5, len: 8 }]);
+    assert.deepEqual(getOutboxItem(s.db, id)!.mentions, [{ uid: "84900000701@s.whatsapp.net", pos: 5, len: 8 }]);
     assert.equal((await send({ threadId: "700", text: "x", mentions: "701" })).status, 400);
-    assert.equal((await send({ threadId: "u-lan", text: "Chào @Lan", mentions: [{ userId: "701", text: "@Lan" }] })).status, 400);
+    assert.equal((await send({ threadId: "u-lan", text: "Chào @Lan", mentions: [{ userId: "84900000701@s.whatsapp.net", text: "@Lan" }] })).status, 400);
   });
 
   it("xóa tin khỏi kho: xem trước rồi xóa; danh sách rỗng, số sai thì 400", async () => {
@@ -174,7 +174,7 @@ describe("dashboard API", () => {
     };
     assert.equal(thread.messages[0]!.attachments[0]!.url, "/api/media/1?v=abc");
     assert.equal((await s.call("/api/media/1?v=abc", { cookie })).status, 200);
-    // File không mang kiểu (lấy từ Zalo PC / điện thoại): PDF đoán theo đuôi để mở trong tab; HTML vẫn tải về
+    // File không mang kiểu: PDF đoán theo đuôi để mở trong tab; HTML vẫn tải về
     s.db.prepare("UPDATE attachments SET mime = NULL, file_name = 'TAI LIEU MAU.pdf' WHERE id = 1").run();
     assert.equal((await s.call("/api/media/1", { cookie })).headers.get("content-type"), "application/pdf");
     s.db.prepare("UPDATE attachments SET file_name = 'trang.html' WHERE id = 1").run();
@@ -293,7 +293,7 @@ describe("dashboard API", () => {
     assert.deepEqual(await rows(), [["u-lan", 0, false]]);
   });
 
-  it("đồng bộ đã đọc: bật mặc định, tắt / bật được, sai dạng 400; nhờ daemon xem cài đặt Đã xem của Zalo", async () => {
+  it("đồng bộ đã đọc: bật mặc định, tắt / bật được, sai dạng 400; nhờ daemon xem cài đặt Thông báo đã xem của số", async () => {
     const s = await setup();
     const cookie = await login(s);
     const put = (body: unknown) => s.call("/api/seen-sync", { ...s.json(body), method: "PUT", cookie });

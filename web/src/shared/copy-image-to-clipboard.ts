@@ -1,5 +1,5 @@
 /**
- * Chép một ảnh (cùng origin) vào clipboard như nút "Copy" của Zalo. Trình duyệt chỉ nhận PNG, nên ảnh
+ * Chép một ảnh (cùng origin) vào clipboard (nút "Copy"). Trình duyệt chỉ nhận PNG, nên ảnh
  * JPEG / WebP được vẽ lại qua canvas thành PNG trước. Ném lỗi nếu trình duyệt không cho ghi clipboard.
  */
 export async function copyImageToClipboard(url: string): Promise<void> {

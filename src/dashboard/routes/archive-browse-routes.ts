@@ -49,7 +49,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
       daily: dailyMessageCounts(db, tz, days, now),
       // Cùng cửa sổ với biểu đồ ngày: từ 00:00 của ngày đầu tiên theo giờ kho
       topThreads: topThreadsSince(db, startOfLocalDayDaysAgoUtc(tz, days - 1, now), 10),
-      // Mỗi khoảng kèm Zalo đã gửi bù đủ chưa + số tin kho có trong khoảng
+      // Mỗi khoảng kèm đã lấy bù đủ chưa + số tin kho có trong khoảng
       gaps: annotateGapsWithBackfill(
         db,
         listenerGaps(db, new Date(now.getTime() - 7 * 86_400_000).toISOString(), {
@@ -123,8 +123,8 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
     return c.json({ pinned: body.pinned });
   });
 
-  // Đã đọc / chưa đọc: route chỉ ghi vào kho - nick Chỉ đọc vẫn dùng được. Đã đọc (mở hội thoại lúc tab đang hiện, hoặc
-  // menu ⋯) thì daemon báo "đã xem" về Zalo nếu nick bật đồng bộ đã đọc; chưa đọc: menu ⋯ / chuột phải (chấm đỏ không số)
+  // Đã đọc / chưa đọc: route chỉ ghi vào kho - số Chỉ đọc vẫn dùng được. Đã đọc (mở hội thoại lúc tab đang hiện, hoặc
+  // menu ⋯) thì daemon báo "đã xem" về WhatsApp nếu số bật đồng bộ đã đọc; chưa đọc: menu ⋯ / chuột phải (chấm đỏ không số)
   for (const [action, mark] of [
     ["read", markThreadRead],
     ["unread", markThreadUnread],

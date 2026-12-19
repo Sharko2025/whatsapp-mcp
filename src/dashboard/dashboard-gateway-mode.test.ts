@@ -12,7 +12,7 @@ const gatewayEnv = {
   GATEWAY_SHARED_SECRET: SECRET,
   DASHBOARD_ALLOWED_HOSTS: "wamcp-u3:3210",
   MCP_INSTANCE_ID: "u3",
-  PUBLIC_URL: "https://zalo-mcp.dev.pebsteel.com",
+  PUBLIC_URL: "https://wa-mcp.dev.pebsteel.com",
 };
 
 async function gatewaySetup() {
@@ -38,7 +38,7 @@ describe("chế độ gateway (DEPLOY_MODE=gateway)", () => {
     assert.equal((await h.as(OWNER, "/api/auth/setup", h.json({ password: "x", confirm: "x" }))).status, 404);
   });
 
-  it("/healthz không cần đăng nhập; route chỉ dành cho máy cá nhân (Zalo PC) trả 404; Host lạ vẫn bị chặn", async () => {
+  it("/healthz không cần đăng nhập; Host lạ vẫn bị chặn", async () => {
     const h = await gatewaySetup();
     const health = await h.call("/healthz", { host: "wamcp-u3:3210" });
     assert.equal(health.status, 200);
@@ -49,7 +49,7 @@ describe("chế độ gateway (DEPLOY_MODE=gateway)", () => {
   it("Kết nối AI: địa chỉ MCP theo PUBLIC_URL; tạo token (trả một lần), danh sách không lộ token, dùng được ở /mcp, thu hồi xong 401", async () => {
     const h = await gatewaySetup();
     const info = (await (await h.as(OWNER, "/api/mcp/info")).json()) as McpInfoResponse;
-    assert.deepEqual(info, { url: "https://zalo-mcp.dev.pebsteel.com/mcp", readOnly: false, lifetimesDays: [30, 90, 180, 365, 0] });
+    assert.deepEqual(info, { url: "https://wa-mcp.dev.pebsteel.com/mcp", readOnly: false, lifetimesDays: [30, 90, 180, 365, 0] });
 
     assert.equal((await h.as(OWNER, "/api/mcp/tokens", h.json({ name: "x", days: 7 }))).status, 400);
     const created = (await (await h.as(OWNER, "/api/mcp/tokens", h.json({ name: "Claude Code", days: 90 }))).json()) as McpCreateTokenResponse;

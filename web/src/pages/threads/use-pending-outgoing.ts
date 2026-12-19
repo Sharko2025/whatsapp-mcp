@@ -26,7 +26,7 @@ function withStatus(p: PendingOutgoing, next: OutboxItem, now: number): PendingO
 }
 
 /**
- * Gửi như Zalo: bấm Enter là tin hiện NGAY cuối khung chat (bong bóng tạm, mờ nhẹ), không phải chờ daemon gửi rồi
+ * Gửi: bấm Enter là tin hiện NGAY cuối khung chat (bong bóng tạm, mờ nhẹ), không phải chờ daemon gửi rồi
  * listener ghi lại. Tin thật đã vào kho (cùng mã tin) thì bong bóng tạm tự biến mất; gửi hỏng thì bong bóng báo đỏ.
  */
 export function usePendingOutgoing(o: {

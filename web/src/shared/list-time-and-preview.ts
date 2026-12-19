@@ -1,7 +1,7 @@
 import type { LastMessagePreview, ThreadKind } from "../archive-api-types";
 
 /**
- * Thời gian ở danh sách hội thoại theo kiểu Zalo: "Vài giây", "20 phút", "3 giờ",
+ * Thời gian ở danh sách hội thoại: "Vài giây", "20 phút", "3 giờ",
  * "7 ngày", rồi ngày "21/10" (khác năm thì "21/10/25"). Module thuần.
  */
 export function listTime(iso: string | null | undefined, timeZone: string, now: Date = new Date()): string {
@@ -33,7 +33,7 @@ export function listTime(iso: string | null | undefined, timeZone: string, now: 
 export type PreviewIcon = "file" | "image" | "video" | "link" | "sticker" | "voice";
 export type PreviewParts = { prefix: string; icon: PreviewIcon | null; text: string };
 
-/** Như Zalo PC: biểu tượng + chữ ("🖼 Hình ảnh", "▶ Video", "☺ Sticker"), không ngoặc vuông */
+/** Biểu tượng + chữ ("🖼 Hình ảnh", "▶ Video", "☺ Sticker"), không ngoặc vuông */
 const KIND_PREVIEW: Record<string, { icon: PreviewIcon | null; text: string }> = {
   photo: { icon: "image", text: "Hình ảnh" },
   video: { icon: "video", text: "Video" },
@@ -43,9 +43,9 @@ const KIND_PREVIEW: Record<string, { icon: PreviewIcon | null; text: string }> =
 };
 
 /**
- * Dòng xem trước tin cuối kiểu Zalo PC: "Bạn: " cho tin mình gửi, "Tên đầy đủ: " (tên gợi nhớ nếu có)
+ * Dòng xem trước tin cuối: "Bạn: " cho tin mình gửi, "Tên đầy đủ: " (tên gợi nhớ nếu có)
  * cho tin người khác trong nhóm; file hiện tên file (kèm biểu tượng ghim), ảnh / video hiện biểu tượng
- * + chữ, thẻ link hiện biểu tượng link + tiêu đề, sticker / tin thoại cũng biểu tượng + chữ như Zalo PC.
+ * + chữ, thẻ link hiện biểu tượng link + tiêu đề, sticker / tin thoại cũng biểu tượng + chữ.
  */
 export function previewParts(last: LastMessagePreview | null, threadType: ThreadKind): PreviewParts {
   if (!last) return { prefix: "", icon: null, text: "" };
@@ -58,7 +58,7 @@ export function previewParts(last: LastMessagePreview | null, threadType: Thread
   const firstLine = last.text.split("\n").find((l) => l.trim())?.trim() ?? "";
   const kind = last.attachmentKind ? KIND_PREVIEW[last.attachmentKind] : undefined;
   if (kind) {
-    // Ảnh có chú thích thì hiện chú thích, như Zalo
+    // Ảnh có chú thích thì hiện chú thích
     return { prefix, icon: kind.icon, text: firstLine && firstLine !== "[sticker]" ? firstLine : kind.text };
   }
   if (last.msgType === "chat.sticker") return { prefix, icon: "sticker", text: "Sticker" };

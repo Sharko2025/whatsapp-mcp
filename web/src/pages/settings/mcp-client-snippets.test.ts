@@ -2,22 +2,22 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MCP_CLIENTS, mcpClientSnippet } from "./mcp-client-snippets";
 
-const URL = "https://zalo-mcp.dev.pebsteel.com/mcp";
+const URL = "https://wa-mcp.dev.pebsteel.com/mcp";
 const T = "wmcp_u3_abc";
 
 describe("đoạn cấu hình MCP cho từng ứng dụng AI", () => {
   it("Claude Code: lệnh claude mcp add qua http kèm header Bearer", () => {
     assert.equal(
       mcpClientSnippet("claude-code", URL, T),
-      `claude mcp add --transport http zalo-mcp ${URL} \\\n  --header "Authorization: Bearer ${T}"`,
+      `claude mcp add --transport http wa-mcp ${URL} \\\n  --header "Authorization: Bearer ${T}"`,
     );
   });
 
   it("Gemini CLI dùng httpUrl, Antigravity dùng serverUrl; JSON hợp lệ", () => {
     const gem = JSON.parse(mcpClientSnippet("gemini-cli", URL, T));
-    assert.deepEqual(gem.mcpServers["zalo-mcp"], { httpUrl: URL, headers: { Authorization: `Bearer ${T}` } });
+    assert.deepEqual(gem.mcpServers["wa-mcp"], { httpUrl: URL, headers: { Authorization: `Bearer ${T}` } });
     const ag = JSON.parse(mcpClientSnippet("antigravity", URL, T));
-    assert.equal(ag.mcpServers["zalo-mcp"].serverUrl, URL);
+    assert.equal(ag.mcpServers["wa-mcp"].serverUrl, URL);
   });
 
   it("chưa có token (đã cất từ trước): chữ giữ chỗ <TOKEN>; đủ 4 ứng dụng", () => {

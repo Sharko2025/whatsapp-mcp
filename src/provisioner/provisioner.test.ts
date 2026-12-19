@@ -9,6 +9,7 @@ const config = { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: "htt
 function fakeDocker() {
   const calls: Array<{ method: string; path: string; body?: unknown }> = [];
   const containers = new Map<string, { Env: string[]; Labels: Record<string, string> }>();
+  const volumes = new Map<string, Record<string, string>>();
   const docker: DockerApi = async (method, path, body) => {
     calls.push({ method, path, body });
     const name = /\/containers\/(?:create\?name=)?(wamcp-u\d+)/.exec(path)?.[1];
@@ -25,9 +26,20 @@ function fakeDocker() {
       containers.delete(name!);
       return { status: 204, json: null };
     }
+    const vol = /^\/volumes\/([a-z0-9-]+)/.exec(path)?.[1];
+    if (method === "POST" && path === "/volumes/create") {
+      const b = body as { Name: string; Labels: Record<string, string> };
+      volumes.set(b.Name, b.Labels);
+      return { status: 201, json: {} };
+    }
+    if (method === "GET" && vol) return volumes.has(vol) ? { status: 200, json: { Labels: volumes.get(vol) } } : { status: 404, json: { message: "no such volume" } };
+    if (method === "DELETE" && vol) {
+      volumes.delete(vol);
+      return { status: 204, json: null };
+    }
     return { status: method === "POST" && path.includes("/volumes/create") ? 201 : 204, json: {} };
   };
-  return { docker, calls, containers };
+  return { docker, calls, containers, volumes };
 }
 
 const req = (app: ReturnType<typeof provisionerApp>, method: string, path: string, body?: unknown, secret = SECRET) =>
@@ -95,4 +107,16 @@ describe("provisioner: 6 lệnh cố định", () => {
     await req(app, "POST", "/instances/u1/delete", { deleteData: true });
     assert.ok(calls.some((c) => c.method === "DELETE" && c.path.startsWith("/volumes/wamcp-data-u1")));
   });
+
+  it("máy dùng chung: container / volume trùng tên nhưng KHÔNG có nhãn của wa-mcp thì không dừng, không xóa (409)", async () => {
+    const { docker, calls, containers, volumes } = fakeDocker();
+    const app = provisionerApp({ docker, config, secretHex: SECRET });
+    containers.set("wamcp-u7", { Env: [], Labels: { "zalo-mcp.instance": "u7" } });
+    volumes.set("wamcp-data-u7", { "zalo-mcp.instance": "u7" });
+    for (const action of ["stop", "start", "restart"]) assert.equal((await req(app, "POST", `/instances/u7/${action}`)).status, 409, action);
+    assert.equal((await req(app, "POST", "/instances/u7/delete", { deleteData: true })).status, 409);
+    assert.ok(!calls.some((c) => c.method === "DELETE" || /\/(stop|start)/.test(c.path)), "không lệnh dừng / xóa nào tới Docker");
+    assert.ok(containers.has("wamcp-u7") && volumes.has("wamcp-data-u7"));
+  });
 });
+

@@ -13,7 +13,7 @@ describe("định dạng chữ của tin gửi đi", () => {
     assert.deepEqual(checkOutboxStyles(undefined, "Chào"), { styles: [] });
   });
 
-  it("nhận đúng bộ mã của thanh định dạng Zalo, kể cả gộp nhiều mã một đoạn", () => {
+  it("nhận đúng bộ mã của thanh định dạng, kể cả gộp nhiều mã một đoạn", () => {
     const text = "Hẹn họp lúc 9h nhé\nMục hai";
     const styles = [
       { start: 0, len: 7, st: "b,c_db342e,f_20" },
@@ -24,7 +24,7 @@ describe("định dạng chữ của tin gửi đi", () => {
     assert.deepEqual(checkOutboxStyles(styles, text), { styles });
   });
 
-  it("từ chối mã lạ, màu ngoài bảng màu Zalo, mã lặp, vị trí ngoài chữ", () => {
+  it("từ chối mã lạ, màu ngoài bảng màu, mã lặp, vị trí ngoài chữ", () => {
     assert.match(String((checkOutboxStyles([{ start: 0, len: 1, st: "x" }], "ab") as { error: string }).error), /Mã định dạng lạ/);
     assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st: "c_123456" }], "ab"));
     assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st: "b,b" }], "ab"));

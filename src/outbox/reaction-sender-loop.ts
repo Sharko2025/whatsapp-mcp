@@ -4,11 +4,10 @@ import { getKillSwitch } from "../storage/send-control-store.js";
 import { markReactionDone, markReactionFailed, nextReactionRequest, type ReactionRequest } from "../storage/reaction-request-store.js";
 
 /**
- * Thả cảm xúc theo yêu cầu từ dashboard (rê chuột vào tin, bấm Thích hoặc một cảm xúc), như Zalo. Vòng này trong daemon
- * lấy yêu cầu ra và gọi Zalo bằng phiên đang chạy; listener ghi cảm xúc thật vào kho như mọi cảm xúc khác. Khóa khẩn cấp
- * và nick Chỉ đọc chặn luôn. Hỏng thì chỉ đánh lỗi yêu cầu đó (không bật khóa khẩn cấp: thả cảm xúc không phải gửi tin).
+ * Thả cảm xúc theo yêu cầu từ dashboard (rê chuột vào tin, bấm Thích hoặc một cảm xúc). Vòng này trong daemon
+ * lấy yêu cầu ra và gọi WhatsApp bằng phiên đang chạy; listener ghi cảm xúc thật vào kho như mọi cảm xúc khác. Khóa khẩn cấp
+ * và số Chỉ đọc chặn luôn. Hỏng thì chỉ đánh lỗi yêu cầu đó (không bật khóa khẩn cấp: thả cảm xúc không phải gửi tin).
  */
-/** Sáu cảm xúc nhanh của Zalo (thanh hiện khi rê vào nút Thích): Thích, Tim, Haha, Wow, Khóc, Giận - mã Zalo */
 /** Sáu cảm xúc nhanh của WhatsApp (khớp web/src/pages/threads/quick-reaction-button.tsx); chuỗi rỗng = gỡ cảm xúc */
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
 export type ReactFn = (r: ReactionRequest) => Promise<void>;

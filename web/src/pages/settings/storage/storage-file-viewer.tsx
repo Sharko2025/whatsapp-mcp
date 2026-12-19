@@ -14,7 +14,7 @@ const BAR_BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14p
 const NAV_BTN = "absolute top-1/2 z-[1] -translate-y-1/2 rounded-full bg-white/10 p-2.5 hover:bg-white/25 disabled:opacity-25 disabled:hover:bg-white/10";
 
 /**
- * Xem nhanh một file trong lưới Quản lý dữ liệu (bấm vào ô), như cửa sổ xem ảnh của Zalo PC: nền tối, tên file + hội thoại +
+ * Xem nhanh một file trong lưới Quản lý dữ liệu (bấm vào ô), kiểu cửa sổ xem ảnh: nền tối, tên file + hội thoại +
  * ngày gửi, mũi tên (hoặc phím trái / phải) sang file trước / sau, gần cuối thì tải thêm. Thanh dưới: chọn / bỏ chọn để
  * xóa, Xem tin gốc, Lưu về máy, Mở trong tab mới (file trình duyệt không xem trước được). Esc hoặc bấm nền tối để đóng.
  */

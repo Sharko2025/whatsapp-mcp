@@ -5,8 +5,8 @@ import { RichMessageText } from "./rich-message-text";
 import type { PendingOutgoing } from "./use-pending-outgoing";
 
 /**
- * Bong bóng tạm của tin vừa gõ trên dashboard, cuối khung chat như Zalo: hiện ngay khi bấm gửi, mờ nhẹ + đồng hồ nhỏ
- * trong lúc chờ Zalo; tin thật vào kho thì thay chỗ. Gửi hỏng thì báo đỏ kèm lý do, bấm X để bỏ.
+ * Bong bóng tạm của tin vừa gõ trên dashboard, cuối khung chat: hiện ngay khi bấm gửi, mờ nhẹ + đồng hồ nhỏ
+ * trong lúc chờ daemon gửi; tin thật vào kho thì thay chỗ. Gửi hỏng thì báo đỏ kèm lý do, bấm X để bỏ.
  */
 export function PendingOutgoingBubbles({ items, onDismiss }: { items: PendingOutgoing[]; onDismiss: (id: number) => void }) {
   return (

@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * Xóa file media không còn tin nào dùng: file chính và các bản đi kèm cạnh nó cùng tên sha - bản JXL gốc của ảnh đã đổi PNG
- * (`<sha>.jxl`), bản gốc HD lấy từ Zalo PC (`<sha>.orig.<đuôi>`). Đường dẫn ra ngoài thư mục media thì bỏ qua. Trả số file đã
+ * (`<sha>.jxl`), bản gốc HD (`<sha>.orig.<đuôi>`). Đường dẫn ra ngoài thư mục media thì bỏ qua. Trả số file đã
  * xóa và tổng dung lượng thật đã giải phóng trên ổ.
  */
 export function removeOrphanMediaFilesMeasured(mediaDir: string, relPaths: readonly string[]): { files: number; bytes: number } {

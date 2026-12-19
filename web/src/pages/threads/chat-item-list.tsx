@@ -7,8 +7,8 @@ import { foldablePollRuns, pollCardAnchors, type PollRunRole } from "./poll-noti
 import type { MessageActions } from "./message-action-rules";
 
 /**
- * Danh sách tin của khung chat. Thẻ bình chọn nằm dưới dòng mới nhất của mỗi cuộc bình chọn, như Zalo PC (người bình chọn
- * sau thì thẻ dời xuống). Nhiều dòng bình chọn liền nhau (người này người kia lần lượt bình chọn) gộp như Zalo PC: chỉ
+ * Danh sách tin của khung chat. Thẻ bình chọn nằm dưới dòng mới nhất của mỗi cuộc bình chọn (người bình chọn
+ * sau thì thẻ dời xuống). Nhiều dòng bình chọn liền nhau (người này người kia lần lượt bình chọn) gộp lại: chỉ
  * hiện dòng mới nhất, phía trên là "Xem thêm" để mở các dòng còn lại. Chuỗi đang chứa tin được nhảy tới (bấm kết quả tìm) thì
  * tự mở.
  */

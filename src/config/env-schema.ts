@@ -59,7 +59,7 @@ export const envSchema = z
     MEDIA_MAX_ATTEMPTS: int(5, 1, 50),
 
     // Cổng gửi - MẶC ĐỊNH (dashboard sửa được, phần sửa lưu trong DB và đè lên đây).
-    // WhatsApp khóa nick nặng tay hơn Zalo: tin lẻ CHỈ tới hội thoại đã có / người trong danh bạ điện thoại; gửi LÔ
+    // WhatsApp khóa số rất nặng tay (luật chặt hơn zalo-mcp, CLAUDE.md): tin lẻ CHỈ tới hội thoại đã có / người trong danh bạ điện thoại; gửi LÔ
     // (nhiều người) TẮT mặc định (trần ngày 0) - bật thì để trần thấp, nhịp dài.
     SEND_SINGLE_MIN_GAP_SECONDS: int(5, 0, 3600),
     SEND_BATCH_MIN_GAP_SECONDS: int(120, 1, 7200),
@@ -99,7 +99,7 @@ export const envSchema = z
       .optional(),
     /** Mã người dùng trong token MCP (wmcp_<mã>_...): gateway dựa vào đây chuyển /mcp tới đúng container */
     MCP_INSTANCE_ID: z.string().regex(/^[a-z0-9]{1,16}$/, "chữ thường / số, tối đa 16 ký tự").default("local"),
-    /** Địa chỉ ngoài của app (vd https://zalo-mcp.dev.pebsteel.com): mục Kết nối AI hiện <PUBLIC_URL>/mcp */
+    /** Địa chỉ ngoài của app (vd https://wa-mcp.dev.pebsteel.com): mục Kết nối AI hiện <PUBLIC_URL>/mcp */
     PUBLIC_URL: z.string().url().optional(),
     /** Trần số lần gọi /mcp mỗi phút của MỘT token */
     MCP_CALLS_PER_MINUTE: int(60, 1, 6000),

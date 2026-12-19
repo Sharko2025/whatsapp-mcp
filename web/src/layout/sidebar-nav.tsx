@@ -9,9 +9,9 @@ import { SidebarSettingsMenu } from "./sidebar-settings-menu";
 import { IconChatSolid } from "../shared/solid-style-icons";
 
 /**
- * Thanh icon kiểu Zalo PC: cột xanh hẹp sát mép trái (từ lg). Trên cùng avatar nick đang dùng (bấm mở Cài đặt > Tài khoản
- * Zalo, chấm màu = trạng thái nghe tin), rồi Hội thoại, Hàng đợi gửi. Dưới cùng: Tổng quan ngay trên nút bánh răng (menu
- * Thông tin tài khoản, Cài đặt, Dữ liệu, Giao diện, Đăng xuất) như Zalo PC. Dưới lg: thanh icon ở đáy màn hình, kèm nhãn nhỏ.
+ * Thanh icon: cột xanh hẹp sát mép trái (từ lg). Trên cùng avatar số đang dùng (bấm mở Cài đặt > Tài khoản
+ * WhatsApp, chấm màu = trạng thái nghe tin), rồi Hội thoại, Hàng đợi gửi. Dưới cùng: Tổng quan ngay trên nút bánh răng (menu
+ * Thông tin tài khoản, Cài đặt, Dữ liệu, Giao diện, Đăng xuất). Dưới lg: thanh icon ở đáy màn hình, kèm nhãn nhỏ.
  *
  * Nút Trình chiếu (dưới Hàng đợi): mở hộp chọn hội thoại; đang trình chiếu thì nút đỏ, bấm là hỏi lại rồi mới thoát. Lúc trình chiếu ẩn Hàng
  * đợi và Tổng quan (lộ tin gửi tới người khác, hội thoại nhiều tin nhất) để lỡ tay bấm cũng không lộ lên màn hình chia sẻ.
@@ -24,10 +24,10 @@ const TOP_ITEMS: NavItem[] = [
 ];
 const OVERVIEW: NavItem = { to: "/overview", label: "Tổng quan", short: "Tổng quan", icon: IconGrid };
 
-/** Bấm icon Hội thoại (kể cả khi đang ở đó): đóng hội thoại đang mở, về danh sách đầu trang, thoát chế độ tìm - như Zalo */
+/** Bấm icon Hội thoại (kể cả khi đang ở đó): đóng hội thoại đang mở, về danh sách đầu trang, thoát chế độ tìm */
 const navState = (to: string) => (to === "/threads" ? { resetThreadList: true } : undefined);
 
-// Như Zalo PC: ô 48px bo góc, biểu tượng trắng; rê chuột tối nhẹ, đang chọn tối hẳn (đen 25% chồng lên nền xanh)
+// Ô 48px bo góc, biểu tượng trắng; rê chuột tối nhẹ, đang chọn tối hẳn (đen 25% chồng lên nền xanh)
 const RAIL_BTN = "relative flex h-12 w-12 items-center justify-center rounded-lg text-white transition-colors hover:bg-black/10";
 
 function RailLink({ item }: { item: NavItem }) {

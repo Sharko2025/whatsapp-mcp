@@ -17,7 +17,7 @@ export function toAccountSummary(a: AccountRecord, dataDir: string, activeAccoun
   };
 }
 
-/** Đăng nhập xong: tên + avatar mới nhất từ Zalo (thiếu thì giữ cái cũ), ghi lần dùng gần nhất */
+/** Đăng nhập xong: tên + avatar mới nhất từ WhatsApp (thiếu thì giữ cái cũ), ghi lần dùng gần nhất */
 export function withLoginIdentity(
   a: AccountRecord,
   who: { uid: string; displayName: string | null; avatarUrl: string | null },

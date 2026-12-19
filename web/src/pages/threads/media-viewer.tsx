@@ -10,7 +10,7 @@ import { useMediaViewerItems } from "./use-media-viewer-items";
 const NAV_BTN = "flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 disabled:opacity-30";
 
 /**
- * Cửa sổ xem ảnh / video như Zalo PC (bấm ảnh, video, ô trong album hay trong bảng thông tin): nền tối
+ * Cửa sổ xem ảnh / video (bấm ảnh, video, ô trong album hay trong bảng thông tin): nền tối
  * phủ cả màn hình, tên hội thoại ở trên; giữa là ảnh / video; bên phải dải ảnh của cả hội thoại, nút lên
  * / xuống; dưới là người gửi, tải về, xoay, phóng to, menu. Phím: Esc đóng, mũi tên chuyển ảnh.
  */

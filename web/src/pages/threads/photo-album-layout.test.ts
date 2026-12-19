@@ -6,15 +6,15 @@ const size = (width: number, height: number) => ({ width, height });
 /** Ô trong cùng một hàng có cùng `y`: đếm số ô mỗi hàng */
 const rowsOf = (cells: Array<{ y: number }>) => [...cells.reduce((m, c) => m.set(c.y, (m.get(c.y) ?? 0) + 1), new Map<number, number>()).values()];
 
-describe("xếp chùm ảnh như Zalo PC", () => {
-  it("chia dãy tỉ lệ thành k hàng đều nhau, giữ thứ tự; hòa thì cắt sớm như Zalo", () => {
+describe("xếp chùm ảnh", () => {
+  it("chia dãy tỉ lệ thành k hàng đều nhau, giữ thứ tự; hòa thì cắt sớm", () => {
     assert.deepEqual(linearPartition([1, 1, 1], 2), [[1], [1, 1]]);
     assert.deepEqual(linearPartition([1, 2, 3, 4], 2), [[1, 2, 3], [4]]);
     assert.deepEqual(linearPartition([1, 1], 3), [[1], [1]]);
     assert.deepEqual(linearPartition([5, 1, 1], 1), [[5, 1, 1]]);
   });
 
-  it("6 ảnh như ảnh chụp Zalo: 3 hàng x 2, ảnh dài ở hàng cuối hẹp lại và hiện nguyên ảnh", () => {
+  it("6 ảnh: 3 hàng x 2, ảnh dài ở hàng cuối hẹp lại và hiện nguyên ảnh", () => {
     const photos = [...Array.from({ length: 5 }, () => size(2160, 1480)), size(300, 1500)];
     const l = albumLayout(photos);
     assert.deepEqual(rowsOf(l.cells), [2, 2, 2]);

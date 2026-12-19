@@ -19,7 +19,7 @@ export type ComposerEditorHandle = {
 
 /**
  * Ô soạn tin có định dạng (contenteditable). Enter gửi, Shift+Enter xuống dòng (trong danh sách: thêm mục), Ctrl+Shift+X bật /
- * tắt thanh định dạng như Zalo. Dán: có file / ảnh thì đưa ra ngoài (`onFiles`); bật định dạng thì giữ định dạng Zalo có (qua
+ * tắt thanh định dạng. Dán: có file / ảnh thì đưa ra ngoài (`onFiles`); bật định dạng thì giữ định dạng trong bộ mã (qua
  * bộ đọc + bộ ghi của kho, không chèn HTML lạ), tắt thì dán chữ trơn. Tắt định dạng thì Ctrl+B / I / U không làm gì.
  */
 export function ComposerRichEditor({
@@ -37,7 +37,7 @@ export function ComposerRichEditor({
 }: {
   ref: Ref<ComposerEditorHandle>;
   formatOn: boolean;
-  /** Bật định dạng: ô chiếm hết khung cao cố định (khung lo chiều cao như Zalo); tắt: cao theo chữ, tối đa vài dòng */
+  /** Bật định dạng: ô chiếm hết khung cao cố định (khung lo chiều cao); tắt: cao theo chữ, tối đa vài dòng */
   fill: boolean;
   placeholder: string;
   onEnterSend: () => void;
