@@ -1,0 +1,44 @@
+# Nhật ký thay đổi
+
+## 0.1.0 (2026-12-19)
+
+Bản đầu tiên: đủ các tính năng của zalo-mcp cho WhatsApp, đã chạy thử trên số WhatsApp thật.
+
+### Có gì
+
+- **Kho tin**: lưu mọi tin, ảnh, file, cảm xúc, bản sửa, tin xóa với mọi người của một tài khoản WhatsApp (liên kết như
+  WhatsApp Web, qua Baileys 7.2.3). Lịch sử điện thoại gửi lúc liên kết được lưu luôn. File tải và giải mã ngay khi tin tới.
+- **Dashboard** (http://127.0.0.1:3210): đọc, tìm, trả lời, chuyển tiếp, thả cảm xúc, xóa với mọi người, hàng đợi gửi,
+  hẹn giờ, nháp, tổng quan, nhiều số (mỗi lúc một số nghe tin), giao diện sáng / tối.
+- **MCP cho Claude**: đọc (`list_threads`, `read_thread`, `search_messages`, `list_group_members`, `get_attachment`,
+  `sync_status`) và gửi (`send_message`, `send_file`, `schedule_message`, `draft_message`, `send_batch`,
+  `react_to_message`, `recall_message`, `list_outbox`, `cancel_outbox`, `lookup_phones`). Qua stdio (Claude Code / Claude
+  Desktop) hoặc HTTP có token.
+- **An toàn**: số mới ở chế độ Chỉ đọc; chỉ gửi cho người quen; gửi hàng loạt tắt sẵn; tra số tối đa 5 / ngày; khóa khẩn
+  cấp (tự bật ở lỗi gửi đầu tiên); nội dung tin đưa cho Claude được đánh dấu không tin cậy; khóa đăng nhập mã hóa AES-256-GCM.
+- **Đồng bộ đã đọc** theo đúng cài đặt "Thông báo đã xem" của tài khoản (đã kiểm cả bật và tắt trên WhatsApp thật).
+- **Liên kết trong Terminal**: `pnpm wa:login` (mã QR đen trên nền trắng + trang QR trên trình duyệt, hoặc mã ghép).
+- **Nhập "Xuất đoạn chat"** của iPhone / Android, kèm ảnh và file: `pnpm import:chat`.
+- **Tự chạy khi đăng nhập macOS**: `pnpm autostart install`.
+- **Chạy trên server** cho nhiều người: gateway đăng nhập Google + mỗi người một container (Docker).
+
+### Đã kiểm
+
+- 527 test tự động (chuẩn hóa tin, cả daemon trên WhatsApp giả, MCP qua stdio, dashboard qua Chrome headless), chạy trên
+  Node 22 và 24 ở CI, cùng bản dựng Docker.
+- Số thật: liên kết, đồng bộ lịch sử, mẫu sự kiện thật đã ẩn danh (test L1), vòng lặp A ↔ B bằng tay **13/13 bước**.
+
+### Sửa nhờ chạy trên WhatsApp thật
+
+- Tin xóa với mọi người, bản sửa, cuộc gọi nhỡ, thông báo nhóm bị bỏ qua: WhatsApp thật ghi mã loại bằng tên (`REVOKE`),
+  bản giả ghi bằng số.
+- Bản sửa từ điện thoại (dạng mã hóa riêng mới) không vào kho.
+- Lệnh xóa với mọi người của Claude luôn bị từ chối (còn đòi mã chỉ Zalo có).
+- `pnpm login` trùng lệnh có sẵn của pnpm (mở trang đăng nhập npm): đổi thành `pnpm wa:login`.
+- Mã QR trong Terminal tối bị đảo màu, điện thoại không đọc được.
+
+### Giới hạn đã biết
+
+- Chưa có trình nhập cơ sở dữ liệu của ứng dụng WhatsApp trên máy Mac.
+- Chưa có canary hằng ngày (L6) và lượt Claude làm tester (L7).
+- WhatsApp có thể khóa số dùng công cụ không chính thức: dùng số phụ trước.
