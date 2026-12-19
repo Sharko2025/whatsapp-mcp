@@ -2,13 +2,15 @@
 // Cách dùng:
 //   pnpm login                     mã QR hiện trong terminal: WhatsApp trên điện thoại > Thiết bị liên kết > Liên kết thiết bị
 //   pnpm login -- 84901234567      mã ghép 8 ký tự thay cho QR (số có mã nước, không dấu +)
+//   Mã QR in đen trên nền trắng (terminal tối vẫn quét được); trên macOS còn mở thêm trang QR trong trình duyệt
+//   (thêm --no-browser để tắt).
 // Daemon phải đang TẮT (pnpm stop): mỗi thư mục data chỉ một tiến trình giữ phiên WhatsApp. Daemon đang chạy thì liên
 // kết trên dashboard (Cài đặt > Tài khoản WhatsApp).
 // Liên kết xong lệnh dừng NGAY, chưa nhận tin: lịch sử điện thoại gửi đến ở lần nối đầu tiên của `pnpm start`.
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import qrcode from "qrcode-generator";
 import { loadOrImportAccountRegistry } from "../accounts/load-or-import-account-registry.js";
 import { setActiveAccountId, upsertAccountByUid, writeAccountRegistry } from "../accounts/account-registry.js";
 import { accountPaths, resolveDataDir } from "../config/account-paths.js";
@@ -16,6 +18,7 @@ import { loadOrCreateAppSecrets } from "../config/app-secrets-store.js";
 import { getEnv } from "../config/env.js";
 import { createLogger } from "../shared/logger.js";
 import { lockHolderPid } from "../shared/single-instance-lock.js";
+import { qrHtmlPage, qrMatrix, terminalQr } from "../shared/terminal-qr.js";
 import { BaileysConnector } from "../whatsapp/baileys-connection.js";
 import { removeAuthFile } from "../whatsapp/encrypted-auth-store.js";
 import { jidUser } from "../whatsapp/jid.js";
@@ -41,6 +44,11 @@ const { secrets } = loadOrCreateAppSecrets(dataDir, env.CREDENTIALS_ENCRYPTION_K
 const linkingDir = path.join(dataDir, "linking");
 fs.mkdirSync(linkingDir, { recursive: true });
 const linkFile = path.join(linkingDir, `${crypto.randomUUID()}.db`);
+// Trang dự phòng: cùng mã QR, mở trong trình duyệt (terminal nào không quét được vẫn dùng được). Xóa khi xong / hủy
+const qrPage = path.join(linkingDir, "qr.html");
+const noBrowser = process.argv.includes("--no-browser");
+let pageOpened = false;
+const dropQrPage = () => fs.rmSync(qrPage, { force: true });
 
 const connector = new BaileysConnector({ log, reconnectBaseMs: 2000, reconnectMaxMs: 30_000, baileysLogLevel: env.BAILEYS_LOG_LEVEL });
 let qrCount = 0;
@@ -55,16 +63,20 @@ const flow = connector.link({
         flow.abort();
         return;
       }
-      const qr = qrcode(0, "L");
-      qr.addData(e.qr);
-      qr.make();
+      fs.writeFileSync(qrPage, qrHtmlPage(e.qr), { mode: 0o600 });
+      if (!pageOpened && !noBrowser && process.platform === "darwin") {
+        pageOpened = true;
+        execFile("open", [qrPage], () => undefined);
+      }
       console.clear();
-      console.log(qr.createASCII(1, 2));
+      console.log(terminalQr(qrMatrix(e.qr)));
       console.log("Quét bằng WhatsApp trên điện thoại: Cài đặt > Thiết bị liên kết > Liên kết thiết bị. Mã đổi khoảng 20 giây một lần.");
+      console.log(`Không quét được? Mở mã trong trình duyệt: file://${qrPage}  - hoặc dùng mã ghép: pnpm login -- <số có mã nước>`);
     } else if (e.type === "pairing_code") {
       console.log(`\nMã ghép: ${e.code.slice(0, 4)}-${e.code.slice(4)}`);
       console.log("Trên điện thoại: Thiết bị liên kết > Liên kết thiết bị > Liên kết bằng số điện thoại, rồi nhập mã trên.");
     } else if (e.type === "linked") {
+      dropQrPage();
       console.log("\nĐiện thoại đã xác nhận.");
     }
   },
@@ -72,12 +84,13 @@ const flow = connector.link({
 process.on("SIGINT", () => {
   flow.abort();
   removeAuthFile(linkFile);
+  dropQrPage();
   console.log("\nĐã hủy.");
   process.exit(130);
 });
 
 try {
-  const device = await flow.done;
+  const device = await flow.done.finally(dropQrPage);
   if (!device) {
     removeAuthFile(linkFile);
     process.exit(1);
