@@ -43,28 +43,26 @@ cd ~/wa-mcp && docker build -t wa-mcp:current .
 
 ## 3. `.env.gateway` (chỉ làm lần đầu)
 
-Dùng lại Google client, IP văn phòng, tên miền email và admin của zalo-mcp (anh Lợi duyệt 2026-12-20): chép thẳng từ
-`~/zalo-mcp/.env.gateway` trên cùng máy, không hiện ra màn hình. Khóa `SESSION_SECRET`, `PROVISIONER_SECRET` sinh mới
-(không dùng chung với zalo-mcp). Mẫu: `.env.gateway.example`.
+Google client **riêng** của wa-mcp (Google Cloud project `ai-mcp`, loại Web, redirect
+`https://whatsapp-mcp.dev.pebsteel.com/auth/callback`), lưu ở `~/ClaudeOps/wa-mcp/google-oauth.env` (quyền 600) trên máy anh
+Lợi, gửi qua stdin của SSH. IP văn phòng, tên miền email và admin chép từ `~/zalo-mcp/.env.gateway` trên cùng máy (anh Lợi duyệt
+2026-12-20). Khóa `SESSION_SECRET`, `PROVISIONER_SECRET` sinh mới. Không giá trị nào hiện ra màn hình. Mẫu: `.env.gateway.example`.
 
 ```bash
-cd ~/wa-mcp && umask 077 && {
+ssh -F ~/ClaudeOps/ssh/config n8n 'set -e; cd ~/wa-mcp; test ! -e .env.gateway; umask 077; G=$(cat); {
   echo "PUBLIC_URL=https://whatsapp-mcp.dev.pebsteel.com"
-  grep -E '^(GOOGLE_CLIENT_ID|GOOGLE_CLIENT_SECRET|OFFICE_IPS|ALLOWED_EMAIL_DOMAINS|BOOTSTRAP_ADMINS)=' ~/zalo-mcp/.env.gateway
+  printf "%s\n" "$G" | grep -E "^GOOGLE_CLIENT_(ID|SECRET)="
+  grep -E "^(OFFICE_IPS|ALLOWED_EMAIL_DOMAINS|BOOTSTRAP_ADMINS)=" ~/zalo-mcp/.env.gateway
   echo "SESSION_SECRET=$(openssl rand -hex 32)"
   echo "PROVISIONER_SECRET=$(openssl rand -hex 32)"
   echo "MCP_RESOURCE_METADATA=true"
   echo "MCP_RESOURCE_NAME=Pebsteel WhatsApp MCP"
   echo "OAUTH_ALLOWED_HOSTS=chatgpt.com,openai.com,claude.ai,claude.com"
   echo "DEV_LOGIN=false"
-} > .env.gateway && chmod 600 .env.gateway
-sed -n 's/^\([A-Z_]*\)=.*/\1/p' .env.gateway   # chỉ in tên khóa: phải đủ 12 khóa
-grep -c '^DEV_LOGIN=false$' .env.gateway        # phải ra 1
+} > .env.gateway; chmod 600 .env.gateway' < ~/ClaudeOps/wa-mcp/google-oauth.env
 ```
-
-Google client dùng chung với zalo-mcp nên phải thêm địa chỉ chuyển về vào client đó (Google Cloud Console › APIs & Services ›
-Credentials › OAuth client của zalo-mcp › Authorized redirect URIs): `https://whatsapp-mcp.dev.pebsteel.com/auth/callback`.
-Thiếu thì đăng nhập Google báo `redirect_uri_mismatch`.
+Kiểm tra (chỉ in tên khóa / dấu vân tay): `sed -n 's/^\([A-Z_]*\)=.*/\1/p' .env.gateway` đủ 12 khóa;
+`grep -c '^DEV_LOGIN=false$' .env.gateway` ra 1; `grep -E '^GOOGLE_CLIENT_' … | shasum` trên hai máy trùng nhau.
 
 ## 4. Chạy gateway + provisioner
 

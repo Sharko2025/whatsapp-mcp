@@ -12,8 +12,8 @@
 - Sửa tên tab trình duyệt ở trang Tài khoản WhatsApp, màu mục đang chọn trong menu ở giao diện tối.
 - Dọn chữ "Zalo" / "nick" còn sót trong giao diện, mô tả tool cho Claude, ghi chú mã nguồn; bỏ mã chết của Zalo.
 - `pnpm e2e:server`: chạy thử chế độ server trên Docker thật trước mỗi lần deploy.
-- Thêm file nginx còn thiếu trong `deploy/`. Tên miền server: `whatsapp-mcp.dev.pebsteel.com`. RUNBOOK dùng lại Google
-  client, IP văn phòng và admin của zalo-mcp; mẫu sudo tạm `deploy/sudoers-claude-wa-mcp`.
+- Thêm file nginx còn thiếu trong `deploy/`. Tên miền server: `whatsapp-mcp.dev.pebsteel.com`. Đã deploy lên n8n-staging
+  (2026-12-20) với Google client riêng; IP văn phòng và admin chép từ zalo-mcp; mẫu sudo tạm `deploy/sudoers-claude-wa-mcp`.
 - **Canary hằng ngày (L6)**: `pnpm live:canary` kiểm số A nối được, gửi một tin vào chat của chính A và kho nhận lại;
   `pnpm live:canary install` chạy 9:05 mỗi ngày (launchd), hỏng thì hiện thông báo macOS. CI mỗi thứ Hai mở issue khi
   Baileys có bản mới trên npm.
