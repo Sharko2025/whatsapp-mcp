@@ -9,7 +9,7 @@ import { BTN_ICON, formatNumber } from "../../shared/ui-bits";
 type ChatThread = ThreadMessagesResponse["thread"];
 
 /**
- * Dòng phụ dưới tên như Zalo PC: "Nhóm · 25 thành viên" / "Bạn bè" / "Người lạ" (chưa kết bạn) / dòng của My
+ * Dòng phụ dưới tên: "Nhóm · 25 thành viên" / "Bạn bè" / "Người lạ" (chưa kết bạn) / dòng của My
  * Documents, kèm số tin trong kho
  */
 export function chatSubtitle(thread: ChatThread): string {
@@ -34,7 +34,7 @@ export function ThreadAvatar({ thread, size = "lg" }: { thread: ChatThread; size
   );
 }
 
-/** Đầu khung chat kiểu Zalo PC: avatar, tên to, dòng phụ; nút tìm, bật/tắt bảng thông tin (tin mới tự hiện qua SSE, không cần nút tải lại) */
+/** Đầu khung chat: avatar, tên to, dòng phụ; nút tìm, bật/tắt bảng thông tin (tin mới tự hiện qua SSE, không cần nút tải lại) */
 export function ThreadChatHeader({
   threadId,
   thread,
@@ -51,7 +51,7 @@ export function ThreadChatHeader({
   onToggleSearch: () => void;
 }) {
   const on = "bg-brand-50 text-brand-500 dark:bg-brand-500/15";
-  // Nút bên phải như Zalo PC: biểu tượng 22px, màu chữ chính (không xám nhạt)
+  // Nút bên phải: biểu tượng 22px, màu chữ chính (không xám nhạt)
   const btn = "inline-flex items-center justify-center rounded-md p-1.5 text-ink hover:bg-tile";
   return (
     <div className="flex h-[68px] shrink-0 items-center gap-3 border-b border-line bg-surface px-3 sm:px-4">
@@ -87,7 +87,7 @@ export function ThreadChatHeader({
   );
 }
 
-/** Dòng phụ dưới tên: nhóm thì "[người] 25 thành viên" màu chữ chính như Zalo PC, số tin trong kho màu phụ đứng sau */
+/** Dòng phụ dưới tên: nhóm thì "[người] 25 thành viên" màu chữ chính, số tin trong kho màu phụ đứng sau */
 function ChatSubtitleLine({ thread }: { thread: ChatThread }) {
   const stored = `${formatNumber(thread.messageCount)} tin trong kho`;
   if (thread.threadType !== "group" || !thread.memberCount) {

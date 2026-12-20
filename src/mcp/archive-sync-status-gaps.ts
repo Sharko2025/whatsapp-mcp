@@ -13,7 +13,7 @@ function backfillText(g: ListenerGap): string {
 }
 
 /**
- * Phần "khoảng KHÔNG nghe" của sync_status: mỗi khoảng ghi lúc nào, vì sao, và Zalo đã gửi bù đủ chưa. Trước đây mọi khoảng
+ * Phần "khoảng KHÔNG nghe" của sync_status: mỗi khoảng ghi lúc nào, vì sao, và đã lấy bù đủ chưa. Trước đây mọi khoảng
  * bị gọi chung là "tin có thể thiếu", nên một khoảng máy ngủ đã lấy bù đủ vẫn bị hiểu là thiếu tin.
  */
 export function describeListenerGaps(gaps: ListenerGap[], t: (iso: string | null) => string, lookbackDays: number): string {

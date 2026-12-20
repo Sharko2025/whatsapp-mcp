@@ -46,7 +46,7 @@ describe("tìm và lọc tin", () => {
     assert.deepEqual(searchMessages(db, { threadId: "g-1", limit: 10 }), [], "không từ khóa, không lọc: không liệt kê cả kho");
   });
 
-  it("từ có dấu nối (email, link, số, ngày): các mẩu phải liền nhau như Zalo PC; từ cách bằng dấu cách vẫn chỉ cần đều có", () => {
+  it("từ có dấu nối (email, link, số, ngày): các mẩu phải liền nhau; từ cách bằng dấu cách vẫn chỉ cần đều có", () => {
     const db = seeded();
     const add = (msgId: string, min: number, text: string) =>
       upsertMessage(db, sampleMessage({ msgId, cliMsgId: `c${msgId}`, threadId: "g-1", threadType: "group", sentAt: at(min), text }), live);

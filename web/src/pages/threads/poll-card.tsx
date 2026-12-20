@@ -7,13 +7,13 @@ import { pollEndTimeLabel } from "./poll-end-time-label";
 import { PollOptionsList } from "./poll-options-list";
 import { usePollView } from "./use-poll-view";
 
-/** Thẻ chỉ hiện chừng này phương án như Zalo PC, còn lại ghi "* Còn N lựa chọn khác" */
+/** Thẻ chỉ hiện chừng này phương án, còn lại ghi "* Còn N lựa chọn khác" */
 const CARD_OPTIONS = 3;
 
 /**
- * Thẻ bình chọn như Zalo PC, đặt ngay dưới dòng mới nhất của cuộc bình chọn (xem `pollCardAnchors`): câu hỏi, hạn ("Kết thúc
+ * Thẻ bình chọn, đặt ngay dưới dòng mới nhất của cuộc bình chọn (xem `pollCardAnchors`): câu hỏi, hạn ("Kết thúc
  * lúc 00:00 Ngày mai"), chọn nhiều phương án, số người bình chọn, tối đa 3 phương án + số phiếu. Bấm số người hay "Còn N lựa
- * chọn khác" thì mở cửa sổ kết quả đầy đủ. CHỈ XEM: không có nút Bình chọn (bình chọn trên Zalo).
+ * chọn khác" thì mở cửa sổ kết quả đầy đủ. CHỈ XEM: không có nút Bình chọn (bình chọn trên điện thoại).
  */
 export function PollCard({ pollId }: { pollId: string }) {
   const tz = useArchiveTimeZone();

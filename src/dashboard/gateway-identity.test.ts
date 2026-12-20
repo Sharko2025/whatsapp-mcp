@@ -36,8 +36,8 @@ describe("cấu hình chế độ gateway", () => {
     assert.equal(parseEnv({}).DEPLOY_MODE, "local");
     assert.throws(() => parseEnv({ DEPLOY_MODE: "gateway" }), /GATEWAY_OWNER_EMAIL/);
     assert.throws(() => parseEnv({ DEPLOY_MODE: "gateway", GATEWAY_OWNER_EMAIL: "a@pebsteel.com", GATEWAY_SHARED_SECRET: "ngan" }), /hex/);
-    const env = parseEnv({ DEPLOY_MODE: "gateway", GATEWAY_OWNER_EMAIL: "A@Pebsteel.com", GATEWAY_SHARED_SECRET: SECRET, DASHBOARD_ALLOWED_HOSTS: "ZMCP-u3:3210, x:1" });
+    const env = parseEnv({ DEPLOY_MODE: "gateway", GATEWAY_OWNER_EMAIL: "A@Pebsteel.com", GATEWAY_SHARED_SECRET: SECRET, DASHBOARD_ALLOWED_HOSTS: "WAMCP-u3:3210, x:1" });
     assert.equal(env.GATEWAY_OWNER_EMAIL, "a@pebsteel.com");
-    assert.deepEqual(env.DASHBOARD_ALLOWED_HOSTS, ["zmcp-u3:3210", "x:1"]);
+    assert.deepEqual(env.DASHBOARD_ALLOWED_HOSTS, ["wamcp-u3:3210", "x:1"]);
   });
 });

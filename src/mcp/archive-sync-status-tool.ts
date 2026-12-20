@@ -12,8 +12,8 @@ import { toolOk, type ToolResult } from "./tool-result.js";
 const GAP_LOOKBACK_DAYS = 7;
 
 /**
- * Báo TRUNG THỰC kho đang phủ tới đâu: các khoảng listener không nghe (kèm Zalo đã
- * gửi bù đủ hay có thể thiếu), media chưa tải, trạng thái cổng gửi. Khoảng có thể thiếu
+ * Báo TRUNG THỰC kho đang phủ tới đâu: các khoảng listener không nghe (kèm đã
+ * lấy bù đủ hay có thể thiếu), media chưa tải, trạng thái cổng gửi. Khoảng có thể thiếu
  * thì model phải nói "có thể thiếu tin" thay vì khẳng định "không có tin nào".
  */
 export function syncStatusTool(ctx: ReadToolContext & { readonly readOnly: boolean }): ToolResult {

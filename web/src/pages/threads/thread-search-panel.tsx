@@ -10,7 +10,7 @@ import { usePagedMessageSearch, type MessageSearchParams } from "./use-paged-mes
 const PAGE = { messages: 20, files: 10 } as const;
 
 /**
- * Bảng "Tìm kiếm trong trò chuyện" bên phải khung chat, như Zalo PC: ô tìm, lọc theo người gửi / ngày
+ * Bảng "Tìm kiếm trong trò chuyện" bên phải khung chat: ô tìm, lọc theo người gửi / ngày
  * gửi, rồi hai mục Tin nhắn và File (mỗi mục có "Xem thêm"). Bấm một kết quả là khung chat nhảy tới
  * đúng tin đó. Từ xl là một cột cố định; nhỏ hơn thì phủ lên khung chat và tự đóng sau khi nhảy.
  */

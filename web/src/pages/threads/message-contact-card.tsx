@@ -4,9 +4,9 @@ import type { ArchivedMessage } from "../../archive-api-types";
 import { ContactAvatar } from "../../shared/contact-avatar";
 
 /**
- * Danh thiếp như Zalo: nền xanh, avatar + tên + số điện thoại (nếu người gửi kèm), mã QR bên phải. Không có
+ * Danh thiếp: nền xanh, avatar + tên + số điện thoại (nếu người gửi kèm), mã QR bên phải. Không có
  * nút "Kết bạn" (kho không gửi lời mời kết bạn); người đó có hội thoại trong kho thì có nút mở hội thoại.
- * Ảnh là link CDN Zalo đã lọc ở máy chủ, không gửi Referer.
+ * Ảnh là link đã lọc ở máy chủ, không gửi Referer.
  */
 export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage["contactCard"]> }) {
   const [qrFailed, setQrFailed] = useState(false);

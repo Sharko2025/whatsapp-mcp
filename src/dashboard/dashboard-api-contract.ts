@@ -1,7 +1,7 @@
 /**
  * HỢP ĐỒNG API giữa dashboard server (src/dashboard) và giao diện web (web/).
  * Chỉ có KIỂU, không có code chạy, để web import thẳng mà không kéo theo
- * node:sqlite hay zca-js. Đổi gì ở đây thì sửa cả hai phía.
+ * node:sqlite hay Baileys. Đổi gì ở đây thì sửa cả hai phía.
  *
  * Quy ước chung:
  * - Mọi route nằm dưới `/api`. Trả JSON. Lỗi: HTTP 4xx/5xx + `ApiError`.
@@ -15,7 +15,7 @@ export type ApiError = { error: string };
 
 export type ThreadKind = "user" | "group";
 
-// Đăng nhập dashboard, phiên Zalo, danh sách nick: dashboard-auth-and-account-contract.ts
+// Đăng nhập dashboard, phiên WhatsApp, danh sách số: dashboard-auth-and-account-contract.ts
 export type * from "./dashboard-auth-and-account-contract.js";
 // Quản lý dữ liệu (dung lượng kho, xóa file giữ tin): storage-management-contract.ts
 export type * from "./storage-management-contract.js";
@@ -35,9 +35,9 @@ export type ListenerGap = {
   asleep?: boolean;
   /** Daemon không chạy (tắt máy, khởi động lại daemon) */
   daemonStopped?: boolean;
-  /** Zalo đã gửi bù khoảng này: đủ / có thể thiếu / chưa rõ (khoảng trước khi kho ghi kết quả lấy bù) / đã đồng bộ từ điện thoại */
+  /** Đã lấy bù khoảng này (đợt lịch sử điện thoại gửi): đủ / có thể thiếu / chưa rõ (khoảng trước khi kho ghi kết quả lấy bù) / đã đồng bộ từ điện thoại */
   backfill?: "filled" | "incomplete" | "unknown" | "synced";
-  /** Số tin Zalo gửi lại ở lượt lấy bù đủ */
+  /** Số tin điện thoại gửi lại ở lượt lấy bù đủ */
   backfillItems?: number;
   /** Vì sao có thể thiếu */
   backfillDetail?: string;
@@ -65,7 +65,7 @@ export type OverviewResponse = {
   storage: {
     /** Ảnh, video, file, tin thoại đã tải về máy (theo tin, không tính sticker) */
     downloadedFiles: number;
-    /** Đính kèm chưa tải được (link hết hạn, Zalo đã xóa) - không nằm trên máy */
+    /** Đính kèm chưa tải được (file hết hạn / đã xóa trên máy chủ WhatsApp) - không nằm trên máy */
     failedFiles: number;
     /** Bản đo dung lượng kho trên ổ lần gần nhất (null = chưa đo xong lần nào) */
     disk: StorageOverviewResponse["disk"];
@@ -84,19 +84,19 @@ export type ThreadSummary = {
   threadId: string;
   threadType: ThreadKind;
   name: string | null;
-  /** Link avatar trên CDN Zalo (tải thẳng từ trình duyệt); null thì hiện chữ cái đầu */
+  /** Link avatar trên CDN WhatsApp (tải thẳng từ trình duyệt); null thì hiện chữ cái đầu */
   avatarUrl: string | null;
   isFriend: boolean;
-  /** My Documents của Zalo (cất đồ riêng): dòng phụ như Zalo thay vì "Người lạ" */
+  /** Hội thoại nhắn cho chính mình (cất đồ riêng): dòng phụ riêng thay vì "Người lạ" */
   isMyDocuments: boolean;
   lastMessageAt: string | null;
   messageCount: number;
-  /** Đã ghim lên đầu danh sách (ghim trong kho, không phải trên Zalo) */
+  /** Đã ghim lên đầu danh sách (ghim trong kho, không phải trên WhatsApp) */
   pinned: boolean;
 };
 // POST /api/threads/:threadId/pin  { pinned: boolean } -> { pinned }  (404 nếu không có hội thoại)
 
-/** Tin cuối của hội thoại, để hiện dòng xem trước kiểu Zalo ("Bạn: 📎 file.mp4") */
+/** Tin cuối của hội thoại, để hiện dòng xem trước ("Bạn: 📎 file.mp4") */
 export type LastMessagePreview = {
   isSelf: boolean;
   senderName: string | null;
@@ -113,34 +113,25 @@ export type ThreadListItem = ThreadSummary & {
   /** Nhóm không có ảnh riêng: tối đa 4 thành viên đầu để ghép avatar; memberCount = tổng thành viên */
   memberAvatars: MemberAvatar[];
   memberCount: number | null;
-  /** Số tin chưa đọc trên dashboard (tối đa 99; dashboard hiện "5+" khi quá 5). Đánh dấu đã đọc thì daemon báo "đã xem" về Zalo khi nick bật đồng bộ đã đọc */
+  /** Số tin chưa đọc trên dashboard (tối đa 99; dashboard hiện "5+" khi quá 5). Đánh dấu đã đọc thì daemon báo "đã xem" về WhatsApp khi số bật đồng bộ đã đọc */
   unreadCount: number;
   /** Tự đánh dấu chưa đọc (menu ⋯ / chuột phải): chấm đỏ không số */
   markedUnread: boolean;
 };
 export type ThreadListResponse = { threads: ThreadListItem[]; total: number };
-/** GET /api/unread: số HỘI THOẠI có tin chưa đọc - tên + icon tab trình duyệt hiện số này, như "(3) Zalo" */
+/** GET /api/unread: số HỘI THOẠI có tin chưa đọc - tên + icon tab trình duyệt hiện số này, vd "(3)" */
 export type UnreadSummaryResponse = { unreadThreads: number };
 /** POST /api/threads/read-all: `marked` = số hội thoại vừa đánh dấu đã đọc */
 export type MarkAllReadResponse = UnreadSummaryResponse & { marked: number };
 /**
- * GET /api/seen-sync, PUT /api/seen-sync { enabled }, POST /api/seen-sync/check (nhờ daemon hỏi Zalo): nút "Đồng bộ đã đọc
- * sang điện thoại" của số đang dùng. `zaloShowsSeen`: Zalo đang cho người khác thấy "Đã xem" (null = chưa biết)
+ * GET /api/seen-sync, PUT /api/seen-sync { enabled }, POST /api/seen-sync/check (nhờ daemon hỏi WhatsApp): nút "Đồng bộ đã đọc
+ * sang điện thoại" của số đang dùng. `accountShowsSeen`: tài khoản đang bật "Thông báo đã xem" (null = chưa biết)
  */
-export type SeenSyncResponse = { enabled: boolean; zaloShowsSeen: boolean | null; checking: boolean };
-
-/**
- * GET /api/labels: thẻ Phân loại mình gắn trên Zalo (daemon đồng bộ cùng lượt danh sách bạn bè, chỉ đọc), để chọn nhanh hội
- * thoại cho chế độ trình chiếu. `threadIds`: các hội thoại kho có trong thẻ. `syncedAt` null = chưa đồng bộ lần nào.
- */
-export type ZaloLabelsResponse = {
-  labels: Array<{ id: number; name: string; color: string | null; emoji: string | null; threadIds: string[] }>;
-  syncedAt: string | null;
-};
+export type SeenSyncResponse = { enabled: boolean; accountShowsSeen: boolean | null; checking: boolean };
 
 export type AttachmentInfo = {
   id: number;
-  /** sticker: ảnh sticker Zalo đã tải về kho - hiện như ảnh, không khung bong bóng */
+  /** sticker: nhãn dán đã tải về kho - hiện như ảnh, không khung bong bóng */
   kind: "photo" | "video" | "file" | "voice" | "gif" | "sticker";
   /** removed = người dùng đã xóa file khỏi kho (dọn dữ liệu), tin vẫn giữ */
   status: "pending" | "downloading" | "done" | "failed" | "too_large" | "blocked_host" | "removed";
@@ -150,8 +141,8 @@ export type AttachmentInfo = {
   url: string | null;
   mime: string | null;
   /**
-   * Link hết hạn: "waiting" = đang chờ lượt xin Zalo cấp lại; "deleted" = Zalo đã xóa file khỏi máy chủ
-   * (như Zalo hiện "Ảnh đã hết hạn"), không cứu được; "gave_up" = đã xin mà vẫn không tải được vì lý do khác
+   * Link hết hạn: "deleted" = file không còn trên máy chủ WhatsApp (`expired`), không cứu được. "waiting" (chờ xin cấp
+   * lại link) / "gave_up" (đã xin mà vẫn không tải được) giữ cho kiểu dùng chung với zalo-mcp, WhatsApp không dùng
    */
   renewState: "waiting" | "deleted" | "gave_up" | null;
 };
@@ -171,18 +162,18 @@ export type ArchivedMessage = {
   sentAt: string;
   recalledAt: string | null;
   source: string;
-  /** Định dạng chữ kiểu Zalo trên `text` (vị trí theo UTF-16); rỗng với tin chữ thường */
+  /** Định dạng chữ trên `text` (vị trí theo UTF-16); rỗng với tin chữ thường */
   textStyles: TextStyleSpan[];
   /** Tin cuộc gọi: `text` là "tiêu đề\nthời lượng"; cuộc gọi tới mình mà không nghe thì tô đỏ */
   call: { missedIncoming: boolean } | null;
   /**
    * Ảnh thuộc album (nhiều ảnh gửi cùng lúc): cùng `id` thì gộp một khung lưới, xếp theo `index`;
-   * `width` / `height` = cỡ ảnh (xếp lưới theo tỉ lệ như Zalo), null khi tin không ghi
+   * `width` / `height` = cỡ ảnh (xếp lưới theo tỉ lệ), null khi tin không ghi
    */
   album: { id: string; index: number; total: number; width: number | null; height: number | null } | null;
   /**
-   * Tin link như Zalo (chỉ link http(s)): `text` là chữ của tin (đầy đủ, hoặc chính link khi chỉ dán link), hiện thay
-   * cho chữ ghép; bên dưới là thẻ xem trước: ảnh (https CDN Zalo, `thumbAspect` = rộng / cao), tên trang, mô tả, tên miền
+   * Tin có thẻ xem trước link (chỉ link http(s)): `text` là chữ của tin (đầy đủ, hoặc chính link khi chỉ dán link), hiện thay
+   * cho chữ ghép; bên dưới là thẻ xem trước: ảnh (ảnh nhỏ `data:` WhatsApp gửi kèm tin, `thumbAspect` = rộng / cao), tên trang, mô tả, tên miền
    */
   link: {
     url: string;
@@ -195,7 +186,7 @@ export type ArchivedMessage = {
     thumbAspect: number | null;
   } | null;
   /**
-   * Danh thiếp Zalo: tên, avatar, số điện thoại (nếu người gửi kèm), ảnh mã QR - ảnh chỉ link https CDN Zalo.
+   * Danh thiếp (vCard): tên, số điện thoại (nếu vCard có); `avatarUrl` / `qrUrl` giữ cho kiểu dùng chung, WhatsApp luôn null.
    * `threadId` khi người đó có hội thoại 1-1 trong kho (nút mở hội thoại)
    */
   contactCard: {
@@ -208,9 +199,9 @@ export type ArchivedMessage = {
   } | null;
   /** Tin trả lời: ô trích dẫn. `id` = số tin gốc trong kho (bấm để nhảy tới); null khi tin gốc không có trong kho */
   quote: { id: number | null; senderName: string | null; isSelf: boolean; text: string } | null;
-  /** Tin video: thời lượng (ms) + kích thước, để vẽ ô đúng tỉ lệ và hiện "00:33" như Zalo */
+  /** Tin video: thời lượng (ms) + kích thước, để vẽ ô đúng tỉ lệ và hiện "00:33" */
   video: { durationMs: number | null; width: number | null; height: number | null } | null;
-  /** Thông báo nhóm (`group_event`): 0-4 avatar nhỏ ghép trước câu như Zalo PC - người được nhắc tới, hoặc ảnh Zalo gửi kèm */
+  /** Thông báo nhóm (`group_event`): 0-4 avatar nhỏ ghép trước câu - người câu nói tới */
   noticeAvatars: Array<{ userId: string | null; name: string | null; url: string | null }>;
   /** Thông báo nhóm: tổng số người câu nói tới (ô số trên avatar ghép, vd "9"); 0 với tin khác */
   noticePeople: number;
@@ -219,7 +210,7 @@ export type ArchivedMessage = {
   /** Tin nhắc hẹn của nhóm: tên hẹn, biểu tượng, giờ hẹn (ISO), kiểu lặp (null = không lặp); null với tin khác */
   reminder: { title: string; emoji: string | null; startAt: string; repeat: "daily" | "weekly" | "monthly" | "yearly" | null } | null;
   /**
-   * Cảm xúc trên tin như Zalo, gộp theo loại; `emoji` null = mã Zalo chưa biết (hiện `icon`). `tapIds`: mã các lần bấm đã
+   * Cảm xúc trên tin, gộp theo loại; `emoji` null = mã chưa biết (hiện `icon`; WhatsApp gửi sẵn emoji nên luôn có). `tapIds`: mã các lần bấm đã
    * đếm - một lần bấm lên chùm ảnh gắn vào mọi món của khung, nên gộp cảm xúc của chùm phải đếm theo mã này, không cộng `count`.
    */
   reactions: Array<{ icon: string; emoji: string | null; count: number; mine: boolean; names: string[]; tapIds: string[] }>;
@@ -237,7 +228,7 @@ export type TextStyleSpan = {
   color: string | null;
   /** Nhỏ 13px, Lớn 18px, Rất lớn 20px (null = Trung bình) */
   size: "small" | "big" | "xbig" | null;
-  /** Chỗ nhắc tên (@Tên, đã đổi sang tên gợi nhớ nếu có): tô xanh như Zalo */
+  /** Chỗ nhắc tên (@Tên, đã đổi sang tên gợi nhớ nếu có): tô xanh */
   mention?: boolean;
   /** Dòng bắt đầu ở `start` là mục danh sách: gạch đầu dòng / đánh số (dấu do giao diện vẽ, không nằm trong chữ) */
   list?: "bullet" | "number";
@@ -263,7 +254,7 @@ export type SearchResult = ArchivedMessage & {
   threadName: string | null;
   threadIsFriend: boolean;
   threadAvatarUrl: string | null;
-  /** Nhóm không có ảnh riêng: vài thành viên để ghép avatar như danh sách hội thoại (Zalo PC cũng ghép ở kết quả tìm) */
+  /** Nhóm không có ảnh riêng: vài thành viên để ghép avatar như danh sách hội thoại */
   threadMemberAvatars: MemberAvatar[];
   threadMemberCount: number | null;
 };
@@ -274,7 +265,7 @@ export type ThreadSender = { senderId: string; name: string | null; avatarUrl: s
 export type ThreadSendersResponse = { senders: ThreadSender[] };
 
 // GET /api/threads/:threadId/shared?kind=visual|file&limit=8&offset=0  (mới nhất trước)
-// Ảnh/video (visual) hoặc file đã gửi trong hội thoại - bảng "Thông tin hội thoại" kiểu Zalo PC
+// Ảnh/video (visual) hoặc file đã gửi trong hội thoại - bảng "Thông tin hội thoại"
 export type SharedAttachment = AttachmentInfo & {
   sentAt: string;
   /** Tin chứa file (cho cửa sổ xem ảnh: "Xem tin nhắn gốc", người gửi, cảm xúc) */
@@ -293,13 +284,13 @@ export type SharedLink = { messageId: number; url: string; title: string | null;
 export type ThreadLinksResponse = { items: SharedLink[]; total: number };
 
 // GET /api/threads/:threadId/members?limit=20&offset=0  (chỉ nhóm) - mục Thành viên: ai đã biết tên đứng
-//   trước; total theo số thành viên Zalo báo
+//   trước; total theo số thành viên WhatsApp báo
 export type ThreadMember = { userId: string; name: string | null; avatarUrl: string | null; isSelf: boolean };
 export type ThreadMembersResponse = { members: ThreadMember[]; total: number };
 
 // GET /api/threads/:threadId/mention-candidates?q=quan  (chỉ nhóm) - gợi ý người khi gõ "@" trong ô soạn: thành viên +
 //   người đã nhắn trong nhóm, bỏ mình, người nhắn gần đây trước, lọc không dấu, tối đa 20. `name` = chữ chèn sau "@"
-//   (tên Zalo), `alias` = tên gợi nhớ của mình (chỉ hiện trong danh sách)
+//   (tên người đó tự đặt), `alias` = tên gợi nhớ của mình (chỉ hiện trong danh sách)
 export type MentionCandidate = { userId: string; name: string; alias: string | null; avatarUrl: string | null };
 export type MentionCandidatesResponse = { candidates: MentionCandidate[] };
 
@@ -330,9 +321,9 @@ export type OutboxItem = {
   finishedAt: string | null;
   sentMsgId: string | null;
   error: string | null;
-  /** Tin đã gửi bị thu hồi lúc nào (qua kho hoặc người dùng tự thu hồi trên Zalo) */
+  /** Tin đã gửi bị thu hồi lúc nào (qua kho hoặc người dùng tự thu hồi trên điện thoại) */
   recalledAt: string | null;
-  /** Đang chờ daemon thu hồi / Zalo không cho thu hồi */
+  /** Đang chờ daemon thu hồi / WhatsApp không cho thu hồi */
   recallRequestedAt: string | null;
   recallError: string | null;
   /** Tin chuyển tiếp (hộp Chia sẻ); các mục của cùng một lần chia sẻ chung `batchId` */
@@ -345,13 +336,13 @@ export type OutboxItem = {
 //      counts = số mục mỗi trạng thái của CẢ hàng đợi, cho số trên tab)
 // POST /api/messages/delete-preview  body MessageDeleteRequest -> MessageDeletePreview (cho hộp xác nhận)
 // POST /api/messages/delete          body MessageDeleteRequest -> MessageDeleteResult
-//      Xóa tin khỏi KHO (không đụng Zalo), file không tin nào khác dùng thì xóa khỏi ổ; đồng bộ sau không đưa tin vào lại
+//      Xóa tin khỏi KHO (không đụng WhatsApp), file không tin nào khác dùng thì xóa khỏi ổ; đồng bộ sau không đưa tin vào lại
 export type MessageDeleteRequest = { ids: number[] };
 export type MessageDeletePreview = { messages: number; files: number; bytes: number };
 export type MessageDeleteResult = { deleted: number; filesRemoved: number; bytes: number };
 
 // POST /api/messages/:id/react  body ReactRequest -> ReactResult | 400/504 ApiError
-//      Thả cảm xúc như Zalo (6 cảm xúc nhanh); chờ daemon thả xong tối đa vài giây. Cảm xúc hiện khi listener ghi lại
+//      Thả cảm xúc (6 cảm xúc nhanh); chờ daemon thả xong tối đa vài giây. Cảm xúc hiện khi listener ghi lại
 export type ReactRequest = { icon: string };
 export type ReactResult = { ok: true };
 
@@ -366,7 +357,7 @@ export type ForwardResult = { ids: number[]; batchId: string; messages: number; 
 //      when "schedule": cần sendDate + sendTime (giờ của kho)
 //      when "draft": chỉ lưu nháp, chờ bấm Duyệt
 //      uploads: file đã tải lên (POST /api/outbox/uploads), gửi theo thứ tự chùm ảnh, file khác, rồi chữ (có thể trống)
-//      styles: định dạng chữ theo chữ GỐC (chưa cắt khoảng trắng), đúng mã Zalo, xem src/outbox/outbox-text-styles.ts
+//      styles: định dạng chữ theo chữ GỐC (chưa cắt khoảng trắng), đúng bộ mã ở src/outbox/outbox-text-styles.ts
 // POST /api/outbox/uploads?name=<tên file>  body: dữ liệu thô, Content-Type: application/octet-stream
 //      -> OutboxUploadResult | 400 / 413 ApiError. Chỉ lưu file (tối đa 500 MB), chưa gửi gì
 // GET  /api/outbox/:id                          -> OutboxItem
@@ -379,11 +370,11 @@ export type SendRequest = {
   when: "now" | "schedule" | "draft";
   sendDate?: string; // YYYY-MM-DD
   sendTime?: string; // HH:mm
-  /** Trả lời tin này (số tin trong kho): tin mới mang ô trích dẫn tin gốc như Zalo */
+  /** Trả lời tin này (số tin trong kho): tin mới mang ô trích dẫn tin gốc */
   replyToMessageId?: number;
   /** `photo` = vào chùm ảnh (nút Gửi hình ảnh), `file` = thẻ file kể cả ảnh / video (nút Đính kèm File); tối đa 10 */
   uploads?: Array<{ id: string; as: "photo" | "file" }>;
-  /** Định dạng chữ: mỗi đoạn `{ start, len, st }` như Zalo ("b,c_db342e", "lst_1", "ind_20"...) */
+  /** Định dạng chữ: mỗi đoạn `{ start, len, st }` (vd "b,c_db342e", "lst_1", "ind_20"; xem outbox-text-styles.ts) */
   styles?: Array<{ start: number; len: number; st: string }>;
   /** Nhắc tên (@) trong nhóm, theo thứ tự xuất hiện trong chữ: `text` là đoạn "@Tên" có trong chữ; tối đa 20 */
   mentions?: Array<{ userId: string; text: string }>;
@@ -420,23 +411,3 @@ export type SettingsResponse = {
   settings: SendSettings;
   killSwitch: { killed: boolean; reason: string | null; changedAt: string };
 };
-
-/** Lấy lại media Zalo đã xóa từ bản Zalo PC đã tải về máy (chỉ đọc thư mục Zalo PC) */
-export type ZaloPcImportProgress = { total: number; processed: number; recovered: number; notFound: number; rejected: number; failed: number };
-export type ZaloPcMediaImportStatus = {
-  /** Thư mục ZaloDownloads của nick (null khi không xác định được) */
-  downloadsDir: string | null;
-  /** Có thư mục đó trên máy */
-  available: boolean;
-  running: boolean;
-  startedAt: string | null;
-  finishedAt: string | null;
-  progress: ZaloPcImportProgress | null;
-  error: string | null;
-  /** Thư mục Zalo PC lưu file (Zalo Received Files) người dùng chọn cho nick này; null = chưa chọn */
-  receivedFilesDir: string | null;
-  /** Các thư mục Zalo Received Files kho sẽ dò (đã chọn trước, rồi chỗ tự tìm), chỉ những thư mục có trên máy */
-  receivedFilesDirs: string[];
-};
-// POST /api/zalo-pc-media/received-files-dir       { dir: string | null } -> ZaloPcMediaImportStatus | 400 { error }
-// POST /api/zalo-pc-media/received-files-dir/pick  {} (mở hộp thoại Windows, chờ chọn / Hủy) -> ZaloPcMediaImportStatus | 409 | 500

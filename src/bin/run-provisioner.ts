@@ -1,4 +1,4 @@
-// Provisioner: chương trình DUY NHẤT giữ docker.sock, chỉ 6 lệnh với container Zalo MCP. Chỉ gateway gọi được
+// Provisioner: chương trình DUY NHẤT giữ docker.sock, chỉ 6 lệnh với container WhatsApp MCP. Chỉ gateway gọi được
 // (mạng Docker nội bộ + PROVISIONER_SECRET). Chạy trong container (docker-compose.server.yml).
 import { serve } from "@hono/node-server";
 import { z } from "zod";

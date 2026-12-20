@@ -6,7 +6,7 @@ import { threadDisplayName } from "../../shared/thread-kind-badge";
 import { useLoadMoreWhenVisible } from "../../shared/use-load-more-when-visible";
 import type { useForwardTargetList } from "./use-forward-target-list";
 
-/** Cột trái hộp Chia sẻ: hội thoại có ô chọn như Zalo; đủ trần thì các ô chưa chọn bị khóa */
+/** Cột trái hộp Chia sẻ: hội thoại có ô chọn; đủ trần thì các ô chưa chọn bị khóa */
 export function ForwardTargetList({
   list,
   isChosen,

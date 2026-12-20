@@ -9,7 +9,7 @@ import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 
 /**
  * Tool GỬI của Claude (người dùng chốt 2026-10-28: Claude gửi ngay khi được bảo).
- * Tool chỉ GHI vào hàng đợi; daemon là nơi duy nhất gọi Zalo, qua cổng gửi.
+ * Tool chỉ GHI vào hàng đợi; daemon là nơi duy nhất gọi WhatsApp, qua cổng gửi.
  * `send_message` chờ daemon gửi xong rồi mới trả kết quả thật (đã gửi / lỗi).
  */
 export type SendToolContext = {

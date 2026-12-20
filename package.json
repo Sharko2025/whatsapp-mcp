@@ -29,6 +29,7 @@
     "build:gateway-web": "vite build gateway-web",
     "autostart": "tsx --disable-warning=ExperimentalWarning src/bin/autostart.ts",
     "e2e:shots": "tsx --disable-warning=ExperimentalWarning e2e/dashboard-shots.mts",
+    "e2e:server": "tsx --disable-warning=ExperimentalWarning e2e/server-smoke.mts",
     "live:report": "tsx --disable-warning=ExperimentalWarning src/bin/live-spike-report.ts",
     "live:record-fixtures": "tsx --disable-warning=ExperimentalWarning src/bin/live-record-fixtures.ts",
     "import:chat": "tsx --disable-warning=ExperimentalWarning src/bin/import-export-chat.ts",

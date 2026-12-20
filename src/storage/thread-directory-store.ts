@@ -5,12 +5,15 @@ import { MAX_LOOKUP_ATTEMPTS } from "./directory-lookup-retry-limit.js";
 export type DirectoryEntry = { threadId: string; name: string | null; avatarUrl?: string | null };
 
 /**
- * Ghi danh sách bạn bè lấy từ Zalo: tên danh bạ ĐÈ tên lấy từ tin nhắn, và cờ
+ * Ghi trọn một danh sách bạn bè: tên danh bạ ĐÈ tên lấy từ tin nhắn, và cờ
  * `is_friend` được đặt lại theo đúng danh sách này (ai không còn trong danh sách
  * thì không còn là bạn - cổng gửi dựa vào cờ này).
  *
  * Danh sách rỗng bị bỏ qua: nhiều khả năng là gọi API hỏng chứ không phải người
  * dùng hết bạn, và xóa sạch cờ bạn bè vì một lần gọi hỏng là sai.
+ *
+ * Hiện chưa nơi nào gọi: WhatsApp không có danh sách bạn bè, cờ `is_friend` đặt theo danh bạ điện thoại
+ * (`whatsapp-directory-store.ts`).
  */
 export function replaceFriendDirectory(db: DatabaseSync, friends: DirectoryEntry[]): number {
   if (friends.length === 0) return 0;
@@ -27,7 +30,7 @@ export function replaceFriendDirectory(db: DatabaseSync, friends: DirectoryEntry
   });
 }
 
-/** Ghi tên + avatar nhóm (có thể đổi nên luôn ghi đè khi có giá trị mới). Zalo có trả nhóm là xong: đếm hỏi trượt về 0 */
+/** Ghi tên + avatar nhóm (có thể đổi nên luôn ghi đè khi có giá trị mới). Ghi được là xong: đếm hỏi trượt về 0 */
 export function upsertGroupNames(db: DatabaseSync, groups: DirectoryEntry[]): void {
   const now = new Date().toISOString();
   inTransaction(db, () => {
@@ -56,9 +59,9 @@ export function setFriendFlag(db: DatabaseSync, userId: string, friend: boolean)
  * Nhóm đã có tin trong kho nhưng chưa biết tên, avatar hoặc ĐỦ danh sách thành viên - để hỏi theo lô.
  * Biết ít người hơn tổng số thành viên cũng là thiếu: sự kiện "có người vào nhóm" chỉ thêm đúng người
  * đó vào danh sách, chưa hỏi nhóm thì vẫn chưa biết những người còn lại (avatar ghép thiếu người).
- * Nhóm hoạt động gần nhất trước. Mỗi nhóm hỏi MỘT lần: Zalo đã trả nhóm mà vẫn thiếu là thứ Zalo không có (nhóm
- * không đặt ảnh, nhóm đông Zalo không trả đủ danh sách) - đổi ảnh / tên / thành viên về sau đi theo sự kiện nhóm.
- * Zalo không trả nhóm (đã rời, giải tán) hoặc báo lỗi thì chờ tới `retryBeforeIso` hỏi lại, tổng cộng tối đa
+ * Nhóm hoạt động gần nhất trước. Mỗi nhóm hỏi MỘT lần: WhatsApp đã trả nhóm mà vẫn thiếu là thứ không có (nhóm
+ * không đặt ảnh) - đổi ảnh / tên / thành viên về sau đi theo sự kiện nhóm.
+ * WhatsApp không trả nhóm (đã rời, giải tán) hoặc báo lỗi thì chờ tới `retryBeforeIso` hỏi lại, tổng cộng tối đa
  * MAX_LOOKUP_ATTEMPTS lần (không hỏi mãi, không chặn đường nhóm mới).
  */
 export function groupsMissingName(db: DatabaseSync, limit: number, retryBeforeIso: string): string[] {
@@ -76,7 +79,7 @@ export function groupsMissingName(db: DatabaseSync, limit: number, retryBeforeIs
   return rows.map((r) => r.thread_id);
 }
 
-/** Đánh dấu đã hỏi và tính một lần hỏi trượt; nhóm Zalo có trả thì `upsertGroupNames` ngay sau đó đếm lại về 0 */
+/** Đánh dấu đã hỏi và tính một lần hỏi trượt; nhóm WhatsApp có trả thì ghi nhóm ngay sau đó đếm lại về 0 */
 export function markGroupNameLookup(db: DatabaseSync, groupIds: string[], atIso: string): void {
   const stmt = db.prepare(
     "UPDATE threads SET name_lookup_at = ?, name_lookup_attempts = name_lookup_attempts + 1 WHERE thread_type = 'group' AND thread_id = ?",

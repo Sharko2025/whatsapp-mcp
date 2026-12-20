@@ -32,7 +32,7 @@ describe("nút Thu hồi trên trang Hàng đợi", () => {
     assert.equal((await h.call(`/api/outbox/${h.sent}/recall`, { ...h.json({}), cookie: h.cookie })).status, 409);
   });
 
-  it("không thu hồi: tin chưa gửi, nick Chỉ đọc; tin người dùng tự thu hồi trên Zalo hiện là đã thu hồi", async () => {
+  it("không thu hồi: tin chưa gửi, số Chỉ đọc; tin người dùng tự thu hồi trên WhatsApp hiện là đã thu hồi", async () => {
     const h = await setup();
     assert.equal((await h.call(`/api/outbox/${h.draft}/recall`, { ...h.json({}), cookie: h.cookie })).status, 409);
     h.state.readOnly.add("test");

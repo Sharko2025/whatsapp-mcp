@@ -3,7 +3,7 @@ import type { ArchivedMessage, AttachmentInfo } from "../../archive-api-types";
 import { MessageAttachmentView } from "./message-attachment-view";
 import { RichMessageText } from "./rich-message-text";
 
-/** Tin ảnh có chú thích (không trích dẫn, không thẻ link / cuộc gọi): vẽ như Zalo PC thay vì ảnh lọt trong khung có lề */
+/** Tin ảnh có chú thích (không trích dẫn, không thẻ link / cuộc gọi): vẽ thành một bong bóng thay vì ảnh lọt trong khung có lề */
 export function isCaptionedPhoto(msg: ArchivedMessage, hasText: boolean): boolean {
   return (
     hasText &&
@@ -16,7 +16,7 @@ export function isCaptionedPhoto(msg: ArchivedMessage, hasText: boolean): boolea
 }
 
 /**
- * Ảnh kèm chú thích như Zalo PC: MỘT bong bóng, ảnh tràn sát mép trên (bo theo góc bong bóng), chú thích + giờ bên dưới.
+ * Ảnh kèm chú thích: MỘT bong bóng, ảnh tràn sát mép trên (bo theo góc bong bóng), chú thích + giờ bên dưới.
  * Bề ngang bong bóng theo ảnh: chữ chú thích xuống dòng trong bề ngang đó (`w-0 min-w-full`), không kéo bong bóng rộng ra.
  */
 export function MessagePhotoCaptionBubble(p: {

@@ -3,7 +3,7 @@ import { dayKey, formatClock, formatDateTime } from "../../shared/format-archive
 import { chatDayLabel } from "../threads/message-grouping";
 
 /**
- * Quy tắc hiển thị trang Hàng đợi (thuần, test được): tab + số đếm, nhóm tin theo ngày tạo như dải ngày của Zalo, dòng
+ * Quy tắc hiển thị trang Hàng đợi (thuần, test được): tab + số đếm, nhóm tin theo ngày tạo (dải ngày như khung chat), dòng
  * trạng thái kèm giờ ở góc phải mỗi tin, tin nào cần người dùng xử lý (nháp chờ duyệt, gửi lỗi) thì tô nền.
  */
 

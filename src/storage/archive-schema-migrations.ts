@@ -7,7 +7,7 @@
  * - `messages.extras_json`: phần hiển thị đã chuẩn hóa lúc ghi (album, thẻ link, danh thiếp, trích dẫn, nhắc tên,
  *   định dạng chữ, video, vị trí, bình chọn) - đọc ra không cần hiểu JSON gốc của Baileys;
  * - `messages.source`: `history_sync` (lịch sử điện thoại gửi khi liên kết) và `import` (nhập từ WhatsApp Desktop / file
- *   "Xuất đoạn chat") thay cho `old_messages` / `mobile_sync` của Zalo;
+ *   "Xuất đoạn chat") thay cho `old_messages` / `mobile_sync` của zalo-mcp;
  * - `wa_lid_map`: WhatsApp có hai loại mã cho một người (số điện thoại `@s.whatsapp.net` và mã ẩn danh `@lid`);
  *   kho dùng mã số điện thoại khi biết, bảng này nhớ cặp LID -> số để gộp đúng hội thoại.
  *
@@ -44,7 +44,7 @@ export const ARCHIVE_MIGRATIONS: readonly string[] = [
   CREATE INDEX threads_last_message ON threads (last_message_at DESC);
   CREATE INDEX threads_seen_requested ON threads (seen_requested_at) WHERE seen_requested_at IS NOT NULL;
 
-  -- alias = tên lưu trong danh bạ điện thoại (giống "tên gợi nhớ" của Zalo); display_name = tên người đó tự đặt (pushName)
+  -- alias = tên lưu trong danh bạ điện thoại (hiện thay tên tự đặt); display_name = tên người đó tự đặt (pushName)
   CREATE TABLE contacts (
     user_id      TEXT PRIMARY KEY,
     display_name TEXT,

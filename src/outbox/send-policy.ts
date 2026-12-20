@@ -6,7 +6,7 @@ import type { SendSettings } from "../storage/send-settings-store.js";
  * Cổng gửi: quyết định một tin ĐÃ DUYỆT có được gửi NGAY BÂY GIỜ không. Kiểm ở
  * LÚC GỬI, không tin trạng thái lúc soạn. Module thuần - caller đọc sẵn dữ kiện.
  *
- * Luật của zalo-mcp (người dùng chốt 2026-10-28) + luật chặt hơn của WhatsApp (khóa nick nặng tay hơn, CLAUDE.md):
+ * Luật của zalo-mcp (người dùng chốt 2026-10-28) + luật chặt hơn của WhatsApp (khóa số nặng tay hơn, CLAUDE.md):
  * - Người nhận phải là hội thoại ĐÃ CÓ trong kho hoặc người trong danh bạ điện thoại / nhóm mình đang ở. Nhắn người lạ
  *   là dấu hiệu bị khóa nick đã biết - từ chối, kể cả tin lẻ.
  * - Tin lẻ (`single`): kill switch + cách tin trước tối thiểu vài giây.
@@ -46,7 +46,7 @@ export const KILL_RECHECK_MS = 2_000;
 
 export function evaluateSendPolicy(i: SendPolicyInput): SendDecision {
   if (i.killed) {
-    // Kiểm lại sau 2 giây: chỉ là đọc DB trên máy, không gọi Zalo. Mở khóa (dashboard hay
+    // Kiểm lại sau 2 giây: chỉ là đọc DB trên máy, không gọi WhatsApp. Mở khóa (dashboard hay
     // `pnpm outbox unkill`, kể cả từ tiến trình khác) là tin đang chờ đi ngay sau đó.
     return { action: "wait", scope: "global", retryAt: plusMs(i.now, KILL_RECHECK_MS), reason: `kill switch đang khóa: ${i.killReason ?? ""}` };
   }

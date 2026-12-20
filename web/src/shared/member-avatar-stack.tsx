@@ -1,17 +1,17 @@
 import type { MemberAvatar } from "../archive-api-types";
 import { ContactAvatar } from "./contact-avatar";
 
-/** Cỡ khung ghép: "lg" 48px (danh sách hội thoại, kết quả tìm); "tiny" 26px (thông báo giữa khung chat, như Zalo PC) */
+/** Cỡ khung ghép: "lg" 48px (danh sách hội thoại, kết quả tìm); "tiny" 26px (thông báo giữa khung chat) */
 const SIZES = {
   lg: { box: "h-12 w-12", cell: "xs", ring: "ring-2 ring-surface", count: "h-7 w-7 text-[10px]", single: "lg" },
   tiny: { box: "h-[26px] w-[26px]", cell: "3xs", ring: "ring-1 ring-bubble", count: "h-[14px] w-[14px] text-[7px]", single: "2xs" },
 } as const;
 
 /**
- * Avatar ghép như Zalo, cho nhóm không có ảnh riêng và cho thông báo nhiều người ("A, B, C được X thêm vào nhóm"):
+ * Avatar ghép, cho nhóm không có ảnh riêng và cho thông báo nhiều người ("A, B, C được X thêm vào nhóm"):
  * - 2 người: xếp chéo; 3 người: một ở trên, hai ở dưới;
  * - đúng 4 người: lưới 2x2 đủ 4 avatar;
- * - từ 5 người: 3 avatar + ô cuối là TỔNG số (Zalo hiện "9" khi thêm 9 người), quá 99 thì "99+".
+ * - từ 5 người: 3 avatar + ô cuối là TỔNG số (thêm 9 người thì hiện "9"), quá 99 thì "99+".
  */
 export function MemberAvatarStack({
   members,

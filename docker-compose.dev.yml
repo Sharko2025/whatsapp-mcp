@@ -5,10 +5,10 @@
 # Dashboard: http://127.0.0.1:3300  ·  MCP (token, không cần gateway): http://127.0.0.1:3211/mcp
 # Chỉ mở trên 127.0.0.1. Dữ liệu ở ./data-dev (git bỏ qua).
 services:
-  zmcp-dev:
+  wamcp-dev:
     build: .
     image: wa-mcp:dev
-    container_name: zmcp-dev
+    container_name: wamcp-dev
     restart: unless-stopped
     mem_limit: 512m
     environment:

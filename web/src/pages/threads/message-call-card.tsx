@@ -1,6 +1,6 @@
 import { iconBase, type IconProps } from "../../shared/dashboard-icons";
 
-/** Màu tiêu đề cuộc gọi bị nhỡ, gần màu đỏ Zalo dùng */
+/** Màu đỏ của tiêu đề cuộc gọi bị nhỡ */
 const MISSED_CALL_COLOR = "#e5484d";
 
 const IconPhone = (p: IconProps) => (
@@ -17,7 +17,7 @@ const IconVideoCall = (p: IconProps) => (
 );
 
 /**
- * Thẻ cuộc gọi như Zalo PC: dòng đầu tiêu đề ("Bạn bị nhỡ" tô đỏ, "Cuộc gọi đi"...), dòng hai biểu
+ * Thẻ cuộc gọi: dòng đầu tiêu đề ("Bạn bị nhỡ" tô đỏ, "Cuộc gọi đi"...), dòng hai biểu
  * tượng điện thoại / máy quay + loại cuộc gọi hoặc thời lượng. Kho chỉ lưu nên không có nút "Gọi lại".
  * `text` là câu máy chủ đã dựng sẵn: "tiêu đề\nchi tiết".
  */

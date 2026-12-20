@@ -1,7 +1,6 @@
 /**
- * Rộng / cao của ảnh đọc từ phần đầu file (PNG, JPEG, WebP, GIF) - không cần thư viện ảnh. zca-js cần cỡ ảnh khi gửi ảnh từ
- * bộ nhớ (tên file Windows qua đường dẫn bị zca-js tách sai nên kho luôn đưa dữ liệu thay vì đường dẫn). Không đọc được thì null:
- * ảnh vẫn gửi, Zalo tự đo.
+ * Rộng / cao của ảnh đọc từ phần đầu file (PNG, JPEG, WebP, GIF) - không cần thư viện ảnh. Không đọc được thì null.
+ * Hiện chỉ test dùng: daemon gửi ảnh WhatsApp bằng đường dẫn, Baileys tự xử lý.
  */
 export type ImageSize = { width: number; height: number };
 

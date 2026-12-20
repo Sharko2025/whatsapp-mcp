@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { SettingsSection } from "../../layout/dashboard-shell-context";
 
 /**
- * Điều hướng BÊN TRONG cửa sổ Cài đặt (không đổi địa chỉ trang, như Zalo PC): mục ở menu trái, và trong Quản lý dữ liệu là
+ * Điều hướng BÊN TRONG cửa sổ Cài đặt (không đổi địa chỉ trang): mục ở menu trái, và trong Quản lý dữ liệu là
  * màn con (danh sách hội thoại, lưới file của một hội thoại / file lớn).
  */
 export type SettingsView = {

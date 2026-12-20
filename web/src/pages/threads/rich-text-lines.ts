@@ -2,8 +2,8 @@ import type { TextStyleSpan } from "../../archive-api-types";
 import { buildRichSegments, type RichSegment } from "./rich-text-segments";
 
 /**
- * Tin có danh sách / thụt lề (Zalo gửi `lst_1` gạch đầu dòng, `lst_2` đánh số, `ind_N0` thụt N bậc - mỗi mục phủ trọn một
- * dòng) vẽ như Zalo Web: mỗi dòng thường là một khối, danh sách là thẻ `ul` / `ol` thật (dấu chấm tròn / số thứ tự do trình
+ * Tin có danh sách / thụt lề (mã `lst_1` gạch đầu dòng, `lst_2` đánh số, `ind_N0` thụt N bậc - mỗi mục phủ trọn một
+ * dòng) vẽ: mỗi dòng thường là một khối, danh sách là thẻ `ul` / `ol` thật (dấu chấm tròn / số thứ tự do trình
  * duyệt vẽ, không nằm trong chữ). Module thuần: chia dòng rồi dựng cây danh sách lồng nhau.
  */
 export type RichLine = { segments: RichSegment[]; list: "bullet" | "number" | null; indent: number };
@@ -38,7 +38,7 @@ export function buildRichLines(text: string, spans: TextStyleSpan[]): RichLine[]
 }
 
 /**
- * Gom dòng thành khối như Zalo: dòng thường đứng riêng; các dòng danh sách liền nhau thành một danh sách, dòng thụt sâu hơn
+ * Gom dòng thành khối: dòng thường đứng riêng; các dòng danh sách liền nhau thành một danh sách, dòng thụt sâu hơn
  * thành danh sách con của mục ngay trên. Đổi kiểu (gạch đầu dòng sang đánh số) ở cùng bậc = mở danh sách mới.
  */
 export function buildRichBlocks(lines: RichLine[]): RichBlock[] {

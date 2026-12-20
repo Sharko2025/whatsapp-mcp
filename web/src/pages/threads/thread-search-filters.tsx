@@ -10,7 +10,7 @@ import { customRange, DATE_PRESETS, presetRange, type DateRange } from "./search
 
 export type SenderPick = { senderId: string; name: string };
 
-/** Nút lọc kiểu Zalo ("Người gửi ▾") bung một khung nhỏ bên dưới; bấm ra ngoài hay Esc là đóng */
+/** Nút lọc ("Người gửi ▾") bung một khung nhỏ bên dưới; bấm ra ngoài hay Esc là đóng */
 function FilterDropdown({ icon, label, active, children }: { icon: ReactNode; label: string; active: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);

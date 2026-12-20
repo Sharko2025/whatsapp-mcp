@@ -11,7 +11,7 @@ const THEMES: Array<[ThemeChoice, string]> = [
 ];
 
 /**
- * Nút bánh răng ở đáy thanh bên + menu như Zalo PC: Thông tin tài khoản, Cài đặt, Dữ liệu (Đồng bộ và sao lưu, Quản lý dữ
+ * Nút bánh răng ở đáy thanh bên + menu: Thông tin tài khoản, Cài đặt, Dữ liệu (Đồng bộ và sao lưu, Quản lý dữ
  * liệu) - đều mở cửa sổ Cài đặt đúng mục -, Giao diện (Sáng / Tối / Theo hệ thống), Đăng xuất (khỏi dashboard).
  * `variant`: "rail" = cột xanh màn rộng (menu mở lên trên, sang phải); "tab" = thanh đáy màn hẹp (menu mở lên trên, canh phải).
  */
@@ -114,7 +114,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
 }
 
 /**
- * Menu con: màn rộng mở sang phải như Zalo PC, canh ĐÁY theo mục cha và mọc lên trên (nút bánh răng luôn ở đáy màn hình, canh
+ * Menu con: màn rộng mở sang phải, canh ĐÁY theo mục cha và mọc lên trên (nút bánh răng luôn ở đáy màn hình, canh
  * đỉnh thì menu con của mục dưới cùng bị cắt); màn hẹp hiện ngay dưới mục cha (thụt vào).
  */
 function Sub({ variant, children }: { variant: "rail" | "tab"; children: ReactNode }) {

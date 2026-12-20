@@ -7,11 +7,11 @@ import { CLEANABLE_KINDS } from "./attachment-file-removal-store.js";
 import { findThread, type ThreadSummary } from "./message-read-queries.js";
 
 /**
- * Duyệt dung lượng kho cho mục Quản lý dữ liệu (như "Dữ liệu trò chuyện" của Zalo): hội thoại xếp theo dung lượng file đã
+ * Duyệt dung lượng kho cho mục Quản lý dữ liệu: hội thoại xếp theo dung lượng file đã
  * tải, và lưới file của một hội thoại / file lớn của cả kho. Chỉ đính kèm đã tải (`done`), bỏ sticker.
  */
 const KIND_LIST = CLEANABLE_KINDS.map((k) => `'${k}'`).join(", ");
-/** Mốc "file lớn" như Zalo điện thoại */
+/** Mốc "file lớn" */
 export const BIG_FILE_BYTES = 5 * 1024 * 1024;
 
 export type ThreadSizeSort = "size" | "newest" | "oldest";

@@ -332,7 +332,7 @@ function AddUserDialog({ onClose, act }: { onClose: () => void; act: Act }) {
         Cấp quyền admin (vào được trang Quản trị)
       </label>
       <p className="m-0 text-[13px] leading-relaxed text-ink-soft">
-        Tạo một WhatsApp MCP riêng (container + dữ liệu) cho email này. Người dùng tự quét QR số WhatsApp lần đầu; nick mới luôn bắt đầu ở <b>Chỉ đọc</b>.
+        Tạo một WhatsApp MCP riêng (container + dữ liệu) cho email này. Người dùng tự quét QR số WhatsApp lần đầu; số mới liên kết luôn bắt đầu ở <b>Chỉ đọc</b>.
       </p>
       <div className="flex justify-end gap-2">
         <button type="button" className="btn" onClick={onClose}>

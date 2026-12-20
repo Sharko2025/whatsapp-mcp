@@ -1,22 +1,22 @@
 import { useRef, type ReactNode } from "react";
 import {
-  IconZaloBold,
-  IconZaloBulletList,
-  IconZaloEraser,
-  IconZaloExpand,
-  IconZaloIndent,
-  IconZaloItalic,
-  IconZaloNumberList,
-  IconZaloOutdent,
-  IconZaloRedo,
-  IconZaloStrike,
-  IconZaloUndo,
-} from "../../shared/composer-zalo-style-icons";
+  IconBold,
+  IconBulletList,
+  IconEraser,
+  IconExpand,
+  IconIndent,
+  IconItalic,
+  IconNumberList,
+  IconOutdent,
+  IconRedo,
+  IconStrike,
+  IconUndoArrow,
+} from "../../shared/composer-icons";
 import type { EditorCommand, FormatState } from "./composer-editor-commands";
 
 /**
  * Thanh "Định dạng tin nhắn" dưới ô soạn - chỉ những gì WhatsApp hiện được: đậm, nghiêng, gạch ngang, gạch đầu dòng,
- * đánh số, thụt lề (gửi đi thành *chữ*, _chữ_, ~chữ~, "- ", "1. "). Không có màu, cỡ chữ, gạch chân như Zalo. Mọi nút
+ * đánh số, thụt lề (gửi đi thành *chữ*, _chữ_, ~chữ~, "- ", "1. "). WhatsApp không có màu, cỡ chữ, gạch chân. Mọi nút
  * chặn mousedown để vùng chữ đang chọn không mất. `trailing`: nút bên phải cùng hàng (nút gửi).
  */
 export function ComposerFormatToolbar({
@@ -39,38 +39,38 @@ export function ComposerFormatToolbar({
   return (
     <div ref={box} className="flex items-center gap-1" role="toolbar" aria-label="Định dạng tin nhắn">
       <FmtButton title="In đậm" active={state.bold} onClick={() => run({ kind: "bold" })}>
-        <IconZaloBold size={20} />
+        <IconBold size={20} />
       </FmtButton>
       <FmtButton title="In nghiêng" active={state.italic} onClick={() => run({ kind: "italic" })}>
-        <IconZaloItalic size={20} />
+        <IconItalic size={20} />
       </FmtButton>
       <FmtButton title="Gạch ngang chữ" active={state.strike} onClick={() => run({ kind: "strike" })}>
-        <IconZaloStrike size={20} />
+        <IconStrike size={20} />
       </FmtButton>
       <FmtButton title="Bỏ tất cả định dạng" onClick={() => run({ kind: "clear" })}>
-        <IconZaloEraser size={20} />
+        <IconEraser size={20} />
       </FmtButton>
       <FmtButton title="Gạch đầu dòng" active={state.bullet} onClick={() => run({ kind: "bullet" })}>
-        <IconZaloBulletList size={20} />
+        <IconBulletList size={20} />
       </FmtButton>
       <FmtButton title="Đánh số" active={state.number} onClick={() => run({ kind: "number" })}>
-        <IconZaloNumberList size={20} />
+        <IconNumberList size={20} />
       </FmtButton>
       <FmtButton title="Thụt lề" onClick={() => run({ kind: "indent" })}>
-        <IconZaloIndent size={20} />
+        <IconIndent size={20} />
       </FmtButton>
       <FmtButton title="Bỏ thụt lề" onClick={() => run({ kind: "outdent" })}>
-        <IconZaloOutdent size={20} />
+        <IconOutdent size={20} />
       </FmtButton>
       <FmtButton title="Hoàn tác" onClick={() => run({ kind: "undo" })}>
-        <IconZaloUndo size={20} />
+        <IconUndoArrow size={20} />
       </FmtButton>
       <FmtButton title="Khôi phục hoàn tác" onClick={() => run({ kind: "redo" })}>
-        <IconZaloRedo size={20} />
+        <IconRedo size={20} />
       </FmtButton>
       <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
       <FmtButton title="Mở rộng" active={expanded} onClick={onToggleExpand}>
-        <IconZaloExpand size={20} />
+        <IconExpand size={20} />
       </FmtButton>
       {trailing && <div className="ml-auto flex items-center">{trailing}</div>}
     </div>

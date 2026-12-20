@@ -1,4 +1,4 @@
-import { colorToHex, EDITOR_FONT_SIZE, isZaloColor, sizeFromFontAttr, type ZaloSize } from "./composer-zalo-format";
+import { colorToHex, EDITOR_FONT_SIZE, isPaletteColor, sizeFromFontAttr, type TextSize } from "./composer-text-format";
 
 /**
  * Lệnh của thanh Định dạng tin nhắn trên ô soạn (contenteditable): dùng `document.execCommand` của trình duyệt (đậm, danh
@@ -12,14 +12,14 @@ export type FormatState = {
   strike: boolean;
   bullet: boolean;
   number: boolean;
-  size: ZaloSize | null;
+  size: TextSize | null;
   color: string | null;
 };
 export const EMPTY_FORMAT: FormatState = { bold: false, italic: false, underline: false, strike: false, bullet: false, number: false, size: null, color: null };
 
 export type EditorCommand =
   | { kind: "bold" | "italic" | "underline" | "strike" | "clear" | "bullet" | "number" | "indent" | "outdent" | "undo" | "redo" }
-  | { kind: "size"; size: ZaloSize | null }
+  | { kind: "size"; size: TextSize | null }
   | { kind: "color"; hex: string | null };
 
 /** Màu đánh dấu "về màu mặc định": không bao giờ là màu thật được gửi đi */
@@ -71,13 +71,13 @@ export function readFormatState(root: HTMLElement): FormatState {
       return false;
     }
   };
-  let size: ZaloSize | null = null;
+  let size: TextSize | null = null;
   let color: string | null = null;
   for (let n: Node | null = anchor; n && n !== root; n = n.parentNode) {
     if (!(n instanceof HTMLElement) || n.tagName !== "FONT") continue;
     if (size === null && n.hasAttribute("size")) size = sizeFromFontAttr(n.getAttribute("size"));
     const hex = colorToHex(n.getAttribute("color"));
-    if (color === null && isZaloColor(hex)) color = hex;
+    if (color === null && isPaletteColor(hex)) color = hex;
   }
   return {
     bold: q("bold"),

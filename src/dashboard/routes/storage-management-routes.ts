@@ -31,7 +31,7 @@ function parseTarget(body: Partial<StorageRemoveRequest> | null): RemovalTarget 
 
 /**
  * Mục Quản lý dữ liệu (Cài đặt): dung lượng kho + ổ đĩa, hội thoại theo dung lượng file, lưới file, xóa FILE giữ tin, xóa bản sao
- * DB cũ. Chỉ đụng dữ liệu trên máy (không gọi Zalo) nên nick Chỉ đọc vẫn dùng được.
+ * DB cũ. Chỉ đụng dữ liệu trên máy (không gọi WhatsApp) nên số Chỉ đọc vẫn dùng được.
  */
 export function storageManagementRoutes(ctx: DashboardContext): Hono {
   const app = new Hono();

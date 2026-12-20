@@ -71,7 +71,7 @@ describe("tin chưa đọc trên dashboard", () => {
     put(db, { thread: "g-1", type: "group", at: t(2), source: "import" });
     put(db, { thread: "g-1", type: "group", at: t(3), source: "journal_replay" });
     assert.equal(threadUnreadCount(db, "g-1", "group"), 0);
-    // Tin Zalo gửi bù lúc máy tắt vẫn là tin mới
+    // Tin WhatsApp gửi bù lúc máy tắt (history sync) vẫn là tin mới
     put(db, { thread: "g-1", type: "group", at: t(4), source: "history_sync" });
     assert.equal(threadUnreadCount(db, "g-1", "group"), 1);
   });

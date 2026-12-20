@@ -7,11 +7,11 @@ import { enqueueOutboxItem, markSendFailed } from "../storage/outbox-store.js";
 import type { OutboxListResponse } from "./dashboard-api-contract.js";
 import { createDashboardHarness } from "./dashboard-test-harness.js";
 
-/** Hàng đợi có: 2 nháp, 1 lỗi, 1 bị từ chối, 1 chờ gửi; hội thoại My Documents chỉ có tên + avatar trong danh bạ */
+/** Hàng đợi có: 2 nháp, 1 lỗi, 1 bị từ chối, 1 chờ gửi; hội thoại "nhắn cho chính mình" chỉ có tên + avatar trong danh bạ */
 async function setup() {
   const h = await createDashboardHarness();
   const db = h.nick("test").db;
-  upsertContacts(db, [{ userId: "u-docs", displayName: "My Documents", avatarUrl: "https://s.zalo.me/zds_cic_my_documents.png" }]);
+  upsertContacts(db, [{ userId: "u-docs", displayName: "Tôi (ghi chú)", avatarUrl: "https://pps.whatsapp.net/v/self-avatar.jpg" }]);
   upsertMessage(db, sampleMessage({ msgId: "1", threadId: "u-docs", senderId: "me", isSelf: true, text: "cất file" }), {
     source: "live",
     receivedAt: "2026-11-09T03:00:00.000Z",
@@ -21,7 +21,7 @@ async function setup() {
     enqueueOutboxItem(db, { threadId: "u-docs", threadType: "user", text: "tin", mode: "single", notBefore: null, batchId: null, createdBy: "mcp", note: null, status });
   queue("draft");
   queue("draft");
-  markSendFailed(db, queue("approved"), "Zalo từ chối");
+  markSendFailed(db, queue("approved"), "WhatsApp từ chối");
   const rejected = queue("approved");
   db.prepare("UPDATE outbox SET status = 'rejected' WHERE id = ?").run(rejected);
   queue("approved");
@@ -68,10 +68,10 @@ describe("danh sách Hàng đợi", () => {
     assert.equal(res.items.length, 5);
   });
 
-  it("hội thoại không có tên riêng (My Documents) hiện tên + avatar trong danh bạ, không còn '(chưa rõ tên)'", async () => {
+  it("hội thoại không có tên riêng (nhắn cho chính mình) hiện tên + avatar trong danh bạ, không còn '(chưa rõ tên)'", async () => {
     const h = await setup();
     const res = (await (await h.call("/api/outbox?status=draft", { cookie: h.cookie })).json()) as OutboxListResponse;
-    assert.equal(res.items[0]?.threadName, "My Documents");
-    assert.equal(res.items[0]?.threadAvatarUrl, "https://s.zalo.me/zds_cic_my_documents.png");
+    assert.equal(res.items[0]?.threadName, "Tôi (ghi chú)");
+    assert.equal(res.items[0]?.threadAvatarUrl, "https://pps.whatsapp.net/v/self-avatar.jpg");
   });
 });

@@ -15,7 +15,7 @@ import { useRemoveStoredFiles } from "./use-remove-stored-files";
 import { useStoragePagedList } from "./use-storage-paged-list";
 
 /**
- * Lưới file như Zalo điện thoại: của một hội thoại hoặc file lớn hơn 5 MB của cả kho (theo màn đang mở trong cửa sổ Cài đặt), tab Tất cả / Ảnh /
+ * Lưới file: của một hội thoại hoặc file lớn hơn 5 MB của cả kho (theo màn đang mở trong cửa sổ Cài đặt), tab Tất cả / Ảnh /
  * Video / File / Tin nhắn thoại, lớn nhất trước. Bấm vào ô để xem nhanh (lướt file trước / sau, chọn ngay trong cửa sổ xem), bấm vòng
  * tròn để chọn; chọn rồi Mở, Xem tin gốc, Lưu về máy, hoặc Xóa (xóa FILE, tin vẫn giữ).
  */

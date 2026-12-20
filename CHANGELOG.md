@@ -2,6 +2,17 @@
 
 ## Chưa phát hành
 
+- **Chạy chung server với zalo-mcp**: đổi tên container / volume `zmcp-*` -> `wamcp-*`, cổng gateway trên máy 3160 -> 3161,
+  mạng 172.31.250.0/24 -> 172.31.251.0/24 (trước đây trùng hết với zalo-mcp: admin xóa người dùng bên WhatsApp có thể xóa
+  nhầm dữ liệu người dùng Zalo cùng mã). Provisioner kiểm nhãn `wa-mcp.instance` trước mọi lệnh dừng / xóa.
+- **Token MCP đổi đầu `zmcp_` -> `wmcp_`.** Token tạo ở bản 0.1.0 không dùng được nữa: tạo lại ở Cài đặt > Kết nối AI.
+  Tên server trong đoạn cấu hình mẫu đổi `zalo-mcp` -> `wa-mcp`.
+- **Sửa nhắc tên (@) trong nhóm**: trước đây luôn bị từ chối với mã WhatsApp (luật cũ của Zalo chỉ nhận mã toàn chữ số); ô
+  gợi ý "@" trên dashboard trống. Nay nhận số, mã đầy đủ `...@s.whatsapp.net` hoặc LID đã biết số.
+- Sửa tên tab trình duyệt ở trang Tài khoản WhatsApp, màu mục đang chọn trong menu ở giao diện tối.
+- Dọn chữ "Zalo" / "nick" còn sót trong giao diện, mô tả tool cho Claude, ghi chú mã nguồn; bỏ mã chết của Zalo.
+- `pnpm e2e:server`: chạy thử chế độ server trên Docker thật trước mỗi lần deploy.
+- Thêm file nginx còn thiếu trong `deploy/`.
 - **Canary hằng ngày (L6)**: `pnpm live:canary` kiểm số A nối được, gửi một tin vào chat của chính A và kho nhận lại;
   `pnpm live:canary install` chạy 9:05 mỗi ngày (launchd), hỏng thì hiện thông báo macOS. CI mỗi thứ Hai mở issue khi
   Baileys có bản mới trên npm.

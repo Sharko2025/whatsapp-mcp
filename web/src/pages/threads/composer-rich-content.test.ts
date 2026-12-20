@@ -37,13 +37,13 @@ function parse(html: string): NodeLike {
 const editor = (html: string) => readRichContent(parse(html), { collapseWhitespace: false });
 const pasted = (html: string) => readRichContent(parse(html), { collapseWhitespace: true });
 
-describe("đọc ô soạn tin thành chữ + mã Zalo", () => {
+describe("đọc ô soạn tin thành chữ + mã định dạng", () => {
   it("dòng của trình duyệt: dòng đầu là chữ trần, các dòng sau là div; <br> cuối khối không thành dòng trống", () => {
     assert.deepEqual(editor("Một<div>Hai<br></div><div><br></div><div>Bốn</div>"), { text: "Một\nHai\n\nBốn", styles: [] });
     assert.deepEqual(editor("a<br><br>b"), { text: "a\n\nb", styles: [] });
   });
 
-  it("đậm / nghiêng / gạch chân / gạch ngang / màu / cỡ gộp thành mã Zalo, đoạn liền nhau cùng mã gộp làm một", () => {
+  it("đậm / nghiêng / gạch chân / gạch ngang / màu / cỡ gộp thành mã định dạng, đoạn liền nhau cùng mã gộp làm một", () => {
     const v = editor('<b>Hẹn</b><b> họp</b> <font color="#db342e"><i>lúc 9h</i></font> <font size="6"><u><strike>nhé</strike></u></font>');
     assert.equal(v.text, "Hẹn họp lúc 9h nhé");
     assert.deepEqual(v.styles, [
@@ -88,7 +88,7 @@ describe("đọc ô soạn tin thành chữ + mã Zalo", () => {
 });
 
 describe("dán HTML từ nơi khác (đang bật Định dạng)", () => {
-  it("chỉ giữ định dạng Zalo có: màu ngoài bảng màu, cỡ lạ, ảnh, script bị bỏ; style inline (chép từ trang web) đọc được", () => {
+  it("chỉ giữ định dạng trong bộ mã: màu ngoài bảng màu, cỡ lạ, ảnh, script bị bỏ; style inline (chép từ trang web) đọc được", () => {
     const html =
       '<span style="color: rgb(5, 10, 25); font-size: 15px">Thường </span><span style="font-weight: 600; color: rgb(219, 52, 46)">Chữ thử</span>' +
       '<span style="color: #123456; font-size: 16px"> lạ</span><img src="x"><script>alert(1)</script><span style="font-size: 18px; text-decoration-line: underline"> to</span>';
@@ -113,7 +113,7 @@ describe("dán HTML từ nơi khác (đang bật Định dạng)", () => {
   });
 });
 
-describe("ghi chữ + mã Zalo thành HTML cho ô soạn", () => {
+describe("ghi chữ + mã định dạng thành HTML cho ô soạn", () => {
   it("thoát ký tự HTML, không để lọt thẻ lạ", () => {
     const html = richValueToEditorHtml({ text: '<img src=x onerror="a()"> & "b"', styles: [] });
     assert.equal(html, "<div>&lt;img src=x onerror=&quot;a()&quot;&gt; &amp; &quot;b&quot;</div>");

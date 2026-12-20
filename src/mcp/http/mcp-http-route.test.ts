@@ -29,7 +29,7 @@ function setup(o: { readOnly?: boolean; callsPerMinute?: number } = {}) {
   assert.ok(created.ok);
   const connect = async (token: string) => {
     const client = new Client({ name: "test", version: "0" });
-    const transport = new StreamableHTTPClientTransport(new URL("http://zmcp-u3:3210/mcp"), {
+    const transport = new StreamableHTTPClientTransport(new URL("http://wamcp-u3:3210/mcp"), {
       requestInit: { headers: { authorization: `Bearer ${token}` } },
       fetch: async (url, init) => app.fetch(new Request(url, init)),
     });
@@ -38,7 +38,7 @@ function setup(o: { readOnly?: boolean; callsPerMinute?: number } = {}) {
   };
   const rawPost = (token: string | null, path = "/mcp") =>
     app.fetch(
-      new Request(`http://zmcp-u3:3210${path}`, {
+      new Request(`http://wamcp-u3:3210${path}`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
@@ -67,8 +67,8 @@ describe("MCP qua HTTP (/mcp)", () => {
     const s = setup();
     for (let i = 0; i < 5; i += 1) assert.equal((await s.rawPost(null)).status, 401, "không gửi token (mở bằng trình duyệt) không bị tính là dò");
     assert.equal((await s.rawPost(s.token)).status, 200);
-    assert.equal((await s.rawPost("zmcp_u3_" + "A".repeat(43))).status, 401);
-    assert.equal((await s.rawPost("zmcp_u3_" + "B".repeat(43))).status, 401);
+    assert.equal((await s.rawPost("wmcp_u3_" + "A".repeat(43))).status, 401);
+    assert.equal((await s.rawPost("wmcp_u3_" + "B".repeat(43))).status, 401);
     assert.equal((await s.rawPost("sai")).status, 401);
     assert.equal((await s.rawPost(s.token)).status, 429, "IP đã bị chặn, kể cả token đúng");
     s.setIp("198.51.100.9");

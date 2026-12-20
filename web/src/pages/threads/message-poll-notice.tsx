@@ -5,7 +5,7 @@ import { PollDetailDialog } from "./poll-detail-dialog";
 import { RichMessageText } from "./rich-message-text";
 
 /**
- * Tin bình chọn giữa khung chat như Zalo PC: viên bo tròn có biểu tượng bình chọn, câu "X tham gia cuộc bình chọn: <câu hỏi>"
+ * Tin bình chọn giữa khung chat: viên bo tròn có biểu tượng bình chọn, câu "X tham gia cuộc bình chọn: <câu hỏi>"
  * (tên, câu hỏi in đậm) và nút "Xem" mở cửa sổ kết quả. Thẻ bình chọn KHÔNG nằm ở đây: danh sách tin đặt nó dưới dòng mới
  * nhất của cuộc bình chọn (`PollCard`, `pollCardAnchors`). Chỉ xem.
  */

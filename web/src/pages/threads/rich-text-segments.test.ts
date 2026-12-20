@@ -14,7 +14,7 @@ const span = (start: number, end: number, extra: Record<string, unknown>) => ({
   ...extra,
 });
 
-describe("chữ có định dạng + link kiểu Zalo", () => {
+describe("chữ có định dạng + link", () => {
   it("cắt đúng đoạn đậm/màu và đoạn chữ thường, đoạn chồng nhau gộp kiểu", () => {
     const segs = buildRichSegments("TIÊU ĐỀ và chữ", [span(0, 7, { bold: true, color: "#db342e", size: "big" }), span(4, 7, { italic: true })]);
     assert.deepEqual(
@@ -49,7 +49,7 @@ describe("chữ có định dạng + link kiểu Zalo", () => {
   });
 });
 
-describe("rút gọn link dài như Zalo PC", () => {
+describe("rút gọn link dài", () => {
   it("link quá dài: 60 ký tự đầu + ... + 60 ký tự cuối; link vừa phải giữ nguyên", () => {
     const long = `https://example.org/articles/AbCdEfGhIjKlMnOpQrSt?fbclid=${"x".repeat(150)}_aem_end`;
     const shown = shortenLongUrl(long);

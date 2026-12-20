@@ -7,9 +7,9 @@ const MAX_H = 340;
 const MIN_W = 120;
 
 /**
- * Video trong khung chat như Zalo PC: không khung bong bóng, ảnh khung hình đầu đúng tỉ lệ, góc trên
+ * Video trong khung chat: không khung bong bóng, ảnh khung hình đầu đúng tỉ lệ, góc trên
  * trái ghi thời lượng ("00:33"), giữa là nút phát. Bấm là mở cửa sổ xem (video phát ở đó), không phát
- * ngay trong khung chat. Kích thước lấy từ thông số Zalo gửi kèm nên ô không nhảy khi video tải xong.
+ * ngay trong khung chat. Kích thước lấy từ thông số video gửi kèm trong tin nên ô không nhảy khi video tải xong.
  */
 export function MessageVideoTile({
   url,

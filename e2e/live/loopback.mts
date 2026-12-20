@@ -351,13 +351,13 @@ await step("A đánh dấu đã đọc -> biên nhận theo cài đặt Thông b
   await sleep(15_000);
   // Nhờ daemon hỏi WhatsApp cài đặt Thông báo đã xem của A ngay lúc này (như nút trên dashboard), chờ có kết quả
   assert.equal((await call("/api/seen-sync/check", {})).status, 200, "không nhờ daemon xem cài đặt đã xem được");
-  type SeenSync = { enabled: boolean; zaloShowsSeen: boolean | null; checking: boolean };
+  type SeenSync = { enabled: boolean; accountShowsSeen: boolean | null; checking: boolean };
   const status = await until("daemon đọc cài đặt Thông báo đã xem của A", async () => {
     const s = (await (await call("/api/seen-sync")).json()) as SeenSync;
     return s.checking ? undefined : s;
   }, 60_000);
   assert.ok(status.enabled, "đồng bộ đã đọc đang tắt trên dashboard của A - bật lại rồi chạy lại");
-  const shown = status.zaloShowsSeen;
+  const shown = status.accountShowsSeen;
   const read = b ? bReceipts.some((r) => r.id === sent.seen && r.status >= 4) : await seen(`Tin "${text}" trên điện thoại cá nhân có hai dấu tick XANH (đã xem)?`);
   console.log(`    Thông báo đã xem của A: ${shown === null ? "chưa biết" : shown ? "bật" : "tắt"}; B thấy đã xem: ${read ? "có" : "không"}`);
   if (shown === false) assert.equal(read, false, "A tắt Thông báo đã xem mà B vẫn thấy đã xem");

@@ -9,9 +9,10 @@ const config = { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: "htt
 function fakeDocker() {
   const calls: Array<{ method: string; path: string; body?: unknown }> = [];
   const containers = new Map<string, { Env: string[]; Labels: Record<string, string> }>();
+  const volumes = new Map<string, Record<string, string>>();
   const docker: DockerApi = async (method, path, body) => {
     calls.push({ method, path, body });
-    const name = /\/containers\/(?:create\?name=)?(zmcp-u\d+)/.exec(path)?.[1];
+    const name = /\/containers\/(?:create\?name=)?(wamcp-u\d+)/.exec(path)?.[1];
     if (method === "POST" && path.startsWith("/containers/create")) {
       const b = body as { Env: string[]; Labels: Record<string, string> };
       containers.set(name!, { Env: b.Env, Labels: b.Labels });
@@ -25,9 +26,20 @@ function fakeDocker() {
       containers.delete(name!);
       return { status: 204, json: null };
     }
+    const vol = /^\/volumes\/([a-z0-9-]+)/.exec(path)?.[1];
+    if (method === "POST" && path === "/volumes/create") {
+      const b = body as { Name: string; Labels: Record<string, string> };
+      volumes.set(b.Name, b.Labels);
+      return { status: 201, json: {} };
+    }
+    if (method === "GET" && vol) return volumes.has(vol) ? { status: 200, json: { Labels: volumes.get(vol) } } : { status: 404, json: { message: "no such volume" } };
+    if (method === "DELETE" && vol) {
+      volumes.delete(vol);
+      return { status: 204, json: null };
+    }
     return { status: method === "POST" && path.includes("/volumes/create") ? 201 : 204, json: {} };
   };
-  return { docker, calls, containers };
+  return { docker, calls, containers, volumes };
 }
 
 const req = (app: ReturnType<typeof provisionerApp>, method: string, path: string, body?: unknown, secret = SECRET) =>
@@ -52,23 +64,23 @@ describe("provisioner: 6 lệnh cố định", () => {
     const { secretHex } = (await r.json()) as { secretHex: string };
     assert.match(secretHex, /^[0-9a-f]{64}$/);
     const create = calls.find((c) => c.path.startsWith("/containers/create"))!;
-    assert.equal(create.path, "/containers/create?name=zmcp-u3");
+    assert.equal(create.path, "/containers/create?name=wamcp-u3");
     const spec = create.body as { Image: string; HostConfig: Record<string, unknown> };
     assert.equal(spec.Image, "wa-mcp:current", "image do provisioner quyết, không theo yêu cầu");
     assert.equal(spec.HostConfig.Memory, 512 * 1024 * 1024);
     assert.equal(spec.HostConfig.NetworkMode, "wa-mcp-net");
     assert.equal(spec.HostConfig.Privileged, false);
     assert.deepEqual(spec.HostConfig.PortBindings, {});
-    assert.deepEqual(spec.HostConfig.Mounts, [{ Type: "volume", Source: "zmcp-data-u3", Target: "/app/data" }]);
+    assert.deepEqual(spec.HostConfig.Mounts, [{ Type: "volume", Source: "wamcp-data-u3", Target: "/app/data" }]);
     assert.ok(!("Binds" in spec.HostConfig));
-    assert.ok(containers.get("zmcp-u3")!.Env.includes("GATEWAY_OWNER_EMAIL=an.tran@pebsteel.com"));
-    assert.ok(containers.get("zmcp-u3")!.Env.includes(`GATEWAY_SHARED_SECRET=${secretHex}`));
+    assert.ok(containers.get("wamcp-u3")!.Env.includes("GATEWAY_OWNER_EMAIL=an.tran@pebsteel.com"));
+    assert.ok(containers.get("wamcp-u3")!.Env.includes(`GATEWAY_SHARED_SECRET=${secretHex}`));
   });
 
   it("mã người dùng / email sai dạng bị từ chối trước khi gọi Docker (chống chèn tên container, đường dẫn)", async () => {
     const { docker, calls } = fakeDocker();
     const app = provisionerApp({ docker, config, secretHex: SECRET });
-    for (const instanceId of ["../x", "u1;rm", "zmcp-u1", "u", "U1"]) {
+    for (const instanceId of ["../x", "u1;rm", "wamcp-u1", "u", "U1"]) {
       assert.equal((await req(app, "POST", "/instances", { instanceId, email: "a@pebsteel.com" })).status, 400, instanceId);
     }
     assert.equal((await req(app, "POST", "/instances", { instanceId: "u1", email: "a@pebsteel.com\nX=1" })).status, 400);
@@ -82,10 +94,10 @@ describe("provisioner: 6 lệnh cố định", () => {
     const { secretHex } = (await (await req(app, "POST", "/instances", { instanceId: "u1", email: "a@pebsteel.com" })).json()) as { secretHex: string };
     calls.length = 0;
     assert.equal((await req(app, "POST", "/instances/u1/restart")).status, 200);
-    assert.ok(containers.get("zmcp-u1")!.Env.includes(`GATEWAY_SHARED_SECRET=${secretHex}`));
+    assert.ok(containers.get("wamcp-u1")!.Env.includes(`GATEWAY_SHARED_SECRET=${secretHex}`));
     assert.deepEqual(
       calls.map((c) => `${c.method} ${c.path.split("?")[0]}`),
-      ["GET /containers/zmcp-u1/json", "POST /containers/zmcp-u1/stop", "DELETE /containers/zmcp-u1", "POST /containers/create", "POST /containers/zmcp-u1/start"],
+      ["GET /containers/wamcp-u1/json", "POST /containers/wamcp-u1/stop", "DELETE /containers/wamcp-u1", "POST /containers/create", "POST /containers/wamcp-u1/start"],
       "dừng êm trước khi xóa (daemon kịp dọn khóa)",
     );
 
@@ -93,6 +105,18 @@ describe("provisioner: 6 lệnh cố định", () => {
     await req(app, "POST", "/instances/u1/delete", { deleteData: false });
     assert.ok(!calls.some((c) => c.path.startsWith("/volumes/")), "mặc định giữ dữ liệu");
     await req(app, "POST", "/instances/u1/delete", { deleteData: true });
-    assert.ok(calls.some((c) => c.method === "DELETE" && c.path.startsWith("/volumes/zmcp-data-u1")));
+    assert.ok(calls.some((c) => c.method === "DELETE" && c.path.startsWith("/volumes/wamcp-data-u1")));
+  });
+
+  it("máy dùng chung: container / volume trùng tên nhưng KHÔNG có nhãn của wa-mcp thì không dừng, không xóa (409)", async () => {
+    const { docker, calls, containers, volumes } = fakeDocker();
+    const app = provisionerApp({ docker, config, secretHex: SECRET });
+    containers.set("wamcp-u7", { Env: [], Labels: { "zalo-mcp.instance": "u7" } });
+    volumes.set("wamcp-data-u7", { "zalo-mcp.instance": "u7" });
+    for (const action of ["stop", "start", "restart"]) assert.equal((await req(app, "POST", `/instances/u7/${action}`)).status, 409, action);
+    assert.equal((await req(app, "POST", "/instances/u7/delete", { deleteData: true })).status, 409);
+    assert.ok(!calls.some((c) => c.method === "DELETE" || /\/(stop|start)/.test(c.path)), "không lệnh dừng / xóa nào tới Docker");
+    assert.ok(containers.has("wamcp-u7") && volumes.has("wamcp-data-u7"));
   });
 });
+

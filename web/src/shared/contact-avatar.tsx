@@ -2,9 +2,9 @@ import { useState } from "react";
 import { AVATAR_SIZE_CLASS, InitialAvatar, type AvatarSize } from "./ui-bits";
 
 /**
- * Chỉ nhận link http(s) - avatar do Zalo cấp, nhưng giá trị lạ (vd `javascript:`) không
- * được lọt vào `src`. Link ảnh MẶC ĐỊNH của Zalo (`.../default`, người chưa đặt ảnh)
- * coi như không có ảnh: Zalo hiện chữ viết tắt cho người đó, dashboard cũng vậy.
+ * Chỉ nhận link http(s) - avatar do máy chủ trả, nhưng giá trị lạ (vd `javascript:`) không
+ * được lọt vào `src`. Link kết thúc bằng `/default` (ảnh mặc định, người chưa đặt ảnh)
+ * coi như không có ảnh: dashboard hiện chữ viết tắt.
  */
 function safeImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -18,8 +18,8 @@ function safeImageUrl(url: string | null | undefined): string | null {
 }
 
 /**
- * Avatar tròn: ảnh avatar Zalo nếu có, hỏng hoặc chưa có thì chữ cái đầu.
- * Ảnh tải thẳng từ CDN Zalo, không gửi Referer (không lộ địa chỉ dashboard).
+ * Avatar tròn: ảnh avatar nếu có, hỏng hoặc chưa có thì chữ cái đầu.
+ * Ảnh tải thẳng từ link ảnh, không gửi Referer (không lộ địa chỉ dashboard).
  */
 export function ContactAvatar({
   name,

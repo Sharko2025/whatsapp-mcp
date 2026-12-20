@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { toItem, type OutboxItem } from "./outbox-item-mapping.js";
 
 /**
- * Yêu cầu thu hồi tin kho đã gửi. MCP / dashboard chỉ GHI yêu cầu; daemon (nơi duy nhất gọi Zalo) lấy ra và thu hồi.
+ * Yêu cầu thu hồi tin kho đã gửi. MCP / dashboard chỉ GHI yêu cầu; daemon (nơi duy nhất gọi WhatsApp) lấy ra và thu hồi.
  * Vòng đời trên một mục `sent`: recall_requested_at -> recalled_at | recall_error. Yêu cầu lại sau khi lỗi được.
  */
 
@@ -41,7 +41,7 @@ export function markRecallFailed(db: DatabaseSync, id: number, error: string): b
   return Number(r.changes) > 0;
 }
 
-/** Bản tin listener đã ghi cho tin kho gửi: Zalo cần mã tin phía client để thu hồi */
+/** Bản tin listener đã ghi cho tin kho gửi: đã thu hồi chưa (`cliMsgId` giữ từ zalo-mcp, WhatsApp luôn null) */
 export function sentMessageRecord(db: DatabaseSync, msgId: string): { cliMsgId: string | null; recalledAt: string | null } | null {
   const row = db.prepare("SELECT cli_msg_id, recalled_at FROM messages WHERE msg_id = ? AND is_self = 1").get(msgId) as
     | { cli_msg_id: string | null; recalled_at: string | null }

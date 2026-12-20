@@ -60,7 +60,7 @@ export function toAttachmentInfo(a: AttachmentRow): AttachmentInfo {
     url: a.status === "done" ? mediaUrl(a) : null,
     // Cùng kiểu file mà /api/media trả: khung chat biết file nào phát / mở trong tab được
     mime: effectiveMime(a.mime, a.fileName),
-    renewState: a.renewPending ? "waiting" : a.zaloDeleted ? "deleted" : a.renewed && a.status === "failed" ? "gave_up" : null,
+    renewState: a.renewPending ? "waiting" : a.expiredOnServer ? "deleted" : a.renewed && a.status === "failed" ? "gave_up" : null,
   };
 }
 
@@ -84,7 +84,7 @@ export function toOutboxItemDto(db: DatabaseSync, item: StoredOutboxItem): Outbo
     finishedAt: item.finishedAt,
     sentMsgId: item.sentMsgId,
     error: item.error,
-    // Thu hồi qua kho, hoặc người dùng tự thu hồi trên Zalo (listener đánh dấu tin)
+    // Thu hồi qua kho, hoặc người dùng tự thu hồi trên điện thoại (listener đánh dấu tin)
     recalledAt: item.recalledAt ?? (item.sentMsgId ? (sentMessageRecord(db, item.sentMsgId)?.recalledAt ?? null) : null),
     recallRequestedAt: item.recallRequestedAt,
     recallError: item.recallError,

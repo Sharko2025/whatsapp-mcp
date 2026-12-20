@@ -12,9 +12,9 @@ export function SystemMessageView({ msg, title }: { msg: ArchivedMessage; title:
 }
 
 /**
- * Thông báo giữa khung chat như Zalo: viên bo tròn, avatar của người được nhắc tới đứng trước, tên in đậm màu chữ chính
+ * Thông báo giữa khung chat: viên bo tròn, avatar của người được nhắc tới đứng trước, tên in đậm màu chữ chính
  * ("Bạn, Huân Lục, Vỹ Khang được Trác Khuê thêm vào nhóm", "X vừa yêu cầu tham gia nhóm."). Nhiều người thì avatar ghép
- * như Zalo PC: 2 người xếp chéo, 3 người tam giác, đông hơn thì 3 avatar + ô tổng số ("9"). Thông báo kết bạn
+ * kiểu `MemberAvatarStack`: 2 người xếp chéo, 3 người tam giác, đông hơn thì 3 avatar + ô tổng số ("9"). Thông báo kết bạn
  * (`chat.ecard`) không có avatar, tên thì vẫn hiện như câu thường.
  */
 export function MessageSystemNotice({ msg, title }: { msg: ArchivedMessage; title: string }) {

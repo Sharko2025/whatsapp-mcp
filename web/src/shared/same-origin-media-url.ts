@@ -25,7 +25,7 @@ export function canOpenInNewTab(mime: string | null): boolean {
 export const downloadUrlOf = (url: string) => `${url}${url.includes("?") ? "&" : "?"}download=1`;
 
 /**
- * File trình duyệt tự xem / phát được trong tab (theo kiểu file kho trả, đã đoán theo đuôi khi Zalo không gửi kèm): PDF,
+ * File trình duyệt tự xem / phát được trong tab (theo kiểu file kho trả, đã đoán theo đuôi khi tin không kèm kiểu file): PDF,
  * ảnh thường, văn bản thuần, nhạc, video. Bấm là mở tab mới bằng trình xem sẵn có của trình duyệt thay vì tải về.
  * SVG không mở (chạy được script trên origin của dashboard).
  */

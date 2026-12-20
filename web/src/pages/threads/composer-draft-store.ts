@@ -4,7 +4,7 @@ import type { RichValue } from "./composer-rich-content-reader";
 import type { PendingAttachment } from "./use-composer-attachments";
 
 /**
- * Chữ đang gõ dở ở từng hội thoại, như Zalo: đổi hội thoại rồi quay lại vẫn còn. Riêng từng nick.
+ * Chữ đang gõ dở ở từng hội thoại: đổi hội thoại rồi quay lại vẫn còn. Riêng từng số.
  * - Chữ + định dạng: lưu trong trình duyệt (localStorage) - tải lại trang, tắt trình duyệt vẫn còn.
  * - File / ảnh trong khay chờ gửi và tin đang trả lời: chỉ giữ trong bộ nhớ của trang (trình duyệt không cho lưu file), tải
  *   lại trang là mất.

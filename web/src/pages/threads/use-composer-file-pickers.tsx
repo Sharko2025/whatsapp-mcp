@@ -4,7 +4,7 @@ import { zipPickedFolder } from "./zip-picked-folder";
 
 /**
  * Ba ô chọn file ẩn của khung soạn: ảnh (nút Gửi hình ảnh - vào chùm ảnh), file (Chọn File - thẻ file, kể cả ảnh), thư mục
- * (Chọn Thư mục - gói thành một file .zip). Chọn xong KHÔNG gửi ngay: file vào khay chờ (`onPicked`) như Zalo, để người dùng
+ * (Chọn Thư mục - gói thành một file .zip). Chọn xong KHÔNG gửi ngay: file vào khay chờ (`onPicked`), để người dùng
  * còn bỏ / thêm / thay rồi mới bấm gửi.
  */
 export function useComposerFilePickers(onPicked: (files: File[], as: SendAs) => void, onError: (message: string) => void) {

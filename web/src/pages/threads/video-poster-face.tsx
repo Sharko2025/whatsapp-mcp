@@ -3,8 +3,8 @@ import { IconPlay } from "../../shared/action-and-media-icons";
 import { formatVideoDuration } from "./media-viewer-items";
 
 /**
- * Mặt ô video như Zalo PC: khung hình đầu (trình duyệt chỉ tải phần đầu file để lấy khung), thời lượng ("00:33") góc trên
- * trái, nút phát giữa ô. Dùng cho video lẻ và ô video trong chùm ảnh / video. Thời lượng Zalo không gửi thì lấy từ file khi
+ * Mặt ô video: khung hình đầu (trình duyệt chỉ tải phần đầu file để lấy khung), thời lượng ("00:33") góc trên
+ * trái, nút phát giữa ô. Dùng cho video lẻ và ô video trong chùm ảnh / video. Tin không kèm thời lượng thì lấy từ file khi
  * tải xong phần đầu. `compact`: ô nhỏ trong chùm (chữ, nút nhỏ hơn). Cha phải `relative` và giữ kích thước ô.
  */
 export function VideoPosterFace({

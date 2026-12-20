@@ -48,7 +48,7 @@ export type OutboxSenderDeps = {
   sendTyping?: TypingFn;
   /** Không gửi khi listener đang rớt: không thấy được tin dội về, và trạng thái phiên chưa rõ */
   isListenerConnected: () => boolean;
-  /** Nick ở chế độ Chỉ đọc: không gọi Zalo gì cả (không gửi, không "đang soạn"), tin để nguyên trong hàng */
+  /** Số ở chế độ Chỉ đọc: không gọi WhatsApp gì cả (không gửi, không "đang soạn"), tin để nguyên trong hàng */
   isReadOnly: () => boolean;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
@@ -62,16 +62,16 @@ const READ_ONLY_CHECK_MS = 10_000;
 /** Chờ dài nhất giữa hai lần kiểm, để tin mới / mở khóa có hiệu lực sớm */
 const MAX_WAIT_MS = 30_000;
 const BATCH_MIN_LATENESS_HOURS = 48;
-/** zca-js không đặt timeout cho request; "đang soạn" treo thì bỏ qua, không treo vòng gửi */
+/** Lệnh "đang soạn" treo thì bỏ qua, không treo vòng gửi */
 const TYPING_TIMEOUT_MS = 10_000;
 
 /**
- * Vòng gửi của daemon - nơi DUY NHẤT gọi Zalo để gửi. Nick Chỉ đọc thì không đụng gì. Mỗi lượt lấy MỘT tin đã
+ * Vòng gửi của daemon - nơi DUY NHẤT gọi WhatsApp để gửi. Số Chỉ đọc thì không đụng gì. Mỗi lượt lấy MỘT tin đã
  * duyệt tới hạn, kiểm cổng, gửi. Cài đặt đọc lại mỗi lượt (sửa trên dashboard là ăn ngay).
- * Lỗi gửi đầu tiên bật kill switch - nick chính không được thử lại mù quáng. Ngoại lệ: tin tới người chưa kết bạn hỏng
- * chỉ hỏng riêng tin đó, trừ khi nhiều người liền nhau cùng hỏng (`non-friend-send-failure-guard.ts`).
- * Không bao giờ gửi lại một tin đã gọi Zalo (kể cả khi hỏng): gửi hai lần trên
- * nick chính tệ hơn thiếu một tin.
+ * Lỗi gửi đầu tiên bật kill switch - số chính không được thử lại mù quáng (không có ngoại lệ, xem
+ * `send-failure-kill-switch.ts`).
+ * Không bao giờ gửi lại một tin đã gọi WhatsApp (kể cả khi hỏng): gửi hai lần trên
+ * số chính tệ hơn thiếu một tin.
  */
 export class OutboxSender {
   /** Nhịp đã bốc cho tin LÔ kế tiếp */
@@ -171,7 +171,7 @@ export class OutboxSender {
 
   /** Báo "đang soạn" rồi chờ một lúc theo độ dài tin, như người gõ thật. Hỏng/treo thì bỏ qua. */
   private async typeLikeAHuman(item: OutboxItem): Promise<void> {
-    // Chuyển tiếp không gõ chữ nào, như bấm Chia sẻ trên Zalo; tin người dùng tự gõ trên dashboard thì đã gõ thật rồi,
+    // Chuyển tiếp không gõ chữ nào; tin người dùng tự gõ trên dashboard thì đã gõ thật rồi,
     // đi ngay không giả "đang soạn"
     if (!this.d.sendTyping || item.forwardOf !== null || item.files.length > 0 || item.createdBy === "dashboard") return;
     const sleep = this.d.sleep ?? ((t: number) => new Promise<void>((r) => setTimeout(r, t)));

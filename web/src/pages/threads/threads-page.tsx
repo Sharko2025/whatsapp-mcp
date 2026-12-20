@@ -10,7 +10,7 @@ import { ThreadMessagePane } from "./thread-message-pane";
  * Trang Hội thoại: danh sách bên trái, tin bên phải. Dưới lg là hai màn riêng
  * (đang mở một hội thoại thì chỉ hiện khung tin, có nút quay lại).
  *
- * Chiều cao = màn hình (từ lg, sát mép như Zalo PC); dưới lg trừ topbar 53px + thanh icon đáy 56px
+ * Chiều cao = màn hình (từ lg, sát mép); dưới lg trừ topbar 53px + thanh icon đáy 56px
  * để chỉ khung tin cuộn, không phải cả trang - ô soạn
  * tin luôn nằm ở đáy. Danh sách chỉ ẩn bằng CSS chứ không gỡ khỏi cây: quay
  * lại từ khung tin vẫn còn nguyên ô tìm và các trang đã tải.

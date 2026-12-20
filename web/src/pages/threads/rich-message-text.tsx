@@ -3,15 +3,15 @@ import type { TextStyleSpan } from "../../archive-api-types";
 import { buildRichBlocks, buildRichLines, hasLineStyles, type RichList } from "./rich-text-lines";
 import { buildRichSegments, shortenLongUrl, type RichSegment, type SegmentStyle } from "./rich-text-segments";
 
-/** Cỡ chữ đúng như Zalo (nền 15px): Nhỏ 13px, Lớn 18px, Rất lớn 20px */
+/** Cỡ chữ (nền 15px): Nhỏ 13px, Lớn 18px, Rất lớn 20px */
 const SIZE_CLASS = { small: "text-[13px]", big: "text-[18px] leading-snug", xbig: "text-[20px] leading-snug" } as const;
-/** Mỗi bậc thụt lề (đo trên Zalo: danh sách con lùi thêm 30px so với chữ của mục cha) */
+/** Mỗi bậc thụt lề: danh sách con lùi thêm 30px so với chữ của mục cha */
 const INDENT_PX = 30;
 
 function segmentClass(s: SegmentStyle): string {
   return [
     s.bold ? "font-semibold" : "",
-    // Nhắc tên (@Tên) tô xanh như Zalo
+    // Nhắc tên (@Tên) tô xanh
     s.mention ? "text-brand-600 dark:text-brand-600" : "",
     s.italic ? "italic" : "",
     s.underline && s.strike ? "underline line-through" : s.underline ? "underline" : s.strike ? "line-through" : "",
@@ -40,7 +40,7 @@ function renderSegments(segments: RichSegment[]): ReactNode[] {
 }
 
 /**
- * Danh sách như Zalo Web (đo DOM): thẻ ul / ol thật, cách trên dưới 15px, chữ lùi 40px, dấu tròn đặc / số thứ tự do trình duyệt
+ * Danh sách: thẻ ul / ol thật, cách trên dưới 15px, chữ lùi 40px, dấu tròn đặc / số thứ tự do trình duyệt
  * vẽ (chép tin không dính dấu vào chữ, dán lại vào khung soạn vẫn ra danh sách); danh sách con lùi thêm 30px, không cách dòng.
  */
 function RichListView({ list, nested = false }: { list: RichList; nested?: boolean }) {
@@ -60,14 +60,14 @@ function RichListView({ list, nested = false }: { list: RichList; nested?: boole
 }
 
 /**
- * Chữ của một tin như Zalo: giữ xuống dòng, hiện đậm / nghiêng / màu / cỡ chữ người gửi đã đặt, danh sách gạch đầu dòng /
+ * Chữ của một tin: giữ xuống dòng, hiện đậm / nghiêng / màu / cỡ chữ người gửi đã đặt, danh sách gạch đầu dòng /
  * đánh số và thụt lề, link http(s) bấm được (mở tab mới, không gửi Referer; link rất dài hiện rút gọn ở giữa). Không dùng
  * HTML của tin: mọi thứ dựng từ chữ thuần + danh sách định dạng đã lọc.
  */
 export function RichMessageText({ text, styles }: { text: string; styles: TextStyleSpan[] }) {
   if (hasLineStyles(styles)) {
     return (
-      // Dòng cao 22px như tin định dạng của Zalo; mỗi dòng thường là một khối, dòng thụt lề mang data-zl-indent để dán lại giữ bậc
+      // Dòng cao 22px; mỗi dòng thường là một khối, dòng thụt lề mang data-zl-indent để dán lại giữ bậc
       <div className="leading-[22px] [overflow-wrap:anywhere]">
         {buildRichBlocks(buildRichLines(text, styles)).map((b, i) =>
           b.kind === "list" ? (

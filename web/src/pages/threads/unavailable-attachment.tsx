@@ -6,7 +6,7 @@ import { mediaStatusLabel } from "../../shared/archive-status-labels";
 
 const isImageKind = (kind: AttachmentInfo["kind"]) => kind === "photo" || kind === "gif" || kind === "sticker";
 
-/** Chữ Zalo dùng cho file đã bị xóa khỏi máy chủ (STR_CLOUD_PHOTO_EXPIRED, ..._VIDEO_EXPIRED, STR_BIG_FILE_EXPIRED) */
+/** Chữ cho file đã bị xóa khỏi máy chủ */
 const EXPIRED_LABEL: Record<AttachmentInfo["kind"], string> = {
   photo: "Ảnh đã hết hạn",
   gif: "Ảnh đã hết hạn",
@@ -27,7 +27,7 @@ function statusLabel(att: AttachmentInfo, retried: boolean): string {
   return mediaStatusLabel(att.status);
 }
 
-/** Nút Thử lại: xin Zalo cấp lại link rồi tải lại; nhớ đúng bản `att` lúc bấm để hiện "Đang xin lại link" */
+/** Nút Thử lại: nhờ daemon tải lại (hết hạn thì xin điện thoại gửi lại); nhớ đúng bản `att` lúc bấm để hiện "Đang xin lại link" */
 function useRetry(att: AttachmentInfo, onRetried?: () => void) {
   const [retriedAtt, setRetriedAtt] = useState<AttachmentInfo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,14 +46,14 @@ function useRetry(att: AttachmentInfo, onRetried?: () => void) {
       setBusy(false);
     }
   }
-  // File Zalo đã xóa thì xin lại cũng vô ích: không có nút
+  // File đã bị xóa khỏi máy chủ (`renewState` "deleted") thì xin lại cũng vô ích: không có nút
   const canRetry = att.status === "failed" && att.renewState !== "deleted" && !retried;
   return { retried, busy, error, canRetry, retry };
 }
 
 /**
- * File chưa xem được trong khung chat: tên + trạng thái, tải hỏng thì có nút Thử lại. File Zalo đã xóa
- * khỏi máy chủ hiện đúng chữ của Zalo ("Ảnh đã hết hạn", "File đã hết hạn"), không có nút.
+ * File chưa xem được trong khung chat: tên + trạng thái, tải hỏng thì có nút Thử lại. File đã bị xóa
+ * khỏi máy chủ hiện chữ "Ảnh đã hết hạn", "File đã hết hạn"..., không có nút.
  * `compact` = ô vuông nhỏ trong album ảnh: biểu tượng + chữ ngắn ở giữa.
  */
 export function UnavailableAttachment({
@@ -93,7 +93,7 @@ export function UnavailableAttachment({
     );
   }
 
-  // Ảnh / video Zalo đã xóa: chỉ một câu như Zalo; file thì giữ tên file để biết là file nào
+  // Ảnh / video đã bị xóa: chỉ một câu; file thì giữ tên file để biết là file nào
   const label = deleted ? (att.kind === "file" ? `${name} · Đã hết hạn` : EXPIRED_LABEL[att.kind]) : null;
   return (
     <div

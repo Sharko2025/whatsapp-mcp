@@ -8,7 +8,7 @@ import { markRecalled, markRecallFailed, nextRecallRequest, sentMessageRecord } 
  * Claude Desktop hỏi duyệt mỗi lần vì lệnh đánh dấu phá hủy) hoặc nút Thu hồi trên dashboard ghi yêu cầu vào hàng đợi;
  * vòng này trong daemon lấy yêu cầu ra và gọi WhatsApp bằng phiên đang chạy. Chỉ thu hồi được tin chính kho đã gửi.
  */
-/** WhatsApp xóa với mọi người chỉ cần hội thoại + mã tin (Zalo còn cần cliMsgId - WhatsApp không có) */
+/** WhatsApp xóa với mọi người chỉ cần hội thoại + mã tin (zalo-mcp còn cần cliMsgId - WhatsApp không có) */
 export type SentMessageRef = { threadId: string; threadType: "user" | "group"; msgId: string };
 export type RecallFn = (m: SentMessageRef) => Promise<void>;
 

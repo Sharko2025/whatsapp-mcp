@@ -2,7 +2,7 @@ import type { MentionCandidate } from "../../archive-api-types";
 import { ContactAvatar } from "../../shared/contact-avatar";
 
 /**
- * Danh sách gợi ý khi gõ "@" trong nhóm, nổi ngay trên ô soạn như Zalo: tên Zalo (chữ sẽ chèn), tên gợi nhớ của mình mờ
+ * Danh sách gợi ý khi gõ "@" trong nhóm, nổi ngay trên ô soạn: tên hiển thị (chữ sẽ chèn), tên gợi nhớ của mình mờ
  * bên cạnh. Bấm chuột hay Enter / Tab để chèn; ↑↓ đổi người (ô soạn bắt phím). Giữ focus ở ô soạn khi bấm.
  */
 export function ComposerMentionPicker({

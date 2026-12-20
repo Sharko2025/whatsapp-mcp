@@ -5,7 +5,7 @@ import { decryptSecret, encryptSecret } from "./signed-value.js";
 
 /**
  * Email thông báo của gateway: Gmail SMTP (smtp.gmail.com:465) bằng app password của hộp thư helpdesk, người nhận thấy
- * tên hiển thị "Zalo MCP". App password nhập trên trang Quản trị, lưu MÃ HÓA trong gateway.db, không bao giờ trả về
+ * tên hiển thị "WhatsApp MCP" (mặc định). App password nhập trên trang Quản trị, lưu MÃ HÓA trong gateway.db, không bao giờ trả về
  * trang (chỉ "đã lưu lúc ..."). Không ghi địa chỉ hay nội dung thư vào log.
  */
 export type EmailSettingsView = {

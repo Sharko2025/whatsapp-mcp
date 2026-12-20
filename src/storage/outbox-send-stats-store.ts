@@ -4,7 +4,7 @@ import type { OutboxMode } from "./outbox-store.js";
 /** Số liệu cho cổng gửi, đọc từ chính bảng outbox (nguồn sự thật bền, không có bộ đếm riêng để lệch) */
 
 /**
- * Số lần đã THỬ gửi kể từ mốc (kể cả đang gửi và hỏng sau khi đã gọi Zalo),
+ * Số lần đã THỬ gửi kể từ mốc (kể cả đang gửi và hỏng sau khi đã gọi WhatsApp),
  * để trần tính thận trọng: một lần gửi "hỏng" vẫn có thể đã tới người nhận.
  * Lọc được theo kiểu (chỉ đếm tin của lô) và theo người nhận.
  */

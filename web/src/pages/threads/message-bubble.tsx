@@ -27,7 +27,7 @@ function textStylesOf(msg: ArchivedMessage): TextStyleSpan[] {
 }
 
 /**
- * Một tin trong khung chat, trình bày như Zalo:
+ * Một tin trong khung chat, trình bày:
  * - tin mình bên phải nền xanh nhạt, tin người khác bên trái nền trắng;
  * - avatar (và tên, trong nhóm) chỉ ở tin ĐẦU cụm, giờ chỉ ở tin CUỐI cụm;
  * - ảnh / gif / sticker không kèm chữ thì hiện trần, giờ là viên nhỏ bên dưới;
@@ -51,7 +51,7 @@ export function MessageBubble({
   msg: ArchivedMessage;
   /** Album ảnh (đã gộp, xếp theo vị trí): hiện khung lưới thay cho ảnh lẻ của `msg` */
   album?: ArchivedMessage[] | null;
-  /** Cụm sticker gửi liền nhau (từ 2 cái, `msg` là cái đầu): hiện hàng ngang 3 cái như Zalo PC */
+  /** Cụm sticker gửi liền nhau (từ 2 cái, `msg` là cái đầu): hiện hàng ngang 3 cái */
   stickers?: ArchivedMessage[] | null;
   isGroup: boolean;
   timeZone: string;
@@ -74,7 +74,7 @@ export function MessageBubble({
     return item ? () => viewer?.open(item) : undefined;
   };
   const recalled = msg.recalledAt !== null;
-  // Tin đã thu hồi: mặc định giấu nội dung như Zalo
+  // Tin đã thu hồi: mặc định giấu nội dung
   const hidden = recalled && !revealed;
   const name = msg.senderName?.trim() || msg.senderId;
   // Giờ của mục là giờ tin CUỐI (cụm sticker kéo dài vài phút: giờ dưới cụm là của sticker cuối)
@@ -86,9 +86,9 @@ export function MessageBubble({
 
   const hasSticker = msg.msgType === "sticker" && msg.attachments.some((a) => a.kind === "sticker" && a.status === "done");
   const hasText = !hasSticker && msg.text.trim().length > 0;
-  // Ảnh / gif / sticker không chữ, không trích dẫn: hiện trần như Zalo, không khung bong bóng.
+  // Ảnh / gif / sticker không chữ, không trích dẫn: hiện trần, không khung bong bóng.
   // Album luôn hiện trần; chú thích (nếu có) nằm dưới khung lưới
-  // Danh thiếp cũng là khung riêng như Zalo, không nằm trong bong bóng
+  // Danh thiếp cũng là khung riêng, không nằm trong bong bóng
   const bare =
     !hidden &&
     (!!album ||
@@ -96,7 +96,7 @@ export function MessageBubble({
       !!msg.contactCard ||
       (!hasText && !msg.quoteMsgId && msg.attachments.length > 0 && msg.attachments.every((a) => VISUAL_KINDS.has(a.kind))));
   const showName = isGroup && !self && first;
-  // Ảnh kèm chú thích: một bong bóng, ảnh tràn sát mép trên như Zalo PC
+  // Ảnh kèm chú thích: một bong bóng, ảnh tràn sát mép trên
   const captioned = !hidden && !bare && isCaptionedPhoto(msg, hasText);
   const showMeta = last || (recalled && revealed);
   // Cụm sticker tự vẽ nút cạnh hàng đang rê chuột, cho đúng sticker đó

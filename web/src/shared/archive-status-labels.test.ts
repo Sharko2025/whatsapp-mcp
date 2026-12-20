@@ -4,7 +4,7 @@ import { unavailableFileLabel } from "./archive-status-labels";
 import { opensInBrowser } from "./same-origin-media-url";
 
 describe("file chưa xem được: chữ báo trước trong danh sách", () => {
-  it("Zalo đã xóa thì 'Đã hết hạn' như Zalo PC; file đã tải thì không báo; còn lại theo trạng thái", () => {
+  it("file đã bị xóa khỏi máy chủ thì 'Đã hết hạn'; file đã tải thì không báo; còn lại theo trạng thái", () => {
     assert.equal(unavailableFileLabel({ status: "failed", renewState: "deleted" }), "Đã hết hạn");
     assert.equal(unavailableFileLabel({ status: "done", renewState: null }), null);
     assert.equal(unavailableFileLabel({ status: "failed", renewState: null }), "Tải hỏng");

@@ -2,10 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
 /**
- * Token cho MCP qua HTTPS (`/mcp`), mỗi container (người dùng) một kho riêng: `data/instance.db` - không gắn với nick
- * Zalo (đổi nick vẫn dùng token cũ; quyền gửi theo nick đang dùng: Chỉ đọc / Mở gửi tin).
+ * Token cho MCP qua HTTPS (`/mcp`), mỗi container (người dùng) một kho riêng: `data/instance.db` - không gắn với số
+ * WhatsApp (đổi số vẫn dùng token cũ; quyền gửi theo số đang dùng: Chỉ đọc / Mở gửi tin).
  *
- * Token = `zmcp_<mã người dùng>_<32 byte ngẫu nhiên base64url>`. Gateway nhìn mã người dùng để chuyển tới đúng
+ * Token = `wmcp_<mã người dùng>_<32 byte ngẫu nhiên base64url>`. Gateway nhìn mã người dùng để chuyển tới đúng
  * container; container so khớp phần còn lại. Chỉ lưu SHA-256 của cả token (token đủ ngẫu nhiên nên không cần băm chậm),
  * tra theo bản băm nên không lộ gì qua thời gian so sánh. Token chỉ trả về MỘT lần lúc tạo.
  *
@@ -27,7 +27,7 @@ const DAY_MS = 86_400_000;
 export type McpTokenRecord = {
   id: number;
   name: string;
-  /** Đầu token để nhận ra (zmcp_u3_7fK2…), không đủ để dùng */
+  /** Đầu token để nhận ra (wmcp_u3_7fK2…), không đủ để dùng */
   prefix: string;
   createdAt: string;
   expiresAt: string;
@@ -88,7 +88,7 @@ const hashOf = (token: string) => createHash("sha256").update(token).digest("hex
 
 /** Mã người dùng trong token (gateway dùng để chuyển tới đúng container); null nếu không đúng dạng */
 export function tokenInstanceId(token: string): string | null {
-  return /^zmcp_([a-z0-9]{1,16})_[A-Za-z0-9_-]{43}$/.exec(token)?.[1] ?? null;
+  return /^wmcp_([a-z0-9]{1,16})_[A-Za-z0-9_-]{43}$/.exec(token)?.[1] ?? null;
 }
 
 const toRecord = (r: Record<string, unknown>): McpTokenRecord => ({
@@ -114,8 +114,8 @@ export function createMcpToken(
   if (!name || name.length > 60) return { ok: false, error: "Tên token 1-60 ký tự" };
   if (!(TOKEN_LIFETIMES_DAYS as readonly number[]).includes(o.days)) return { ok: false, error: "Hạn dùng phải là 30 / 90 / 180 / 365 ngày hoặc không bao giờ hết hạn" };
   if (listMcpTokens(db, o.now).length >= MAX_ACTIVE_TOKENS) return { ok: false, error: `Tối đa ${MAX_ACTIVE_TOKENS} token đang dùng - thu hồi bớt token cũ` };
-  const token = `zmcp_${o.instanceId}_${randomBytes(32).toString("base64url")}`;
-  const prefix = `${token.slice(0, `zmcp_${o.instanceId}_`.length + 4)}…`;
+  const token = `wmcp_${o.instanceId}_${randomBytes(32).toString("base64url")}`;
+  const prefix = `${token.slice(0, `wmcp_${o.instanceId}_`.length + 4)}…`;
   const createdAt = o.now.toISOString();
   const expiresAt = o.days === 0 ? NEVER_EXPIRES : new Date(o.now.getTime() + o.days * DAY_MS).toISOString();
   const r = db

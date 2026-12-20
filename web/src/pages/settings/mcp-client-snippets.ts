@@ -31,7 +31,7 @@ export const MCP_CLIENTS: Array<{ id: McpClientId; label: string; hint: string }
   { id: "antigravity", label: "Antigravity", hint: "Thêm vào ~/.gemini/config/mcp_config.json:" },
 ];
 
-const SERVER_NAME = "zalo-mcp";
+const SERVER_NAME = "wa-mcp";
 
 export function mcpClientSnippet(client: McpClientId, url: string, token: string | null): string {
   const t = token ?? "<TOKEN>";

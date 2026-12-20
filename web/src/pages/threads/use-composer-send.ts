@@ -2,7 +2,7 @@ import { useState, type RefObject } from "react";
 import type { ArchivedMessage, OutboxItem, SendRequest, TextStyleSpan } from "../../archive-api-types";
 import { api, errorText } from "../../dashboard-api-client";
 import type { ComposerEditorHandle } from "./composer-rich-editor";
-import { zaloStylesToSpans } from "./composer-zalo-format";
+import { stylesToSpans } from "./composer-text-format";
 import { uploadAll, type PendingAttachment } from "./use-composer-attachments";
 import type { useOutboxItemTracking } from "./use-outbox-item-tracking";
 
@@ -50,12 +50,12 @@ export function useComposerSend(o: {
     setError(null);
     o.tracking.clear();
 
-    // Tin chữ gửi ngay: như Zalo, ô soạn trống liền để gõ tin sau; lỗi thì trả lại (nếu chưa gõ gì mới)
+    // Tin chữ gửi ngay: ô soạn trống liền để gõ tin sau; lỗi thì trả lại (nếu chưa gõ gì mới)
     if (when === "now" && files.length === 0) {
       ed.clear();
       o.onCancelReply?.();
       try {
-        o.onQueued(await api.outboxCreate(body), value.text, quote, zaloStylesToSpans(value.styles, value.text.length));
+        o.onQueued(await api.outboxCreate(body), value.text, quote, stylesToSpans(value.styles, value.text.length));
       } catch (err) {
         if (!ed.read().text) ed.setValue(value);
         setError(errorText(err));

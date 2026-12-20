@@ -41,11 +41,11 @@ export function MessageAttachmentView({
   onRetried?: () => void;
   /** Mở cửa sổ xem ảnh / video (trong khung chat); không có thì ảnh mở ở thẻ mới như trước */
   onOpen?: () => void;
-  /** Thông số video Zalo gửi kèm (thời lượng, tỉ lệ) */
+  /** Thông số video gửi kèm trong tin (thời lượng, tỉ lệ) */
   video?: ArchivedMessage["video"];
   /** Ô vuông nhỏ trong album: file chưa xem được hiện gọn (biểu tượng + chữ ngắn) */
   compact?: boolean;
-  /** Ảnh kèm chú thích như Zalo: ảnh tràn sát mép trên bong bóng (không viền, không bo góc riêng, rộng hết khung) */
+  /** Ảnh kèm chú thích: ảnh tràn sát mép trên bong bóng (không viền, không bo góc riêng, rộng hết khung) */
   flush?: boolean;
 }) {
   const url = att.status === "done" ? sameOriginUrl(att.url) : null;
@@ -54,7 +54,7 @@ export function MessageAttachmentView({
   if (!url) return <UnavailableAttachment att={att} name={name} onRetried={onRetried} compact={compact} />;
 
   if (att.kind === "sticker") {
-    // Sticker hiện như Zalo: ảnh nhỏ, không khung
+    // Sticker hiện ảnh nhỏ, không khung
     return <img src={url} alt="Sticker" loading="lazy" onLoad={onMediaLoad} className="h-32 w-32 object-contain" />;
   }
 
@@ -88,7 +88,7 @@ export function MessageAttachmentView({
     );
   }
 
-  // Video Zalo: ô khung hình đầu + thời lượng + nút phát, bấm mở cửa sổ xem như Zalo PC
+  // Tin video: ô khung hình đầu + thời lượng + nút phát, bấm mở cửa sổ xem
   if (att.kind === "video" && onOpen) return <MessageVideoTile url={url} video={video} onOpen={onOpen} onMediaLoad={onMediaLoad} />;
 
   const playable = playableKind(att);
@@ -98,7 +98,7 @@ export function MessageAttachmentView({
     ) : playable === "audio" ? (
       <audio controls preload="none" src={url} className="w-64 max-w-full" />
     ) : null;
-  // Video/voice của Zalo: chỉ trình phát. File video/âm thanh: trình phát + link tải file gốc
+  // Tin video / tin thoại: chỉ trình phát. File video/âm thanh: trình phát + link tải file gốc
   if (player && att.kind !== "file") return player;
 
   // File nhạc / video có trình phát ngay phía trên; PDF, ảnh, văn bản bấm thẻ là mở tab mới; loại khác tải về

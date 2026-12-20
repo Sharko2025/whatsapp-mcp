@@ -24,7 +24,7 @@ describe("token MCP", () => {
     const db = openInstanceDb(":memory:");
     const r = createMcpToken(db, { instanceId: "u3", name: " Claude  Code ", days: 90, now: NOW });
     assert.ok(r.ok);
-    assert.match(r.token, /^zmcp_u3_[A-Za-z0-9_-]{43}$/);
+    assert.match(r.token, /^wmcp_u3_[A-Za-z0-9_-]{43}$/);
     assert.equal(tokenInstanceId(r.token), "u3");
     assert.equal(r.record.name, "Claude Code");
     assert.equal(r.record.expiresAt, later(90).toISOString());
@@ -90,7 +90,7 @@ describe("token MCP", () => {
     old.exec(
       "CREATE TABLE mcp_tokens (id INTEGER PRIMARY KEY, name TEXT NOT NULL, prefix TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, last_used_at TEXT, revoked_at TEXT)",
     );
-    old.prepare("INSERT INTO mcp_tokens (name, prefix, hash, created_at, expires_at) VALUES ('cũ', 'zmcp_u3_abcd…', 'h', ?, ?)").run(NOW.toISOString(), later(9).toISOString());
+    old.prepare("INSERT INTO mcp_tokens (name, prefix, hash, created_at, expires_at) VALUES ('cũ', 'wmcp_u3_abcd…', 'h', ?, ?)").run(NOW.toISOString(), later(9).toISOString());
     old.close();
     const db = openInstanceDb(file);
     assert.equal(listMcpTokens(db, later(1))[0]?.client, null);

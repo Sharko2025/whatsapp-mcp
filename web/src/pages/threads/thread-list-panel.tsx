@@ -20,7 +20,7 @@ import { useThreadListLiveRefresh } from "./use-thread-list-live-refresh";
 const PAGE_SIZE = 50;
 
 /**
- * Cột danh sách hội thoại kiểu Zalo PC. Ô tìm kiếm nằm ngay trên đầu: bấm vào là sang chế độ tìm
+ * Cột danh sách hội thoại. Ô tìm kiếm nằm ngay trên đầu: bấm vào là sang chế độ tìm
  * (nút "Đóng"; chưa gõ thì "Tìm gần đây" + "Lọc tin nhắn", gõ rồi thì các tab Tất cả / Liên hệ / Tin
  * nhắn / File), không có trang tìm kiếm riêng. Tìm trong MỘT hội thoại nằm ở bảng bên phải khung chat.
  */
@@ -136,7 +136,7 @@ export function ThreadListPanel({
       title: `Đánh dấu ${formatNumber(unreadThreads)} hội thoại là đã đọc?`,
       message: session?.account?.readOnly
         ? "Số Chỉ đọc: chỉ đổi trong kho, WhatsApp trên điện thoại không đổi."
-        : 'Zalo trên điện thoại cũng hết số chưa đọc, trừ khi bạn đã tắt "Đồng bộ đã đọc sang điện thoại" trong Cài đặt.',
+        : 'WhatsApp trên điện thoại cũng hết số chưa đọc, trừ khi bạn đã tắt "Đồng bộ đã đọc sang điện thoại" trong Cài đặt.',
       confirmLabel: "Đánh dấu đã đọc",
       cancelLabel: "Hủy",
       tone: "normal",
@@ -146,7 +146,7 @@ export function ThreadListPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface">
-      {/* Tiêu đề kèm tổng số hội thoại (người dùng muốn luôn thấy), ô tìm kiếm nền xám liền như Zalo PC */}
+      {/* Tiêu đề kèm tổng số hội thoại (người dùng muốn luôn thấy), ô tìm kiếm nền xám liền */}
       <div className="border-b border-line px-4 pt-3">
         {!searching && (
           <div className="mb-2.5 flex items-center gap-2">
@@ -239,7 +239,7 @@ export function ThreadListPanel({
             </li>
           ))}
         </ul>
-        {/* Cuộn gần tới đáy là tự tải trang tiếp, như Zalo */}
+        {/* Cuộn gần tới đáy là tự tải trang tiếp */}
         <div ref={moreRef} aria-hidden="true" className="h-px" />
         {loading && <LoadingText />}
           </>

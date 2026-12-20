@@ -3,8 +3,8 @@ import { removeOrphanMediaFiles } from "../media/remove-orphan-media-files.js";
 import { deleteMessagesForGood } from "../storage/deleted-message-store.js";
 
 /**
- * "Xóa khỏi kho" trên dashboard (một tin, cả album, hay nhiều tin chọn cùng lúc). Chỉ xóa trong KHO, không đụng Zalo:
- * người kia vẫn thấy tin, Zalo trên điện thoại / máy tính vẫn còn. Mã tin được ghi nhớ nên lấy bù / đồng bộ điện thoại /
+ * "Xóa khỏi kho" trên dashboard (một tin, cả album, hay nhiều tin chọn cùng lúc). Chỉ xóa trong KHO, không đụng WhatsApp:
+ * người kia vẫn thấy tin, WhatsApp trên điện thoại / máy tính vẫn còn. Mã tin được ghi nhớ nên lấy bù / đồng bộ điện thoại /
  * phát lại nhật ký sau này không đưa tin vào lại; file media không tin nào khác dùng chung thì xóa luôn khỏi ổ để giải
  * phóng dung lượng thật (người dùng chốt 09/11/2026). Xóa rồi không khôi phục được.
  */

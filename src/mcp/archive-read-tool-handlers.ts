@@ -102,7 +102,7 @@ export function getAttachmentTool(ctx: ReadToolContext, args: { attachment_id: n
   return toolOk(wrapUntrustedContent(lines.join("\n"), `đính kèm #${args.attachment_id}`));
 }
 
-/** Số tin trong kho (#N, dùng cho reply_to / around_id) theo mã tin Zalo */
+/** Số tin trong kho (#N, dùng cho reply_to / around_id) theo mã tin WhatsApp */
 function messageNumber(ctx: ReadToolContext, msgId: string): string {
   const row = ctx.db.prepare("SELECT id FROM messages WHERE msg_id = ?").get(msgId) as { id: number } | undefined;
   return row ? `#${row.id}` : `mã WhatsApp ${msgId}`;

@@ -16,7 +16,7 @@ const LIMIT = 100;
 const REFRESH_MS = 10_000;
 
 /**
- * Hàng đợi gửi: một cột giữa (tối đa 760px, màn rộng mấy cũng không giãn), tab gạch chân như Zalo (Nháp / Lỗi có số
+ * Hàng đợi gửi: một cột giữa (tối đa 760px, màn rộng mấy cũng không giãn), tab gạch chân (Nháp / Lỗi có số
  * đếm), tin xếp mới nhất trước và chia theo ngày. Tự hỏi lại mỗi 10 giây.
  */
 export function OutboxPage() {

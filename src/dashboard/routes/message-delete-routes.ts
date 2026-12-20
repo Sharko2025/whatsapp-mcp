@@ -13,8 +13,8 @@ function parseIds(body: Partial<MessageDeleteRequest> | null): number[] | string
 }
 
 /**
- * Xóa tin khỏi KHO (không đụng Zalo): xem trước cái sẽ mất cho hộp xác nhận, rồi xóa thật. Xóa cả trên nick Chỉ đọc
- * vì chỉ đụng dữ liệu trên máy, không gọi Zalo.
+ * Xóa tin khỏi KHO (không đụng WhatsApp): xem trước cái sẽ mất cho hộp xác nhận, rồi xóa thật. Xóa cả trên số Chỉ đọc
+ * vì chỉ đụng dữ liệu trên máy, không gọi WhatsApp.
  */
 export function messageDeleteRoutes(ctx: DashboardContext): Hono {
   const app = new Hono();

@@ -7,7 +7,7 @@ import { toItem, type OutboxCreator, type OutboxFile, type OutboxItem, type Outb
  *   draft -> approved -> sending -> sent | failed
  *   draft -> rejected | cancelled;  approved -> cancelled
  *
- * Mọi đường gửi (MCP, dashboard, CLI) chỉ GHI vào đây; daemon là nơi duy nhất gọi Zalo.
+ * Mọi đường gửi (MCP, dashboard, CLI) chỉ GHI vào đây; daemon là nơi duy nhất gọi WhatsApp.
  * Gửi ngay / hẹn giờ = tạo thẳng `approved`; nháp = `draft` chờ người dùng duyệt.
  * Mọi chuyển trạng thái là UPDATE có điều kiện trạng thái cũ, nên hai tiến trình
  * (MCP hủy, daemon gửi) không giẫm lên nhau.
@@ -159,8 +159,8 @@ export function claimForSending(db: DatabaseSync, id: number, nowIso: string = n
 }
 
 /**
- * Trả mục `sending` về `approved` khi bị chặn TRƯỚC lúc gọi Zalo (an toàn vì
- * Zalo chưa nhận gì). Xóa mốc bắt đầu gửi để lần chặn này không tính vào trần.
+ * Trả mục `sending` về `approved` khi bị chặn TRƯỚC lúc gọi WhatsApp (an toàn vì
+ * WhatsApp chưa nhận gì). Xóa mốc bắt đầu gửi để lần chặn này không tính vào trần.
  */
 export function revertSendingToApproved(db: DatabaseSync, id: number): boolean {
   const r = db

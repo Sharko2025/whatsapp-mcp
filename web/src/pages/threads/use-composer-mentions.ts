@@ -12,7 +12,7 @@ const DEBOUNCE_MS = 120;
 /**
  * Nhắc tên (@) trong ô soạn của nhóm: gõ "@" (đầu dòng / sau khoảng trắng) thì mở danh sách gợi ý, gõ tiếp để lọc; ↑↓ chọn,
  * Enter / Tab chèn, Esc đóng. Chèn = thay "@chữ đang gõ" bằng một khối "@Tên" (không sửa bên trong được, Xóa là xóa cả khối)
- * cộng một dấu cách, con trỏ đứng sau. `search` null (hội thoại 1-1: Zalo không cho nhắc tên) thì không làm gì.
+ * cộng một dấu cách, con trỏ đứng sau. `search` null (hội thoại 1-1: không nhắc tên) thì không làm gì.
  */
 export function useComposerMentions(el: RefObject<HTMLDivElement | null>, search: MentionSearch | null, onInserted: () => void) {
   const [state, setState] = useState<PickerState | null>(null);

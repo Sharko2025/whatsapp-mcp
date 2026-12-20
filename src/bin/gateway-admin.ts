@@ -1,7 +1,7 @@
 // Quản trị gateway bằng dòng lệnh - dự phòng khi trang Quản trị lỗi. Chạy TRONG container gateway:
-//   docker exec zalo-gateway pnpm gateway:admin list
-//   docker exec zalo-gateway pnpm gateway:admin add-user <email> [--admin]
-//   docker exec zalo-gateway pnpm gateway:admin remove-user <email> [--delete-data]
+//   docker exec wa-gateway pnpm gateway:admin list
+//   docker exec wa-gateway pnpm gateway:admin add-user <email> [--admin]
+//   docker exec wa-gateway pnpm gateway:admin remove-user <email> [--delete-data]
 import { openGatewayRuntime } from "../gateway/gateway-runtime.js";
 import { addAdmin, deleteUser, getUser, insertUser, isAdmin, listUsers, log, nextInstanceId } from "../gateway/gateway-store.js";
 import { encryptSecret } from "../gateway/signed-value.js";
@@ -20,7 +20,7 @@ if (cmd === "list") {
   insertUser(rt.db, { email, instanceId: id, secretBox: encryptSecret(rt.keyHex, secretHex) });
   if (flags.includes("--admin")) addAdmin(rt.db, email, rt.env.ALLOWED_EMAIL_DOMAINS);
   log(rt.db, "admin", "cli", `Tạo tài khoản ${email} (${id}) bằng dòng lệnh`);
-  console.log(`Đã tạo ${email} -> zmcp-${id}`);
+  console.log(`Đã tạo ${email} -> wamcp-${id}`);
 } else if (cmd === "remove-user" && email) {
   const u = getUser(rt.db, email);
   if (!u) throw new Error("Không có người dùng này");
@@ -28,7 +28,7 @@ if (cmd === "list") {
   await rt.provisioner.remove(u.instanceId, deleteData);
   deleteUser(rt.db, email);
   log(rt.db, "admin", "cli", `Xóa người dùng ${email}${deleteData ? " và XÓA DỮ LIỆU" : " (giữ dữ liệu)"} bằng dòng lệnh`);
-  console.log(`Đã xóa ${email}${deleteData ? " và dữ liệu" : " (giữ dữ liệu ở volume zmcp-data-" + u.instanceId + ")"}`);
+  console.log(`Đã xóa ${email}${deleteData ? " và dữ liệu" : " (giữ dữ liệu ở volume wamcp-data-" + u.instanceId + ")"}`);
 } else {
   console.log("Dùng: list | add-user <email> [--admin] | remove-user <email> [--delete-data]");
   process.exit(1);

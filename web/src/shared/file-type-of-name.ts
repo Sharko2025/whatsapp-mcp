@@ -1,5 +1,5 @@
 /**
- * Loại file theo đuôi tên, để vẽ ô màu như Zalo: nén / nhạc / video / ảnh có biểu tượng, còn
+ * Loại file theo đuôi tên, để vẽ ô màu: nén / nhạc / video / ảnh có biểu tượng, còn
  * PDF / Word / Excel / PowerPoint / Photoshop / Illustrator có chữ viết tắt. Module thuần.
  */
 export type FileTone = "purple" | "red" | "blue" | "green" | "orange" | "teal" | "gray";

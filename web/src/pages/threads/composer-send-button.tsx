@@ -1,6 +1,6 @@
 import { IconSend } from "../../shared/action-and-media-icons";
 
-/** Nút gửi 30x30 bo 3px (cỡ nút bên phải khung soạn của Zalo Web): cạnh dòng chữ, hay cuối thanh định dạng khi bật định dạng */
+/** Nút gửi 30x30 bo 3px: cạnh dòng chữ, hay cuối thanh định dạng khi bật định dạng */
 export function ComposerSendButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
   return (
     <button

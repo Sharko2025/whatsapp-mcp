@@ -7,8 +7,8 @@ import { sameOriginUrl } from "../../../shared/same-origin-media-url";
 import { formatDuration } from "./storage-display-rules";
 
 /**
- * Một ô trong lưới file như Zalo điện thoại: ảnh / video hiện hình (video lấy khung đầu), file / tin thoại hiện biểu tượng + tên;
- * góc dưới là dung lượng (+ thời lượng video). Như Zalo PC: bấm vào ô để XEM (`onOpen`), bấm vòng tròn góc trên phải để CHỌN
+ * Một ô trong lưới file: ảnh / video hiện hình (video lấy khung đầu), file / tin thoại hiện biểu tượng + tên;
+ * góc dưới là dung lượng (+ thời lượng video). Bấm vào ô để XEM (`onOpen`), bấm vòng tròn góc trên phải để CHỌN
  * (`onToggle`) - hai nút riêng. File dùng chung với tin khác có nhãn nhỏ.
  */
 export function StorageFileTile({
@@ -39,7 +39,7 @@ export function StorageFileTile({
           <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
         )
       ) : (
-        // File / tin thoại như Zalo điện thoại: biểu tượng loại file, tên (2 dòng), dung lượng - xếp dọc, không đè nhau
+        // File / tin thoại: biểu tượng loại file, tên (2 dòng), dung lượng - xếp dọc, không đè nhau
         <div className="flex h-full flex-col p-2">
           <FileTypeBadge name={f.fileName ?? (f.kind === "voice" ? "tin-thoai.aac" : "file")} size={compact ? 32 : 40} />
           <div className={`mt-1.5 min-h-0 flex-1 overflow-hidden break-all leading-snug text-ink ${compact ? "line-clamp-1 text-[11px]" : "line-clamp-2 text-[12.5px]"}`}>

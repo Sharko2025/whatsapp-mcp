@@ -1,4 +1,4 @@
-// zalo-gateway: cửa vào duy nhất (sau nginx) - đăng nhập Google, IP văn phòng, chuyển tới container của từng người,
+// wa-gateway: cửa vào duy nhất (sau nginx) - đăng nhập Google, IP văn phòng, chuyển tới container của từng người,
 // /mcp theo token, trang Quản trị. Chạy trong container (docker-compose.server.yml). Cấu hình: biến môi trường.
 import path from "node:path";
 import { serve } from "@hono/node-server";

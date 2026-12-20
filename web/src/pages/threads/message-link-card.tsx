@@ -2,16 +2,16 @@ import { useState } from "react";
 import type { ArchivedMessage } from "../../archive-api-types";
 import { RichMessageText } from "./rich-message-text";
 
-/** Bong bóng tin có thẻ link rộng cố định như Zalo PC: ảnh 374px + lề 14px hai bên (đo từ ảnh chụp Zalo) */
+/** Bong bóng tin có thẻ link rộng cố định: ảnh 374px + lề 14px hai bên */
 export const LINK_BUBBLE_WIDTH_CLASS = "w-[404px]";
 
-/** Tin link có thẻ xem trước (ảnh / tên trang / mô tả) - khi đó bong bóng rộng cố định như Zalo */
+/** Tin link có thẻ xem trước (ảnh / tên trang / mô tả) - khi đó bong bóng rộng cố định */
 export const hasLinkCard = (link: ArchivedMessage["link"]) => !!(link && (link.thumbUrl || link.title || link.description));
 
 /**
- * Tin link như Zalo PC: chữ của tin (link xanh, link quá dài rút gọn ở giữa), bên dưới là thẻ xem trước KHÔNG viền: ảnh
+ * Tin link: chữ của tin (link xanh, link quá dài rút gọn ở giữa), bên dưới là thẻ xem trước KHÔNG viền: ảnh
  * 16:9 bo góc, tên trang đậm một dòng, mô tả xám hai dòng, tên miền xanh - bấm vào mở link. Link đã lọc http(s), ảnh đã lọc
- * https CDN Zalo ở máy chủ; mở tab mới, không gửi Referer. Ảnh giữ chỗ đúng khung, tải xong báo `onMediaLoad` để khung chat
+ * ở máy chủ; mở tab mới, không gửi Referer. Ảnh giữ chỗ đúng khung, tải xong báo `onMediaLoad` để khung chat
  * bám đáy.
  */
 export function MessageLinkCard({ link, onMediaLoad }: { link: NonNullable<ArchivedMessage["link"]>; onMediaLoad?: () => void }) {

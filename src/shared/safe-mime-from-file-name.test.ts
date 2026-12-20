@@ -17,7 +17,7 @@ describe("kiểu file đoán theo đuôi tên (chỉ loại an toàn)", () => {
     }
   });
 
-  it("kiểu Zalo gửi kèm được giữ; trống hay octet-stream thì đoán theo đuôi", () => {
+  it("kiểu WhatsApp gửi kèm được giữ; trống hay octet-stream thì đoán theo đuôi", () => {
     assert.equal(effectiveMime("video/mp4", "a.pdf"), "video/mp4");
     assert.equal(effectiveMime(null, "a.pdf"), "application/pdf");
     assert.equal(effectiveMime("application/octet-stream", "a.mp3"), "audio/mpeg");
