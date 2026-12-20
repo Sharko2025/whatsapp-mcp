@@ -19,7 +19,7 @@ Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
 - Test patterns to reuse: `FakeListener` in `src/zalo/archive-listener.test.ts`; the OAuth e2e harness (headless Chrome via CDP) in `.oauth-e2e/harness.mts` and `shots.mts`; `src/gateway/gateway-app.test.ts`.
 
 ## Decisions (user, 2026-12-18/19)
-- Protocol: the official **Baileys** npm package (WhiskeySockets), pinned to an exact version, never a fork. The WhatsApp layer (`src/whatsapp/*`) is **new code** in zalo-mcp's structure. loglux/whatsapp-mcp-stream (MIT) is read only as a reference; any copied function keeps its MIT notice.
+- Protocol: the official **Baileys** npm package (WhiskeySockets), pinned to an exact version (7.2.4 since 2026-12-20), never a fork. The WhatsApp layer (`src/whatsapp/*`) is **new code** in zalo-mcp's structure. loglux/whatsapp-mcp-stream (MIT) is read only as a reference; any copied function keeps its MIT notice.
 - Account: a personal or spare number, linked as a device. Use a spare number first.
 - Scope: **full parity with zalo-mcp in one milestone**: archive, dashboard, outbox, send/file/reply/mention/react/delete-for-everyone/forward/schedule/draft, read sync, MCP stdio + HTTP with tokens.
 - Runs both ways:
