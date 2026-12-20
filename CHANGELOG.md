@@ -2,6 +2,8 @@
 
 ## Chưa phát hành
 
+- **Baileys 7.2.3 -> 7.2.4** (chỉ thêm tính năng: tên người dùng WhatsApp, tin hẹn giờ của WhatsApp, gói sticker; khóa liên
+  kết cũ dùng tiếp, không phải quét lại). Đã chạy: test L1-L4, canary thật trên số A (L6), Claude tester (L7), `e2e:server`.
 - **Lấy lại ảnh / video / file cũ**: máy chủ WhatsApp chỉ giữ file khoảng 2 tuần; file cũ hơn (đợt lịch sử lúc liên kết)
   phải xin điện thoại gửi lên lại. Baileys chỉ tự xin khi máy chủ trả 404 / 410, link hết hạn thường trả mã khác nên file
   cũ từng hỏng hết (số thật: 763 file tháng 9-11). Nay xin lại với mọi lỗi 4xx của bước tải, cách nhau ít nhất 8 giây (như

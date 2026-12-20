@@ -44,3 +44,4 @@ live-test-data/
 
 # Ảnh chụp dashboard của test L4
 e2e-shots/
+.claude/worktrees/

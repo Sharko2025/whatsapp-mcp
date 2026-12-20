@@ -42,7 +42,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.5",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "baileys": "7.2.3",
+    "baileys": "7.2.4",
     "hono": "^4.13.14",
     "jimp": "1.7.0",
     "luxon": "^3.7.2",
