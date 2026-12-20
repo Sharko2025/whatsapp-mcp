@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+- **Lấy lại ảnh / video / file cũ**: máy chủ WhatsApp chỉ giữ file khoảng 2 tuần; file cũ hơn (đợt lịch sử lúc liên kết)
+  phải xin điện thoại gửi lên lại. Baileys chỉ tự xin khi máy chủ trả 404 / 410, link hết hạn thường trả mã khác nên file
+  cũ từng hỏng hết (số thật: 763 file tháng 9-11). Nay xin lại với mọi lỗi 4xx của bước tải, cách nhau ít nhất 8 giây (như
+  người bấm xem ảnh cũ). Điện thoại phải bật mạng; file đã xóa khỏi điện thoại đóng ở "hết hạn".
+  `pnpm media:requeue-failed` đưa file đã hỏng ở bước tải vào hàng đợi lại.
 - **Số chưa đọc khớp điện thoại**: lấy trạng thái đã đọc từ WhatsApp - số chưa đọc của từng hội thoại trong đợt lịch sử lúc
   liên kết, đọc / đánh dấu chưa đọc trên điện thoại, biên nhận "đã xem" của chính mình. Trước đây tin lịch sử đã đọc
   trên điện thoại vẫn hiện số đỏ, và đọc trên điện thoại không xóa số ở dashboard. WhatsApp chỉ gửi trạng thái cho hội

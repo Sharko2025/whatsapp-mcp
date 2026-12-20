@@ -21,6 +21,7 @@ import makeWASocket, {
 } from "baileys";
 import { EncryptedAuthStore, removeAuthFile } from "./encrypted-auth-store.js";
 import { chatStatesFromChats } from "./chat-states.js";
+import { downloadWithReupload, type ReuploadPacer } from "./media-reupload.js";
 import { bareJid, isLidJid, jidUser, phoneToJid } from "./jid.js";
 import {
   WhatsAppLoggedOutError,
@@ -39,6 +40,8 @@ import {
 } from "./whatsapp-port.js";
 
 /** Giữ tối đa chừng này sự kiện tới trước khi listener gắn (một lần đồng bộ lịch sử là vài chục sự kiện) */
+/** Giãn nhịp xin điện thoại gửi lại file cũ: giống người bấm xem ảnh cũ, không dội hàng trăm yêu cầu */
+const REUPLOAD_MIN_INTERVAL_MS = 8_000;
 const MAX_EARLY_EVENTS = 20_000;
 /** Liên kết xong: chờ Baileys ghi nốt khóa trước khi đóng file khóa */
 const LINK_SETTLE_MS = 1500;
@@ -376,10 +379,20 @@ class BaileysSession implements WhatsAppConnection {
     await this.live().sendPresenceUpdate(presence, jid);
   }
 
+  /** Hai lần xin điện thoại gửi lại file cách nhau ít nhất chừng này (xem media-reupload.ts) */
+  private readonly reuploadPacer: ReuploadPacer = { lastAt: 0 };
+
   async downloadMedia(message: unknown): Promise<MediaDownload> {
     const sock = this.live();
     const msg = fromPlainJson<WAMessage>(message);
-    const stream = await downloadMediaMessage(msg, "stream", {}, { logger: this.o.log.child({ part: "baileys-media" }) as unknown as NonNullable<BaileysLogger>, reuploadRequest: sock.updateMediaMessage });
+    // Không đưa reuploadRequest cho Baileys (nó chỉ xin lại với 404 / 410): tự xin lại với mọi lỗi 4xx, có giãn nhịp
+    const stream = await downloadWithReupload({
+      message: msg,
+      download: (m) => downloadMediaMessage(m, "stream", {}),
+      reupload: (m) => sock.updateMediaMessage(m),
+      pacer: this.reuploadPacer,
+      minIntervalMs: REUPLOAD_MIN_INTERVAL_MS,
+    });
     return { stream: stream as AsyncIterable<Uint8Array>, mime: mimeOf(msg) };
   }
 
