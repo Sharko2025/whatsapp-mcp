@@ -111,3 +111,19 @@ export function requestAttachmentRetry(db: DatabaseSync, id: number, _nowIso: st
     .run(id);
   return Number(r.changes) === 1;
 }
+
+/**
+ * Đưa lại vào hàng đợi mọi file đã hỏng ở bước tải (máy chủ từ chối / luồng đứt) - dùng sau khi sửa cách tải, vd khi kho
+ * bắt đầu tự xin điện thoại gửi lại file cũ. Không đụng file quá trần, chặn host, hay hết hạn hẳn (điện thoại báo không còn).
+ * Trả số file đưa lại.
+ */
+export function requeueFailedDownloads(db: DatabaseSync): number {
+  const r = db
+    .prepare(
+      `UPDATE attachments SET status = 'pending', attempts = 0, next_attempt_at = NULL
+       WHERE status = 'failed' AND (last_error LIKE 'Failed to fetch stream%' OR last_error LIKE 'Đứt khi tải%' OR last_error LIKE 'Hết %')`,
+    )
+    .run();
+  return Number(r.changes);
+}
+

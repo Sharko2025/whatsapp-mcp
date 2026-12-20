@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { createSilentLogger } from "../shared/logger.js";
 import { sampleMessage } from "../storage/archive-store-test-helpers.js";
-import { getAttachment, requestAttachmentRetry } from "../storage/attachment-queue-store.js";
+import { getAttachment, requestAttachmentRetry, requeueFailedDownloads } from "../storage/attachment-queue-store.js";
 import { upsertMessage } from "../storage/message-write-store.js";
 import { openArchiveDatabase } from "../storage/open-archive-database.js";
 import { MediaDownloadWorker, type FetchMedia } from "./media-download-worker.js";
@@ -106,5 +106,14 @@ describe("MediaDownloadWorker (WhatsApp)", () => {
     assert.equal(r.ok, false);
     assert.match(r.ok ? "" : r.error, /không nhận được byte/);
     assert.deepEqual(fs.readdirSync(dir), []);
+  });
+
+  it("đưa lại hàng đợi file hỏng ở bước tải (sau khi sửa cách tải); không đụng file hết hạn hẳn", async () => {
+    const { db, att } = setup(async () => ({ ok: false, permanent: false, error: "x" }));
+    db.prepare("UPDATE attachments SET status = 'failed', attempts = 5, last_error = 'Failed to fetch stream from https://mmg.whatsapp.net/v/x' WHERE id = 1").run();
+    assert.equal(requeueFailedDownloads(db), 1);
+    assert.equal(att().status, "pending");
+    db.prepare("UPDATE attachments SET status = 'expired', last_error = 'Media re-upload failed by device (NOT_FOUND)' WHERE id = 1").run();
+    assert.equal(requeueFailedDownloads(db), 0);
   });
 });
