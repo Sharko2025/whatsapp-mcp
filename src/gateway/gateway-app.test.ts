@@ -20,7 +20,7 @@ const OUTSIDE = "198.51.100.9";
 function setup(extraEnv: Record<string, string> = {}) {
   const env = parseGatewayEnv({
     ...extraEnv,
-    PUBLIC_URL: "https://wa-mcp.dev.pebsteel.com",
+    PUBLIC_URL: "https://whatsapp-mcp.dev.pebsteel.com",
     GOOGLE_CLIENT_ID: "cid",
     GOOGLE_CLIENT_SECRET: "csecret",
     SESSION_SECRET,
@@ -168,7 +168,7 @@ describe("gateway: mô tả máy chủ MCP (/.well-known)", () => {
       const r = await on.call(path, { ip: OUTSIDE });
       assert.equal(r.status, 200);
       assert.deepEqual(await r.json(), {
-        resource: "https://wa-mcp.dev.pebsteel.com/mcp",
+        resource: "https://whatsapp-mcp.dev.pebsteel.com/mcp",
         resource_name: "Pebsteel WhatsApp MCP",
         bearer_methods_supported: ["header"],
       });
@@ -330,7 +330,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
       code_challenge: CHALLENGE,
       code_challenge_method: "S256",
       state: "st-123",
-      resource: "https://wa-mcp.dev.pebsteel.com/mcp-oauth",
+      resource: "https://whatsapp-mcp.dev.pebsteel.com/mcp-oauth",
       ...o,
     }).toString()}`;
   /** Đi hết: xin quyền -> trang đồng ý -> Cho phép; trả mã cấp quyền */
@@ -358,10 +358,10 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const prm = await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE });
     assert.equal(prm.status, 200);
     assert.equal(prm.headers.get("access-control-allow-origin"), "*");
-    assert.deepEqual(((await prm.json()) as { authorization_servers: string[] }).authorization_servers, ["https://wa-mcp.dev.pebsteel.com/oauth"]);
+    assert.deepEqual(((await prm.json()) as { authorization_servers: string[] }).authorization_servers, ["https://whatsapp-mcp.dev.pebsteel.com/oauth"]);
     for (const path of ["/.well-known/oauth-authorization-server/oauth", "/.well-known/openid-configuration/oauth", "/oauth/.well-known/openid-configuration"]) {
       const m = (await (await s.call(path, { ip: OUTSIDE })).json()) as Record<string, unknown>;
-      assert.equal(m.issuer, "https://wa-mcp.dev.pebsteel.com/oauth");
+      assert.equal(m.issuer, "https://whatsapp-mcp.dev.pebsteel.com/oauth");
       assert.deepEqual(m.code_challenge_methods_supported, ["S256"]);
     }
     for (const path of ["/.well-known/oauth-authorization-server", "/.well-known/openid-configuration"]) {
@@ -371,7 +371,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(mcp.authorization_servers, undefined, "/mcp không khai báo OAuth");
     const r = await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST" });
     assert.equal(r.status, 401);
-    assert.match(r.headers.get("www-authenticate")!, /resource_metadata="https:\/\/wa-mcp\.dev\.pebsteel\.com\/\.well-known\/oauth-protected-resource\/mcp-oauth"/);
+    assert.match(r.headers.get("www-authenticate")!, /resource_metadata="https:\/\/whatsapp-mcp\.dev\.pebsteel\.com\/\.well-known\/oauth-protected-resource\/mcp-oauth"/);
   });
 
   it("đăng ký: chỉ địa chỉ trả về https trên tên miền cho phép; ứng dụng lạ bị chặn và ghi nhật ký", async () => {
@@ -420,7 +420,7 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     assert.equal(c1.tokenName, "ChatGPT web");
     const back = new URL(c1.redirect);
     assert.equal(back.searchParams.get("state"), "st-123");
-    assert.equal(back.searchParams.get("iss"), "https://wa-mcp.dev.pebsteel.com/oauth");
+    assert.equal(back.searchParams.get("iss"), "https://whatsapp-mcp.dev.pebsteel.com/oauth");
     const code = back.searchParams.get("code")!;
 
     const info = (await (await s.call(`/gw/api/oauth/consent?r=${encodeURIComponent(c1.r)}`, { email: USER })).json()) as Record<string, unknown>;
@@ -497,13 +497,13 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const { body } = await register(s);
     assert.equal((await s.call("/gw/api/admin/oauth", { email: USER, body: { enabled: false } })).status, 403);
     const off = await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: false } });
-    assert.deepEqual(await off.json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth", allowedHosts: ["chatgpt.com", "openai.com", "claude.ai", "claude.com"] });
+    assert.deepEqual(await off.json(), { enabled: false, url: "https://whatsapp-mcp.dev.pebsteel.com/mcp-oauth", allowedHosts: ["chatgpt.com", "openai.com", "claude.ai", "claude.com"] });
     assert.equal((await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE })).status, 404);
     assert.equal((await s.call("/mcp-oauth", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer wmcp_${inst}_${"A".repeat(43)}` } })).status, 404);
     assert.equal((await s.call(authorizeUrl(body.client_id!), { email: USER })).headers.get("location"), "/gw/oauth/error?reason=disabled");
     assert.equal((await register(s)).status, 404);
     assert.equal((await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { authorization: `Bearer wmcp_${inst}_${"A".repeat(43)}` } })).status, 200);
-    assert.deepEqual(await (await s.call("/gw/api/oauth/info", { email: USER })).json(), { enabled: false, url: "https://wa-mcp.dev.pebsteel.com/mcp-oauth" });
+    assert.deepEqual(await (await s.call("/gw/api/oauth/info", { email: USER })).json(), { enabled: false, url: "https://whatsapp-mcp.dev.pebsteel.com/mcp-oauth" });
     assert.ok(listLog(s.db, "admin", 5).some((x) => x.text.startsWith("Tắt kết nối OAuth")));
     await s.call("/gw/api/admin/oauth", { email: s.ADMIN, body: { enabled: true } });
     assert.equal((await s.call("/.well-known/oauth-protected-resource/mcp-oauth", { ip: OUTSIDE })).status, 200);

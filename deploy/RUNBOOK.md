@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Máy | `n8n-staging` 101.99.25.162, Ubuntu 22.04, Docker 28 + Compose v2, nginx 1.18, certbot 1.21. Dùng chung với khoảng 27 container khác |
-| Tên miền | `wa-mcp.dev.pebsteel.com` (Route 53, bản ghi A trỏ thẳng về máy, không qua proxy) |
+| Tên miền | `whatsapp-mcp.dev.pebsteel.com` (Route 53, bản ghi A trỏ thẳng về máy, không qua proxy) |
 | SSH | `ssh -F ~/ClaudeOps/ssh/config n8n` (user `ubuntu`, key `claude_vtf_ed25519`) |
 | Code | `~/wa-mcp`: bản `git archive` của `origin/main`, đẩy từ máy anh Lợi. Commit đang chạy ghi trong `~/wa-mcp/REVISION` |
 | Image | `wa-mcp:current` (build ngay trên máy). Một image cho cả gateway, provisioner và container từng người |
@@ -43,9 +43,28 @@ cd ~/wa-mcp && docker build -t wa-mcp:current .
 
 ## 3. `.env.gateway` (chỉ làm lần đầu)
 
-Khóa `SESSION_SECRET`, `PROVISIONER_SECRET` sinh ngay trên máy (`openssl rand -hex 32`). Google client chuyển từ
-`~/ClaudeOps/wa-mcp/google-oauth.env` trên máy anh Lợi qua SSH, không hiện ra màn hình. Mẫu: `.env.gateway.example`.
-Kiểm tra: `grep -c '^DEV_LOGIN=false$' .env.gateway` phải ra 1.
+Dùng lại Google client, IP văn phòng, tên miền email và admin của zalo-mcp (anh Lợi duyệt 2026-12-20): chép thẳng từ
+`~/zalo-mcp/.env.gateway` trên cùng máy, không hiện ra màn hình. Khóa `SESSION_SECRET`, `PROVISIONER_SECRET` sinh mới
+(không dùng chung với zalo-mcp). Mẫu: `.env.gateway.example`.
+
+```bash
+cd ~/wa-mcp && umask 077 && {
+  echo "PUBLIC_URL=https://whatsapp-mcp.dev.pebsteel.com"
+  grep -E '^(GOOGLE_CLIENT_ID|GOOGLE_CLIENT_SECRET|OFFICE_IPS|ALLOWED_EMAIL_DOMAINS|BOOTSTRAP_ADMINS)=' ~/zalo-mcp/.env.gateway
+  echo "SESSION_SECRET=$(openssl rand -hex 32)"
+  echo "PROVISIONER_SECRET=$(openssl rand -hex 32)"
+  echo "MCP_RESOURCE_METADATA=true"
+  echo "MCP_RESOURCE_NAME=Pebsteel WhatsApp MCP"
+  echo "OAUTH_ALLOWED_HOSTS=chatgpt.com,openai.com,claude.ai,claude.com"
+  echo "DEV_LOGIN=false"
+} > .env.gateway && chmod 600 .env.gateway
+sed -n 's/^\([A-Z_]*\)=.*/\1/p' .env.gateway   # chỉ in tên khóa: phải đủ 12 khóa
+grep -c '^DEV_LOGIN=false$' .env.gateway        # phải ra 1
+```
+
+Google client dùng chung với zalo-mcp nên phải thêm địa chỉ chuyển về vào client đó (Google Cloud Console › APIs & Services ›
+Credentials › OAuth client của zalo-mcp › Authorized redirect URIs): `https://whatsapp-mcp.dev.pebsteel.com/auth/callback`.
+Thiếu thì đăng nhập Google báo `redirect_uri_mismatch`.
 
 ## 4. Chạy gateway + provisioner
 
@@ -57,24 +76,25 @@ Hoàn tác: `docker compose -f docker-compose.server.yml down` (giữ volume d�
 
 ## 5. nginx + Let's Encrypt (cần sudo)
 
-Sudo tạm cho đúng các lệnh dưới đây nằm ở `/etc/sudoers.d/claude-wa-mcp`; xóa sau khi xong.
+Sudo tạm cho đúng các lệnh dưới đây nằm ở `/etc/sudoers.d/claude-wa-mcp` (nội dung và lệnh cài: `deploy/sudoers-claude-wa-mcp`,
+anh Lợi cài bằng mật khẩu sudo); xóa sau khi xong.
 
 ```bash
 # 5a. Bản HTTP để lấy chứng chỉ
-sudo install -m 644 ~/wa-mcp/deploy/nginx-wa-mcp-http.conf /etc/nginx/sites-available/wa-mcp.dev.pebsteel.com.conf
-sudo ln -sfn /etc/nginx/sites-available/wa-mcp.dev.pebsteel.com.conf /etc/nginx/sites-enabled/wa-mcp.dev.pebsteel.com.conf
+sudo install -m 644 ~/wa-mcp/deploy/nginx-wa-mcp-http.conf /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf
+sudo ln -sfn /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf /etc/nginx/sites-enabled/whatsapp-mcp.dev.pebsteel.com.conf
 sudo nginx -t && sudo systemctl reload nginx
 # 5b. Chứng chỉ (tài khoản Let's Encrypt đã có sẵn trên máy; certbot.timer tự gia hạn)
-sudo certbot certonly --webroot -w /var/www/certbot -d wa-mcp.dev.pebsteel.com --non-interactive
+sudo certbot certonly --webroot -w /var/www/certbot -d whatsapp-mcp.dev.pebsteel.com --non-interactive
 # 5c. Bản HTTPS đầy đủ
-sudo install -m 644 ~/wa-mcp/deploy/nginx-wa-mcp.conf /etc/nginx/sites-available/wa-mcp.dev.pebsteel.com.conf
+sudo install -m 644 ~/wa-mcp/deploy/nginx-wa-mcp.conf /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 Hoàn tác: xóa link trong `sites-enabled`, `nginx -t`, `reload`.
 
 ## 6. Kiểm tra
 
-- `https://wa-mcp.dev.pebsteel.com/healthz` trả 200, chứng chỉ hợp lệ, có header HSTS.
+- `https://whatsapp-mcp.dev.pebsteel.com/healthz` trả 200, chứng chỉ hợp lệ, có header HSTS.
 - Từ IP không phải văn phòng: trang web trả 403; `/mcp` trả 401 (không giới hạn IP, cần token).
 - Từ văn phòng: trang đăng nhập Google.
 - OAuth (ChatGPT web): `/.well-known/oauth-protected-resource/mcp-oauth` trả 200 có `authorization_servers`;

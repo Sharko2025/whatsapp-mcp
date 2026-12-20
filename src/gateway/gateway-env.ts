@@ -11,7 +11,7 @@ const flag = z.enum(["true", "false", "1", "0"]).default("false").transform((v) 
 export const gatewayEnvSchema = z.object({
   GATEWAY_HOST: z.string().min(1).default("127.0.0.1"),
   GATEWAY_PORT: z.coerce.number().int().min(1).max(65535).default(3160),
-  /** Địa chỉ ngoài, vd https://wa-mcp.dev.pebsteel.com (redirect Google = <PUBLIC_URL>/auth/callback) */
+  /** Địa chỉ ngoài, vd https://whatsapp-mcp.dev.pebsteel.com (redirect Google = <PUBLIC_URL>/auth/callback) */
   PUBLIC_URL: z.string().url().transform((u) => u.replace(/\/+$/, "")),
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),

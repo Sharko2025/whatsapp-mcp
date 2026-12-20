@@ -4,7 +4,7 @@ import type { DockerApi } from "./docker-engine-client.js";
 import { provisionerApp } from "./provisioner-server.js";
 
 const SECRET = "ab".repeat(32);
-const config = { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: "https://wa-mcp.dev.pebsteel.com", memoryMb: 512 };
+const config = { image: "wa-mcp:current", network: "wa-mcp-net", publicUrl: "https://whatsapp-mcp.dev.pebsteel.com", memoryMb: 512 };
 
 function fakeDocker() {
   const calls: Array<{ method: string; path: string; body?: unknown }> = [];

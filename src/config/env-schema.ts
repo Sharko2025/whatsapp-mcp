@@ -99,7 +99,7 @@ export const envSchema = z
       .optional(),
     /** Mã người dùng trong token MCP (wmcp_<mã>_...): gateway dựa vào đây chuyển /mcp tới đúng container */
     MCP_INSTANCE_ID: z.string().regex(/^[a-z0-9]{1,16}$/, "chữ thường / số, tối đa 16 ký tự").default("local"),
-    /** Địa chỉ ngoài của app (vd https://wa-mcp.dev.pebsteel.com): mục Kết nối AI hiện <PUBLIC_URL>/mcp */
+    /** Địa chỉ ngoài của app (vd https://whatsapp-mcp.dev.pebsteel.com): mục Kết nối AI hiện <PUBLIC_URL>/mcp */
     PUBLIC_URL: z.string().url().optional(),
     /** Trần số lần gọi /mcp mỗi phút của MỘT token */
     MCP_CALLS_PER_MINUTE: int(60, 1, 6000),

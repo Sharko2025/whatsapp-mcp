@@ -42,7 +42,7 @@ export type McpTokenItem = {
   client: string | null;
 };
 export type McpInfoResponse = {
-  /** Địa chỉ MCP để dán vào Claude / Gemini (vd https://wa-mcp.dev.pebsteel.com/mcp) */
+  /** Địa chỉ MCP để dán vào Claude / Gemini (vd https://whatsapp-mcp.dev.pebsteel.com/mcp) */
   url: string;
   /** Nick đang dùng ở chế độ Chỉ đọc (AI chỉ đọc được); null khi chưa có nick */
   readOnly: boolean | null;

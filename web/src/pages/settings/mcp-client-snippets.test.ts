@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MCP_CLIENTS, mcpClientSnippet } from "./mcp-client-snippets";
 
-const URL = "https://wa-mcp.dev.pebsteel.com/mcp";
+const URL = "https://whatsapp-mcp.dev.pebsteel.com/mcp";
 const T = "wmcp_u3_abc";
 
 describe("đoạn cấu hình MCP cho từng ứng dụng AI", () => {
