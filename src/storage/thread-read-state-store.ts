@@ -11,7 +11,8 @@ import { NOT_CONVERSATION_SQL } from "./unreplied-thread-queries.js";
  *
  * Tin chưa đọc = tin của người khác, gửi SAU mốc đã đọc VÀ sau lần cuối mình nhắn trong hội thoại (mình trả lời, kể cả từ
  * điện thoại, là đã đọc). Không đếm thông báo nhóm / thẻ tin / thiệp (cùng bộ lọc với "chưa trả lời") và tin nhập từ
- * file / chạy lại nhật ký. So theo giờ gửi chứ không theo thứ tự vào kho. Hội thoại đã lưu trữ không tính vào số trên
+ * file / chạy lại nhật ký. Tin lấy về khi liên kết (đợt lịch sử) chỉ đếm khi WhatsApp đã báo trạng thái của hội thoại
+ * (mốc đã đọc đặt từ số chưa đọc WhatsApp gửi); hội thoại WhatsApp không nhắc tới (thường là hội thoại cũ) coi là đã đọc. So theo giờ gửi chứ không theo thứ tự vào kho. Hội thoại đã lưu trữ không tính vào số trên
  * tab trình duyệt (như WhatsApp).
  *
  * Tự đánh dấu chưa đọc (menu ⋯ / chuột phải): chấm đỏ không số. Mất khi đánh dấu đã đọc (mở hội thoại, menu, "tất cả đã
@@ -27,7 +28,7 @@ const UNREAD_SQL = `SELECT COUNT(*) AS n FROM (
     SELECT 1 FROM messages m
     WHERE m.thread_id = :threadId AND m.thread_type = :threadType AND m.is_self = 0
       AND m.sent_at > :since
-      AND m.source IN ('live', 'history_sync')
+      AND (m.source = 'live' OR (m.source = 'history_sync' AND :historyCounts = 1))
       AND m.msg_type NOT IN (${NOT_CONVERSATION_SQL})
       AND m.sent_at > COALESCE((
         SELECT s.sent_at FROM messages s
@@ -53,7 +54,10 @@ function marksOf(db: DatabaseSync, threadId: string, threadType: string): Marks 
 export function threadReadState(db: DatabaseSync, threadId: string, threadType: string): ThreadReadState {
   const marks = marksOf(db, threadId, threadType);
   const since = marks.last_read_at ?? "";
-  const unreadCount = Number((db.prepare(UNREAD_SQL).get({ threadId, threadType, since }) as { n: number }).n);
+  // Tin lịch sử chỉ chưa đọc khi WhatsApp đã báo trạng thái hội thoại (mốc đã đọc có giá trị, kể cả ''): hội thoại cũ WhatsApp
+  // không gửi trạng thái là đã đọc trên điện thoại
+  const historyCounts = marks.last_read_at !== null ? 1 : 0;
+  const unreadCount = Number((db.prepare(UNREAD_SQL).get({ threadId, threadType, since, historyCounts }) as { n: number }).n);
   const markedUnread = marks.marked_unread_at !== null && !db.prepare(SELF_AFTER_SQL).get(threadId, threadType, marks.marked_unread_at);
   return { unreadCount, markedUnread };
 }

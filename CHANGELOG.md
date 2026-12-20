@@ -4,7 +4,8 @@
 
 - **Số chưa đọc khớp điện thoại**: lấy trạng thái đã đọc từ WhatsApp - số chưa đọc của từng hội thoại trong đợt lịch sử lúc
   liên kết, đọc / đánh dấu chưa đọc trên điện thoại, biên nhận "đã xem" của chính mình. Trước đây tin lịch sử đã đọc
-  trên điện thoại vẫn hiện số đỏ, và đọc trên điện thoại không xóa số ở dashboard.
+  trên điện thoại vẫn hiện số đỏ, và đọc trên điện thoại không xóa số ở dashboard. WhatsApp chỉ gửi trạng thái cho hội
+  thoại gần đây (số thật: 136 trên 229 hội thoại có tin); tin lịch sử ở hội thoại không có trạng thái coi là đã đọc.
 - **Hội thoại lưu trữ**: theo cờ lưu trữ của WhatsApp, danh sách chính ẩn chúng; xem ở dòng "Đã lưu trữ" đầu danh sách.
   Tìm theo tên vẫn ra; số trên tab trình duyệt không tính hội thoại lưu trữ.
 - **Sửa: ảnh cũ nhảy lên đầu, mất người gửi**: khi xin điện thoại tải lại file hết hạn, Baileys báo lại cả tin; kho từng
