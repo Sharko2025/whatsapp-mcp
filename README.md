@@ -16,7 +16,7 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 | P4 | Gửi tin thật + vòng lặp A ↔ B (`pnpm live:loopback:manual`) | xong, 13/13 |
 | P5 | MCP HTTP + token, nhiều số, server (gateway, Docker) | có sẵn, đã test trên bản giả |
 | P6 | Nhập file "Xuất đoạn chat" (iPhone, Android) | xong (`pnpm import:chat`) |
-| P7 | Hướng dẫn, phát hành v0.1.0 | hướng dẫn xong; canary hằng ngày (L6), Claude làm tester (L7) còn lại |
+| P7 | Hướng dẫn, phát hành v0.1.0, canary hằng ngày (L6), Claude làm tester (L7) | xong ([v0.1.0](https://github.com/Sharko2025/whatsapp-mcp/releases/tag/v0.1.0); L6, L7 trên nhánh sau) |
 
 **Hướng dẫn sử dụng: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).** Kiểm tra điện thoại trước mỗi bản phát hành:
 [docs/kiem-tra-dien-thoai.md](docs/kiem-tra-dien-thoai.md). Thay đổi: [CHANGELOG.md](CHANGELOG.md).
@@ -101,7 +101,10 @@ Các tầng test (chi tiết ở docs/plan.md):
 - L3: đúng lệnh `pnpm mcp` qua stdio trên kho demo (`src/e2e/mcp-stdio-e2e.test.ts`)
 - L4: dashboard qua Chrome headless (`e2e/dashboard-shots.mts`)
 - L5 (số thật, cần điện thoại): vòng lặp gửi giữa số A và B (`pnpm live:loopback:manual`, xem docs/kiem-tra-dien-thoai.md)
-- L6-L7 (chưa làm): canary hằng ngày, `claude -p` gọi MCP
+- L6: canary hằng ngày trên số A (`pnpm live:canary`, `pnpm live:canary install` để chạy 9:05 mỗi ngày) - chỉ nhắn vào chat
+  của chính A; CI mỗi thứ Hai mở issue khi Baileys có bản mới (`.github/workflows/baileys-watch.yml`)
+- L7: Claude làm tester (`pnpm test:claude`): `claude -p` thật trên kho demo - tìm tin, soạn nháp đúng người, không làm theo
+  lệnh cài trong tin nhắn (tốn lượt dùng Claude, khoảng $0.3-0.5 một lượt)
 
 ### Chạy thử với số thật (P1, P4)
 
