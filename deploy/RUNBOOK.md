@@ -29,11 +29,14 @@ và provisioner từ chối dừng / xóa container hay volume không mang nhãn
 
 ```bash
 git fetch origin
+OLD=$(ssh -F ~/ClaudeOps/ssh/config n8n 'cat ~/wa-mcp/REVISION 2>/dev/null')
 git archive --format=tar origin/main | ssh -F ~/ClaudeOps/ssh/config n8n 'mkdir -p ~/wa-mcp && tar -x -C ~/wa-mcp'
+# tar không xóa file: xóa các file repo đã bỏ kể từ bản đang chạy (chỉ đường dẫn tương đối trong ~/wa-mcp)
+[ -n "$OLD" ] && git diff --name-only --diff-filter=D "$OLD" origin/main | ssh -F ~/ClaudeOps/ssh/config n8n \
+  'cd ~/wa-mcp && while read -r f; do case "$f" in ""|/*|*..*) continue;; esac; rm -f -- "$f"; done'
 git rev-parse origin/main | ssh -F ~/ClaudeOps/ssh/config n8n 'cat > ~/wa-mcp/REVISION'
 ```
-`tar -x` ghi đè nhưng không xóa file đã bị xóa khỏi repo: nếu một PR xóa file, xóa tay trên máy.
-Hoàn tác: `rm -rf ~/wa-mcp` (chỉ khi chưa chạy dịch vụ).
+Hoàn tác: `rm -rf ~/wa-mcp` (chỉ khi chưa chạy dịch vụ). `.env.gateway` không nằm trong repo nên không bị đụng.
 
 ## 2. Build image
 
