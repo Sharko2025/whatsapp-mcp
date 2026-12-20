@@ -24,13 +24,15 @@ Việc đã biết nhưng chưa làm, xếp theo mức cần. Mỗi mục: vấn
   message`. Không mất tin (WhatsApp gửi lại cho phiên chính). Đóng hẳn socket liên kết trước khi đóng kho khóa.
 - **DNS thỉnh thoảng lỗi** (`EAI_AGAIN` cho `mmg.whatsapp.net`) trong container. File tự thử lại, chưa thấy mất. Nếu lặp lại
   nhiều: đặt `dns` cho mạng `wa-mcp-net`.
+- **Chữ `monospace` của WhatsApp hiện như chữ thường** trên dashboard: server có kiểu `mono` nhưng hợp đồng API và web
+  chưa có (thấy khi dọn mã Zalo, PR #13).
 - **Không thấy tiến trình đồng bộ lịch sử trên dashboard**: đồng bộ 9.300 tin xong trong 8 giây nhưng người dùng tưởng
   không chạy. Hiện "Đang nhận lịch sử… / Xong N tin" ở trang Tài khoản WhatsApp.
 
 ## Việc treo từ trước
 
-- Baileys 7.2.4 (chỉ thêm tính năng, khóa liên kết dùng tiếp được): nâng trên nhánh riêng, chạy L1–L7.
-- Bỏ mã giao diện Zalo còn sót: thẻ bình chọn (không có `/api/polls`), thẻ nhắc hẹn, `chat.ecard`; màu / cỡ chữ / gạch dưới
-  trong ô soạn (WhatsApp không có).
+- Dùng **tên người dùng (username)** của Baileys 7.2.4 (PR #12) để hiện tên cho người chỉ có mã ẩn danh (LID).
+- Phần dạng Zalo còn lại sau PR #13 (đụng tới kho, nên để lượt riêng): `renewState` / `renewPending` của file đính kèm,
+  `cliMsgId` trong kho thu hồi, `tempBytes` (thư mục mobile-sync, luôn 0).
 - Cài canary hằng ngày trên Mac (`pnpm live:canary install`).
 - Kiểm tra trên điện thoại mục 2 của `docs/kiem-tra-dien-thoai.md` (chưa làm lần nào).
