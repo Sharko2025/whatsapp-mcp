@@ -21,7 +21,7 @@ import makeWASocket, {
 } from "baileys";
 import { EncryptedAuthStore, removeAuthFile } from "./encrypted-auth-store.js";
 import { chatStatesFromChats } from "./chat-states.js";
-import { downloadWithReupload, type ReuploadPacer } from "./media-reupload.js";
+import { downloadWithReupload, withParticipantInKey, type ReuploadPacer } from "./media-reupload.js";
 import { bareJid, isLidJid, jidUser, phoneToJid } from "./jid.js";
 import {
   WhatsAppLoggedOutError,
@@ -389,9 +389,10 @@ class BaileysSession implements WhatsAppConnection {
     const stream = await downloadWithReupload({
       message: msg,
       download: (m) => downloadMediaMessage(m, "stream", {}),
-      reupload: (m) => sock.updateMediaMessage(m),
+      reupload: (m) => sock.updateMediaMessage(withParticipantInKey(m)),
       pacer: this.reuploadPacer,
       minIntervalMs: REUPLOAD_MIN_INTERVAL_MS,
+      trace: (step, outcome) => this.o.log.info({ msgId: msg.key?.id, group: msg.key?.remoteJid?.endsWith("@g.us") ?? false, step, ...outcome }, "Tải media: từng bước"),
     });
     return { stream: stream as AsyncIterable<Uint8Array>, mime: mimeOf(msg) };
   }

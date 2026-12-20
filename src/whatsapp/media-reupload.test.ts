@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { downloadWithReupload, needsReupload } from "./media-reupload.js";
+import { downloadWithReupload, needsReupload, withParticipantInKey } from "./media-reupload.js";
 
 const boom = (statusCode: number) => Object.assign(new Error(`Failed to fetch stream (${statusCode})`), { output: { statusCode } });
 
@@ -66,4 +66,30 @@ describe("tải media, link hết hạn thì xin điện thoại gửi lại", (
       (e: unknown) => (e as { output: { statusCode: number } }).output.statusCode === 404,
     );
   });
+
+  it("tin nhóm từ đợt lịch sử: yêu cầu gửi lại kèm người gửi lấy từ participant ngoài key; 1-1 và tin đã có giữ nguyên", () => {
+    const hist = { key: { remoteJid: "1203@g.us", fromMe: false, id: "A" }, participant: "111@lid" };
+    assert.deepEqual(withParticipantInKey(hist).key, { remoteJid: "1203@g.us", fromMe: false, id: "A", participant: "111@lid" });
+    assert.equal((hist.key as { participant?: string }).participant, undefined, "không sửa tin gốc");
+    const live = { key: { remoteJid: "1203@g.us", id: "B", participant: "84901@s.whatsapp.net" }, participant: "x@lid" };
+    assert.equal(withParticipantInKey(live), live);
+    const direct = { key: { remoteJid: "84901@s.whatsapp.net", id: "C" } };
+    assert.equal(withParticipantInKey(direct), direct);
+  });
+
+  it("ghi từng bước (mã lỗi) để biết file hỏng ở đâu", async () => {
+    const steps: string[] = [];
+    await assert.rejects(
+      downloadWithReupload({
+        message: "old",
+        download: async () => Promise.reject(boom(403)),
+        reupload: async () => "new",
+        pacer: { lastAt: 0 },
+        minIntervalMs: 0,
+        trace: (step, o) => steps.push(`${step}:${o.ok ? "ok" : o.status}`),
+      }),
+    );
+    assert.deepEqual(steps, ["first_download:403", "reupload:ok", "second_download:403"]);
+  });
 });
+

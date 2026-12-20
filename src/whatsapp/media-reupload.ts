@@ -21,6 +21,11 @@ export const needsReupload = (err: unknown) => {
   return s !== null && s > 400 && s < 500;
 };
 
+/** Từng bước của một lượt tải (chỉ mã lỗi, không nội dung) - để biết file cũ hỏng ở đâu */
+export type ReuploadTrace = (step: "first_download" | "reupload" | "second_download", outcome: { ok: boolean; status: number | null; error?: string }) => void;
+
+const errText = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 120);
+
 export async function downloadWithReupload<M, R>(o: {
   message: M;
   download: (m: M) => Promise<R>;
@@ -29,10 +34,13 @@ export async function downloadWithReupload<M, R>(o: {
   minIntervalMs: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  trace?: ReuploadTrace;
 }): Promise<R> {
+  const trace = o.trace ?? (() => undefined);
   try {
     return await o.download(o.message);
   } catch (err) {
+    trace("first_download", { ok: false, status: httpStatusOf(err), error: errText(err) });
     if (!needsReupload(err)) throw err;
   }
   const now = o.now ?? Date.now;
@@ -40,6 +48,30 @@ export async function downloadWithReupload<M, R>(o: {
   const wait = o.pacer.lastAt + o.minIntervalMs - now();
   if (wait > 0) await sleep(wait);
   o.pacer.lastAt = now();
-  const fresh = await o.reupload(o.message);
-  return o.download(fresh);
+  let fresh: M;
+  try {
+    fresh = await o.reupload(o.message);
+    trace("reupload", { ok: true, status: null });
+  } catch (err) {
+    trace("reupload", { ok: false, status: httpStatusOf(err), error: errText(err) });
+    throw err;
+  }
+  try {
+    const r = await o.download(fresh);
+    trace("second_download", { ok: true, status: null });
+    return r;
+  } catch (err) {
+    trace("second_download", { ok: false, status: httpStatusOf(err), error: errText(err) });
+    throw err;
+  }
+}
+
+/**
+ * Yêu cầu gửi lại phải chỉ đúng tin: trong nhóm, kèm NGƯỜI GỬI (`key.participant`). Tin của đợt lịch sử để người gửi ở
+ * `participant` ngoài key - thiếu thì điện thoại không tìm ra tin. Trả bản sao, không sửa tin gốc.
+ */
+export function withParticipantInKey<M extends { key?: { remoteJid?: string | null; participant?: string | null } | null; participant?: string | null }>(m: M): M {
+  const key = m.key;
+  if (!key?.remoteJid?.endsWith("@g.us") || key.participant || !m.participant) return m;
+  return { ...m, key: { ...key, participant: m.participant } };
 }
