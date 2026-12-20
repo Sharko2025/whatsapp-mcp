@@ -2,10 +2,18 @@ import fs from "node:fs";
 import type { Logger } from "pino";
 import qrcode from "qrcode-generator";
 import makeWASocket, {
+  assertMediaContent,
+  bindWaitForEvent,
   Browsers,
   BufferJSON,
+  decryptMediaRetryData,
   DisconnectReason,
   downloadMediaMessage,
+  encryptMediaRetryRequest,
+  getContentType,
+  getMediaKeys,
+  getUrlFromDirectPath,
+  normalizeMessageContent,
   fetchLatestWaWebVersion,
   initAuthCreds,
   makeCacheableSignalKeyStore,
@@ -22,6 +30,7 @@ import makeWASocket, {
 import { EncryptedAuthStore, removeAuthFile } from "./encrypted-auth-store.js";
 import { chatStatesFromChats } from "./chat-states.js";
 import { downloadWithReupload, withParticipantInKey, type ReuploadPacer } from "./media-reupload.js";
+import { chooseMediaKey, sha256Base64 } from "./media-retry-keys.js";
 import { bareJid, isLidJid, jidUser, phoneToJid } from "./jid.js";
 import {
   WhatsAppLoggedOutError,
@@ -42,6 +51,10 @@ import {
 /** Giữ tối đa chừng này sự kiện tới trước khi listener gắn (một lần đồng bộ lịch sử là vài chục sự kiện) */
 /** Giãn nhịp xin điện thoại gửi lại file cũ: giống người bấm xem ảnh cũ, không dội hàng trăm yêu cầu */
 const REUPLOAD_MIN_INTERVAL_MS = 8_000;
+/** Chờ điện thoại trả lời yêu cầu gửi lại file (dưới hạn 2 phút của hàng đợi) */
+const MEDIA_RETRY_WAIT_MS = 90_000;
+/** Bản mã hóa tải về để chọn khóa giữ trong bộ nhớ: file lớn hơn thì bỏ bước chọn */
+const MEDIA_KEY_PROBE_MAX_BYTES = 64 * 1024 * 1024;
 const MAX_EARLY_EVENTS = 20_000;
 /** Liên kết xong: chờ Baileys ghi nốt khóa trước khi đóng file khóa */
 const LINK_SETTLE_MS = 1500;
@@ -389,12 +402,78 @@ class BaileysSession implements WhatsAppConnection {
     const stream = await downloadWithReupload({
       message: msg,
       download: (m) => downloadMediaMessage(m, "stream", {}),
-      reupload: (m) => sock.updateMediaMessage(withParticipantInKey(m)),
+      reupload: (m) => this.reuploadAndPickKey(sock, withParticipantInKey(m)),
       pacer: this.reuploadPacer,
       minIntervalMs: REUPLOAD_MIN_INTERVAL_MS,
       trace: (step, outcome) => this.o.log.info({ msgId: msg.key?.id, group: msg.key?.remoteJid?.endsWith("@g.us") ?? false, step, ...outcome }, "Tải media: từng bước"),
     });
     return { stream: stream as AsyncIterable<Uint8Array>, mime: mimeOf(msg) };
+  }
+
+  /**
+   * Xin điện thoại gửi lại file (như `updateMediaMessage` của Baileys) nhưng giữ cả `messageSecret` của thông báo trả về,
+   * rồi tải bản mã hóa mới và chọn khóa có MAC khớp (gốc hay messageSecret - xem media-retry-keys.ts). Không khóa nào khớp
+   * thì ném lỗi "MAC không khớp" (nơi gọi đóng hẳn, không xin lại mãi). Log chỉ ghi hash / kích thước, không nội dung.
+   */
+  private async reuploadAndPickKey(sock: WASocket, original: WAMessage): Promise<WAMessage> {
+    const msg = fromPlainJson<WAMessage>(toPlainJson(original));
+    const content = assertMediaContent(msg.message);
+    const mediaKey = content.mediaKey!;
+    const node = encryptMediaRetryRequest(msg.key, mediaKey, sock.authState.creds.me!.id);
+    type RetryUpdate = { key: WAMessageKey; media?: { ciphertext: Uint8Array; iv: Uint8Array }; error?: Error };
+    let update: RetryUpdate | undefined;
+    const waitForUpdate = bindWaitForEvent(sock.ev, "messages.media-update");
+    await Promise.all([
+      sock.sendNode(node),
+      waitForUpdate(async (updates) => {
+        update = (updates as RetryUpdate[]).find((u) => u.key.id === msg.key.id);
+        return update !== undefined;
+      }, MEDIA_RETRY_WAIT_MS),
+    ]);
+    if (!update || update.error) throw update?.error ?? new Error("Không có trả lời gửi lại file");
+    const n = decryptMediaRetryData(update.media!, mediaKey, update.key.id!);
+    if (n.result !== proto.MediaRetryNotification.ResultType.SUCCESS) {
+      const R = proto.MediaRetryNotification.ResultType;
+      const code = n.result === R.NOT_FOUND ? 404 : n.result === R.DECRYPTION_ERROR ? 412 : 418;
+      throw Object.assign(new Error(`Media re-upload failed by device (${proto.MediaRetryNotification.ResultType[n.result ?? 0]})`), { output: { statusCode: code } });
+    }
+    const oldPath = content.directPath;
+    content.directPath = n.directPath;
+    content.url = getUrlFromDirectPath(n.directPath!);
+    const secret = n.messageSecret && n.messageSecret.length ? Buffer.from(n.messageSecret) : null;
+    const mediaType = (getContentType(normalizeMessageContent(msg.message)) ?? "").replace("Message", "") as Parameters<typeof getMediaKeys>[1];
+    // Tải bản mã hóa (không giải mã) để chọn khóa; file lớn quá thì bỏ bước chọn, dùng khóa gốc
+    const res = await fetch(content.url, { headers: { Origin: "https://web.whatsapp.com" } });
+    const size = Number(res.headers.get("content-length") ?? 0);
+    if (!res.ok || size > MEDIA_KEY_PROBE_MAX_BYTES) {
+      await res.body?.cancel();
+      this.o.log.info({ msgId: msg.key.id, status: res.status, size, directPathChanged: oldPath !== n.directPath, hasSecret: !!secret }, "Gửi lại file: bỏ bước chọn khóa");
+      return msg;
+    }
+    const enc = new Uint8Array(await res.arrayBuffer());
+    const picked = await chooseMediaKey(
+      enc,
+      [{ name: "original", mediaKey: mediaKey as Uint8Array | string }, ...(secret ? [{ name: "messageSecret", mediaKey: secret as Uint8Array | string }] : [])],
+      (k) => getMediaKeys(k, mediaType),
+    );
+    const fe = content.fileEncSha256 as Uint8Array | string | null | undefined;
+    const encHash = fe ? (typeof fe === "string" ? fe : Buffer.from(fe).toString("base64")) : null;
+    this.o.log.info(
+      {
+        msgId: msg.key.id,
+        mediaType,
+        bytes: enc.length,
+        declaredBytes: Number(content.fileLength ?? 0),
+        sameEncHash: encHash ? sha256Base64(enc) === encHash : null,
+        directPathChanged: oldPath !== n.directPath,
+        hasSecret: !!secret,
+        picked: picked?.name ?? null,
+      },
+      "Gửi lại file: chọn khóa",
+    );
+    if (!picked) throw Object.assign(new Error("MAC không khớp với khóa nào sau khi gửi lại"), { output: { statusCode: 422 }, permanent: true });
+    content.mediaKey = typeof picked.mediaKey === "string" ? Buffer.from(picked.mediaKey, "base64") : picked.mediaKey;
+    return msg;
   }
 
   async groupMetadata(jid: string): Promise<WaGroupMetadata> {

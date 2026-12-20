@@ -94,7 +94,9 @@ export function startArchiveDaemon(d: DaemonDeps): ArchiveHandle {
           const status = (err as { status?: unknown; output?: { statusCode?: unknown } }).status ?? (err as { output?: { statusCode?: unknown } }).output?.statusCode;
           const message = err instanceof Error ? err.message : String(err);
           const expired = status === 404 || status === 410 || /expired|gone|404|410/i.test(message);
-          return { ok: false, permanent: false, expired, error: message };
+          // Điện thoại đã gửi lại mà không khóa nào giải được: xin lại nữa cũng vậy, đóng hẳn
+          const permanent = (err as { permanent?: unknown }).permanent === true;
+          return { ok: false, permanent, expired, error: message };
         }
       },
     });
