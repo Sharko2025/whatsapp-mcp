@@ -15,6 +15,7 @@ const MAX_ROWS = 200;
  */
 export function useThreadListLiveRefresh(o: {
   query: string;
+  archived: "exclude" | "only";
   shown: number;
   paused: boolean;
   seq: MutableRefObject<number>;
@@ -27,11 +28,11 @@ export function useThreadListLiveRefresh(o: {
   useArchiveLiveChanges(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      const { query, shown, paused, seq, apply } = latest.current;
+      const { query, archived, shown, paused, seq, apply } = latest.current;
       if (paused) return;
       const my = ++seq.current;
       api
-        .threads({ query, limit: Math.min(MAX_ROWS, Math.max(MIN_ROWS, shown)), offset: 0 })
+        .threads({ query, archived, limit: Math.min(MAX_ROWS, Math.max(MIN_ROWS, shown)), offset: 0 })
         .then((r) => my === seq.current && apply(r))
         .catch(() => undefined);
     }, LIVE_DEBOUNCE_MS);

@@ -6,7 +6,7 @@ import { applyReadStateChange } from "../../shared/read-state-change";
 import { useTabUnreadCount } from "../../shared/browser-tab-indicator";
 import { useConfirmDialog } from "../../shared/confirm-dialog";
 import { markAllThreadsRead, onReadStateChange, setThreadReadState } from "../../shared/thread-read-state";
-import { IconCheckDouble, IconSearch } from "../../shared/dashboard-icons";
+import { IconArrowLeft, IconCheckDouble, IconInbox, IconSearch } from "../../shared/dashboard-icons";
 import { EmptyState, ErrorNote, formatNumber, LoadingText } from "../../shared/ui-bits";
 import { useDebouncedValue } from "../../shared/use-debounced-value";
 import { useLoadMoreWhenVisible } from "../../shared/use-load-more-when-visible";
@@ -47,6 +47,10 @@ export function ThreadListPanel({
   const debounced = useDebouncedValue(query.trim(), 300);
   const [threads, setThreads] = useState<ThreadListItem[]>([]);
   const [total, setTotal] = useState(0);
+  // Mục "Đã lưu trữ" (như WhatsApp): hội thoại lưu trữ trên điện thoại không nằm ở danh sách chính
+  const [showArchived, setShowArchived] = useState(false);
+  const [archivedCount, setArchivedCount] = useState(0);
+  const archived = showArchived ? "only" : "exclude";
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Chỉ nhận kết quả của lần hỏi mới nhất - gõ nhanh thì kết quả cũ về sau không được đè
@@ -58,17 +62,18 @@ export function ThreadListPanel({
       setLoading(true);
       setError(null);
       try {
-        const r = await api.threads({ query: debounced, limit: PAGE_SIZE, offset });
+        const r = await api.threads({ query: debounced, archived, limit: PAGE_SIZE, offset });
         if (my !== seq.current) return;
         setThreads((cur) => (offset === 0 ? r.threads : [...cur, ...r.threads.filter((t) => !cur.some((c) => c.threadId === t.threadId))]));
         setTotal(r.total);
+        setArchivedCount(r.archivedCount);
       } catch (err) {
         if (my === seq.current) setError(errorText(err));
       } finally {
         if (my === seq.current) setLoading(false);
       }
     },
-    [debounced],
+    [debounced, archived],
   );
 
   useEffect(() => {
@@ -82,12 +87,14 @@ export function ThreadListPanel({
   // Tin mới tới (SSE): tải lại lặng lẽ phần đầu danh sách (đang tìm kiếm thì thôi)
   useThreadListLiveRefresh({
     query: debounced,
+    archived,
     shown: threads.length,
     paused: searching,
     seq,
     apply: (r) => {
       setThreads(r.threads);
       setTotal(r.total);
+      setArchivedCount(r.archivedCount);
     },
   });
   // Vừa đổi đã đọc / chưa đọc (mở hội thoại, menu ⋯, tất cả đã đọc): áp ngay, không chờ lần tải lại
@@ -120,8 +127,13 @@ export function ThreadListPanel({
     setQuery("");
     setSearchOpen(false);
     setTab("all");
+    setShowArchived(false);
     scrollRef.current?.scrollTo({ top: 0 });
   }, [resetKey]);
+  const openArchived = (on: boolean) => {
+    setShowArchived(on);
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
   const togglePin = (t: ThreadListItem) => {
     setThreadPinned(t.threadId, !t.pinned).catch((err: unknown) => setError(errorText(err)));
   };
@@ -150,10 +162,21 @@ export function ThreadListPanel({
       <div className="border-b border-line px-4 pt-3">
         {!searching && (
           <div className="mb-2.5 flex items-center gap-2">
+            {showArchived && (
+              <button
+                type="button"
+                onClick={() => openArchived(false)}
+                title="Về danh sách hội thoại"
+                aria-label="Về danh sách hội thoại"
+                className="-my-1 -ml-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-tile"
+              >
+                <IconArrowLeft size={18} />
+              </button>
+            )}
             <h1 className="min-w-0 flex-1 text-[16px] font-semibold text-ink">
-              Hội thoại <span className="text-[13px] font-medium text-ink-soft">({formatNumber(total)})</span>
+              {showArchived ? "Đã lưu trữ" : "Hội thoại"} <span className="text-[13px] font-medium text-ink-soft">({formatNumber(total)})</span>
             </h1>
-            {unreadThreads > 0 && (
+            {!showArchived && unreadThreads > 0 && (
               <button
                 type="button"
                 onClick={() => void readAll()}
@@ -222,7 +245,20 @@ export function ThreadListPanel({
           </div>
         )}
         {!loading && !error && threads.length === 0 && (
-          <EmptyState text={debounced ? "Không có hội thoại nào khớp." : "Kho chưa có hội thoại nào."} />
+          <EmptyState text={debounced ? "Không có hội thoại nào khớp." : showArchived ? "Không có hội thoại nào đã lưu trữ." : "Kho chưa có hội thoại nào."} />
+        )}
+        {!showArchived && archivedCount > 0 && (
+          <button
+            type="button"
+            onClick={() => openArchived(true)}
+            className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-tile"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center text-brand-500">
+              <IconInbox size={22} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">Đã lưu trữ</span>
+            <span className="text-[13px] font-medium text-ink-soft">{formatNumber(archivedCount)}</span>
+          </button>
         )}
         <ul>
           {threads.map((t) => (

@@ -15,6 +15,8 @@ export type ThreadSummary = {
   messageCount: number;
   /** Đã ghim lên đầu danh sách trên dashboard */
   pinned: boolean;
+  /** Đã lưu trữ trên điện thoại: danh sách chính của dashboard ẩn, xem ở mục "Đã lưu trữ" */
+  archived: boolean;
 };
 
 /**
@@ -24,7 +26,7 @@ export type ThreadSummary = {
  */
 const THREAD_SELECT = `SELECT t.thread_id, t.thread_type, COALESCE(c.alias, t.name, c.display_name) AS name,
     COALESCE(t.name, c.display_name) AS other_name,
-    COALESCE(t.avatar_url, c.avatar_url) AS avatar_url, t.is_friend, t.last_message_at, t.pinned_at
+    COALESCE(t.avatar_url, c.avatar_url) AS avatar_url, t.is_friend, t.last_message_at, t.pinned_at, t.archived
   FROM threads t LEFT JOIN contacts c ON t.thread_type = 'user' AND c.user_id = t.thread_id`;
 
 /** Danh sách hội thoại, mới nhất trước. `query` lọc theo tên (bỏ dấu) hoặc đúng id. */
@@ -41,10 +43,12 @@ export function listThreads(db: DatabaseSync, opts: { query?: string; limit: num
  */
 /** Lọc danh sách hội thoại: chỉ nhóm, hoặc chỉ người trong danh bạ (`is_friend`) */
 export type ThreadListKind = "group" | "friend";
+/** Hội thoại lưu trữ: bỏ ra (danh sách chính), chỉ lấy chúng (mục "Đã lưu trữ"), hoặc không lọc (mặc định: MCP, chia sẻ) */
+export type ArchivedFilter = "exclude" | "only";
 
 export function listThreadsPage(
   db: DatabaseSync,
-  opts: { query?: string; limit: number; offset: number; pinnedFirst?: boolean; kind?: ThreadListKind; ids?: readonly string[] },
+  opts: { query?: string; limit: number; offset: number; pinnedFirst?: boolean; kind?: ThreadListKind; ids?: readonly string[]; archived?: ArchivedFilter },
 ): { threads: ThreadSummary[]; total: number } {
   const raw = opts.query?.trim() ?? "";
   // Lọc tên bằng JS vì cần bỏ dấu cả hai phía; vài nghìn hội thoại vẫn nhanh.
@@ -56,7 +60,9 @@ export function listThreadsPage(
     .all() as Array<Record<string, unknown>>;
 
   const needle = foldVietnameseForSearch(raw);
-  const ofKind = opts.kind ? rows.filter((r) => (opts.kind === "group" ? r.thread_type === "group" : r.thread_type === "user" && Number(r.is_friend) === 1)) : rows;
+  const ofArchive =
+    opts.archived === "only" ? rows.filter((r) => Number(r.archived) === 1) : opts.archived === "exclude" ? rows.filter((r) => Number(r.archived) !== 1) : rows;
+  const ofKind = opts.kind ? ofArchive.filter((r) => (opts.kind === "group" ? r.thread_type === "group" : r.thread_type === "user" && Number(r.is_friend) === 1)) : ofArchive;
   // Chỉ các hội thoại có id trong danh sách (chế độ trình chiếu của dashboard)
   const idSet = opts.ids ? new Set(opts.ids) : null;
   const ofIds = idSet ? ofKind.filter((r) => idSet.has(String(r.thread_id))) : ofKind;
@@ -94,5 +100,11 @@ function toThreadSummary(db: DatabaseSync, r: Record<string, unknown>): ThreadSu
     lastMessageAt: (r.last_message_at as string | null) ?? null,
     messageCount: Number(count.n),
     pinned: r.pinned_at !== null && r.pinned_at !== undefined,
+    archived: Number(r.archived) === 1,
   };
+}
+
+/** Số hội thoại đã lưu trữ (có tin) - dòng "Đã lưu trữ (N)" đầu danh sách */
+export function archivedThreadCount(db: DatabaseSync): number {
+  return Number((db.prepare("SELECT COUNT(*) AS n FROM threads WHERE archived = 1 AND last_message_at IS NOT NULL").get() as { n: number }).n);
 }

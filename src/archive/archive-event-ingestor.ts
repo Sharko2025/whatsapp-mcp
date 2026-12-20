@@ -8,7 +8,8 @@ import { getMeta } from "../storage/thread-directory-store.js";
 import { applyContacts, applyGroupParticipants, applyGroups, makeDbJidResolver, recordLidMappings } from "../storage/whatsapp-directory-store.js";
 import { bareJid, isLidJid } from "../whatsapp/jid.js";
 import { normalizeWhatsAppMessage, type NormalizeContext } from "../whatsapp/normalize-whatsapp-message.js";
-import type { WaContact, WaGroupMetadata, WaKey, WaLidMapping } from "../whatsapp/whatsapp-port.js";
+import type { WaChatState, WaContact, WaGroupMetadata, WaKey, WaLidMapping, WaReadMark } from "../whatsapp/whatsapp-port.js";
+import { applyChatStates, applyOwnReads } from "../storage/whatsapp-chat-state-store.js";
 import type { MessageSource } from "./archived-message-types.js";
 
 /**
@@ -24,10 +25,23 @@ export type ArchiveEvent =
   | { kind: "contacts"; contacts: WaContact[] }
   | { kind: "groups"; groups: WaGroupMetadata[] }
   | { kind: "group_participants"; groupId: string; action: string; participants: string[] }
-  | { kind: "lid_mappings"; mappings: WaLidMapping[] };
+  | { kind: "lid_mappings"; mappings: WaLidMapping[] }
+  /** Trạng thái hội thoại theo WhatsApp (`fromHistory`: danh sách hội thoại của đợt lịch sử - nói cả số chưa đọc) */
+  | { kind: "chat_states"; chats: WaChatState[]; fromHistory: boolean }
+  | { kind: "read_marks"; marks: WaReadMark[] };
 
 /** `orphanFiles`: file media (trong thư mục media) của tin vừa xóa hẳn mà không tin nào còn dùng - nơi gọi xóa file */
-export type IngestStats = { stored: number; recalls: number; edits: number; reactions: number; skipped: number; deleted: number; orphanFiles: string[] };
+export type IngestStats = {
+  stored: number;
+  recalls: number;
+  edits: number;
+  reactions: number;
+  skipped: number;
+  deleted: number;
+  orphanFiles: string[];
+  /** Số hội thoại đổi trạng thái đã đọc / lưu trữ theo WhatsApp */
+  chatStates?: number;
+};
 
 /** Mã của mình (lưu lúc liên kết); chưa có (kho mới, chạy lại nhật ký trên máy khác) thì để trống */
 function contextOf(db: DatabaseSync): NormalizeContext {
@@ -49,6 +63,8 @@ function editAsProtocol(key: WaKey, message: unknown, ts: unknown): unknown {
   const seconds = typeof ts === "number" ? ts : Number(ts);
   return { protocolMessage: { type: 14, key, editedMessage: inner, ...(Number.isFinite(seconds) ? { timestampMs: seconds * 1000 } : {}) } };
 }
+
+const messageExists = (db: DatabaseSync, msgId: string) => db.prepare("SELECT 1 FROM messages WHERE msg_id = ? LIMIT 1").get(msgId) !== undefined;
 
 export function ingestArchiveEvent(db: DatabaseSync, event: ArchiveEvent, receivedAt: Date, log: Logger, sourceOverride?: MessageSource): IngestStats {
   const stats: IngestStats = { stored: 0, recalls: 0, edits: 0, reactions: 0, skipped: 0, deleted: 0, orphanFiles: [] };
@@ -99,7 +115,15 @@ export function ingestArchiveEvent(db: DatabaseSync, event: ArchiveEvent, receiv
         const hasStub = o.update.messageStubType !== undefined && o.update.messageStubType !== null;
         if (o.update.message || hasStub) {
           const ts = o.update.messageTimestamp ?? Math.floor(receivedAt.getTime() / 1000);
-          storeOne({ key: o.key, message: editAsProtocol(o.key, o.update.message, ts) ?? o.update.message ?? undefined, messageStubType: o.update.messageStubType, messageTimestamp: ts }, "live");
+          const edit = editAsProtocol(o.key, o.update.message, ts);
+          // Nội dung thường của tin ĐÃ có trong kho (vd Baileys xin điện thoại tải lại media rồi báo lại cả tin với link
+          // mới): bỏ qua. Ghi vào sẽ đè tin gốc bằng bản không có người gửi (nhóm) và giờ gửi = giờ nhận cập nhật.
+          const isProtocol = !!(o.update.message as { protocolMessage?: unknown } | null | undefined)?.protocolMessage;
+          if (!edit && !isProtocol && !hasStub && o.key.id && messageExists(db, o.key.id)) {
+            stats.skipped++;
+            continue;
+          }
+          storeOne({ key: o.key, message: edit ?? o.update.message ?? undefined, messageStubType: o.update.messageStubType, messageTimestamp: ts }, "live");
         }
       }
       break;
@@ -145,6 +169,12 @@ export function ingestArchiveEvent(db: DatabaseSync, event: ArchiveEvent, receiv
       break;
     case "lid_mappings":
       recordLidMappings(db, event.mappings.filter((m) => isLidJid(bareJid(m.lid))));
+      break;
+    case "chat_states":
+      stats.chatStates = applyChatStates(db, event.chats, ctx.resolve, event.fromHistory, receivedIso);
+      break;
+    case "read_marks":
+      stats.chatStates = applyOwnReads(db, event.marks, ctx.resolve, { pn: ctx.selfJid, lid: ctx.selfLid });
       break;
   }
   return stats;

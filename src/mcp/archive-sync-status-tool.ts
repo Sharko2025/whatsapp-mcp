@@ -56,11 +56,13 @@ export function syncStatusTool(ctx: ReadToolContext & { readonly readOnly: boole
     `Sự kiện kết nối gần nhất: ${events.map((e) => `${t(e.at)} ${e.kind}${e.code !== null ? `(${e.code})` : ""}`).join("; ") || "chưa có"}.`,
     `Media: ${Object.entries(media).map(([k, v]) => `${k}=${v}`).join(", ") || "chưa có"}.`,
     `Hàng đợi gửi: ${outbox.map((o) => `${o.status}=${o.n}`).join(", ") || "trống"}.`,
-    // Nick Chỉ đọc: daemon chạy vẫn không gửi gì, nên không được để model hiểu "running" là gửi được
+    // Số Chỉ đọc: daemon chạy vẫn không gửi gì, nên không được để model hiểu "running" là gửi được
     ctx.readOnly
       ? `Daemon: ${sessionState ?? "chưa từng chạy"}. Số này CHỈ ĐỌC: không soạn, không gửi tin nào (người dùng tự mở gửi trên dashboard).`
       : `Daemon: ${sessionState ?? "chưa từng chạy"} (running = đang gửi được); kill switch ${kill.killed ? `ĐANG KHÓA (${kill.reason})` : "mở"}.`,
-    "Lưu ý: kho chỉ có tin từ lúc bắt đầu chạy listener; tin cũ hơn chưa có.",
+    "Nguồn: live = tin nhận lúc đang nghe; history_sync = lịch sử điện thoại gửi lúc liên kết (WhatsApp chỉ gửi một phần, " +
+      "dài ngắn tùy điện thoại) - tin cũ hơn phần đó không có trong kho. Media: pending = chờ tải, expired = máy chủ WhatsApp " +
+      "không còn giữ file, failed = hỏng sau nhiều lần thử.",
   ];
   return toolOk(lines.join("\n"));
 }

@@ -20,6 +20,7 @@ import makeWASocket, {
   type WASocket,
 } from "baileys";
 import { EncryptedAuthStore, removeAuthFile } from "./encrypted-auth-store.js";
+import { chatStatesFromChats } from "./chat-states.js";
 import { bareJid, isLidJid, jidUser, phoneToJid } from "./jid.js";
 import {
   WhatsAppLoggedOutError,
@@ -237,7 +238,22 @@ class BaileysSession implements WhatsAppConnection {
     ev.on("messages.update", (updates) => {
       const useful = updates.filter((u) => u.update.message || (u.update.messageStubType !== undefined && u.update.messageStubType !== null));
       if (useful.length) this.emit({ type: "message_updates", updates: useful.map(toPlainJson) });
+      // Biên nhận "đã xem" của thiết bị mình (read-self): tin người khác gửi (fromMe false) chuyển sang READ / PLAYED
+      const ownReads = updates.filter((u) => u.key.fromMe === false && typeof u.update.status === "number" && u.update.status >= proto.WebMessageInfo.Status.READ && u.key.id && u.key.remoteJid);
+      if (ownReads.length) this.emit({ type: "read_marks", marks: ownReads.map((u) => ({ key: toWaKey(u.key), readBy: null })) });
     });
+    // Nhóm: Baileys báo biên nhận kèm người xem; kho chỉ lấy khi người xem là mình
+    ev.on("message-receipt.update", (rs) => {
+      const marks = rs.filter((r) => r.key.fromMe !== true && r.receipt.readTimestamp && r.receipt.userJid && r.key.id && r.key.remoteJid);
+      if (marks.length) this.emit({ type: "read_marks", marks: marks.map((r) => ({ key: toWaKey(r.key), readBy: r.receipt.userJid ?? null })) });
+    });
+    // Đồng bộ trạng thái ứng dụng: đọc / đánh dấu chưa đọc / lưu trữ trên điện thoại
+    const onChats = (cs: unknown[]) => {
+      const states = chatStatesFromChats(cs.map(toPlainJson)).filter((c) => c.archived !== undefined || c.unreadCount === 0 || c.unreadCount === -1);
+      if (states.length) this.emit({ type: "chats", chats: states });
+    };
+    ev.on("chats.update", (cs) => onChats(cs));
+    ev.on("chats.upsert", (cs) => onChats(cs));
     ev.on("messages.delete", (d) => {
       if ("keys" in d) this.emit({ type: "message_deletes", keys: d.keys.map(toWaKey) });
     });

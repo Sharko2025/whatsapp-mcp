@@ -2,6 +2,18 @@
 
 ## Chưa phát hành
 
+- **Số chưa đọc khớp điện thoại**: lấy trạng thái đã đọc từ WhatsApp - số chưa đọc của từng hội thoại trong đợt lịch sử lúc
+  liên kết, đọc / đánh dấu chưa đọc trên điện thoại, biên nhận "đã xem" của chính mình. Trước đây tin lịch sử đã đọc
+  trên điện thoại vẫn hiện số đỏ, và đọc trên điện thoại không xóa số ở dashboard.
+- **Hội thoại lưu trữ**: theo cờ lưu trữ của WhatsApp, danh sách chính ẩn chúng; xem ở dòng "Đã lưu trữ" đầu danh sách.
+  Tìm theo tên vẫn ra; số trên tab trình duyệt không tính hội thoại lưu trữ.
+- **Sửa: ảnh cũ nhảy lên đầu, mất người gửi**: khi xin điện thoại tải lại file hết hạn, Baileys báo lại cả tin; kho từng
+  ghi đè tin gốc (giờ gửi = giờ nhận, người gửi trong nhóm = mã nhóm). Nay bỏ qua. Sửa dữ liệu cũ: `pnpm replay-journal`
+  (giờ "tin cuối" của hội thoại cũng được tính lại).
+- **Sửa: hàng đợi tải file đứng**: chờ điện thoại gửi lại file tối đa 2 phút, luồng tải đứng 60 giây thì bỏ và thử lại sau
+  (trước đây một file có thể giữ cả hàng đợi mãi).
+- `sync_status` (MCP): bỏ câu "kho chỉ có tin từ lúc chạy listener" (đã sai từ khi có đồng bộ lịch sử), giải thích nguồn tin
+  và trạng thái media.
 - **Chạy chung server với zalo-mcp**: đổi tên container / volume `zmcp-*` -> `wamcp-*`, cổng gateway trên máy 3160 -> 3161,
   mạng 172.31.250.0/24 -> 172.31.251.0/24 (trước đây trùng hết với zalo-mcp: admin xóa người dùng bên WhatsApp có thể xóa
   nhầm dữ liệu người dùng Zalo cùng mã). Provisioner kiểm nhãn `wa-mcp.instance` trước mọi lệnh dừng / xóa.

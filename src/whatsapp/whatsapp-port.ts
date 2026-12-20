@@ -35,7 +35,18 @@ export type WaEvent =
   | { type: "contacts"; contacts: WaContact[] }
   | { type: "groups"; groups: WaGroupMetadata[] }
   | { type: "group_participants"; groupId: string; author: string | null; participants: string[]; action: string }
-  | { type: "lid_mappings"; mappings: WaLidMapping[] };
+  | { type: "lid_mappings"; mappings: WaLidMapping[] }
+  /** Trạng thái hội thoại đổi trên điện thoại (đồng bộ trạng thái ứng dụng): đã đọc / đánh dấu chưa đọc / lưu trữ */
+  | { type: "chats"; chats: WaChatState[] }
+  /** Biên nhận "đã xem": `readBy` null = thiết bị của chính mình đọc (chat 1-1); nhóm kèm người xem */
+  | { type: "read_marks"; marks: WaReadMark[] };
+
+/**
+ * Trạng thái một hội thoại theo WhatsApp. `unreadCount`: số tin chưa đọc (đợt lịch sử), hoặc 0 = vừa đọc / -1 = tự đánh
+ * dấu chưa đọc (đồng bộ trạng thái ứng dụng). `lastMessageAt`: giây, tin cuối WhatsApp biết.
+ */
+export type WaChatState = { id: string; unreadCount?: number | null; archived?: boolean; markedAsUnread?: boolean; lastMessageAt?: number | null };
+export type WaReadMark = { key: WaKey; readBy: string | null };
 
 export type WaMention = string;
 

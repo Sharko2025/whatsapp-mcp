@@ -5,13 +5,14 @@ import { NOT_CONVERSATION_SQL } from "./unreplied-thread-queries.js";
 /**
  * Tin chưa đọc trên dashboard (số đỏ), lưu trong kho (`threads.last_read_at`, `threads.marked_unread_at`).
  * Đánh dấu đã đọc còn ghi yêu cầu báo "đã xem" (`seen_requested_at`): daemon báo về WhatsApp để số trên điện thoại mất
- * theo (`seen-sync-store.ts`), số đã tắt đồng bộ đã đọc hay Chỉ đọc thì bỏ. Chiều ngược lại chưa có: đọc trên điện
- * thoại không xóa số ở đây.
+ * theo (`seen-sync-store.ts`), số đã tắt đồng bộ đã đọc hay Chỉ đọc thì bỏ. Chiều ngược lại: đọc trên điện thoại (hay
+ * thiết bị khác) thì WhatsApp báo về và mốc đã đọc tiến theo; đợt lịch sử lúc liên kết mang sẵn số chưa đọc của từng
+ * hội thoại (`whatsapp-chat-state-store.ts`).
  *
  * Tin chưa đọc = tin của người khác, gửi SAU mốc đã đọc VÀ sau lần cuối mình nhắn trong hội thoại (mình trả lời, kể cả từ
- * điện thoại, là đã đọc). Không đếm thông báo nhóm / thẻ tin / thiệp (cùng bộ lọc với "chưa trả lời") và tin lấy về khi
- * đồng bộ lịch sử điện thoại hay chạy lại nhật ký - đó là tin cũ, không phải tin mới tới. So theo giờ gửi chứ không theo
- * thứ tự vào kho.
+ * điện thoại, là đã đọc). Không đếm thông báo nhóm / thẻ tin / thiệp (cùng bộ lọc với "chưa trả lời") và tin nhập từ
+ * file / chạy lại nhật ký. So theo giờ gửi chứ không theo thứ tự vào kho. Hội thoại đã lưu trữ không tính vào số trên
+ * tab trình duyệt (như WhatsApp).
  *
  * Tự đánh dấu chưa đọc (menu ⋯ / chuột phải): chấm đỏ không số. Mất khi đánh dấu đã đọc (mở hội thoại, menu, "tất cả đã
  * đọc") hoặc khi mình nhắn trong hội thoại SAU lúc đánh dấu.
@@ -67,7 +68,7 @@ const isUnread = (s: ThreadReadState) => s.unreadCount > 0 || s.markedUnread;
 /** Hội thoại có thể đang chưa đọc: có tin mới hơn mốc đã đọc, hoặc đang tự đánh dấu chưa đọc */
 function candidates(db: DatabaseSync): Array<{ thread_id: string; thread_type: string }> {
   return db
-    .prepare("SELECT thread_id, thread_type FROM threads WHERE last_message_at > COALESCE(last_read_at, '') OR marked_unread_at IS NOT NULL")
+    .prepare("SELECT thread_id, thread_type FROM threads WHERE archived = 0 AND (last_message_at > COALESCE(last_read_at, '') OR marked_unread_at IS NOT NULL)")
     .all() as Array<{ thread_id: string; thread_type: string }>;
 }
 

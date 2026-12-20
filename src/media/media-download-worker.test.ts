@@ -17,7 +17,7 @@ const chunks = (...parts: string[]) =>
     for (const p of parts) yield new TextEncoder().encode(p);
   })();
 
-function setup(fetchMedia: FetchMedia, opts: { maxBytes?: number; maxAttempts?: number; connected?: boolean } = {}) {
+function setup(fetchMedia: FetchMedia, opts: { maxBytes?: number; maxAttempts?: number; connected?: boolean; fetchTimeoutMs?: number } = {}) {
   const db = openArchiveDatabase(":memory:");
   upsertMessage(
     db,
@@ -34,6 +34,7 @@ function setup(fetchMedia: FetchMedia, opts: { maxBytes?: number; maxAttempts?: 
     maxAttempts: opts.maxAttempts ?? 3,
     isConnected: () => opts.connected ?? true,
     now: () => NOW,
+    fetchTimeoutMs: opts.fetchTimeoutMs,
   });
   return { db, worker, mediaDir, att: () => getAttachment(db, 1)! };
 }
@@ -83,5 +84,27 @@ describe("MediaDownloadWorker (WhatsApp)", () => {
     const { worker, att } = setup(async () => (calls++, { ok: false, permanent: false, error: "x" }), { connected: false });
     await worker.tick();
     assert.deepEqual([calls, att().status, Number(att().attempts ?? 0)], [0, "pending", 0]);
+  });
+
+  it("WhatsApp không trả lời (điện thoại không gửi lại file): hết giờ thì trả dòng về hàng đợi, không treo cả hàng", async () => {
+    const { db, worker, att } = setup(() => new Promise(() => undefined), { fetchTimeoutMs: 30 });
+    await worker.tick();
+    const a = att();
+    assert.equal(a.status, "pending", "chờ thử lại, không kẹt ở downloading");
+    assert.ok((db.prepare("SELECT next_attempt_at FROM attachments WHERE id = 1").get() as { next_attempt_at: string | null }).next_attempt_at, "có giờ thử lại");
+    assert.match(String(a.last_error), /Hết/);
+  });
+
+  it("luồng tải đứng giữa chừng: bỏ sau thời gian chờ, không để file tạm", async () => {
+    const stalled = (async function* () {
+      yield new TextEncoder().encode("một nửa");
+      await new Promise(() => undefined);
+    })();
+    const { saveStreamToTempFile } = await import("./stream-to-temp-file.js");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wa-stall-"));
+    const r = await saveStreamToTempFile(stalled, dir, 1024, 30);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.error, /không nhận được byte/);
+    assert.deepEqual(fs.readdirSync(dir), []);
   });
 });

@@ -5,6 +5,7 @@ import { listenerGaps, recentConnectionEvents } from "../../storage/connection-e
 import { annotateGapsWithBackfill } from "../../storage/listener-gap-backfill.js";
 import { HEARTBEAT_STALE_MS } from "../../storage/daemon-liveness.js";
 import { findThread, listThreadsPage, readThread } from "../../storage/message-read-queries.js";
+import { archivedThreadCount } from "../../storage/thread-list-queries.js";
 import { readThreadAfter, readThreadAround } from "../../storage/message-window-queries.js";
 import { archiveTotals, countBy, dailyMessageCounts, topThreadsSince } from "../../storage/overview-stats-queries.js";
 import { groupMosaicIfNoAvatar, lastMessagePreview } from "../../storage/thread-list-extras.js";
@@ -74,6 +75,8 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
       kind: c.req.query("kind") === "group" ? "group" : c.req.query("kind") === "friend" ? "friend" : undefined,
       // Chế độ trình chiếu: chỉ các hội thoại được chọn (id cách nhau dấu phẩy, tối đa 200)
       ids: threadIdsParam(c.req.query("ids")),
+      // Danh sách chính bỏ hội thoại đã lưu trữ; mục "Đã lưu trữ" chỉ lấy chúng. Tìm theo tên thì lấy cả hai (như WhatsApp)
+      archived: c.req.query("archived") === "only" ? "only" : c.req.query("archived") === "exclude" && !c.req.query("query")?.trim() ? "exclude" : undefined,
     });
     const threads = page.threads.map((t) => ({
       ...t,
@@ -81,7 +84,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
       ...groupAvatarParts(t.threadType, t.threadId, t.avatarUrl),
       ...threadReadState(db, t.threadId, t.threadType),
     }));
-    return c.json({ threads, total: page.total } satisfies ThreadListResponse);
+    return c.json({ threads, total: page.total, archivedCount: archivedThreadCount(db) } satisfies ThreadListResponse);
   });
 
   // Tên + icon tab trình duyệt: số hội thoại có tin chưa đọc

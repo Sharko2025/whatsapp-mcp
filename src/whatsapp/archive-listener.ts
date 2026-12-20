@@ -6,6 +6,7 @@ import { removeOrphanMediaFiles } from "../media/remove-orphan-media-files.js";
 import { recordBackfillRun } from "../storage/backfill-run-store.js";
 import { recordConnectionEvent } from "../storage/connection-event-store.js";
 import { isGroupJid } from "./jid.js";
+import { chatStatesFromChats } from "./chat-states.js";
 import type { WaEvent, WaGroupMetadata, WhatsAppConnection } from "./whatsapp-port.js";
 
 /** Hội thoại trong đợt lịch sử (Conversation của WhatsApp): nhóm có `name` = tên nhóm */
@@ -48,7 +49,7 @@ export function startArchiveListener(d: {
     appendJournal(d.journalDir, { at: at.toISOString(), event: event.kind, payload: event });
     const stats = ingestArchiveEvent(db, event, at, log);
     if (stats.orphanFiles.length) removeOrphanMediaFiles(d.mediaDir, stats.orphanFiles);
-    if (stats.stored || stats.recalls || stats.edits || stats.reactions || stats.deleted) d.onStored?.(stats);
+    if (stats.stored || stats.recalls || stats.edits || stats.reactions || stats.deleted || stats.chatStates) d.onStored?.(stats);
     return stats;
   };
 
@@ -82,6 +83,9 @@ export function startArchiveListener(d: {
           const groupNames = groupNamesFromChats(e.chats);
           if (groupNames.length) ingest({ kind: "groups", groups: groupNames });
           const stats = ingest({ kind: "messages", messages: e.messages, source: "history_sync" });
+          // Sau tin: số chưa đọc của đợt lịch sử đặt mốc theo tin đã vào kho; lưu trữ
+          const chatStates = chatStatesFromChats(e.chats);
+          if (chatStates.length) ingest({ kind: "chat_states", chats: chatStates, fromHistory: true });
           historyRun.items += stats.stored;
           historyRun.batches++;
           log.info({ messages: e.messages.length, stored: stats.stored, progress: e.progress, isLatest: e.isLatest }, "Đợt lịch sử từ điện thoại");
@@ -108,6 +112,12 @@ export function startArchiveListener(d: {
           return;
         case "lid_mappings":
           ingest({ kind: "lid_mappings", mappings: e.mappings });
+          return;
+        case "chats":
+          ingest({ kind: "chat_states", chats: e.chats, fromHistory: false });
+          return;
+        case "read_marks":
+          ingest({ kind: "read_marks", marks: e.marks });
           return;
       }
     } catch (err) {
