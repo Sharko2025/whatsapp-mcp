@@ -38,3 +38,23 @@ describe("ingest cập nhật tin từ WhatsApp thật", () => {
     assert.equal((db.prepare("SELECT COUNT(*) AS n FROM messages").get() as { n: number }).n, 1);
   });
 });
+
+describe("tải lại media không ghi đè tin gốc", () => {
+  it("messages.update mang cả tin (Baileys xin điện thoại tải lại file) bỏ qua khi tin đã có: giữ người gửi và giờ gửi", () => {
+    const db = openArchiveDatabase(":memory:");
+    setMeta(db, "self_uid", SELF);
+    const GROUP = "120363000000000001@g.us";
+    const ingest = (e: Parameters<typeof ingestArchiveEvent>[1], when: number) => ingestArchiveEvent(db, e, new Date(when * 1000), createSilentLogger());
+    const image = { imageMessage: { url: "https://mmg.whatsapp.net/old", mimetype: "image/jpeg", mediaKey: "a2V5", directPath: "/old" } };
+    ingest({ kind: "messages", source: "history_sync", messages: [{ key: { remoteJid: GROUP, fromMe: false, id: "IMG1" }, participant: LAN, messageTimestamp: at, message: image }] }, at + 10);
+    const before = db.prepare("SELECT sender_id, sent_at, source, raw_json FROM messages WHERE msg_id = 'IMG1'").get();
+    // Hai giờ sau: bản cập nhật chỉ có key (không participant) + tin với link mới
+    const stats = ingest(
+      { kind: "message_updates", updates: [{ key: { remoteJid: GROUP, fromMe: false, id: "IMG1" }, update: { message: { imageMessage: { ...image.imageMessage, directPath: "/new" } } } }] },
+      at + 7200,
+    );
+    assert.equal(stats.stored, 0);
+    assert.deepEqual(db.prepare("SELECT sender_id, sent_at, source, raw_json FROM messages WHERE msg_id = 'IMG1'").get(), before);
+    assert.equal((db.prepare("SELECT sender_id FROM messages WHERE msg_id = 'IMG1'").get() as { sender_id: string }).sender_id, LAN);
+  });
+});

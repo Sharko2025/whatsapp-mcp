@@ -126,7 +126,8 @@ export const api = {
   overview: (days: number) => request<OverviewResponse>(withQuery("/api/overview", { days })),
 
   /** `kind`: chỉ nhóm / chỉ bạn bè (tab của hộp Chia sẻ); `ids`: chỉ các hội thoại này, cách nhau dấu phẩy (chế độ trình chiếu) */
-  threads: (p: { query?: string; limit: number; offset: number; kind?: "group" | "friend"; ids?: string }) =>
+  /** `archived`: "exclude" = danh sách chính (bỏ hội thoại đã lưu trữ, trừ khi đang tìm), "only" = mục "Đã lưu trữ" */
+  threads: (p: { query?: string; limit: number; offset: number; kind?: "group" | "friend"; ids?: string; archived?: "exclude" | "only" }) =>
     request<ThreadListResponse>(withQuery("/api/threads", p)),
   threadMessages: (threadId: string, p: { beforeId?: number; afterId?: number; aroundId?: number; limit: number }) =>
     request<ThreadMessagesResponse>(withQuery(`/api/threads/${enc(threadId)}/messages`, p)),

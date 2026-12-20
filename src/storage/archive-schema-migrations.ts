@@ -246,4 +246,8 @@ export const ARCHIVE_MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX phone_lookups_queue ON phone_lookups (status, requested_at);
   `,
+  // 2: hội thoại đã lưu trữ trên điện thoại (WhatsApp đồng bộ cờ này): danh sách chính ẩn, xem ở mục "Đã lưu trữ"
+  `
+  ALTER TABLE threads ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+  `,
 ];

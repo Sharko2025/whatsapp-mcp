@@ -15,13 +15,26 @@ class TooLargeError extends Error {}
  * ngay (không tải hết file khổng lồ rồi mới bỏ). Mọi lỗi (mạng, đĩa đầy) gom vào kết quả - không lỗi nào rơi ra thành
  * uncaughtException làm chết cả daemon. File tạm chỉ chủ tài khoản đọc được (0600).
  */
-export async function saveStreamToTempFile(source: AsyncIterable<Uint8Array> | Readable, tempDir: string, maxBytes: number): Promise<SaveOutcome> {
+export async function saveStreamToTempFile(
+  source: AsyncIterable<Uint8Array> | Readable,
+  tempDir: string,
+  maxBytes: number,
+  /** Luồng không có byte nào trong chừng này thì bỏ (mạng treo không được giữ hàng đợi mãi) */
+  idleMs = 60_000,
+): Promise<SaveOutcome> {
   fs.mkdirSync(tempDir, { recursive: true });
+  const idle = new AbortController();
+  let idleTimer: ReturnType<typeof setTimeout> = setTimeout(() => idle.abort(), idleMs);
+  const touch = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => idle.abort(), idleMs);
+  };
   const tempFile = path.join(tempDir, `${crypto.randomUUID()}.part`);
   const hash = crypto.createHash("sha256");
   let size = 0;
   const meter = new Transform({
     transform(chunk: Buffer, _enc, done) {
+      touch();
       size += chunk.byteLength;
       if (size > maxBytes) return done(new TooLargeError());
       hash.update(chunk);
@@ -29,11 +42,18 @@ export async function saveStreamToTempFile(source: AsyncIterable<Uint8Array> | R
     },
   });
   try {
-    await pipeline(source instanceof Readable ? source : Readable.from(source), meter, fs.createWriteStream(tempFile, { mode: 0o600 }));
+    // Hết giờ: bỏ luôn, không chờ nguồn chịu đóng (nguồn đang treo có thể không bao giờ đóng)
+    const gaveUp = new Promise<never>((_, reject) => idle.signal.addEventListener("abort", () => reject(new Error("idle")), { once: true }));
+    const piped = pipeline(source instanceof Readable ? source : Readable.from(source), meter, fs.createWriteStream(tempFile, { mode: 0o600 }), { signal: idle.signal });
+    piped.catch(() => undefined);
+    await Promise.race([piped, gaveUp]);
   } catch (err) {
     fs.rmSync(tempFile, { force: true });
+    if (idle.signal.aborted) return { ok: false, permanent: false, status: "failed", error: `Đứt khi tải: ${Math.round(idleMs / 1000)} giây không nhận được byte nào` };
     if (err instanceof TooLargeError) return { ok: false, permanent: true, status: "too_large", error: `File vượt trần ${maxBytes} byte` };
     return { ok: false, permanent: false, status: "failed", error: `Đứt khi tải: ${err instanceof Error ? err.message : String(err)}` };
+  } finally {
+    clearTimeout(idleTimer);
   }
   if (size === 0) {
     fs.rmSync(tempFile, { force: true });

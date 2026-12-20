@@ -8,7 +8,18 @@ import { listJournalFiles, readJournalFile } from "../archive/raw-event-journal.
 import { createLogger } from "../shared/logger.js";
 import { openArchiveDatabase } from "../storage/open-archive-database.js";
 
-const KINDS = new Set<ArchiveEvent["kind"]>(["messages", "message_updates", "message_deletes", "reactions", "contacts", "groups", "group_participants", "lid_mappings"]);
+const KINDS = new Set<ArchiveEvent["kind"]>([
+  "messages",
+  "message_updates",
+  "message_deletes",
+  "reactions",
+  "contacts",
+  "groups",
+  "group_participants",
+  "lid_mappings",
+  "chat_states",
+  "read_marks",
+]);
 
 const env = getEnv();
 const { paths } = activeAccountForCli(env);
@@ -43,7 +54,18 @@ for (const pass of ["directory", "messages"] as const) {
     }
   }
 }
+// Giờ tin cuối của hội thoại chỉ tăng khi ghi tin: tính lại từ tin đang có (sửa giờ bị đẩy lên bởi bản ghi sai trước đây,
+// vd cập nhật "tải lại media" từng đè giờ gửi = giờ nhận)
+const fixedThreads = Number(
+  db
+    .prepare(
+      `UPDATE threads SET last_message_at = (SELECT MAX(m.sent_at) FROM messages m WHERE m.thread_id = threads.thread_id AND m.thread_type = threads.thread_type)
+       WHERE last_message_at IS NOT (SELECT MAX(m.sent_at) FROM messages m WHERE m.thread_id = threads.thread_id AND m.thread_type = threads.thread_type)`,
+    )
+    .run().changes,
+);
 db.close();
+console.log(`Tính lại giờ tin cuối: ${fixedThreads} hội thoại.`);
 console.log(
   `Xong ${files.length} file: ${total.events} sự kiện, ${total.stored} tin, ${total.recalls} xóa với mọi người, ${total.edits} sửa, ` +
     `${total.reactions} cảm xúc, ${total.skipped} bỏ qua, ${total.badLines} dòng hỏng.`,

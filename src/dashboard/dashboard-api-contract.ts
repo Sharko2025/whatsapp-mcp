@@ -118,7 +118,8 @@ export type ThreadListItem = ThreadSummary & {
   /** Tự đánh dấu chưa đọc (menu ⋯ / chuột phải): chấm đỏ không số */
   markedUnread: boolean;
 };
-export type ThreadListResponse = { threads: ThreadListItem[]; total: number };
+/** `archivedCount`: số hội thoại đã lưu trữ trên điện thoại (dòng "Đã lưu trữ" đầu danh sách) */
+export type ThreadListResponse = { threads: ThreadListItem[]; total: number; archivedCount: number };
 /** GET /api/unread: số HỘI THOẠI có tin chưa đọc - tên + icon tab trình duyệt hiện số này, vd "(3)" */
 export type UnreadSummaryResponse = { unreadThreads: number };
 /** POST /api/threads/read-all: `marked` = số hội thoại vừa đánh dấu đã đọc */
