@@ -8,10 +8,7 @@ const span = (start: number, end: number, extra: Partial<TextStyleSpan>): TextSt
   end,
   bold: false,
   italic: false,
-  underline: false,
   strike: false,
-  color: null,
-  size: null,
   ...extra,
 });
 

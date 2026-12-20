@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 export type ChatSidePanel = "info" | "search" | null;
 
+// Tên khóa giữ như cũ: đổi thì trình duyệt quên lựa chọn đã lưu
 const INFO_PANEL_KEY = "zalo-archive.thread-info-open";
 
 /** Bảng thông tin có đang được mở không (nhớ theo trình duyệt; hỏng thì mặc định đóng) */

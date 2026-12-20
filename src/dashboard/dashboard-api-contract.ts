@@ -19,8 +19,6 @@ export type ThreadKind = "user" | "group";
 export type * from "./dashboard-auth-and-account-contract.js";
 // Quản lý dữ liệu (dung lượng kho, xóa file giữ tin): storage-management-contract.ts
 export type * from "./storage-management-contract.js";
-// Cửa sổ Xem bình chọn nhóm (chỉ xem): poll-view-contract.ts
-export type * from "./poll-view-contract.js";
 import type { StorageOverviewResponse } from "./storage-management-contract.js";
 
 // ---------- Tổng quan / thống kê ----------
@@ -206,10 +204,6 @@ export type ArchivedMessage = {
   noticeAvatars: Array<{ userId: string | null; name: string | null; url: string | null }>;
   /** Thông báo nhóm: tổng số người câu nói tới (ô số trên avatar ghép, vd "9"); 0 với tin khác */
   noticePeople: number;
-  /** Tin bình chọn (`group.poll`): mã cuộc bình chọn để mở cửa sổ Xem (GET /api/polls/:pollId) + hành động (create, vote...) */
-  poll: { pollId: string; action: string } | null;
-  /** Tin nhắc hẹn của nhóm: tên hẹn, biểu tượng, giờ hẹn (ISO), kiểu lặp (null = không lặp); null với tin khác */
-  reminder: { title: string; emoji: string | null; startAt: string; repeat: "daily" | "weekly" | "monthly" | "yearly" | null } | null;
   /**
    * Cảm xúc trên tin, gộp theo loại; `emoji` null = mã chưa biết (hiện `icon`; WhatsApp gửi sẵn emoji nên luôn có). `tapIds`: mã các lần bấm đã
    * đếm - một lần bấm lên chùm ảnh gắn vào mọi món của khung, nên gộp cảm xúc của chùm phải đếm theo mã này, không cộng `count`.
@@ -218,17 +212,13 @@ export type ArchivedMessage = {
   attachments: AttachmentInfo[];
 };
 
-/** Một đoạn chữ có định dạng: đậm / nghiêng / gạch / màu "#rrggbb" / cỡ chữ (đã lọc ở máy chủ), hoặc chỗ nhắc tên */
+/** Một đoạn chữ có định dạng: đậm / nghiêng / gạch ngang, hoặc chỗ nhắc tên */
 export type TextStyleSpan = {
   start: number;
   end: number;
   bold: boolean;
   italic: boolean;
-  underline: boolean;
   strike: boolean;
-  color: string | null;
-  /** Nhỏ 13px, Lớn 18px, Rất lớn 20px (null = Trung bình) */
-  size: "small" | "big" | "xbig" | null;
   /** Chỗ nhắc tên (@Tên, đã đổi sang tên gợi nhớ nếu có): tô xanh */
   mention?: boolean;
   /** Dòng bắt đầu ở `start` là mục danh sách: gạch đầu dòng / đánh số (dấu do giao diện vẽ, không nằm trong chữ) */
@@ -375,7 +365,7 @@ export type SendRequest = {
   replyToMessageId?: number;
   /** `photo` = vào chùm ảnh (nút Gửi hình ảnh), `file` = thẻ file kể cả ảnh / video (nút Đính kèm File); tối đa 10 */
   uploads?: Array<{ id: string; as: "photo" | "file" }>;
-  /** Định dạng chữ: mỗi đoạn `{ start, len, st }` (vd "b,c_db342e", "lst_1", "ind_20"; xem outbox-text-styles.ts) */
+  /** Định dạng chữ: mỗi đoạn `{ start, len, st }` (vd "b,i", "lst_1", "ind_20"; xem outbox-text-styles.ts) */
   styles?: Array<{ start: number; len: number; st: string }>;
   /** Nhắc tên (@) trong nhóm, theo thứ tự xuất hiện trong chữ: `text` là đoạn "@Tên" có trong chữ; tối đa 20 */
   mentions?: Array<{ userId: string; text: string }>;

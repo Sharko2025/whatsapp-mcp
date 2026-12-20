@@ -84,34 +84,6 @@ export type AccountSummary = {
 };
 export type AccountsResponse = { accounts: AccountSummary[] };
 
-// ---------- Đồng bộ lịch sử từ điện thoại ----------
-// GET  /api/mobile-sync                                  -> MobileSyncResponse
-// POST /api/mobile-sync/start  { fromDate?, toDate? }    -> MobileSyncResponse | 400 | 409 nick chưa chạy / đang có lượt
-// POST /api/mobile-sync/cancel {}                        -> MobileSyncResponse
-// POST /api/mobile-sync/suggestion/dismiss {}            -> MobileSyncResponse (thôi nhắc quãng có thể thiếu tin)
-// fromDate / toDate: "YYYY-MM-DD" theo giờ của kho; bỏ trống = không giới hạn phía đó.
-export type MobileSyncStage =
-  | "idle" | "requesting" | "waiting_confirm" | "waiting_backup" | "mobile_idle" | "downloading"
-  | "decrypting" | "resolving_ids" | "importing" | "completed" | "failed" | "cancelled";
-export type MobileSyncStatus = {
-  stage: MobileSyncStage;
-  /** 0-100 cho bước đang chạy (tải / giải mã / nhập) */
-  progress: number;
-  message: string;
-  range?: { fromTs: number | null; toTs: number | null };
-  error?: string;
-  stats?: { conversations: number; conversationsResolved: number; conversationsUnresolved: number; messagesRead: number; messagesImported: number; messagesSkipped: number; messagesOutOfRange: number; durationMs: number };
-  startedAt?: number;
-  updatedAt: number;
-};
-/**
- * Quãng có thể thiếu tin sau một lúc không nghe: gợi ý đồng bộ từ điện thoại quãng này để lấy lại. `fromDate` / `toDate`
- * theo giờ kho, điền sẵn vào ô ngày. Phần /api/mobile-sync là của zalo-mcp: wa-mcp chưa có route nào.
- */
-export type PhoneSyncSuggestionInfo = { fromIso: string; toIso: string; fromDate: string; toDate: string };
-export type MobileSyncResponse = { available: boolean; status: MobileSyncStatus | null; suggestion: PhoneSyncSuggestionInfo | null };
-export type MobileSyncStartRequest = { fromDate?: string; toDate?: string };
-
 // ---------- Phiên WhatsApp của số đang dùng ----------
 // GET  /api/session                 -> SessionStatus (web hỏi lại mỗi 2 giây khi đang ở màn liên kết)
 // POST /api/session/link  { phone? } -> SessionStatus  (dừng số đang chạy, tạo mã QR - hoặc mã ghép 8 ký tự khi có

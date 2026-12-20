@@ -154,9 +154,8 @@ summary,
   }
 }
 
-/* Ô soạn tin có định dạng (composer-rich-editor.tsx): trình duyệt bọc chữ trong <font size|color>, <b>, <ul>, <blockquote>...
-   Đổi về đúng cỡ (Nhỏ 13px, Trung bình 15px, Lớn 18px, Rất lớn 20px) và vẽ lại danh sách / thụt lề mà preflight
-   của Tailwind đã xóa. Không trong @layer để thắng preflight. */
+/* Ô soạn tin có định dạng (composer-rich-editor.tsx): trình duyệt bọc chữ trong <b>, <ul>, <blockquote>...
+   Vẽ lại danh sách / thụt lề mà preflight của Tailwind đã xóa. Không trong @layer để thắng preflight. */
 .composer-rich-editor {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -164,23 +163,6 @@ summary,
 .composer-rich-editor b,
 .composer-rich-editor strong {
   font-weight: 600;
-}
-.composer-rich-editor font[size="1"],
-.composer-rich-editor font[size="2"] {
-  font-size: 13px;
-}
-.composer-rich-editor font[size="3"],
-.composer-rich-editor font[size="4"] {
-  font-size: inherit;
-}
-.composer-rich-editor font[size="5"] {
-  font-size: 18px;
-  line-height: 1.35;
-}
-.composer-rich-editor font[size="6"],
-.composer-rich-editor font[size="7"] {
-  font-size: 20px;
-  line-height: 1.35;
 }
 .composer-rich-editor ul,
 .composer-rich-editor ol {

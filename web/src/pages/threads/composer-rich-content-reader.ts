@@ -1,13 +1,13 @@
-import { colorToHex, isPaletteColor, SIZE_CODE, SIZE_PX, sizeFromFontAttr, type TextSize, type TextStyle } from "./composer-text-format";
+import type { TextStyle } from "./composer-text-format";
 
 /**
- * Đọc nội dung có định dạng (ô soạn tin, hoặc HTML khi dán) thành chữ + mã định dạng (dạng `{start, len, st}` chung với
- * zalo-mcp, xem composer-text-format.ts). Chỉ nhận ĐÚNG bộ mã đó: đậm / nghiêng / gạch chân / gạch ngang, 4 màu, 3 cỡ chữ,
- * danh sách gạch đầu dòng / đánh số, thụt lề 1-5 bậc. Mọi thứ khác
- * (ảnh, bảng, màu lạ, cỡ lạ, link...) chỉ còn là chữ. Thuần, làm việc trên "giống DOM" (`NodeLike`) để test không cần trình duyệt.
+ * Đọc nội dung có định dạng (ô soạn tin, hoặc HTML khi dán) thành chữ + mã định dạng (dạng `{start, len, st}`, xem
+ * composer-text-format.ts). Chỉ nhận ĐÚNG bộ mã đó: đậm / nghiêng / gạch ngang, danh sách gạch đầu dòng / đánh số, thụt lề
+ * 1-5 bậc. Mọi thứ khác (ảnh, bảng, màu, cỡ chữ, gạch chân, link...) chỉ còn là chữ. Thuần, làm việc trên "giống DOM"
+ * (`NodeLike`) để test không cần trình duyệt.
  *
  * Dòng: thẻ khối (div, p, li, blockquote...) và `<br>` ngắt dòng như trình duyệt vẽ; `<br>` cuối một khối không thành dòng
- * trống. Danh sách lồng nhau / blockquote (lệnh Thụt lề của trình duyệt) / `data-zl-indent` (bong bóng của kho) thành bậc thụt.
+ * trống. Danh sách lồng nhau / blockquote (lệnh Thụt lề của trình duyệt) / `data-wa-indent` (bong bóng của kho) thành bậc thụt.
  */
 export type NodeLike = {
   nodeType: number;
@@ -15,18 +15,18 @@ export type NodeLike = {
   nodeValue: string | null;
   childNodes: ArrayLike<NodeLike>;
   getAttribute?: (name: string) => string | null;
-  style?: { fontWeight?: string; fontStyle?: string; textDecoration?: string; textDecorationLine?: string; color?: string; fontSize?: string };
+  style?: { fontWeight?: string; fontStyle?: string; textDecoration?: string; textDecorationLine?: string };
 };
 /** Khối nhắc tên (@) trong ô soạn: `start` tính trên chữ đã cắt khoảng trắng hai đầu, `text` là "@Tên" */
 export type ComposerMention = { userId: string; text: string; start: number };
 /** `mentions` chỉ có khi ô soạn có khối nhắc tên */
 export type RichValue = { text: string; styles: TextStyle[]; mentions?: ComposerMention[] };
-/** Thẻ của khối nhắc tên trong ô soạn: `<span data-zl-mention="<mã người>" contenteditable="false">@Tên</span>` */
-export const MENTION_ATTR = "data-zl-mention";
+/** Thẻ của khối nhắc tên trong ô soạn: `<span data-wa-mention="<mã người>" contenteditable="false">@Tên</span>` */
+export const MENTION_ATTR = "data-wa-mention";
 /** `collapseWhitespace`: HTML dán từ nơi khác (khoảng trắng / xuống dòng trong mã HTML không phải chữ); ô soạn thì giữ nguyên */
 export type ReadOptions = { collapseWhitespace: boolean };
 
-type Inline = { b: boolean; i: boolean; u: boolean; s: boolean; color: string | null; size: TextSize | null };
+type Inline = { b: boolean; i: boolean; s: boolean };
 type Ctx = { inline: Inline; listType: "bullet" | "number" | null; inLi: boolean; listDepth: number; quoteDepth: number; attrIndent: number; pre: boolean };
 type Line = { runs: Array<{ text: string; inline: Inline; mention?: string }>; list: "bullet" | "number" | null; indent: number };
 
@@ -36,31 +36,14 @@ const textOf = (n: NodeLike): string =>
 const SKIP = new Set(["SCRIPT", "STYLE", "HEAD", "TITLE", "META", "LINK", "TEMPLATE", "NOSCRIPT", "IMG", "SVG", "VIDEO", "AUDIO", "IFRAME", "OBJECT", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]);
 const BLOCK = new Set(["DIV", "P", "LI", "UL", "OL", "BLOCKQUOTE", "H1", "H2", "H3", "H4", "H5", "H6", "TR", "TABLE", "TBODY", "THEAD", "SECTION", "ARTICLE", "HEADER", "FOOTER", "PRE", "DL", "DT", "DD", "FIGURE", "ADDRESS", "HR"]);
 const MAX_INDENT = 5;
-const PLAIN: Inline = { b: false, i: false, u: false, s: false, color: null, size: null };
-
-const paletteOrNull = (value: string) => {
-  const hex = colorToHex(value);
-  return isPaletteColor(hex) ? hex : null;
-};
-function sizeFromPx(value: string): TextSize | null {
-  const px = /^([\d.]+)px$/.exec(value.trim())?.[1];
-  if (!px) return null;
-  return (Object.keys(SIZE_PX) as TextSize[]).find((k) => Math.abs(SIZE_PX[k] - Number(px)) < 0.6) ?? null;
-}
+const PLAIN: Inline = { b: false, i: false, s: false };
 
 function inlineOf(el: NodeLike, parent: Inline): Inline {
   const n = el.nodeName.toUpperCase();
   const next = { ...parent };
   if (n === "B" || n === "STRONG" || /^H[1-6]$/.test(n)) next.b = true;
   if (n === "I" || n === "EM") next.i = true;
-  if (n === "U" || n === "INS") next.u = true;
   if (n === "S" || n === "STRIKE" || n === "DEL") next.s = true;
-  if (n === "FONT") {
-    const color = el.getAttribute?.("color");
-    if (color) next.color = paletteOrNull(color);
-    const size = el.getAttribute?.("size");
-    if (size) next.size = sizeFromFontAttr(size);
-  }
   const st = el.style;
   if (st) {
     const w = st.fontWeight;
@@ -69,18 +52,15 @@ function inlineOf(el: NodeLike, parent: Inline): Inline {
       if (Number.isFinite(num)) next.b = num >= 500;
     }
     if (st.fontStyle) next.i = /italic|oblique/.test(st.fontStyle);
-    // Gạch chân / gạch ngang của thẻ cha vẫn hiện trên thẻ con dù thẻ con ghi "none": chỉ bật, không tắt
+    // Gạch ngang của thẻ cha vẫn hiện trên thẻ con dù thẻ con ghi "none": chỉ bật, không tắt
     const deco = `${st.textDecorationLine ?? ""} ${st.textDecoration ?? ""}`;
-    if (deco.includes("underline")) next.u = true;
     if (deco.includes("line-through")) next.s = true;
-    if (st.color) next.color = paletteOrNull(st.color);
-    if (st.fontSize) next.size = sizeFromPx(st.fontSize);
   }
   return next;
 }
 
 function codesOf(x: Inline): string {
-  return [x.b && "b", x.i && "i", x.u && "u", x.s && "s", x.color && `c_${x.color}`, x.size && SIZE_CODE[x.size]].filter(Boolean).join(",");
+  return [x.b && "b", x.i && "i", x.s && "s"].filter(Boolean).join(",");
 }
 
 export function readRichContent(root: NodeLike, opts: ReadOptions): RichValue {
@@ -130,10 +110,8 @@ export function readRichContent(root: NodeLike, opts: ReadOptions): RichValue {
     if (name === "LI") next.inLi = true;
     if (name === "BLOCKQUOTE") next.quoteDepth = ctx.quoteDepth + 1;
     if (name === "PRE") next.pre = true;
-    const zlList = node.getAttribute?.("data-zl-list");
-    if (zlList === "bullet" || zlList === "number") Object.assign(next, { listType: zlList, inLi: true });
-    const zlIndent = Number(node.getAttribute?.("data-zl-indent"));
-    if (Number.isInteger(zlIndent) && zlIndent > 0) next.attrIndent = ctx.attrIndent + zlIndent;
+    const attrIndent = Number(node.getAttribute?.("data-wa-indent"));
+    if (Number.isInteger(attrIndent) && attrIndent > 0) next.attrIndent = ctx.attrIndent + attrIndent;
     if (block) boundary();
     for (let i = 0; i < node.childNodes.length; i++) walk(node.childNodes[i]!, next);
     if (block) boundary();

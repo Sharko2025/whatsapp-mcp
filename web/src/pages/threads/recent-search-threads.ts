@@ -41,6 +41,7 @@ const isMemberAvatar = (v: unknown): v is MemberAvatar => {
 };
 
 export const MAX_RECENT = 10;
+// Tên khóa giữ như cũ: đổi thì trình duyệt quên danh sách đã lưu
 const KEY = "zalo-archive.recent-search-threads";
 
 /** Đưa một hội thoại lên đầu (bỏ bản cũ của nó), cắt còn `max` mục. Hàm thuần */

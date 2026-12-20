@@ -7,7 +7,7 @@ import { applyMentionNames, type MentionSource } from "./message-mention-display
 import { quotePreviewFromExtras, resolveQuotePreviews, type QuotePreview } from "./message-quote-preview.js";
 import { reactionSummaries, type ReactionSummary } from "./message-reaction-store.js";
 import type { TextStyleSpan } from "./message-text-styles.js";
-import { createNoticeRenderer, type NoticeAvatar, type NoticePoll } from "./system-notice-display.js";
+import { createNoticeRenderer, type NoticeAvatar } from "./system-notice-display.js";
 import { getMeta } from "./thread-directory-store.js";
 
 /**
@@ -30,9 +30,6 @@ export type AttachmentRow = {
   /** sha256 nội dung file đã tải (null khi chưa tải) - dashboard gắn vào link để bộ nhớ đệm không lẫn */
   sha256: string | null;
 };
-
-/** Giữ kiểu cho dashboard dùng chung; WhatsApp không có thẻ nhắc hẹn nên luôn null */
-export type ReminderCard = { title: string; emoji: string | null; startAt: string; repeat: "daily" | "weekly" | "monthly" | "yearly" | null };
 
 export type MessageRow = {
   id: number;
@@ -61,8 +58,6 @@ export type MessageRow = {
   video: VideoInfo | null;
   noticeAvatars: NoticeAvatar[];
   noticePeople: number;
-  poll: NoticePoll | null;
-  reminder: ReminderCard | null;
   reactions: ReactionSummary[];
   attachments: AttachmentRow[];
 };
@@ -109,8 +104,6 @@ export function toMessageRow(r: Record<string, unknown>): MessageRow {
     video: extras.video ?? null,
     noticeAvatars: [],
     noticePeople: 0,
-    poll: null,
-    reminder: null,
     reactions: [],
     attachments: [],
   };

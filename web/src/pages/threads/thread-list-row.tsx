@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { ThreadListItem } from "../../archive-api-types";
-import { IconLink, IconPaperclip } from "../../shared/action-and-media-icons";
+import { IconPaperclip } from "../../shared/action-and-media-icons";
 import { IconPin } from "../../shared/dashboard-icons";
 import { IconGroup, IconImageSolid, IconSticker, IconVideo, IconVoice } from "../../shared/solid-style-icons";
 import { ThreadAvatar } from "../../shared/thread-avatar";
@@ -154,8 +154,8 @@ export function ThreadListRow({
   );
 }
 
-/** Biểu tượng nhỏ trước chữ xem trước: file, ảnh, video, link, sticker, tin thoại */
+/** Biểu tượng nhỏ trước chữ xem trước: file, ảnh, video, sticker, tin thoại */
 function PreviewIconGlyph({ icon }: { icon: PreviewIcon }) {
-  const Glyph = { file: IconPaperclip, image: IconImageSolid, video: IconVideo, link: IconLink, sticker: IconSticker, voice: IconVoice }[icon];
+  const Glyph = { file: IconPaperclip, image: IconImageSolid, video: IconVideo, sticker: IconSticker, voice: IconVoice }[icon];
   return <Glyph size={17} strokeWidth={1.6} className="shrink-0" />;
 }

@@ -16,17 +16,17 @@ describe("định dạng chữ của tin gửi đi", () => {
   it("nhận đúng bộ mã của thanh định dạng, kể cả gộp nhiều mã một đoạn", () => {
     const text = "Hẹn họp lúc 9h nhé\nMục hai";
     const styles = [
-      { start: 0, len: 7, st: "b,c_db342e,f_20" },
-      { start: 8, len: 3, st: "i,u,s,f_13" },
+      { start: 0, len: 7, st: "b" },
+      { start: 8, len: 3, st: "i,s" },
       { start: 19, len: 7, st: "lst_2" },
       { start: 19, len: 7, st: "ind_20" },
     ];
     assert.deepEqual(checkOutboxStyles(styles, text), { styles });
   });
 
-  it("từ chối mã lạ, màu ngoài bảng màu, mã lặp, vị trí ngoài chữ", () => {
+  it("từ chối mã lạ (kể cả màu / cỡ chữ / gạch chân - WhatsApp không có), mã lặp, vị trí ngoài chữ", () => {
     assert.match(String((checkOutboxStyles([{ start: 0, len: 1, st: "x" }], "ab") as { error: string }).error), /Mã định dạng lạ/);
-    assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st: "c_123456" }], "ab"));
+    for (const st of ["u", "c_db342e", "f_18"]) assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st }], "ab"), st);
     assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st: "b,b" }], "ab"));
     assert.ok("error" in checkOutboxStyles([{ start: 1, len: 5, st: "b" }], "ab"));
     assert.ok("error" in checkOutboxStyles([{ start: 0, len: 0, st: "b" }], "ab"));

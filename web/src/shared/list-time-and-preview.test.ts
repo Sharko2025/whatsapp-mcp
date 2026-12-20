@@ -46,19 +46,13 @@ describe("previewParts", () => {
     assert.equal(previewParts(last({ text: "hi" }), "user").prefix, "");
   });
 
-  it("ảnh / video: biểu tượng + chữ; thẻ link: biểu tượng link + dòng đầu; tin cuộc gọi không phải link", () => {
+  it("ảnh / video: biểu tượng + chữ", () => {
     assert.deepEqual(previewParts(last({ attachmentKind: "photo" }), "group"), { prefix: "Lã Văn Khê: ", icon: "image", text: "Hình ảnh" });
     assert.deepEqual(previewParts(last({ attachmentKind: "video" }), "user"), { prefix: "", icon: "video", text: "Video" });
-    assert.deepEqual(previewParts(last({ msgType: "chat.recommended", text: "Kế hoạch\nhttps://docs.google.com/x" }), "user"), {
-      prefix: "",
-      icon: "link",
-      text: "Kế hoạch",
-    });
-    assert.equal(previewParts(last({ msgType: "chat.recommended", text: "Bạn bị nhỡ\nCuộc gọi thoại" }), "user").icon, null);
   });
 
   it("sticker, thu hồi hiện nhãn", () => {
-    assert.equal(previewParts(last({ msgType: "chat.sticker", text: "[sticker]", attachmentKind: "sticker" }), "user").text, "Sticker");
+    assert.equal(previewParts(last({ msgType: "sticker", text: "[sticker]", attachmentKind: "sticker" }), "user").text, "Sticker");
     assert.equal(previewParts(last({ text: "x", recalled: true }), "user").text, "Tin nhắn đã được thu hồi");
   });
 });

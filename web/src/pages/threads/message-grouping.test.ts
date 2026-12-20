@@ -25,7 +25,7 @@ const msg = (sentAt: string, who: "me" | "lan", msgType = "webchat"): ArchivedMe
   textStyles: [],
   call: null,
   album: null,
-  link: null, contactCard: null, quote: null, video: null, noticeAvatars: [], noticePeople: 0, poll: null, reminder: null,
+  link: null, contactCard: null, quote: null, video: null, noticeAvatars: [], noticePeople: 0,
   reactions: [],
   attachments: [],
 });
@@ -41,7 +41,7 @@ describe("bố cục khung chat", () => {
 
   it("tin liên tiếp cùng người trong vài phút thành một cụm; đổi người, cách lâu, tin hệ thống hay sang ngày thì tách", () => {
     const list = [
-      msg("2037-10-29T03:28:00.000Z", "lan", "chat.ecard"),
+      msg("2037-10-29T03:28:00.000Z", "lan", "group_event"),
       msg("2037-10-29T03:28:30.000Z", "me"),
       msg("2037-10-29T03:29:00.000Z", "me"),
       msg("2037-10-29T03:29:30.000Z", "lan"),

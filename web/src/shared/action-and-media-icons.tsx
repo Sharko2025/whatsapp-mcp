@@ -101,11 +101,3 @@ export const IconLink = (p: IconProps) => (
   </svg>
 );
 
-/** Bình chọn nhóm: ba cột */
-export const IconPoll = (p: IconProps) => (
-  <svg {...iconBase(p)}>
-    <rect x="4" y="9" width="4" height="11" rx="2" />
-    <rect x="10" y="4" width="4" height="16" rx="2" />
-    <rect x="16" y="12" width="4" height="8" rx="2" />
-  </svg>
-);

@@ -30,7 +30,7 @@ export function listTime(iso: string | null | undefined, timeZone: string, now: 
   return a.yy === day(now).yy ? a.dm : `${a.dm}/${a.yy}`;
 }
 
-export type PreviewIcon = "file" | "image" | "video" | "link" | "sticker" | "voice";
+export type PreviewIcon = "file" | "image" | "video" | "sticker" | "voice";
 export type PreviewParts = { prefix: string; icon: PreviewIcon | null; text: string };
 
 /** Biểu tượng + chữ ("🖼 Hình ảnh", "▶ Video", "☺ Sticker"), không ngoặc vuông */
@@ -45,12 +45,12 @@ const KIND_PREVIEW: Record<string, { icon: PreviewIcon | null; text: string }> =
 /**
  * Dòng xem trước tin cuối: "Bạn: " cho tin mình gửi, "Tên đầy đủ: " (tên gợi nhớ nếu có)
  * cho tin người khác trong nhóm; file hiện tên file (kèm biểu tượng ghim), ảnh / video hiện biểu tượng
- * + chữ, thẻ link hiện biểu tượng link + tiêu đề, sticker / tin thoại cũng biểu tượng + chữ.
+ * + chữ, sticker / tin thoại cũng biểu tượng + chữ.
  */
 export function previewParts(last: LastMessagePreview | null, threadType: ThreadKind): PreviewParts {
   if (!last) return { prefix: "", icon: null, text: "" };
   // Tin hệ thống ("X đã thêm Y vào nhóm") đã là câu đầy đủ: không thêm "Bạn: " / tên người gửi
-  if (last.msgType === "group_event" || last.msgType === "group.poll" || last.msgType === "chat.ecard") return { prefix: "", icon: null, text: last.text.trim() };
+  if (last.msgType === "group_event") return { prefix: "", icon: null, text: last.text.trim() };
   const sender = last.senderName?.trim() ?? "";
   const prefix = last.isSelf ? "Bạn: " : threadType === "group" && sender ? `${sender}: ` : "";
   if (last.recalled) return { prefix, icon: null, text: "Tin nhắn đã được thu hồi" };
@@ -61,8 +61,5 @@ export function previewParts(last: LastMessagePreview | null, threadType: Thread
     // Ảnh có chú thích thì hiện chú thích
     return { prefix, icon: kind.icon, text: firstLine && firstLine !== "[sticker]" ? firstLine : kind.text };
   }
-  if (last.msgType === "chat.sticker") return { prefix, icon: "sticker", text: "Sticker" };
-  // Thẻ link (chat.recommended có địa chỉ web; tin cuộc gọi cùng loại nhưng không có link)
-  if (last.msgType === "chat.recommended" && /https?:\/\//.test(last.text)) return { prefix, icon: "link", text: firstLine };
   return { prefix, icon: null, text: firstLine || `[${last.msgType}]` };
 }
