@@ -1,6 +1,6 @@
 /**
- * Một đoạn định dạng chữ để dashboard vẽ (dùng chung với zalo-mcp). WhatsApp chỉ có đậm, nghiêng, gạch ngang, chữ mã
- * (`whatsapp-text-format.ts`); màu, cỡ chữ, gạch chân, danh sách, thụt lề giữ trong kiểu cho dashboard dùng chung.
+ * Một đoạn định dạng chữ để dashboard vẽ. WhatsApp chỉ có đậm, nghiêng, gạch ngang, chữ mã (`whatsapp-text-format.ts`);
+ * danh sách, thụt lề do bong bóng tạm của ô soạn dùng.
  * Vị trí theo đơn vị UTF-16 của chữ (giống String của JavaScript).
  */
 export type TextStyleSpan = {
@@ -8,11 +8,7 @@ export type TextStyleSpan = {
   end: number;
   bold: boolean;
   italic: boolean;
-  underline: boolean;
   strike: boolean;
-  /** "#rrggbb" hoặc null */
-  color: string | null;
-  size: "small" | "big" | "xbig" | null;
   /** Chỗ nhắc tên (@Tên): tô xanh như WhatsApp */
   mention?: boolean;
   /** Chữ mã (WhatsApp: `mã` hoặc ```khối mã```): phông chữ đều */

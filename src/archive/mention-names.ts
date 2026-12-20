@@ -26,10 +26,7 @@ const mentionSpan = (start: number, end: number): TextStyleSpan => ({
   end,
   bold: false,
   italic: false,
-  underline: false,
   strike: false,
-  color: null,
-  size: null,
   mention: true,
 });
 

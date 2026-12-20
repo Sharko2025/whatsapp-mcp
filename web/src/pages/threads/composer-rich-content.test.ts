@@ -43,13 +43,13 @@ describe("đọc ô soạn tin thành chữ + mã định dạng", () => {
     assert.deepEqual(editor("a<br><br>b"), { text: "a\n\nb", styles: [] });
   });
 
-  it("đậm / nghiêng / gạch chân / gạch ngang / màu / cỡ gộp thành mã định dạng, đoạn liền nhau cùng mã gộp làm một", () => {
+  it("đậm / nghiêng / gạch ngang gộp thành mã định dạng, đoạn liền nhau cùng mã gộp làm một; màu / cỡ / gạch chân bỏ", () => {
     const v = editor('<b>Hẹn</b><b> họp</b> <font color="#db342e"><i>lúc 9h</i></font> <font size="6"><u><strike>nhé</strike></u></font>');
     assert.equal(v.text, "Hẹn họp lúc 9h nhé");
     assert.deepEqual(v.styles, [
       { start: 0, len: 7, st: "b" },
-      { start: 8, len: 6, st: "i,c_db342e" },
-      { start: 15, len: 3, st: "u,s,f_20" },
+      { start: 8, len: 6, st: "i" },
+      { start: 15, len: 3, st: "s" },
     ]);
   });
 
@@ -72,9 +72,9 @@ describe("đọc ô soạn tin thành chữ + mã định dạng", () => {
     assert.deepEqual(editor(html), {
       text: "Mục tám\nMột\nHai",
       styles: [
-        { start: 0, len: 7, st: "b,c_db342e,f_20" },
-        { start: 8, len: 3, st: "b,c_db342e,f_20" },
-        { start: 12, len: 3, st: "b,c_db342e,f_20" },
+        { start: 0, len: 7, st: "b" },
+        { start: 8, len: 3, st: "b" },
+        { start: 12, len: 3, st: "b" },
         { start: 8, len: 3, st: "lst_1" },
         { start: 12, len: 3, st: "lst_1" },
         { start: 12, len: 3, st: "ind_10" },
@@ -88,26 +88,27 @@ describe("đọc ô soạn tin thành chữ + mã định dạng", () => {
 });
 
 describe("dán HTML từ nơi khác (đang bật Định dạng)", () => {
-  it("chỉ giữ định dạng trong bộ mã: màu ngoài bảng màu, cỡ lạ, ảnh, script bị bỏ; style inline (chép từ trang web) đọc được", () => {
+  it("chỉ giữ định dạng trong bộ mã: màu, cỡ chữ, gạch chân, ảnh, script bị bỏ; style inline (chép từ trang web) đọc được", () => {
     const html =
       '<span style="color: rgb(5, 10, 25); font-size: 15px">Thường </span><span style="font-weight: 600; color: rgb(219, 52, 46)">Chữ thử</span>' +
-      '<span style="color: #123456; font-size: 16px"> lạ</span><img src="x"><script>alert(1)</script><span style="font-size: 18px; text-decoration-line: underline"> to</span>';
+      '<span style="color: #123456; font-size: 16px"> lạ</span><img src="x"><script>alert(1)</script><span style="font-size: 18px; text-decoration-line: underline line-through"> to</span>';
     const v = pasted(html);
     assert.equal(v.text, "Thường Chữ thử lạ to");
     assert.deepEqual(v.styles, [
-      { start: 7, len: 7, st: "b,c_db342e" },
-      { start: 17, len: 3, st: "u,f_18" },
+      { start: 7, len: 7, st: "b" },
+      { start: 17, len: 3, st: "s" },
     ]);
   });
 
-  it("khoảng trắng / xuống dòng trong mã HTML không thành chữ; bong bóng của kho giữ được danh sách qua data-zl-*", () => {
-    const html = '<div data-zl-list="number">\n  Mục   bốn\n</div>\n<div data-zl-list="bullet" data-zl-indent="1"><span aria-hidden="true">•</span>Mục hai</div>';
+  it("khoảng trắng / xuống dòng trong mã HTML không thành chữ; bong bóng của kho giữ được thụt lề qua data-wa-indent", () => {
+    const html = '<ol>\n  <li>Mục   bốn</li>\n</ol>\n<ul><ul><li><span aria-hidden="true">•</span>Mục hai</li></ul></ul>\n<div data-wa-indent="2">Dòng ba</div>';
     assert.deepEqual(pasted(html), {
-      text: "Mục bốn\nMục hai",
+      text: "Mục bốn\nMục hai\nDòng ba",
       styles: [
         { start: 0, len: 7, st: "lst_2" },
         { start: 8, len: 7, st: "lst_1" },
         { start: 8, len: 7, st: "ind_10" },
+        { start: 16, len: 7, st: "ind_20" },
       ],
     });
   });
@@ -123,7 +124,7 @@ describe("ghi chữ + mã định dạng thành HTML cho ô soạn", () => {
     const value = {
       text: "Dòng in to\nMục bốn\nMục sáu\nMục hai\n\nThụt hai bậc",
       styles: [
-        { start: 0, len: 10, st: "b,c_15a85f,f_18" },
+        { start: 0, len: 10, st: "b,i" },
         { start: 11, len: 7, st: "lst_2" },
         { start: 19, len: 7, st: "lst_2" },
         { start: 19, len: 7, st: "ind_10" },
@@ -136,7 +137,7 @@ describe("ghi chữ + mã định dạng thành HTML cho ô soạn", () => {
 });
 
 describe("khối nhắc tên (@) trong ô soạn", () => {
-  const chip = (uid: string, label: string) => `<span data-zl-mention="${uid}" contenteditable="false">${label}</span>`;
+  const chip = (uid: string, label: string) => `<span data-wa-mention="${uid}" contenteditable="false">${label}</span>`;
 
   it("đọc ra chữ + danh sách nhắc tên theo vị trí (đã cắt khoảng trắng đầu); đậm quanh khối vẫn giữ", () => {
     const v = editor(`  Chào ${chip("701", "@Lê Quân")}&nbsp;và <b>${chip("702", "@Huy")}</b> nhé`);
@@ -158,7 +159,7 @@ describe("khối nhắc tên (@) trong ô soạn", () => {
   it("ghi lại thành khối trong ô soạn (bản nháp, gửi lỗi trả chữ về): đọc lại ra y như cũ", () => {
     const v = editor(`Chào ${chip("701", "@Lê Quân")} và <b>${chip("702", "@Huy &amp; Co")}</b>`);
     const html = richValueToEditorHtml(v);
-    assert.match(html, /<span data-zl-mention="701" contenteditable="false" class="[^"]+">@Lê Quân<\/span>/);
+    assert.match(html, /<span data-wa-mention="701" contenteditable="false" class="[^"]+">@Lê Quân<\/span>/);
     assert.deepEqual(editor(html), v);
   });
 });

@@ -8,7 +8,7 @@ import { useArchiveLiveChanges } from "./use-archive-live-changes";
  * Tin chưa đọc phía trang: đánh dấu đã đọc hội thoại đang mở khi tab đang hiện trên màn hình, và giữ số hội thoại chưa đọc
  * cho tên + icon tab. Danh sách hội thoại nghe sự kiện để bỏ số đỏ của hội thoại vừa đọc ngay, không chờ tải lại.
  */
-const READ_STATE = "zalo-mcp:read-state";
+const READ_STATE = "kho:read-state";
 
 export function onReadStateChange(handler: (c: ReadStateChange) => void): () => void {
   const l = (e: Event) => handler((e as CustomEvent<ReadStateChange>).detail);

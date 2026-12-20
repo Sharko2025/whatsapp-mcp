@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { stylesToWhatsAppMarkup } from "./outbox-whatsapp-content.js";
 
 describe("định dạng của dashboard -> cú pháp WhatsApp", () => {
-  it("đậm / nghiêng / gạch lồng nhau; khoảng trắng đầu cuối nằm ngoài dấu; màu, cỡ, gạch chân bị bỏ", () => {
+  it("đậm / nghiêng / gạch lồng nhau; khoảng trắng đầu cuối nằm ngoài dấu; màu, cỡ, gạch chân (tin xếp hàng từ bản trước) bị bỏ", () => {
     assert.equal(stylesToWhatsAppMarkup("Chào bạn nhé", [{ start: 0, len: 5, st: "b" }, { start: 5, len: 7, st: "i,s" }]), "*Chào* _~bạn nhé~_");
     assert.equal(stylesToWhatsAppMarkup("đỏ to gạch", [{ start: 0, len: 10, st: "c_db342e,f_18,u" }]), "đỏ to gạch");
   });

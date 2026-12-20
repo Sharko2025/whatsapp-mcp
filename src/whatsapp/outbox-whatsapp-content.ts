@@ -56,9 +56,9 @@ export function mentionTextForWhatsApp(text: string, mentions: readonly OutboxMe
 }
 
 /**
- * Định dạng từ thanh Định dạng của dashboard (dạng `{start, len, st}` dùng chung với zalo-mcp: b đậm, i nghiêng, s gạch
- * ngang) -> dấu của WhatsApp `*đậm*`, `_nghiêng_`, `~gạch~`; gạch đầu dòng / đánh số / thụt lề -> `- `, `1. `, hai dấu cách mỗi
- * bậc (WhatsApp tự vẽ danh sách). WhatsApp không có màu, cỡ chữ, gạch chân: bỏ. Dấu chỉ đặt
+ * Định dạng từ thanh Định dạng của dashboard (dạng `{start, len, st}`: b đậm, i nghiêng, s gạch ngang) -> dấu của WhatsApp
+ * `*đậm*`, `_nghiêng_`, `~gạch~`; gạch đầu dòng / đánh số / thụt lề -> `- `, `1. `, hai dấu cách mỗi bậc (WhatsApp tự vẽ danh
+ * sách). Mã khác (màu, cỡ chữ, gạch chân của tin đã xếp hàng từ bản trước) bỏ. Dấu chỉ đặt
  * khi đoạn không bắt đầu / kết thúc bằng khoảng trắng (WhatsApp không nhận) - khi đó thu đoạn lại.
  */
 export function stylesToWhatsAppMarkup(text: string, styles: readonly OutboxTextStyle[]): string {

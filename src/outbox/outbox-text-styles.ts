@@ -1,25 +1,18 @@
 /**
- * Định dạng chữ của tin gửi đi (thanh Định dạng tin nhắn trên dashboard), dạng dùng chung với dashboard của zalo-mcp:
- * mỗi mục `{ start, len, st }`, vị trí theo đơn vị UTF-16 của chữ, `st` là các mã cách bằng dấu phẩy.
+ * Định dạng chữ của tin gửi đi (thanh Định dạng tin nhắn trên dashboard): mỗi mục `{ start, len, st }`, vị trí theo đơn vị
+ * UTF-16 của chữ, `st` là các mã cách bằng dấu phẩy.
  *
- * Mã nhận (bộ mã của thanh định dạng mang từ zalo-mcp): `b` đậm, `i` nghiêng, `u` gạch chân, `s` gạch ngang; 4 màu;
- * cỡ `f_13` Nhỏ, `f_18` Lớn, `f_20` Rất lớn (Trung bình = không mã); `lst_1` gạch đầu dòng, `lst_2` đánh số (mỗi dòng
- * một mục phủ trọn dòng); `ind_10`..`ind_50` thụt lề 1-5 bậc. Mã lạ, vị trí ngoài chữ thì từ chối cả yêu cầu: định dạng
- * do giao diện của kho dựng, sai là lỗi cần thấy chứ không lặng lẽ bỏ. Lúc gửi WhatsApp chỉ giữ đậm, nghiêng, gạch ngang,
- * danh sách, thụt lề (`stylesToWhatsAppMarkup`); màu, cỡ chữ, gạch chân bị bỏ.
+ * Mã nhận (chỉ những gì WhatsApp hiện được): `b` đậm, `i` nghiêng, `s` gạch ngang; `lst_1` gạch đầu dòng, `lst_2` đánh số
+ * (mỗi dòng một mục phủ trọn dòng); `ind_10`..`ind_50` thụt lề 1-5 bậc. Mã lạ, vị trí ngoài chữ thì từ chối cả yêu cầu:
+ * định dạng do giao diện của kho dựng, sai là lỗi cần thấy chứ không lặng lẽ bỏ. Lúc gửi đổi sang dấu WhatsApp
+ * (`stylesToWhatsAppMarkup`).
  */
 export type OutboxTextStyle = { start: number; len: number; st: string };
 
-export const ZALO_TEXT_COLORS = ["db342e", "f27806", "f7b503", "15a85f"] as const;
 const CODES = new Set<string>([
   "b",
   "i",
-  "u",
   "s",
-  ...ZALO_TEXT_COLORS.map((c) => `c_${c}`),
-  "f_13",
-  "f_18",
-  "f_20",
   "lst_1",
   "lst_2",
   ...[1, 2, 3, 4, 5].map((n) => `ind_${n}0`),

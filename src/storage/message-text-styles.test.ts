@@ -6,7 +6,7 @@ import { readThread } from "./message-read-queries.js";
 import { upsertMessage } from "./message-write-store.js";
 import { openArchiveDatabase } from "./open-archive-database.js";
 
-const span = (start: number, end: number, o: Record<string, boolean>) => ({ start, end, bold: false, italic: false, underline: false, strike: false, color: null, size: null, ...o });
+const span = (start: number, end: number, o: Record<string, boolean>) => ({ start, end, bold: false, italic: false, strike: false, ...o });
 
 describe("định dạng chữ WhatsApp", () => {
   it("*đậm* _nghiêng_ ~gạch~ `mã`: bỏ dấu, ra đoạn tô đúng chỗ", () => {

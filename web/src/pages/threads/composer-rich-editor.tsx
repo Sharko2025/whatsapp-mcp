@@ -20,7 +20,8 @@ export type ComposerEditorHandle = {
 /**
  * Ô soạn tin có định dạng (contenteditable). Enter gửi, Shift+Enter xuống dòng (trong danh sách: thêm mục), Ctrl+Shift+X bật /
  * tắt thanh định dạng. Dán: có file / ảnh thì đưa ra ngoài (`onFiles`); bật định dạng thì giữ định dạng trong bộ mã (qua
- * bộ đọc + bộ ghi của kho, không chèn HTML lạ), tắt thì dán chữ trơn. Tắt định dạng thì Ctrl+B / I / U không làm gì.
+ * bộ đọc + bộ ghi của kho, không chèn HTML lạ), tắt thì dán chữ trơn. Tắt định dạng thì Ctrl+B / I không làm gì; Ctrl+U (gạch
+ * chân) không bao giờ làm gì vì WhatsApp không có gạch chân.
  */
 export function ComposerRichEditor({
   ref,
@@ -116,7 +117,7 @@ export function ComposerRichEditor({
       onToggleFormat();
       return;
     }
-    if (!formatOn && (e.ctrlKey || e.metaKey) && !e.shiftKey && (k === "b" || k === "i" || k === "u")) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (k === "u" || (!formatOn && (k === "b" || k === "i")))) {
       e.preventDefault();
       return;
     }
@@ -155,7 +156,7 @@ export function ComposerRichEditor({
     } else {
       const text = e.clipboardData.getData("text/plain");
       if (text && el.current && !read().text) {
-        // Ô đang trống: ghi thẳng chữ trơn. Lệnh insertText của trình duyệt sẽ áp "kiểu gõ" còn nhớ từ chữ vừa xóa (đậm, màu...)
+        // Ô đang trống: ghi thẳng chữ trơn. Lệnh insertText của trình duyệt sẽ áp "kiểu gõ" còn nhớ từ chữ vừa xóa (đậm, nghiêng...)
         el.current.textContent = text.replace(/\r\n?/g, "\n");
         window.getSelection()?.selectAllChildren(el.current);
         window.getSelection()?.collapseToEnd();

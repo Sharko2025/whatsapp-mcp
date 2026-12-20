@@ -1,9 +1,9 @@
 import { MENTION_ATTR, type RichValue } from "./composer-rich-content-reader";
-import { EDITOR_FONT_SIZE, stylesToSpans } from "./composer-text-format";
+import { stylesToSpans } from "./composer-text-format";
 
 /**
  * Chữ + mã định dạng -> HTML để chèn vào ô soạn (dán khi đang bật Định dạng). HTML này do kho tự dựng từ chữ thuần
- * (đã thoát ký tự) và đúng vài thẻ ô soạn hiểu: b, i, u, s, font (màu / cỡ), ul / ol / li, blockquote (thụt lề), div, br -
+ * (đã thoát ký tự) và đúng vài thẻ ô soạn hiểu: b, i, s, ul / ol / li, blockquote (thụt lề), div, br -
  * không bao giờ chép HTML của nơi khác vào trang. Thuần.
  */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -15,7 +15,7 @@ export const mentionHtml = (userId: string, label: string) =>
 
 export function richValueToEditorHtml({ text, styles, mentions = [] }: RichValue): string {
   const spans = stylesToSpans(styles, text.length);
-  const inlineSpans = spans.filter((s) => s.bold || s.italic || s.underline || s.strike || s.color || s.size);
+  const inlineSpans = spans.filter((s) => s.bold || s.italic || s.strike);
   const starts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === "\n") starts.push(i + 1);
 
@@ -32,13 +32,8 @@ export function richValueToEditorHtml({ text, styles, mentions = [] }: RichValue
       const mention = mentions.find((m) => m.start === a && m.start + m.text.length === b);
       let piece = mention ? mentionHtml(mention.userId, text.slice(a, b)) : esc(text.slice(a, b));
       if (on.some((s) => s.strike)) piece = `<s>${piece}</s>`;
-      if (on.some((s) => s.underline)) piece = `<u>${piece}</u>`;
       if (on.some((s) => s.italic)) piece = `<i>${piece}</i>`;
       if (on.some((s) => s.bold)) piece = `<b>${piece}</b>`;
-      const color = on.find((s) => s.color)?.color;
-      if (color) piece = `<font color="${color}">${piece}</font>`;
-      const size = on.find((s) => s.size)?.size;
-      if (size) piece = `<font size="${EDITOR_FONT_SIZE[size]}">${piece}</font>`;
       html += piece;
     }
     return html;

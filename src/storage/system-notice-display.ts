@@ -9,10 +9,8 @@ import { getMeta } from "./thread-directory-store.js";
  * tên thành viên, và tên trong danh bạ điện thoại đặt sau cũng phải hiện.
  */
 export type NoticeAvatar = { userId: string | null; name: string | null; url: string | null };
-/** Giữ kiểu cho dashboard dùng chung với zalo-mcp; WhatsApp không dùng (luôn null) */
-export type NoticePoll = { pollId: string; action: string };
 /** `avatars`: 0-4 avatar ghép trước câu; `people`: tổng số người câu nói tới */
-export type DisplayedNotice = { text: string; textStyles: TextStyleSpan[]; avatars: NoticeAvatar[]; people: number; poll: NoticePoll | null };
+export type DisplayedNotice = { text: string; textStyles: TextStyleSpan[]; avatars: NoticeAvatar[]; people: number };
 
 const MAX_AVATARS = 4;
 
@@ -20,10 +18,7 @@ const boldSpan = (s: { start: number; end: number }): TextStyleSpan => ({
   ...s,
   bold: true,
   italic: false,
-  underline: false,
   strike: false,
-  color: null,
-  size: null,
 });
 
 /** Chuẩn bị truy vấn danh bạ một lần, dùng cho cả loạt tin */
@@ -41,6 +36,6 @@ export function createNoticeRenderer(db: DatabaseSync): (notice: GroupNotice) =>
       const who = lookup(userId);
       return { userId, name: who?.name ?? null, url: who?.avatar_url ?? null };
     });
-    return { text: n.text, textStyles: n.bold.map(boldSpan), avatars, people: n.people.length, poll: null };
+    return { text: n.text, textStyles: n.bold.map(boldSpan), avatars, people: n.people.length };
   };
 }

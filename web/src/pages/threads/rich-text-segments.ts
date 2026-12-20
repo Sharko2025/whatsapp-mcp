@@ -2,7 +2,7 @@ import type { TextStyleSpan } from "../../archive-api-types";
 
 /**
  * Cắt chữ một tin thành các đoạn để hiện: mỗi đoạn mang định dạng (đậm,
- * nghiêng, màu, cỡ chữ - từ `textStyles`) và có thể là link http(s).
+ * nghiêng, gạch ngang - từ `textStyles`) và có thể là link http(s).
  *
  * Thuần, không React: test thẳng được. Link chỉ nhận http/https - không bao giờ ra
  * `javascript:` hay scheme lạ dù chữ do người khác gửi.
@@ -10,9 +10,8 @@ import type { TextStyleSpan } from "../../archive-api-types";
 export type SegmentStyle = Omit<TextStyleSpan, "start" | "end">;
 export type RichSegment = { text: string; style: SegmentStyle; href: string | null };
 
-const PLAIN: SegmentStyle = { bold: false, italic: false, underline: false, strike: false, color: null, size: null };
+const PLAIN: SegmentStyle = { bold: false, italic: false, strike: false };
 const URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /** Link trong câu hay dính dấu câu ở cuối ("xem https://a.vn/b." ): bỏ dấu đó, và ")" lẻ không có "(" */
 function trimUrl(raw: string): string {
@@ -52,10 +51,7 @@ export function buildRichSegments(text: string, spans: TextStyleSpan[]): RichSeg
       if (s.start > a || s.end < b) continue;
       style.bold ||= s.bold;
       style.italic ||= s.italic;
-      style.underline ||= s.underline;
       style.strike ||= s.strike;
-      if (s.color && HEX_COLOR.test(s.color)) style.color = s.color;
-      if (s.size) style.size = s.size;
       if (s.mention) style.mention = true;
     }
     const href = links.find((l) => l.start <= a && l.end >= b)?.href ?? null;

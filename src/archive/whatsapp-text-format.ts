@@ -13,7 +13,7 @@ export type FormattedText = { text: string; spans: TextStyleSpan[] };
 
 const MARKERS: Record<string, keyof Pick<TextStyleSpan, "bold" | "italic" | "strike">> = { "*": "bold", _: "italic", "~": "strike" };
 
-const blank = (start: number, end: number): TextStyleSpan => ({ start, end, bold: false, italic: false, underline: false, strike: false, color: null, size: null });
+const blank = (start: number, end: number): TextStyleSpan => ({ start, end, bold: false, italic: false, strike: false });
 
 const isBoundaryBefore = (ch: string | undefined) => ch === undefined || /[\s.,;:!?()[\]{}"'«»“”‘’\-*_~`]/.test(ch);
 const isBoundaryAfter = (ch: string | undefined) => ch === undefined || /[\s.,;:!?()[\]{}"'«»“”‘’\-*_~`]/.test(ch);

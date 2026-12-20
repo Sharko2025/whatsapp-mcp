@@ -68,12 +68,12 @@ describe("gửi ảnh / file từ khung soạn tin của dashboard", () => {
   it("tin chữ có định dạng: lưu định dạng (dời theo chữ đã cắt khoảng trắng); mã lạ thì báo lỗi", async () => {
     const h = await setup();
     const res = await h.call("/api/outbox", {
-      ...h.json({ threadId: "u-lan", text: " Hẹn họp lúc 9h nhé", when: "now", styles: [{ start: 1, len: 7, st: "b,c_db342e" }] }),
+      ...h.json({ threadId: "u-lan", text: " Hẹn họp lúc 9h nhé", when: "now", styles: [{ start: 1, len: 7, st: "b,i" }] }),
       cookie: h.cookie,
     });
     assert.equal(res.status, 200);
     const id = ((await res.json()) as OutboxItem).id;
-    assert.deepEqual(getOutboxItem(h.db, id)!.styles, [{ start: 0, len: 7, st: "b,c_db342e" }]);
+    assert.deepEqual(getOutboxItem(h.db, id)!.styles, [{ start: 0, len: 7, st: "b,i" }]);
     const bad = await h.call("/api/outbox", { ...h.json({ threadId: "u-lan", text: "Chào", when: "now", styles: [{ start: 0, len: 4, st: "c_000000" }] }), cookie: h.cookie });
     assert.equal(bad.status, 400);
   });

@@ -31,7 +31,6 @@ import type {
   StorageRemoveResult,
   StorageTab,
   StorageThreadsResponse,
-  PollView,
   ThreadListResponse,
   ThreadMessagesResponse,
   ThreadSendersResponse,
@@ -210,8 +209,6 @@ export const api = {
   storageRemovePreview: (body: StorageRemoveRequest) => post<StorageRemovePreview>("/api/storage/remove-preview", body),
   storageRemove: (body: StorageRemoveRequest) => post<StorageRemoveResult>("/api/storage/remove", body),
   storageDeleteBackups: (names: string[]) => post<StorageOverviewResponse>("/api/storage/backups/delete", { names }),
-  /** Chi tiết một cuộc bình chọn (chỉ xem) - máy chủ trả từ kho */
-  poll: (pollId: string) => request<PollView>(`/api/polls/${encodeURIComponent(pollId)}`),
 
   /** Nút "Đồng bộ đã đọc sang điện thoại"; check: nhờ daemon xem cài đặt "Thông báo đã xem" trong WhatsApp */
   seenSync: () => request<SeenSyncResponse>("/api/seen-sync"),
