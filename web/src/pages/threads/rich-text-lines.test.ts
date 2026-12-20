@@ -25,7 +25,7 @@ function view(blocks: RichBlock[]): unknown[] {
 }
 const blocksOf = (text: string, spans: TextStyleSpan[]) => view(buildRichBlocks(buildRichLines(text, spans)));
 
-describe("vẽ tin có danh sách / thụt lề như Zalo", () => {
+describe("vẽ tin có danh sách / thụt lề", () => {
   it("chỉ tin có danh sách hoặc thụt lề mới vẽ theo dòng", () => {
     assert.equal(hasLineStyles([span(0, 3, { bold: true })]), false);
     assert.equal(hasLineStyles([span(0, 3, { list: "bullet" })]), true);

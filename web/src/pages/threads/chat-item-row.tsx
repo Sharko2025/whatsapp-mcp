@@ -11,7 +11,7 @@ export type RowSelection = { selected: boolean; onToggle: () => void };
 /**
  * Một mục trong khung chat: vạch giờ (nếu có) rồi bong bóng tin / khung album. Mục được bọc trong
  * phần tử mang `data-msg-ids` (id tin, cùng id các ảnh của album) để nhảy tới tin từ kết quả tìm, và
- * tô nền một lúc khi đó là tin vừa nhảy tới. Đang chọn nhiều tin: ô tròn bên trái, bấm cả dòng để chọn như Zalo.
+ * tô nền một lúc khi đó là tin vừa nhảy tới. Đang chọn nhiều tin: ô tròn bên trái, bấm cả dòng để chọn.
  */
 export function ChatItemRow({
   item,

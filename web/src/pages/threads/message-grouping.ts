@@ -2,10 +2,10 @@ import type { ArchivedMessage } from "../../archive-api-types";
 import { dayKey, formatClock, formatDayHeading } from "../../shared/format-archive-time";
 
 /**
- * Bố cục khung chat kiểu Zalo: tin liên tiếp của CÙNG một người, cách nhau không quá
+ * Bố cục khung chat: tin liên tiếp của CÙNG một người, cách nhau không quá
  * vài phút, gộp thành một cụm - avatar (và tên trong nhóm) chỉ ở tin đầu cụm, giờ chỉ
  * ở tin cuối cụm. Vạch giờ "21:03 Hôm nay" / "09:15 Thứ Năm, 12/03/2026" đặt ở tin đầu,
- * khi sang ngày mới, và sau mỗi lần ngắt quãng lâu (như Zalo).
+ * khi sang ngày mới, và sau mỗi lần ngắt quãng lâu.
  */
 export const GROUP_GAP_MS = 5 * 60_000;
 /** Hai tin cách nhau từ chừng này trở lên thì chèn vạch giờ mới (ngưỡng tự chọn) */

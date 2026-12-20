@@ -20,7 +20,7 @@ const IconMusic = (p: IconProps) => (
   </svg>
 );
 
-/** Khóa kéo của file nén, như biểu tượng Zalo */
+/** Khóa kéo của file nén */
 const IconZip = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <path d="M12 3v2M12 7v2M12 11v2" />
@@ -28,7 +28,7 @@ const IconZip = (p: IconProps) => (
   </svg>
 );
 
-/** Ô màu theo loại file (đuôi tên) như danh sách file của Zalo: icon hoặc chữ viết tắt trên nền màu */
+/** Ô màu theo loại file (đuôi tên) trong danh sách file: icon hoặc chữ viết tắt trên nền màu */
 export function FileTypeBadge({ name, size = 44 }: { name: string | null | undefined; size?: number }) {
   const t = fileTypeOfName(name);
   const icon = Math.round(size * 0.5);

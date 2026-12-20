@@ -9,14 +9,14 @@ import {
   type SeenMessage,
   type SeenRequest,
 } from "../storage/seen-sync-store.js";
-import { isSeenSyncEnabled, isZaloSeenStatusRequested, saveZaloSeenStatus } from "../storage/seen-sync-setting-store.js";
+import { isSeenSyncEnabled, isAccountSeenStatusRequested, saveAccountSeenStatus } from "../storage/seen-sync-setting-store.js";
 import { getKillSwitch } from "../storage/send-control-store.js";
 
 /**
  * Báo "đã đọc" về WhatsApp cho hội thoại vừa đọc trên dashboard, để số chưa đọc trên điện thoại mất theo. Chạy trừ khi
  * số tắt "Đồng bộ đã đọc sang điện thoại" (bật mặc định). WhatsApp tự tôn trọng cài đặt "Thông báo đã xem" của tài khoản:
- * cài đặt đó tắt thì người gửi không thấy dấu xanh (luật mang từ zalo-mcp - CHƯA kiểm trên WhatsApp thật, phải kiểm bằng
- * test vòng lặp sống trước khi dựa vào). Mỗi giây tối đa một hội thoại, để "Đánh dấu tất cả đã đọc" không dồn dập.
+ * cài đặt đó tắt thì người gửi không thấy dấu xanh (luật mang từ zalo-mcp - đã kiểm trên WhatsApp thật
+ * bằng `pnpm live:loopback:manual`: A tắt thì B không thấy dấu xanh). Mỗi giây tối đa một hội thoại, để "Đánh dấu tất cả đã đọc" không dồn dập.
  * Số Chỉ đọc hoặc đã tắt thì bỏ yêu cầu; khóa khẩn cấp hay listener đang rớt thì để chờ. WhatsApp báo lỗi thì bỏ yêu
  * cầu đó, không thử lại ngay (lần đọc sau báo luôn phần còn thiếu) và không bật khóa khẩn cấp: không phải gửi tin.
  * Vòng này cũng đọc (chỉ đọc) cài đặt "Thông báo đã xem" của tài khoản khi dashboard nhờ, để cảnh báo người dùng.
@@ -67,12 +67,12 @@ export class SeenSync {
 
   private async checkStatus(): Promise<void> {
     const { db, log } = this.d;
-    if (!isZaloSeenStatusRequested(db) || !this.d.isListenerConnected()) return;
+    if (!isAccountSeenStatusRequested(db) || !this.d.isListenerConnected()) return;
     const shown = await this.d.readStatus().catch((err: unknown) => {
       log.warn({ err }, "Không đọc được cài đặt Thông báo đã xem của tài khoản");
       return null;
     });
-    saveZaloSeenStatus(db, { shown, checkedAt: new Date().toISOString() });
+    saveAccountSeenStatus(db, { shown, checkedAt: new Date().toISOString() });
   }
 }
 

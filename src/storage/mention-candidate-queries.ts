@@ -2,12 +2,12 @@ import type { DatabaseSync } from "node:sqlite";
 import { foldVietnameseForSearch } from "../shared/fold-vietnamese-for-search.js";
 
 /**
- * Gợi ý người để nhắc tên (@) khi soạn tin trong nhóm: thành viên nhóm theo kho cộng những người đã nhắn trong nhóm (nhóm
- * đông Zalo không trả đủ danh sách thành viên; khớp đúng điều kiện máy chủ dùng để chặn tag nhầm, resolve-outbox-mentions).
+ * Gợi ý người để nhắc tên (@) khi soạn tin trong nhóm: thành viên nhóm theo kho cộng những người đã nhắn trong nhóm (kho
+ * có thể chưa có đủ danh sách thành viên; khớp đúng điều kiện máy chủ dùng để chặn tag nhầm, resolve-outbox-mentions).
  * Không gợi ý bản thân, không gợi ý người chưa biết tên. Người nhắn gần đây đứng trước, rồi theo tên.
  *
- * `name` là chữ sẽ chèn sau "@" - tên Zalo của người đó (cả nhóm cùng thấy), KHÔNG dùng tên gợi nhớ mình đặt riêng (lộ
- * cho cả nhóm). `alias` chỉ để hiện thêm trong danh sách gợi ý cho mình dễ nhận ra. Lọc theo cả hai, không phân biệt dấu.
+ * `name` là chữ chèn sau "@" lúc soạn - tên người đó tự đặt, KHÔNG dùng tên gợi nhớ mình đặt riêng (lúc gửi daemon đổi
+ * thành "@<số>", app người nhận tự hiện tên theo danh bạ của họ). `alias` chỉ để hiện thêm trong danh sách gợi ý cho mình dễ nhận ra. Lọc theo cả hai, không phân biệt dấu.
  */
 export type MentionCandidate = { userId: string; name: string; alias: string | null; avatarUrl: string | null };
 export const MAX_MENTION_CANDIDATES = 20;
@@ -37,8 +37,8 @@ export function mentionCandidates(db: DatabaseSync, q: { groupId: string; query:
     .all({ g: q.groupId }) as Row[];
   const needle = foldVietnameseForSearch(q.query.trim());
   const out = rows
-    // Mã người Zalo là số (máy chủ cũng chỉ nhận số khi nhắc tên)
-    .filter((r) => r.user_id !== selfUid && /^\d+$/.test(r.user_id))
+    // Chỉ giữ mã người WhatsApp (số hoặc LID), bỏ chính mình - khớp kiểm ở resolve-outbox-mentions
+    .filter((r) => r.user_id !== selfUid && /^\d+@(s\.whatsapp\.net|lid)$/.test(r.user_id))
     .map((r) => {
       const name = (r.display_name?.trim() || r.sender_name?.trim() || r.alias?.trim() || "").replace(/\s+/g, " ");
       const alias = r.alias?.trim() && r.alias.trim() !== name ? r.alias.trim() : null;

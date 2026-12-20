@@ -6,7 +6,7 @@ import { parseExtras } from "../archive/message-extras.js";
 import { createNoticeRenderer } from "./system-notice-display.js";
 
 /**
- * Phần thêm cho danh sách hội thoại kiểu Zalo trên dashboard: tin cuối (để hiện
+ * Phần thêm cho danh sách hội thoại trên dashboard: tin cuối (để hiện
  * "Bạn: 📎 file.mp4") và avatar vài thành viên nhóm (ghép avatar khi nhóm không có
  * ảnh riêng). Tách khỏi `thread-list-queries` để MCP không tốn thêm truy vấn.
  */
@@ -52,7 +52,7 @@ export function lastMessagePreview(db: DatabaseSync, threadId: string, threadTyp
 }
 
 /**
- * Avatar để ghép ảnh nhóm, theo THÀNH VIÊN THẬT của nhóm (thứ tự Zalo trả về) +
+ * Avatar để ghép ảnh nhóm, theo THÀNH VIÊN THẬT của nhóm (thứ tự WhatsApp trả về) +
  * tổng số thành viên. Nhóm chưa lấy được danh sách thành viên thì tạm dùng những
  * người đã nhắn gần nhất cộng chính mình.
  */
@@ -78,7 +78,7 @@ export function groupMemberAvatars(
   return { memberAvatars: recentSendersWithSelf(db, groupId, limit), memberCount };
 }
 
-/** Nhóm không có ảnh riêng thì lấy vài thành viên đầu để ghép avatar như Zalo; hội thoại khác / nhóm có ảnh: không cần */
+/** Nhóm không có ảnh riêng thì lấy vài thành viên đầu để ghép avatar; hội thoại khác / nhóm có ảnh: không cần */
 export function groupMosaicIfNoAvatar(
   db: DatabaseSync,
   threadType: string,

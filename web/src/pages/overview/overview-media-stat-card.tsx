@@ -7,7 +7,7 @@ import { archiveTotalBytes } from "../settings/storage/storage-display-rules";
 
 /**
  * Thẻ "File đính kèm" của Tổng quan: cùng số với Cài đặt > Quản lý dữ liệu (số file đã tải, dung lượng kho đo trên ổ), kèm số
- * file chưa tải được (link hết hạn, Zalo đã xóa). Bấm để mở Quản lý dữ liệu. Trước đây đếm cả file chưa tải và cộng dung lượng
+ * file chưa tải được (link hết hạn, đã bị xóa khỏi máy chủ WhatsApp). Bấm để mở Quản lý dữ liệu. Trước đây đếm cả file chưa tải và cộng dung lượng
  * từng tin (file dùng chung bị cộng lặp) nên lệch hẳn so với Quản lý dữ liệu.
  */
 export function OverviewMediaStatCard({ storage }: { storage: OverviewResponse["storage"] }) {

@@ -1,11 +1,11 @@
-import { IconZaloFileTile } from "../../shared/composer-zalo-style-icons";
+import { IconFileTile } from "../../shared/composer-icons";
 import { IconClose, IconPlus } from "../../shared/dashboard-icons";
 import { formatFileSize } from "../../shared/format-file-size";
 import { MAX_FILES_PER_SEND } from "./composer-attachment-rules";
 import type { PendingAttachment } from "./use-composer-attachments";
 
 /**
- * Khay file chờ gửi dưới ô nhập, như Zalo PC: dòng "2 file" (toàn ảnh thì "2 ảnh"), mỗi file một ô vuông nền xám - ảnh hiện
+ * Khay file chờ gửi dưới ô nhập: dòng "2 file" (toàn ảnh thì "2 ảnh"), mỗi file một ô vuông nền xám - ảnh hiện
  * ảnh nhỏ, file khác hiện tờ giấy xanh + tên; rê chuột vào ô thì hiện nút X để bỏ; ô "+" viền đứt để thêm file cùng loại.
  * Chưa gửi gì: bấm Enter / nút gửi mới gửi cả khay (kèm chữ đang gõ, chữ đi sau cùng).
  */
@@ -34,7 +34,7 @@ export function ComposerAttachmentStrip({
               <img src={a.previewUrl} alt={a.file.name} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-1 px-1.5">
-                <IconZaloFileTile size={22} />
+                <IconFileTile size={22} />
                 <div className="w-full truncate text-center text-[12px] leading-tight text-ink">{a.file.name}</div>
               </div>
             )}

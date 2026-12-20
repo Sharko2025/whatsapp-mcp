@@ -1,0 +1,5 @@
+# Sudo TẠM cho Claude khi deploy wa-mcp (RUNBOOK bước 5). Chỉ đúng các lệnh dưới, không gì khác.
+# Cài (anh Lợi, cần mật khẩu sudo), kiểm cú pháp TRƯỚC khi cài:
+#   sudo visudo -cf ~/wa-mcp/deploy/sudoers-claude-wa-mcp && sudo install -m 440 -o root -g root ~/wa-mcp/deploy/sudoers-claude-wa-mcp /etc/sudoers.d/claude-wa-mcp
+# Gỡ sau khi xong:  sudo rm /etc/sudoers.d/claude-wa-mcp
+ubuntu ALL=(root) NOPASSWD: /usr/sbin/nginx -t, /usr/bin/systemctl reload nginx, /usr/bin/install -m 644 /home/ubuntu/wa-mcp/deploy/nginx-wa-mcp-http.conf /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf, /usr/bin/install -m 644 /home/ubuntu/wa-mcp/deploy/nginx-wa-mcp.conf /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf, /usr/bin/ln -sfn /etc/nginx/sites-available/whatsapp-mcp.dev.pebsteel.com.conf /etc/nginx/sites-enabled/whatsapp-mcp.dev.pebsteel.com.conf, /usr/bin/certbot certonly --webroot -w /var/www/certbot -d whatsapp-mcp.dev.pebsteel.com --non-interactive

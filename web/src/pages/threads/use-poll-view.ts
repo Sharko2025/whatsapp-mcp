@@ -7,7 +7,7 @@ const PENDING_MAX_TRIES = 12;
 
 /**
  * Chi tiết một cuộc bình chọn cho thẻ / cửa sổ Xem. Daemon chưa lấy xong (`pending`, vd vừa có người bình chọn) thì hỏi lại
- * mỗi 5 giây, tối đa một phút - daemon chờ các lượt lắng 20 giây rồi mới hỏi Zalo.
+ * mỗi 5 giây, tối đa một phút - daemon chờ các lượt lắng 20 giây rồi mới lấy chi tiết.
  */
 export function usePollView(pollId: string) {
   const [view, setView] = useState<PollView | null>(null);

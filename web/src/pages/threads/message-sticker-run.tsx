@@ -8,7 +8,7 @@ import { MessageReactionRow } from "./message-reaction-row";
 import { STICKERS_PER_ROW } from "./sticker-run-grouping";
 
 /**
- * Cụm sticker gửi liền nhau, như Zalo PC: hàng ngang tối đa 3 cái (sticker cách nhau 8px, hàng cách nhau 4px; màn hẹp thu
+ * Cụm sticker gửi liền nhau: hàng ngang tối đa 3 cái (sticker cách nhau 8px, hàng cách nhau 4px; màn hẹp thu
  * còn 96px để vẫn vừa 3 cái). Mỗi sticker vẫn là một tin riêng: cảm xúc của nó nằm dưới góc phải nó, rê chuột vào sticker nào
  * thì nút Thích hiện ở sticker đó và Trả lời / Chuyển tiếp / Thêm hiện cạnh hàng đó, làm việc với đúng sticker đó.
  * Cha (MessageBubble) có lớp `group` nên các nút chỉ hiện khi rê chuột vào cụm.
@@ -65,7 +65,7 @@ function StickerCell({
   const url = sameOriginUrl(att.url);
   const react = actions?.react;
   // Nút Thích chỉ ở sticker đang rê chuột (cả hàng chung một vùng rê chuột của cụm); sticker mình đã thả cảm xúc thì nút
-  // mang cảm xúc đó luôn hiện như Zalo PC
+  // mang cảm xúc đó luôn hiện
   const showButton = hovered || msg.reactions.some((r) => r.mine);
   const onReact = showButton && react && canReact(msg) ? (code: string) => react(msg, code) : undefined;
   return (

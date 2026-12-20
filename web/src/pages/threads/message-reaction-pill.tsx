@@ -1,8 +1,8 @@
 import type { ArchivedMessage } from "../../archive-api-types";
 
 /**
- * Cảm xúc trên một tin, như Zalo: viên nhỏ (dải `MessageReactionRow` đặt đè mép dưới bên phải bong bóng), hiện tối
- * đa 3 loại cảm xúc nhiều nhất + tổng số lần bấm, kể cả 1 như Zalo PC (bấm tim 3 lần = ❤️ 3). Rê chuột xem ai thả cái gì.
+ * Cảm xúc trên một tin: viên nhỏ (dải `MessageReactionRow` đặt đè mép dưới bên phải bong bóng), hiện tối
+ * đa 3 loại cảm xúc nhiều nhất + tổng số lần bấm, kể cả 1 (bấm tim 3 lần = ❤️ 3). Rê chuột xem ai thả cái gì.
  */
 export function MessageReactionPill({ reactions }: { reactions: ArchivedMessage["reactions"] }) {
   if (reactions.length === 0) return null;

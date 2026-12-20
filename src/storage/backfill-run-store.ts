@@ -20,7 +20,7 @@ export type BackfillRun = {
 export type GapBackfillStatus = "filled" | "incomplete" | "unknown";
 export type GapBackfill = { status: GapBackfillStatus; items: number; detail: string | null };
 
-/** Chỉ hai hàng chờ TIN quyết định khoảng có thiếu tin không (cảm xúc / sự kiện nhóm không tính) */
+/** Chỉ hàng chờ TIN (đợt lịch sử) quyết định khoảng có thiếu tin không (cảm xúc / sự kiện nhóm không tính) */
 const MESSAGE_QUEUES = ["history_sync"] as const;
 /** Lượt lấy bù của một khoảng là lượt chạy quanh lúc nối lại: hơi sớm hơn (mốc sự kiện lệch vài giây) tới nửa tiếng sau */
 const WINDOW_BEFORE_MS = 2 * 60_000;
@@ -33,7 +33,7 @@ export function recordBackfillRun(db: DatabaseSync, r: BackfillRun): void {
   ).run(r.queue, r.startedAt, r.finishedAt, r.pages, r.items, r.outcome, r.detail);
 }
 
-/** Đăng nhập lại bằng QR sau một quãng không nghe: ghi cho cả hai hàng chờ tin là phiên mới (lấy bù không đủ) */
+/** Liên kết lại sau một quãng không nghe: ghi cho hàng chờ tin là phiên mới (lấy bù không đủ) */
 export function recordNewSessionBackfill(db: DatabaseSync, atIso: string): void {
   for (const queue of MESSAGE_QUEUES) {
     recordBackfillRun(db, { queue, startedAt: atIso, finishedAt: atIso, pages: 0, items: 0, outcome: "new_session", detail: NEW_SESSION_DETAIL });
@@ -43,7 +43,7 @@ export function recordNewSessionBackfill(db: DatabaseSync, atIso: string): void 
 /**
  * Khoảng không nghe kết thúc (nối lại) lúc `gapEndIso` đã được lấy bù đủ chưa:
  * - có lượt `new_session` quanh lúc đó: có thể thiếu;
- * - cả hai hàng chờ tin có lượt xong trong cửa sổ: đủ (cộng số tin Zalo gửi lại);
+ * - đợt lịch sử có lượt xong trong cửa sổ: đủ (cộng số tin điện thoại gửi lại);
  * - có lượt dừng dở mà chưa lượt nào xong: có thể thiếu, kèm lý do;
  * - còn lại (không có lượt nào - khoảng trước khi có bảng này, hay nối lại liền bị bỏ qua): chưa rõ.
  */

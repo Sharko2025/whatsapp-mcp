@@ -3,7 +3,7 @@ import { IconPlay } from "../../shared/action-and-media-icons";
 import { stripDayLabel, type ViewerItem } from "./media-viewer-items";
 
 /**
- * Dải ảnh / video bên phải cửa sổ xem như Zalo PC: ô vuông nhỏ chia theo ngày ("04/10", "Hôm nay"),
+ * Dải ảnh / video bên phải cửa sổ xem: ô vuông nhỏ chia theo ngày ("04/10", "Hôm nay"),
  * ô đang xem có viền trắng và luôn được cuộn vào tầm nhìn. Kéo lên đầu dải thì tải phần cũ hơn, giữ
  * nguyên chỗ đang nhìn.
  */

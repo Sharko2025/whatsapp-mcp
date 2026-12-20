@@ -26,7 +26,7 @@ export type AttachmentRow = {
   renewPending: boolean;
   renewed: boolean;
   /** File đã hết hạn trên máy chủ WhatsApp (không tải được nữa) */
-  zaloDeleted: boolean;
+  expiredOnServer: boolean;
   /** sha256 nội dung file đã tải (null khi chưa tải) - dashboard gắn vào link để bộ nhớ đệm không lẫn */
   sha256: string | null;
 };
@@ -159,7 +159,7 @@ export function toAttachmentRow(a: Record<string, unknown>): AttachmentRow {
     mime: (a.mime as string | null) ?? null,
     renewPending: false,
     renewed: false,
-    zaloDeleted: String(a.status) === "expired",
+    expiredOnServer: String(a.status) === "expired",
     sha256: (a.sha256 as string | null) ?? null,
   };
 }

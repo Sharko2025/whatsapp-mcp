@@ -33,8 +33,8 @@ const DISCONNECTED_MS = 10_000;
 const RETRY_BASE_MS = 60_000;
 
 /**
- * Tải NGAY mọi file đính kèm mới, TỪNG file một. File trên máy chủ WhatsApp hết hạn sau một thời gian (không có bước
- * "xin lại link" như Zalo) nên tải sớm là việc chính; đợt lịch sử điện thoại gửi lúc liên kết thường mang file cũ đã
+ * Tải NGAY mọi file đính kèm mới, TỪNG file một. File trên máy chủ WhatsApp hết hạn sau một thời gian (kho không có
+ * bước "xin lại link" riêng) nên tải sớm là việc chính; đợt lịch sử điện thoại gửi lúc liên kết thường mang file cũ đã
  * hết hạn - những file đó đóng ở trạng thái `expired`, không thử lại mãi.
  */
 export class MediaDownloadWorker {

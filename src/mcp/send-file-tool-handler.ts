@@ -9,7 +9,7 @@ import { sendNowAndAwait } from "./send-now-and-await.js";
 import { formatLocalTime } from "./format-messages-for-model.js";
 import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 
-/** Tải file lên Zalo lâu hơn gửi chữ: chờ daemon lâu hơn */
+/** Tải file lên WhatsApp lâu hơn gửi chữ: chờ daemon lâu hơn */
 const DEFAULT_WAIT_MS = 180_000;
 
 export type SendFileArgs = {
@@ -19,7 +19,7 @@ export type SendFileArgs = {
   text?: string;
   mentions?: MentionArg[];
   reply_to?: number;
-  /** Gửi mọi file thành thẻ file, kể cả ảnh / video (như nút Đính kèm File của Zalo); mặc định ảnh thành ảnh / chùm ảnh */
+  /** Gửi mọi file thành thẻ file, kể cả ảnh / video (gửi dạng tài liệu, không nén); mặc định ảnh thành ảnh / chùm ảnh */
   as_file?: boolean;
   /** Hẹn giờ: cả hai cùng có thì xếp hẹn giờ thay vì gửi ngay */
   send_date?: string;
@@ -44,7 +44,7 @@ export async function sendFileTool(ctx: SendToolContext, args: SendFileArgs): Pr
     { paths: args.file_paths, attachmentIds: args.attachment_ids },
   );
   if ("error" in resolved) return toolError(resolved.error);
-  // as_file: ảnh / video cũng đi thành thẻ file (daemon gắn cờ asFile của bản vá zca-js cho các đuôi này)
+  // as_file: ảnh / video cũng đi thành thẻ file (daemon gửi kind "file" thành tài liệu WhatsApp)
   const files = args.as_file ? resolved.files.map((f) => ({ ...f, kind: "file" as const })) : resolved.files;
   if (args.send_date !== undefined || args.send_time !== undefined) return scheduleFiles(ctx, args, files);
   return sendNowAndAwait(

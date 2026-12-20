@@ -114,7 +114,7 @@ export function McpConnectionSection() {
       <div>
         <h2 className="text-[18px] font-semibold text-ink">Kết nối AI (MCP)</h2>
         <p className="text-[13.5px] text-ink-soft">
-          Cho ứng dụng AI đọc tin Zalo của bạn (và gửi tin, nếu nick đang Mở gửi tin).{twoWays ? " Có hai cách kết nối, tùy ứng dụng bạn dùng." : ""}
+          Cho ứng dụng AI đọc tin WhatsApp của bạn (và gửi tin, nếu số đang Mở gửi tin).{twoWays ? " Có hai cách kết nối, tùy ứng dụng bạn dùng." : ""}
         </p>
       </div>
       {error && <ErrorNote message={error} onRetry={load} />}
@@ -129,7 +129,7 @@ export function McpConnectionSection() {
                   "Chưa có số WhatsApp nào: AI chưa đọc được gì. Đăng nhập số ở Tài khoản WhatsApp."
                 ) : (
                   <>
-                    Nick đang <b>Chỉ đọc</b>: {twoWays ? <>cả <N n={1} /> và <N n={2} /></> : "mọi token"} chỉ đọc được, không gửi tin. Muốn AI gửi tin: Tài khoản WhatsApp › Mở gửi tin.
+                    Số này đang <b>Chỉ đọc</b>: {twoWays ? <>cả <N n={1} /> và <N n={2} /></> : "mọi token"} chỉ đọc được, không gửi tin. Muốn AI gửi tin: Tài khoản WhatsApp › Mở gửi tin.
                   </>
                 )}
               </span>

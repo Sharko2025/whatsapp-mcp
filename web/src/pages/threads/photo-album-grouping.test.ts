@@ -38,7 +38,7 @@ describe("gộp album ảnh thành khung lưới", () => {
     assert.equal(items[0]!.msg, a2, "khung lưới đặt ở chỗ món tới đầu tiên");
   });
 
-  it("tin khác chen giữa thì tách khung như Zalo PC: món trước tin một khung, món sau một khung; khúc còn một món hiện thường", () => {
+  it("tin khác chen giữa thì tách khung: món trước tin một khung, món sau một khung; khúc còn một món hiện thường", () => {
     const b = (index: number) => photo("lan", { id: "B", index });
     const text = photo("lan", null);
     const items = collapseAlbums([b(3), b(0), b(1), text, b(2), b(4), text, b(5)]);
@@ -55,7 +55,7 @@ describe("gộp album ảnh thành khung lưới", () => {
 
   it("cảm xúc trên các món gộp thành một dải, đếm theo lần bấm: lần bấm gắn vào cả khung chỉ tính một lần", () => {
     const heart = (mine: boolean, names: string[], tapIds: string[]) => ({ icon: "/-heart", emoji: "❤️", count: tapIds.length, mine, names, tapIds });
-    // Như Zalo: 2 lần bấm tim lên chùm (t1, t2) gắn vào mọi món; Minh bấm thêm một lần lên riêng món 1 (t3)
+    // 2 lần bấm tim lên chùm (t1, t2) gắn vào mọi món; Minh bấm thêm một lần lên riêng món 1 (t3)
     const merged = mergeAlbumReactions([
       photo("lan", { id: "C", index: 0 }, [heart(true, ["Bạn"], ["t1", "t2"])]),
       photo("lan", { id: "C", index: 1 }, [heart(true, ["Bạn", "Minh"], ["t1", "t2", "t3"])]),

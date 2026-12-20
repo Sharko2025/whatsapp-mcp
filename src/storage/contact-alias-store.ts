@@ -2,10 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 import { inTransaction } from "../shared/db-transaction.js";
 
 /**
- * Tên gợi nhớ (alias) mình đặt cho người khác trên Zalo. Zalo PC hiện tên này thay cho tên người đó
- * tự đặt - ở danh sách, đầu khung chat, tên người gửi trong nhóm - nên dashboard và MCP cũng vậy
- * (`COALESCE(alias, ...)` lúc đọc). Danh sách Zalo trả về là TRỌN BỘ: ai không còn trong đó là đã bỏ
- * tên gợi nhớ.
+ * Tên gợi nhớ (alias) mình đặt cho người khác - với WhatsApp là tên lưu trong danh bạ điện thoại. Dashboard và MCP
+ * hiện tên này thay cho tên người đó tự đặt - ở danh sách, đầu khung chat, tên người gửi trong nhóm
+ * (`COALESCE(alias, ...)` lúc đọc). Hàm dưới thay TRỌN BỘ: ai không có trong danh sách mới là đã bỏ tên gợi nhớ.
+ * Hiện chưa nơi nào gọi: alias của WhatsApp ghi theo từng liên hệ ở `whatsapp-directory-store.ts`.
  */
 export type ContactAlias = { userId: string; alias: string };
 

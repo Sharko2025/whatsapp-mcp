@@ -104,7 +104,7 @@ export function formatDuration(fromIso: string, toIso: string | null): string {
   return `${Math.floor(hours / 24)} ngày`;
 }
 
-/** "24/07/2024" - ngày gửi file trong kết quả tìm, như Zalo */
+/** "24/07/2024" - ngày gửi file trong kết quả tìm */
 export function formatDayMonthYear(iso: string | null | undefined, timeZone: string): string {
   const d = parse(iso);
   if (!d) return "-";

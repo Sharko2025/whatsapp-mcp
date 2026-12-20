@@ -30,7 +30,7 @@ const msg = (sentAt: string, who: "me" | "lan", msgType = "webchat"): ArchivedMe
   attachments: [],
 });
 
-describe("bố cục khung chat kiểu Zalo", () => {
+describe("bố cục khung chat", () => {
   it("dải ngày: Hôm nay, Hôm qua, còn lại là thứ + ngày", () => {
     assert.equal(chatDayLabel("2037-10-29T01:00:00.000Z", TZ, NOW), "Hôm nay");
     assert.equal(chatDayLabel("2037-10-28T17:30:00.000Z", TZ, NOW), "Hôm nay", "17:30 UTC ngày 28 = 00:30 ngày 29 giờ VN");
@@ -66,7 +66,7 @@ describe("bố cục khung chat kiểu Zalo", () => {
     );
   });
 
-  it("vạch giờ như Zalo: giờ + ngày ở tin đầu, sang ngày mới, hoặc sau khi ngắt quãng từ 1 giờ", () => {
+  it("vạch giờ: giờ + ngày ở tin đầu, sang ngày mới, hoặc sau khi ngắt quãng từ 1 giờ", () => {
     const list = [
       msg("2037-10-28T09:25:00.000Z", "lan"), // 16:25 hôm qua
       msg("2037-10-29T09:00:00.000Z", "lan"), // 16:00 hôm nay: sang ngày mới

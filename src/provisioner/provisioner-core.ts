@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { DockerApi } from "./docker-engine-client.js";
 
 /**
- * Provisioner: chương trình DUY NHẤT giữ docker.sock. Chỉ làm 6 việc với container Zalo MCP của người dùng:
+ * Provisioner: chương trình DUY NHẤT giữ docker.sock. Chỉ làm 6 việc với container WhatsApp MCP của người dùng:
  * tạo, chạy, tạm dừng, khởi động lại (tạo lại từ image hiện tại, giữ dữ liệu + khóa ký), xóa, đọc tài nguyên.
  * Gateway chỉ gửi được mã người dùng (u<số>) và email - kiểm theo mẫu chặt. Image, mạng, trần RAM, quyền, đường gắn
  * dữ liệu đều ghi cứng ở đây: bị chiếm gateway cũng không mượn được Docker để chạy thứ khác hay gắn ổ đĩa máy chủ.
@@ -17,8 +17,8 @@ export type ProvisionerConfig = {
 
 const ID = /^u\d{1,6}$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/;
-const containerName = (id: string) => `zmcp-${id}`;
-const volumeName = (id: string) => `zmcp-data-${id}`;
+const containerName = (id: string) => `wamcp-${id}`;
+const volumeName = (id: string) => `wamcp-data-${id}`;
 export const INSTANCE_LABEL = "wa-mcp.instance";
 
 export class ProvisionError extends Error {
@@ -64,6 +64,29 @@ function containerSpec(cfg: ProvisionerConfig, id: string, env: string[]) {
   };
 }
 
+/**
+ * Chỉ đụng container / volume do chính wa-mcp tạo (nhãn wa-mcp.instance = đúng mã). Máy server dùng chung với dịch vụ khác
+ * (vd zalo-mcp): tên trùng nhầm của dịch vụ khác thì từ chối 409, không bao giờ dừng hay xóa. Không có thì false.
+ */
+async function ownsContainer(docker: DockerApi, id: string): Promise<boolean> {
+  const r = await docker("GET", `/containers/${containerName(id)}/json`);
+  if (r.status === 404) return false;
+  if (r.status !== 200) throw new ProvisionError(502, `Docker trả ${r.status}`);
+  if ((r.json as { Config?: { Labels?: Record<string, string> } } | null)?.Config?.Labels?.[INSTANCE_LABEL] !== id) {
+    throw new ProvisionError(409, "Container không phải của WhatsApp MCP");
+  }
+  return true;
+}
+async function ownsVolume(docker: DockerApi, id: string): Promise<boolean> {
+  const r = await docker("GET", `/volumes/${volumeName(id)}`);
+  if (r.status === 404) return false;
+  if (r.status !== 200) throw new ProvisionError(502, `Docker trả ${r.status}`);
+  if ((r.json as { Labels?: Record<string, string> } | null)?.Labels?.[INSTANCE_LABEL] !== id) {
+    throw new ProvisionError(409, "Volume không phải của WhatsApp MCP");
+  }
+  return true;
+}
+
 /** 1. Tạo: sinh khóa ký riêng, tạo volume + container, chạy. Trả khóa ký MỘT lần để gateway cất (mã hóa) */
 export async function createInstance(docker: DockerApi, cfg: ProvisionerConfig, id: string, email: string): Promise<{ secretHex: string }> {
   checkId(id);
@@ -88,10 +111,12 @@ export async function createInstance(docker: DockerApi, cfg: ProvisionerConfig, 
 /** 2. Chạy (sau tạm dừng) · 3. Tạm dừng: dữ liệu giữ nguyên */
 export async function startInstance(docker: DockerApi, id: string): Promise<void> {
   checkId(id);
+  if (!(await ownsContainer(docker, id))) throw new ProvisionError(404, "Không có container này");
   await call(docker, "POST", `/containers/${containerName(id)}/start`);
 }
 export async function stopInstance(docker: DockerApi, id: string): Promise<void> {
   checkId(id);
+  if (!(await ownsContainer(docker, id))) throw new ProvisionError(404, "Không có container này");
   await call(docker, "POST", `/containers/${containerName(id)}/stop?t=15`);
 }
 
@@ -100,7 +125,7 @@ export async function recreateInstance(docker: DockerApi, cfg: ProvisionerConfig
   checkId(id);
   const info = (await call(docker, "GET", `/containers/${containerName(id)}/json`)) as { Config?: { Env?: string[]; Labels?: Record<string, string> } };
   if (info.Config?.Labels?.[INSTANCE_LABEL] !== id) throw new ProvisionError(409, "Container không phải của WhatsApp MCP");
-  // Dừng êm trước (daemon dọn khóa, đóng phiên Zalo gọn) rồi mới xóa
+  // Dừng êm trước (daemon dọn khóa, đóng phiên WhatsApp gọn) rồi mới xóa
   await call(docker, "POST", `/containers/${containerName(id)}/stop?t=15`, undefined, [204, 304]);
   const keep = (info.Config.Env ?? []).filter((v) => /^(DEPLOY_MODE|GATEWAY_OWNER_EMAIL|GATEWAY_SHARED_SECRET|MCP_INSTANCE_ID|DASHBOARD_ALLOWED_HOSTS|DASHBOARD_HOST)=/.test(v));
   await call(docker, "DELETE", `/containers/${containerName(id)}?force=true`);
@@ -111,15 +136,17 @@ export async function recreateInstance(docker: DockerApi, cfg: ProvisionerConfig
 /** 5. Xóa container; xóa luôn dữ liệu chỉ khi admin chọn (không khôi phục được) */
 export async function deleteInstance(docker: DockerApi, id: string, deleteData: boolean): Promise<void> {
   checkId(id);
-  await call(docker, "POST", `/containers/${containerName(id)}/stop?t=15`, undefined, [204, 304, 404]);
-  await call(docker, "DELETE", `/containers/${containerName(id)}?force=true`, undefined, [204, 404]);
-  if (deleteData) await call(docker, "DELETE", `/volumes/${volumeName(id)}?force=true`, undefined, [204, 404]);
+  if (await ownsContainer(docker, id)) {
+    await call(docker, "POST", `/containers/${containerName(id)}/stop?t=15`, undefined, [204, 304, 404]);
+    await call(docker, "DELETE", `/containers/${containerName(id)}?force=true`, undefined, [204, 404]);
+  }
+  if (deleteData && (await ownsVolume(docker, id))) await call(docker, "DELETE", `/volumes/${volumeName(id)}?force=true`, undefined, [204, 404]);
 }
 
 export type InstanceStats = { id: string; state: string; health: string | null; memoryBytes: number; memoryLimitBytes: number; cpuPercent: number; diskBytes: number };
 export type HostStats = { memTotalBytes: number; cpus: number; instances: InstanceStats[] };
 
-/** 6. Đọc tài nguyên: RAM, CPU của từng container zmcp-*, dung lượng volume dữ liệu, RAM + CPU của máy */
+/** 6. Đọc tài nguyên: RAM, CPU của từng container wamcp-*, dung lượng volume dữ liệu, RAM + CPU của máy */
 export async function readStats(docker: DockerApi): Promise<HostStats> {
   const filters = encodeURIComponent(JSON.stringify({ label: [INSTANCE_LABEL] }));
   const list = (await call(docker, "GET", `/containers/json?all=true&filters=${filters}`)) as Array<{ Labels: Record<string, string>; State: string; Status: string }>;

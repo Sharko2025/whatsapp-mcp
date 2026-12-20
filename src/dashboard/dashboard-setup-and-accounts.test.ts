@@ -38,7 +38,7 @@ describe("dashboard: tạo mật khẩu lần đầu", () => {
   });
 });
 
-describe("dashboard: nick Zalo", () => {
+describe("dashboard: số WhatsApp", () => {
   it("chưa có số: route kho trả 409 có hướng dẫn, phiên vẫn xem được", async () => {
     const h = await createDashboardHarness({ accountIds: [] });
     const cookie = await h.login();

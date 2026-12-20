@@ -1,6 +1,6 @@
 /**
  * Luật file gửi từ khung soạn tin (khớp máy chủ: src/outbox/dashboard-upload-store.ts + resolve-outbox-files.ts). Nút Gửi hình
- * ảnh chỉ nhận ảnh Zalo gửi được thành chùm (jpg, png, webp, gif); nút Đính kèm File nhận mọi file. Module thuần.
+ * ảnh chỉ nhận đuôi ảnh jpg, png, webp, gif (gửi dạng ảnh); nút Đính kèm File nhận mọi file. Module thuần.
  */
 export type SendAs = "photo" | "file";
 export const MAX_FILES_PER_SEND = 10;

@@ -1,5 +1,5 @@
 // Quên mật khẩu dashboard: xóa mật khẩu đã lưu, lần mở dashboard sau sẽ hiện màn hình tạo
-// mật khẩu mới. Không đụng tới nick Zalo, cookie hay tin nhắn. Mọi phiên đang đăng nhập hết hiệu lực.
+// mật khẩu mới. Không đụng tới số WhatsApp, khóa liên kết hay tin nhắn. Mọi phiên đang đăng nhập hết hiệu lực.
 // Cách dùng: pnpm reset-password   (daemon đang chạy cũng được, không cần tắt)
 import fs from "node:fs";
 import { resolveDataDir } from "../config/account-paths.js";

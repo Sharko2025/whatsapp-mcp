@@ -8,7 +8,7 @@ const CHOICES: Array<[ThemeChoice, string, string]> = [
   ["system", "Theo hệ thống", "Đổi theo cài đặt sáng / tối của Windows"],
 ];
 
-/** Cài đặt > Giao diện như Zalo PC: chọn Sáng, Tối hoặc Theo hệ thống (thay cho nút mặt trời / mặt trăng rời trước đây) */
+/** Cài đặt > Giao diện: chọn Sáng, Tối hoặc Theo hệ thống (thay cho nút mặt trời / mặt trăng rời trước đây) */
 export function AppearanceSection() {
   const { choice, choose } = useTheme();
   return (

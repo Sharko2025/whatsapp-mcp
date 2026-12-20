@@ -2,12 +2,11 @@ import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
 
 /**
- * Yêu cầu báo "đã xem" về Zalo. Dashboard đánh dấu đã đọc thì ghi `threads.seen_requested_at`; daemon (nơi duy nhất gọi
- * Zalo) lấy từng hội thoại ra báo. Mỗi hội thoại tối đa một yêu cầu chờ, yêu cầu sau gộp vào yêu cầu trước.
+ * Yêu cầu báo "đã xem" về WhatsApp. Dashboard đánh dấu đã đọc thì ghi `threads.seen_requested_at`; daemon (nơi duy nhất gọi
+ * WhatsApp) lấy từng hội thoại ra báo. Mỗi hội thoại tối đa một yêu cầu chờ, yêu cầu sau gộp vào yêu cầu trước.
  */
 export type SeenRequest = { threadId: string; threadType: ThreadKind; requestedAt: string; readUpTo: string; sentUpTo: string };
 
-/** Một tin để báo đã xem: mã tin + các trường trạng thái Zalo gửi kèm tin (lấy lại từ dữ liệu gốc) */
 /** Một tin người khác gửi cần báo đã đọc: `key` = khóa GỐC WhatsApp của tin (lấy từ raw_json) */
 export type SeenMessage = {
   msgId: string;
@@ -38,8 +37,8 @@ export function nextSeenRequest(db: DatabaseSync): SeenRequest | null {
 }
 
 /**
- * Tin của người khác mình đã đọc mà chưa báo, mới nhất trước, tối đa MAX_SEEN_MESSAGES. Chỉ tin có mã Zalo thật (tin lấy từ
- * điện thoại có mã "mb_..." thì Zalo không nhận); không tính thông báo nhóm.
+ * Tin của người khác mình đã đọc mà chưa báo, mới nhất trước, tối đa MAX_SEEN_MESSAGES. Bỏ tin nhập từ file (`source = 'import'`,
+ * không có khóa WhatsApp thật); không tính thông báo nhóm.
  */
 export function messagesToReportSeen(db: DatabaseSync, req: SeenRequest): SeenMessage[] {
   const rows = db

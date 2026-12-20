@@ -8,7 +8,7 @@ const PAGE = 120;
 const MAX_SEEK_PAGES = 5;
 
 /**
- * Ảnh / video của cả hội thoại cho cửa sổ xem (dải bên phải, lên / xuống), cũ trước như Zalo. Máy chủ
+ * Ảnh / video của cả hội thoại cho cửa sổ xem (dải bên phải, lên / xuống), cũ trước. Máy chủ
  * trả mới nhất trước theo trang; kéo dải lên đầu thì tải tiếp phần cũ hơn. Ảnh vừa bấm luôn có trong
  * danh sách, kể cả khi nằm xa ngoài các trang đã tải.
  */

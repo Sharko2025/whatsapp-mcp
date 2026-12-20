@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { IconZaloAttach, IconZaloFileOutline, IconZaloFolderOutline } from "../../shared/composer-zalo-style-icons";
+import { IconAttach, IconFileOutline, IconFolderOutline } from "../../shared/composer-icons";
 import { ComposerToolButton } from "./composer-tool-button";
 
 /**
- * Nút Đính kèm File như Zalo PC: bấm mở menu nhỏ ngay trên nút với 2 mục Chọn File / Chọn Thư mục (Zalo còn mục Chọn Sản
- * phẩm của cửa hàng - kho không có). Nút sáng nền khi menu đang mở; bấm ra ngoài hoặc Esc thì đóng.
+ * Nút Đính kèm File: bấm mở menu nhỏ ngay trên nút với 2 mục Chọn File / Chọn Thư mục. Nút sáng nền khi menu đang mở; bấm ra ngoài hoặc Esc thì đóng.
  */
 export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { disabled: boolean; onPickFiles: () => void; onPickFolder: () => void }) {
   const [open, setOpen] = useState(false);
@@ -33,7 +32,7 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
   return (
     <div ref={box} className="relative">
       <ComposerToolButton title="Đính kèm File" active={open} disabled={disabled} onClick={() => setOpen((v) => !v)}>
-        <IconZaloAttach size={24} />
+        <IconAttach size={24} />
       </ComposerToolButton>
       {open && (
         <div
@@ -41,10 +40,10 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
           className="absolute bottom-full left-0 z-30 mb-1 w-[165px] rounded-lg border border-black/[0.08] bg-surface py-1.5 shadow-[0_0_1px_rgba(21,39,71,0.3),0_8px_24px_rgba(21,39,71,0.15)] dark:border-line"
         >
           <button type="button" role="menuitem" className={item} onClick={() => pick(onPickFiles)}>
-            <IconZaloFileOutline size={20} /> Chọn File
+            <IconFileOutline size={20} /> Chọn File
           </button>
           <button type="button" role="menuitem" className={item} onClick={() => pick(onPickFolder)}>
-            <IconZaloFolderOutline size={20} /> Chọn Thư mục
+            <IconFolderOutline size={20} /> Chọn Thư mục
           </button>
         </div>
       )}

@@ -13,8 +13,8 @@ export type ContactEntry = { userId: string; displayName: string | null; avatarU
 export const GROUP_MOSAIC_MEMBERS = 4;
 
 /**
- * Ghi thông tin lấy từ Zalo (danh sách bạn, hồ sơ, thành viên nhóm): giá trị mới đè giá trị cũ khi có. Zalo trả
- * thông tin là xong việc hỏi (đếm hỏi trượt về 0). Mục không có tên lẫn avatar là Zalo không cho gì: chỉ ghi nhận
+ * Ghi tên / avatar người lấy từ WhatsApp: giá trị mới đè giá trị cũ khi có. Có
+ * thông tin là xong việc hỏi (đếm hỏi trượt về 0). Mục không có tên lẫn avatar là WhatsApp không cho gì: chỉ ghi nhận
  * người đó (chưa có thì thêm) mà không đánh dấu đã hỏi - vòng hỏi hồ sơ còn hỏi được, và hỏi mà ra trống thì
  * vẫn tính là trượt (tối đa MAX_LOOKUP_ATTEMPTS lần)
  */
@@ -51,10 +51,10 @@ export function noteContactSeen(db: DatabaseSync, userId: string, displayName: s
 }
 
 /**
- * Người chưa có avatar và chưa hỏi gần đây (trước `retryBeforeIso`) - để hỏi Zalo theo lô. Chỉ
+ * Người chưa có avatar và chưa hỏi gần đây (trước `retryBeforeIso`) - để hỏi ảnh đại diện từ WhatsApp. Chỉ
  * những người kho thật sự cần hiện: đã gửi tin, người kia của hội thoại 1-1, và vài thành viên
  * đầu của nhóm chưa có ảnh (dashboard ghép ảnh nhóm từ họ). Thành viên khác của nhóm đông thì
- * không hỏi: hỏi cả nhóm là hàng nghìn người, Zalo chặn ngay (mã 221).
+ * không hỏi: hỏi cả nhóm là hàng trăm lần gọi, dễ bị WhatsApp giới hạn (rate-overlimit).
  */
 export function contactsNeedingLookup(db: DatabaseSync, limit: number, retryBeforeIso: string): string[] {
   const rows = db
@@ -74,7 +74,7 @@ export function contactsNeedingLookup(db: DatabaseSync, limit: number, retryBefo
 }
 
 /**
- * Đánh dấu đã hỏi và tính một lần hỏi trượt; người Zalo trả hồ sơ thì `upsertContacts` ngay sau đó đếm lại về 0
+ * Đánh dấu đã hỏi và tính một lần hỏi trượt; người có ảnh thì `upsertContacts` ngay sau đó đếm lại về 0
  */
 export function markContactLookup(db: DatabaseSync, userIds: string[], atIso: string): void {
   const stmt = db.prepare("UPDATE contacts SET lookup_at = ?, lookup_attempts = lookup_attempts + 1 WHERE user_id = ?");

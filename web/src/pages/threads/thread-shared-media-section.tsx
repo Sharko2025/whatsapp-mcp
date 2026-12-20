@@ -16,7 +16,7 @@ const PREVIEW = { visual: 8, file: 4 } as const;
 const PAGE = 48;
 
 /**
- * Một mục của bảng thông tin hội thoại như Zalo PC: "Ảnh/Video" (lưới ô vuông) hoặc "File" (danh
+ * Một mục của bảng thông tin hội thoại: "Ảnh/Video" (lưới ô vuông) hoặc "File" (danh
  * sách tên + dung lượng + ngày). Bấm tiêu đề để thu gọn / mở; mục chưa tải về hiện trạng thái.
  */
 export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadId: string; kind: "visual" | "file"; timeZone: string }) {
@@ -120,7 +120,7 @@ function VisualTile({ a }: { a: SharedAttachment }) {
     ) : (
       <img src={url} alt="Ảnh" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
     );
-  // Bấm ô: mở cửa sổ xem ảnh của hội thoại như Zalo PC
+  // Bấm ô: mở cửa sổ xem ảnh của hội thoại
   const item = viewer ? viewerItemFromShared(a) : null;
   if (item) {
     return (

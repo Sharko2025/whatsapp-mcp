@@ -101,7 +101,7 @@ export const IconLink = (p: IconProps) => (
   </svg>
 );
 
-/** Bình chọn nhóm: ba cột như biểu tượng bình chọn của Zalo */
+/** Bình chọn nhóm: ba cột */
 export const IconPoll = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <rect x="4" y="9" width="4" height="11" rx="2" />

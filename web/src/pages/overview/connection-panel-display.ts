@@ -29,7 +29,7 @@ export function gapReason(g: ListenerGap): { label: string; tone: BadgeTone } {
 }
 
 /**
- * Nhãn "Zalo đã gửi bù khoảng này chưa" (máy chủ gắn `backfill`): đủ thì yên tâm, có thể thiếu thì chỉ cách lấy lại, chưa rõ
+ * Nhãn "điện thoại đã gửi bù khoảng này chưa" (máy chủ gắn `backfill`): đủ thì yên tâm, có thể thiếu thì chỉ cách lấy lại, chưa rõ
  * (khoảng trước khi kho ghi kết quả lấy bù) thì kèm số tin kho đang có. `title` là chữ hiện khi rê chuột.
  */
 export function gapBackfillBadge(g: ListenerGap): { label: string; tone: BadgeTone; title: string } | null {

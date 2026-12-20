@@ -5,7 +5,7 @@ import { isPhotoName, pasteProblem, pickProblem, sendAsForPasted } from "./compo
 const f = (name: string, size = 100) => ({ name, size });
 
 describe("luật chọn file trong khung soạn tin", () => {
-  it("ảnh chùm chỉ nhận đuôi Zalo gửi được thành chùm", () => {
+  it("nút Gửi hình ảnh chỉ nhận đuôi ảnh jpg / png / webp / gif", () => {
     assert.equal(isPhotoName("anh-mau.JPG"), true);
     assert.equal(isPhotoName("anh-mau.webp"), true);
     assert.equal(isPhotoName("anh-mau.jxl"), false);

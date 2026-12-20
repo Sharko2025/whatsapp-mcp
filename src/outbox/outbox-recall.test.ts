@@ -16,7 +16,7 @@ const NOW = new Date("2026-03-08T02:40:00.000Z");
 const live = { source: "live" as const, receivedAt: NOW.toISOString() };
 
 /** Kho đã gửi tin #1 vào nhóm g-1 (msgId 9001), listener đã ghi lại (WhatsApp không có cliMsgId); #2 còn là nháp */
-function setup(opts: { readOnly?: boolean; zaloFails?: boolean } = {}) {
+function setup(opts: { readOnly?: boolean; whatsappFails?: boolean } = {}) {
   const db = openArchiveDatabase(":memory:");
   setMeta(db, "daemon_session_state", "running");
   setMeta(db, "listener_heartbeat_at", NOW.toISOString());
@@ -34,7 +34,7 @@ function setup(opts: { readOnly?: boolean; zaloFails?: boolean } = {}) {
     isReadOnly: () => opts.readOnly ?? false,
     now: () => NOW,
     recall: async (m) => {
-      if (opts.zaloFails) throw new Error("quá thời gian thu hồi");
+      if (opts.whatsappFails) throw new Error("quá thời gian thu hồi");
       calls.push(m);
     },
   });
@@ -50,7 +50,7 @@ describe("thu hồi tin kho đã gửi", () => {
     assert.deepEqual(calls, [{ threadId: "g-1", threadType: "group", msgId: "9001" }]);
     assert.equal(getOutboxItem(db, sent)!.recalledAt, NOW.toISOString());
     const again = await recallMessageTool({ db, env, readOnly: false, now: () => NOW }, { id: sent });
-    assert.equal(again.ok, false, "đã thu hồi rồi thì không gọi Zalo lần nữa");
+    assert.equal(again.ok, false, "đã thu hồi rồi thì không gọi WhatsApp lần nữa");
   });
 
   it("không thu hồi: tin chưa gửi, nick Chỉ đọc; WhatsApp từ chối thì báo lỗi và cho yêu cầu lại", async () => {
@@ -58,7 +58,7 @@ describe("thu hồi tin kho đã gửi", () => {
     assert.equal((await recallMessageTool({ db, env, readOnly: false, now: () => NOW }, { id: draft })).ok, false);
     assert.equal((await recallMessageTool({ db, env, readOnly: true, now: () => NOW }, { id: sent })).ok, false);
 
-    const failing = setup({ zaloFails: true });
+    const failing = setup({ whatsappFails: true });
     const r = await recallMessageTool(
       { db: failing.db, env, readOnly: false, now: () => NOW, sleep: () => failing.recaller.tick(), waitTimeoutMs: 5_000 },
       { id: failing.sent },

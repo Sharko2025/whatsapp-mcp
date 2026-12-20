@@ -7,8 +7,8 @@ import type { OutboxFile } from "../storage/outbox-item-mapping.js";
 /**
  * Hẹn giờ gửi file (send_file có send_date / send_time): daemon đọc file LÚC GỬI, có khi là sáng hôm sau. File ngoài kho (ảnh
  * dán vào Claude nằm trong thư mục tạm, file trong Downloads...) có thể bị dọn / xóa trước giờ đó, nên lúc hẹn chép một bản
- * vào thư mục riêng của nick (`outbox-files/<mã>/`), mục hàng đợi trỏ vào bản chép. File đã có trong kho (đính kèm #N) giữ
- * nguyên đường dẫn. Tên hiển thị trên Zalo vẫn là tên gốc (`name`), bản chép chỉ đặt tên theo số thứ tự + đuôi.
+ * vào thư mục riêng của số (`outbox-files/<mã>/`), mục hàng đợi trỏ vào bản chép. File đã có trong kho (đính kèm #N) giữ
+ * nguyên đường dẫn. Tên file gửi đi vẫn là tên gốc (`name`), bản chép chỉ đặt tên theo số thứ tự + đuôi.
  */
 export type StagingDirs = { mediaRoot: string; stagingDir: string };
 

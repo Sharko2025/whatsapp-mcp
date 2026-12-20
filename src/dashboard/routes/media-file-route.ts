@@ -40,7 +40,7 @@ export function mediaFileRoute(ctx: DashboardContext): Hono {
     const size = fs.statSync(file).size;
     const fileName = typeof a.file_name === "string" ? a.file_name : path.basename(file);
     const headers: Record<string, string> = {
-      // Không có kiểu file (phần lớn file lấy từ Zalo PC / điện thoại): đoán theo đuôi trong danh sách an toàn để PDF mở
+      // Không có kiểu file (vd file nhập từ bản xuất / sao lưu): đoán theo đuôi trong danh sách an toàn để PDF mở
       // trong tab, nhạc / video phát được; loại khác vẫn octet-stream (tải về)
       "content-type": effectiveMime(typeof a.mime === "string" ? a.mime : null, fileName) ?? "application/octet-stream",
       // ?download=1: nút Lưu về máy - trình duyệt tải file về với tên gốc thay vì mở

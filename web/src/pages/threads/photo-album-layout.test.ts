@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { albumScale, linearPartition, zaloAlbumLayout } from "./zalo-photo-album-layout";
+import { albumScale, linearPartition, albumLayout } from "./photo-album-layout";
 
 const size = (width: number, height: number) => ({ width, height });
 /** Ô trong cùng một hàng có cùng `y`: đếm số ô mỗi hàng */
 const rowsOf = (cells: Array<{ y: number }>) => [...cells.reduce((m, c) => m.set(c.y, (m.get(c.y) ?? 0) + 1), new Map<number, number>()).values()];
 
-describe("xếp chùm ảnh như Zalo PC", () => {
-  it("chia dãy tỉ lệ thành k hàng đều nhau, giữ thứ tự; hòa thì cắt sớm như Zalo", () => {
+describe("xếp chùm ảnh", () => {
+  it("chia dãy tỉ lệ thành k hàng đều nhau, giữ thứ tự; hòa thì cắt sớm", () => {
     assert.deepEqual(linearPartition([1, 1, 1], 2), [[1], [1, 1]]);
     assert.deepEqual(linearPartition([1, 2, 3, 4], 2), [[1, 2, 3], [4]]);
     assert.deepEqual(linearPartition([1, 1], 3), [[1], [1]]);
     assert.deepEqual(linearPartition([5, 1, 1], 1), [[5, 1, 1]]);
   });
 
-  it("6 ảnh như ảnh chụp Zalo: 3 hàng x 2, ảnh dài ở hàng cuối hẹp lại và hiện nguyên ảnh", () => {
+  it("6 ảnh: 3 hàng x 2, ảnh dài ở hàng cuối hẹp lại và hiện nguyên ảnh", () => {
     const photos = [...Array.from({ length: 5 }, () => size(2160, 1480)), size(300, 1500)];
-    const l = zaloAlbumLayout(photos);
+    const l = albumLayout(photos);
     assert.deepEqual(rowsOf(l.cells), [2, 2, 2]);
     assert.equal(l.width, 450);
     const [, , , , wide, tall] = l.cells;
@@ -27,7 +27,7 @@ describe("xếp chùm ảnh như Zalo PC", () => {
   });
 
   it("3 ảnh ngang như nhau: 1 ảnh to ở trên, 2 ảnh dưới; chỉ bo 4 góc ngoài", () => {
-    const l = zaloAlbumLayout([size(2000, 1200), size(2000, 1200), size(2000, 1200)]);
+    const l = albumLayout([size(2000, 1200), size(2000, 1200), size(2000, 1200)]);
     assert.deepEqual(rowsOf(l.cells), [1, 2]);
     assert.equal(l.cells[0]!.width, 450);
     assert.ok(Math.abs(l.cells[0]!.height - 450 / (2000 / 1200)) < 1);
@@ -40,15 +40,15 @@ describe("xếp chùm ảnh như Zalo PC", () => {
   });
 
   it("hai ảnh dọc: một hàng, cao bằng nhau; không biết cỡ ảnh thì coi là ảnh vuông", () => {
-    const l = zaloAlbumLayout([size(720, 1280), size(720, 1280)]);
+    const l = albumLayout([size(720, 1280), size(720, 1280)]);
     assert.deepEqual(rowsOf(l.cells), [2]);
     assert.equal(l.cells[0]!.height, l.cells[1]!.height);
-    const unknown = zaloAlbumLayout([{ width: null, height: null }, { width: null, height: null }]);
+    const unknown = albumLayout([{ width: null, height: null }, { width: null, height: null }]);
     assert.deepEqual([unknown.cells[0]!.width, unknown.cells[0]!.height], [224, 224], "ô vuông, hai ô chia đôi khung");
   });
 
   it("hơn 10 ảnh: lưới ô vuông 90px, 4 cột", () => {
-    const l = zaloAlbumLayout(Array.from({ length: 12 }, () => size(1000, 1000)));
+    const l = albumLayout(Array.from({ length: 12 }, () => size(1000, 1000)));
     assert.deepEqual(rowsOf(l.cells), [4, 4, 4]);
     assert.ok(l.cells.every((c) => c.width === 90 && c.height === 90));
     assert.equal(l.width, 4 * 92 - 2);

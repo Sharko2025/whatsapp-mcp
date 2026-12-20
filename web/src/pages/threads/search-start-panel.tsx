@@ -20,7 +20,7 @@ const FILTERS: Array<{ id: SearchFilter; label: string; empty: string }> = [
 ];
 
 /**
- * Ô tìm chung đang mở mà chưa gõ gì, như Zalo: "Tìm gần đây" (hội thoại vừa mở từ ô tìm) và "Lọc tin
+ * Ô tìm chung đang mở mà chưa gõ gì: "Tìm gần đây" (hội thoại vừa mở từ ô tìm) và "Lọc tin
  * nhắn" - Nhắc bạn (tin người khác @bạn / @Tất cả), Biểu cảm (tin của bạn được người khác thả cảm xúc).
  */
 export function SearchStartPanel({

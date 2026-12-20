@@ -4,7 +4,7 @@ import { cleanableAttachmentIdsOfThreads, markFilesRemoved, previewFileRemoval }
 
 /**
  * "Xóa dữ liệu" của mục Quản lý dữ liệu: xóa FILE, GIỮ TIN (người dùng chốt 2026-11-09). Nhận số đính kèm (chọn trong lưới) hoặc
- * cả hội thoại (chọn trong danh sách). Chỉ xóa trong kho, không đụng Zalo. Xóa rồi không khôi phục được và không tải lại.
+ * cả hội thoại (chọn trong danh sách). Chỉ xóa trong kho, không đụng WhatsApp. Xóa rồi không khôi phục được và không tải lại.
  */
 export const MAX_REMOVE_ATTACHMENTS = 5_000;
 export const MAX_REMOVE_THREADS = 200;

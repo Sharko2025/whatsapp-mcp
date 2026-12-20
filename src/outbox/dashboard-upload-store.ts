@@ -9,8 +9,8 @@ import type { OutboxFile } from "../storage/outbox-item-mapping.js";
 import { MAX_FILE_BYTES, MAX_FILES } from "./resolve-outbox-files.js";
 
 /**
- * File người dùng chọn / dán trên dashboard để gửi qua Zalo. Trình duyệt tải TỪNG file lên (thân yêu cầu là dữ liệu thô),
- * máy chủ ghi thẳng xuống ổ trong thư mục chép file chờ gửi của nick (`outbox-files/<mã>/`), không giữ cả file trong bộ nhớ.
+ * File người dùng chọn / dán trên dashboard để gửi qua WhatsApp. Trình duyệt tải TỪNG file lên (thân yêu cầu là dữ liệu thô),
+ * máy chủ ghi thẳng xuống ổ trong thư mục chép file chờ gửi của số (`outbox-files/<mã>/`), không giữ cả file trong bộ nhớ.
  * Sau đó yêu cầu gửi chỉ mang mã tải lên; đổi mã -> mục gửi ở đây. Thư mục không còn mục chờ gửi nào dùng thì vòng dọn
  * `sweepStagedFiles` xóa (thư mục mới tải chưa kịp gửi được giữ một thời gian, xem đó).
  */
@@ -32,7 +32,7 @@ export class UploadRejected extends Error {
   }
 }
 
-/** Tên hiển thị trên Zalo: chỉ phần tên file, bỏ khoảng trắng hai đầu; phải có đuôi để Zalo biết loại file */
+/** Tên file gửi đi: chỉ phần tên file, bỏ khoảng trắng hai đầu; phải có đuôi vì kho đoán loại file (ảnh / video / tài liệu) theo đuôi */
 export function cleanUploadName(raw: string | undefined): string {
   const name = path.basename(String(raw ?? "").replace(/\\/g, "/")).trim();
   if (!name || name === "." || name === "..") throw new UploadRejected("Thiếu tên file.");

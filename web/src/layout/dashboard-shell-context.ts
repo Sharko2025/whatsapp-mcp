@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { MeResponse, SessionStatus, SettingsResponse } from "../archive-api-types";
 
 export type KillSwitchState = SettingsResponse["killSwitch"];
-/** Mục của cửa sổ Cài đặt (menu trái), như Zalo PC */
+/** Mục của cửa sổ Cài đặt (menu trái) */
 export type SettingsSection = "account" | "send" | "kill-switch" | "mcp" | "sync" | "data" | "appearance";
 
 /**

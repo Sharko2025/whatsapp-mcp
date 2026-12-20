@@ -100,6 +100,7 @@ Các tầng test (chi tiết ở docs/plan.md):
 - L2: cả daemon trên WhatsApp giả: liên kết, lịch sử, tin tới, media, cổng gửi, kill switch (`src/whatsapp/whatsapp-daemon-e2e.test.ts`)
 - L3: đúng lệnh `pnpm mcp` qua stdio trên kho demo (`src/e2e/mcp-stdio-e2e.test.ts`)
 - L4: dashboard qua Chrome headless (`e2e/dashboard-shots.mts`)
+- Chế độ server trên Docker thật: `pnpm e2e:server` (gateway + provisioner + container người dùng, tự dọn)
 - L5 (số thật, cần điện thoại): vòng lặp gửi giữa số A và B (`pnpm live:loopback:manual`, xem docs/kiem-tra-dien-thoai.md)
 - L6: canary hằng ngày trên số A (`pnpm live:canary`, `pnpm live:canary install` để chạy 9:05 mỗi ngày) - chỉ nhắn vào chat
   của chính A; CI mỗi thứ Hai mở issue khi Baileys có bản mới (`.github/workflows/baileys-watch.yml`)

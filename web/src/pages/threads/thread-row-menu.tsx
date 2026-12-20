@@ -7,7 +7,7 @@ export type ThreadRowMenuAt = { x: number; y: number; alignRight: boolean };
 const EDGE = 8;
 
 /**
- * Menu của một dòng hội thoại (nút ⋯ khi rê chuột, hoặc chuột phải), như Zalo PC: Ghim / Bỏ ghim, Đánh dấu đã đọc (đang có
+ * Menu của một dòng hội thoại (nút ⋯ khi rê chuột, hoặc chuột phải): Ghim / Bỏ ghim, Đánh dấu đã đọc (đang có
  * số / chấm đỏ) hoặc Đánh dấu chưa đọc. Vẽ `fixed` để không bị khung cuộn của danh sách cắt mất; tràn mép màn hình thì
  * đẩy vào trong. Bấm ra ngoài, Esc, cuộn hay đổi cỡ cửa sổ thì đóng.
  */

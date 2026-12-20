@@ -5,7 +5,7 @@ import { calendarTileParts, relativeDayLabel } from "./relative-day-label";
 const TZ = "Asia/Ho_Chi_Minh";
 const NOW = new Date("2026-03-11T10:22:00.000Z"); // 17:22 thứ Tư 11/03 giờ VN
 
-describe("ngày nói gần + ô lịch như Zalo PC", () => {
+describe("ngày nói gần + ô lịch", () => {
   it("Hôm nay / Ngày mai / Hôm qua theo giờ VN, ngày khác dd/MM/yyyy", () => {
     assert.equal(relativeDayLabel("2026-03-11T03:15:00.000Z", TZ, NOW), "Hôm nay");
     assert.equal(relativeDayLabel("2026-03-11T17:00:00.000Z", TZ, NOW), "Ngày mai", "00:00 ngày 12 giờ VN");

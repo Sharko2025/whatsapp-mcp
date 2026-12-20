@@ -7,7 +7,7 @@ import type { DashboardContext } from "../dashboard-context.js";
 const WAIT_MS = 8_000;
 
 /**
- * POST /messages/:id/react { icon } - thả cảm xúc vào tin như Zalo. Ghi yêu cầu cho daemon rồi chờ tối đa vài giây để báo
+ * POST /messages/:id/react { icon } - thả cảm xúc vào tin. Ghi yêu cầu cho daemon rồi chờ tối đa vài giây để báo
  * kết quả; quá giờ thì bỏ yêu cầu (không thả muộn). Cảm xúc hiện trên tin khi listener ghi lại (dashboard tự tải lại).
  */
 export function messageReactionRoute(ctx: DashboardContext): Hono {

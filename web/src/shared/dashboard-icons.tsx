@@ -50,7 +50,7 @@ export const IconUsers = (p: IconProps) => (
   </svg>
 );
 
-/** Một người (nét): dòng "25 thành viên" ở đầu khung chat, như Zalo PC */
+/** Một người (nét): dòng "25 thành viên" ở đầu khung chat */
 export const IconUser = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <circle cx="12" cy="8" r="3.8" />
@@ -125,7 +125,7 @@ export const IconChevronDown = (p: IconProps) => (
   </svg>
 );
 
-/** Hai mũi tên chồng nhau hướng xuống - nút về tin mới nhất như Zalo */
+/** Hai mũi tên chồng nhau hướng xuống - nút về tin mới nhất */
 export const IconChevronsDown = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <path d="m6 6.5 6 6 6-6M6 12.5l6 6 6-6" />
@@ -182,7 +182,7 @@ export const IconEyeOff = (p: IconProps) => (
   </svg>
 );
 
-/** Bật/tắt bảng thông tin bên phải khung chat (như nút của Zalo PC) */
+/** Bật/tắt bảng thông tin bên phải khung chat */
 export const IconPanelRight = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <rect x="3.5" y="4.5" width="17" height="15" rx="2.2" />
@@ -190,7 +190,7 @@ export const IconPanelRight = (p: IconProps) => (
   </svg>
 );
 
-/** Ghim hội thoại (đinh ghim như Zalo) */
+/** Ghim hội thoại (đinh ghim) */
 export const IconPin = (p: IconProps) => (
   <svg {...iconBase(p)}>
     <path d="M14.5 3.5 20.5 9.5l-2.2 1-3.9 3.9-.6 4.1-1.3 1.3-3.2-3.2L5 20.9l-1-1 4.3-4.3-3.2-3.2 1.3-1.3 4.1-.6 3.9-3.9 1.1-2.1Z" />

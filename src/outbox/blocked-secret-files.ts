@@ -1,7 +1,7 @@
 import path from "node:path";
 
 /**
- * Chặn cứng file rõ ràng là bí mật khi gửi file qua Zalo (người dùng chốt 2026-11-09): kể cả khi người dùng đã duyệt, một tin
+ * Chặn cứng file rõ ràng là bí mật khi gửi file qua WhatsApp (người dùng chốt 2026-11-09): kể cả khi người dùng đã duyệt, một tin
  * nhắn "lừa" cũng không khiến Claude gửi được khóa / mật khẩu đi. Chỉ chặn loại chắc chắn bí mật, không chặn theo thư mục.
  */
 const SECRET_NAMES = new Set([

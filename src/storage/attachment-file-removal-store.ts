@@ -3,14 +3,14 @@ import { mediaFamilyRange } from "../media/remove-orphan-media-files.js";
 import { inTransaction } from "../shared/db-transaction.js";
 
 /**
- * "Xóa file, giữ tin" (dọn dữ liệu kiểu Zalo, người dùng chốt 2026-11-09): đính kèm đã tải chuyển sang trạng thái `removed` -
- * tin vẫn còn (chữ, chú thích, cảm xúc), chỗ file hiện "đã xóa file khỏi kho". Mọi luồng tải / xin link / lấy từ Zalo PC /
+ * "Xóa file, giữ tin" (người dùng chốt trong zalo-mcp, 2026-11-09): đính kèm đã tải chuyển sang trạng thái `removed` -
+ * tin vẫn còn (chữ, chú thích, cảm xúc), chỗ file hiện "đã xóa file khỏi kho". Mọi luồng tải / nhập /
  * đồng bộ đều chọn theo trạng thái cụ thể nên không đụng tới `removed`: file không quay lại.
  *
  * File trên ổ khử trùng theo nội dung (một file cho nhiều tin giống hệt): chỉ xóa khỏi ổ khi KHÔNG còn đính kèm nào khác dùng.
  */
 
-/** Loại đính kèm có trong mục dọn dữ liệu: sticker rất nhỏ và là của Zalo, không liệt kê (Zalo cũng vậy) */
+/** Loại đính kèm có trong mục dọn dữ liệu: sticker rất nhỏ, không liệt kê */
 export const CLEANABLE_KINDS = ["photo", "gif", "video", "file", "voice"] as const;
 const KIND_LIST = CLEANABLE_KINDS.map((k) => `'${k}'`).join(", ");
 
@@ -70,7 +70,7 @@ export function markFilesRemoved(db: DatabaseSync, ids: readonly number[], nowIs
   });
 }
 
-/** Mọi đính kèm đã tải (dọn được) của các hội thoại - "Xóa dữ liệu" cả hội thoại như Zalo PC */
+/** Mọi đính kèm đã tải (dọn được) của các hội thoại - "Xóa dữ liệu" cả hội thoại */
 export function cleanableAttachmentIdsOfThreads(db: DatabaseSync, threadIds: readonly string[]): number[] {
   const rows = db
     .prepare(

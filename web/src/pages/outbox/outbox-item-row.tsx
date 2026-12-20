@@ -33,7 +33,7 @@ const CHIP = "shrink-0 rounded-full bg-tile px-2 py-px text-[11.5px] text-ink-so
 const QUIET_BTN = "inline-flex items-center gap-1 rounded px-1 text-[12.5px] text-ink-soft hover:text-ink disabled:opacity-50";
 
 /**
- * Một tin trong Hàng đợi, gọn như một dòng danh sách Zalo: avatar, tên hội thoại + loại tin, trạng thái kèm giờ ở góc phải,
+ * Một tin trong Hàng đợi, gọn như một dòng danh sách hội thoại: avatar, tên hội thoại + loại tin, trạng thái kèm giờ ở góc phải,
  * nội dung như bong bóng tin mình gửi, file đính kèm, một dòng phụ (ai tạo, lô, ghi chú) và nút theo trạng thái (tin lẻ đang
  * hẹn giờ có Hủy + Gửi ngay).
  */

@@ -14,13 +14,13 @@ export const SEARCH_TABS: Array<{ id: SearchTab; label: string }> = [
   { id: "files", label: "File" },
 ];
 
-/** Tab "Tất cả" xem gọn mỗi mục vài dòng như Zalo, đếm tới 20 ("20+"); tab riêng thì tải từng trang */
+/** Tab "Tất cả" xem gọn mỗi mục vài dòng, đếm tới 20 ("20+"); tab riêng thì tải từng trang */
 const PREVIEW = 3;
 const ALL_PAGE = 20;
 const TAB_PAGE = 30;
 
 /**
- * Kết quả tìm chung ngay trong cột danh sách, như Zalo PC. Chưa gõ gì: "Tìm gần đây" + "Lọc tin nhắn".
+ * Kết quả tìm chung ngay trong cột danh sách. Chưa gõ gì: "Tìm gần đây" + "Lọc tin nhắn".
  * Gõ rồi: Liên hệ (hội thoại khớp tên), Tin nhắn (khớp nội dung, không dấu), File (khớp tên file); bấm
  * một tin hay file là mở hội thoại và nhảy tới đúng tin đó.
  */

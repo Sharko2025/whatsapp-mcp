@@ -28,7 +28,7 @@ function setup() {
   return { db, ctx: { db, env, readOnly: false, now: () => NOW }, idOf };
 }
 
-describe("gửi tin trả lời một tin (ô trích dẫn như Zalo)", () => {
+describe("gửi tin trả lời một tin (ô trích dẫn)", () => {
   it("chụp tin gốc: số tin trong kho, mã WhatsApp, người gửi, chữ", () => {
     const { db, ctx, idOf } = setup();
     for (const [msgId, text] of [["801", "8h nhé"], ["803", "ảnh đẹp"]] as const) {

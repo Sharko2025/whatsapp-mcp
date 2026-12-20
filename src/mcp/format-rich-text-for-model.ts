@@ -1,7 +1,8 @@
 import type { TextStyleSpan } from "../storage/message-text-styles.js";
 
 /**
- * Tin có danh sách / thụt lề của Zalo: chữ gốc KHÔNG chứa dấu đầu dòng hay số thứ tự (Zalo tự vẽ từ mã `lst_*` / `ind_*`),
+ * Tin có định dạng danh sách / thụt lề (`list` / `indent` trong textStyles): chữ gốc KHÔNG chứa dấu đầu dòng hay số thứ
+ * tự (giao diện tự vẽ). Tin WhatsApp giữ sẵn dấu trong chữ, không có các đoạn này nên đi qua nguyên vẹn.
  * nên đưa nguyên chữ cho model thì các mục danh sách thành những dòng rời. Ở đây thêm lại "- " / "1. " và thụt 2 khoảng
  * trắng mỗi bậc, đúng cách viết markdown mà send_message cũng hiểu. Chỉ đổi chữ ĐƯA CHO MODEL; kho giữ nguyên. Module thuần.
  *

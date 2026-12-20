@@ -5,7 +5,7 @@ import type { ReadToolContext } from "./archive-read-tool-handlers.js";
 import { toolError, toolOk, type ToolResult } from "./tool-result.js";
 import { wrapUntrustedContent } from "./wrap-untrusted-content.js";
 
-/** Nhóm đông nhất Zalo cho phép vài nghìn người: lấy hết một lượt rồi lọc theo tên bằng JS (bỏ dấu hai phía) */
+/** Trần đủ rộng cho mọi nhóm (nhóm WhatsApp tối đa khoảng một nghìn người): lấy hết một lượt rồi lọc theo tên bằng JS (bỏ dấu hai phía) */
 const ALL_MEMBERS = 10_000;
 
 /**

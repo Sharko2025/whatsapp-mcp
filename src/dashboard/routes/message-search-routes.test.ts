@@ -39,7 +39,7 @@ describe("API tìm tin + nhảy tới tin", () => {
     assert.equal((await s.call("/api/threads/khong-co/senders", { cookie: s.cookie })).status, 404);
   });
 
-  it("kết quả tìm của nhóm không có ảnh riêng kèm thành viên để ghép avatar như Zalo PC; hội thoại 1-1 thì không", async () => {
+  it("kết quả tìm của nhóm không có ảnh riêng kèm thành viên để ghép avatar; hội thoại 1-1 thì không", async () => {
     const s = await setup();
     for (const [msgId, sender] of [["g1", "u-minh"], ["g2", "u-an"]] as const) {
       const msg = sampleMessage({ msgId, cliMsgId: `c${msgId}`, threadId: "g-lms", threadType: "group", senderId: sender, senderName: sender, text: "nhóm lms tin" });

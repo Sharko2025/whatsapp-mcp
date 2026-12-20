@@ -13,7 +13,7 @@ import { StorageFileGridSection } from "./storage/storage-file-grid-section";
 import { StorageOverviewSection } from "./storage/storage-overview-section";
 import { StorageThreadListSection } from "./storage/storage-thread-list-section";
 
-// Thứ tự theo Zalo PC: tài khoản trước, rồi các mục cài đặt, Đồng bộ trước Quản lý dữ liệu, Giao diện cuối
+// Thứ tự: tài khoản trước, rồi các mục cài đặt, Đồng bộ trước Quản lý dữ liệu, Giao diện cuối
 const MENU: Array<{ section: SettingsSection; label: string; icon: IconFn }> = [
   { section: "account", label: "Tài khoản WhatsApp", icon: IconUsers },
   { section: "send", label: "Gửi tin và giới hạn", icon: IconSend },
@@ -25,7 +25,7 @@ const MENU: Array<{ section: SettingsSection; label: string; icon: IconFn }> = [
 ];
 
 /**
- * Cửa sổ Cài đặt như Zalo PC: mở đè lên trang đang xem (không đổi trang), menu trái, nội dung phải, nút X; Esc hoặc bấm ra nền
+ * Cửa sổ Cài đặt: mở đè lên trang đang xem (không đổi trang), menu trái, nội dung phải, nút X; Esc hoặc bấm ra nền
  * để đóng. Màn hẹp thì chiếm cả màn hình, menu thành hàng tab. Hộp xác nhận / cửa sổ xem file mở bên trong thì Esc đóng chúng trước.
  */
 export function SettingsModal({ initial, onClose }: { initial: SettingsSection; onClose: () => void }) {

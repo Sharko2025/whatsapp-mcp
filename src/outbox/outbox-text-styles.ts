@@ -1,11 +1,12 @@
 /**
- * Định dạng chữ của tin gửi đi (thanh Định dạng tin nhắn trên dashboard), đúng kiểu Zalo gửi trong `textProperties`:
+ * Định dạng chữ của tin gửi đi (thanh Định dạng tin nhắn trên dashboard), dạng dùng chung với dashboard của zalo-mcp:
  * mỗi mục `{ start, len, st }`, vị trí theo đơn vị UTF-16 của chữ, `st` là các mã cách bằng dấu phẩy.
  *
- * Mã nhận (đúng bộ trên thanh định dạng của Zalo): `b` đậm, `i` nghiêng, `u` gạch chân, `s` gạch ngang; 4 màu của Zalo;
+ * Mã nhận (bộ mã của thanh định dạng mang từ zalo-mcp): `b` đậm, `i` nghiêng, `u` gạch chân, `s` gạch ngang; 4 màu;
  * cỡ `f_13` Nhỏ, `f_18` Lớn, `f_20` Rất lớn (Trung bình = không mã); `lst_1` gạch đầu dòng, `lst_2` đánh số (mỗi dòng
  * một mục phủ trọn dòng); `ind_10`..`ind_50` thụt lề 1-5 bậc. Mã lạ, vị trí ngoài chữ thì từ chối cả yêu cầu: định dạng
- * do giao diện của kho dựng, sai là lỗi cần thấy chứ không lặng lẽ bỏ.
+ * do giao diện của kho dựng, sai là lỗi cần thấy chứ không lặng lẽ bỏ. Lúc gửi WhatsApp chỉ giữ đậm, nghiêng, gạch ngang,
+ * danh sách, thụt lề (`stylesToWhatsAppMarkup`); màu, cỡ chữ, gạch chân bị bỏ.
  */
 export type OutboxTextStyle = { start: number; len: number; st: string };
 

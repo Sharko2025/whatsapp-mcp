@@ -1,5 +1,5 @@
 /**
- * Phần HỢP ĐỒNG API về đăng nhập dashboard, phiên Zalo và danh sách nick (xem quy
+ * Phần HỢP ĐỒNG API về đăng nhập dashboard, phiên WhatsApp và danh sách số (xem quy
  * ước chung ở dashboard-api-contract.ts). Chỉ có kiểu.
  */
 
@@ -42,7 +42,7 @@ export type McpTokenItem = {
   client: string | null;
 };
 export type McpInfoResponse = {
-  /** Địa chỉ MCP để dán vào Claude / Gemini (vd https://zalo-mcp.dev.pebsteel.com/mcp) */
+  /** Địa chỉ MCP để dán vào Claude / Gemini (vd https://whatsapp-mcp.dev.pebsteel.com/mcp) */
   url: string;
   /** Nick đang dùng ở chế độ Chỉ đọc (AI chỉ đọc được); null khi chưa có nick */
   readOnly: boolean | null;
@@ -66,20 +66,20 @@ export type McpCallItem = {
 };
 export type McpCallsResponse = { calls: McpCallItem[] };
 
-// ---------- Nick Zalo ----------
+// ---------- Số WhatsApp ----------
 // GET  /api/accounts                        -> AccountsResponse
 // POST /api/accounts/:id/activate  {}       -> SessionStatus | 404 | 429 vừa đăng nhập, đợi chút
-// Mỗi lúc chỉ MỘT nick chạy. Đổi nick: nick đang chạy dừng (giữ cookie), dữ liệu từng nick giữ riêng.
+// Mỗi lúc chỉ MỘT số chạy. Đổi số: số đang chạy dừng (giữ khóa liên kết), dữ liệu từng số giữ riêng.
 export type AccountSummary = {
   id: string;
   uid: string | null;
   displayName: string | null;
   avatarUrl: string | null;
   lastActiveAt: string | null;
-  /** Còn cookie đã lưu: chuyển sang là chạy được ngay, không cần quét QR */
+  /** Còn khóa liên kết đã lưu: chuyển sang là chạy được ngay, không cần quét QR */
   hasCredentials: boolean;
   active: boolean;
-  /** Chỉ đọc: không soạn, không gửi gì qua nick này */
+  /** Chỉ đọc: không soạn, không gửi gì qua số này */
   readOnly: boolean;
 };
 export type AccountsResponse = { accounts: AccountSummary[] };
@@ -105,8 +105,8 @@ export type MobileSyncStatus = {
   updatedAt: number;
 };
 /**
- * Quãng có thể thiếu tin: nick vừa đăng nhập lại bằng QR sau một lúc không nghe, Zalo không gửi bù tin cho phiên
- * mới - đồng bộ từ điện thoại quãng này để lấy lại. `fromDate` / `toDate` theo giờ kho, điền sẵn vào ô ngày.
+ * Quãng có thể thiếu tin sau một lúc không nghe: gợi ý đồng bộ từ điện thoại quãng này để lấy lại. `fromDate` / `toDate`
+ * theo giờ kho, điền sẵn vào ô ngày. Phần /api/mobile-sync là của zalo-mcp: wa-mcp chưa có route nào.
  */
 export type PhoneSyncSuggestionInfo = { fromIso: string; toIso: string; fromDate: string; toDate: string };
 export type MobileSyncResponse = { available: boolean; status: MobileSyncStatus | null; suggestion: PhoneSyncSuggestionInfo | null };

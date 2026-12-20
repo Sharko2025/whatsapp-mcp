@@ -2,7 +2,7 @@
 #   docker build -t wa-mcp:current .
 #   DOCKER_GID=$(getent group docker | cut -d: -f3) docker compose -f docker-compose.server.yml up -d
 # Cấu hình bí mật ở .env.gateway (quyền 600, KHÔNG commit) - xem .env.gateway.example.
-# Container của từng người (zmcp-u1, zmcp-u2...) do provisioner tạo khi admin bấm Tạo trên trang Quản trị.
+# Container của từng người (wamcp-u1, wamcp-u2...) do provisioner tạo khi admin bấm Tạo trên trang Quản trị.
 name: wa-mcp
 services:
   gateway:
@@ -15,13 +15,13 @@ services:
       GATEWAY_HOST: 0.0.0.0
       GATEWAY_PORT: "3160"
       GATEWAY_DATA_DIR: /app/gateway-data
-      PROVISIONER_URL: http://zmcp-provisioner:3170
-      # nginx trên máy -> cổng 127.0.0.1:3160 -> container: kết nối đến từ cổng của mạng wa-mcp-net
-      TRUSTED_PROXY_IPS: 127.0.0.1,::1,172.31.250.1
+      PROVISIONER_URL: http://wamcp-provisioner:3170
+      # nginx trên máy -> cổng 127.0.0.1:3161 -> container (3160 là của zalo-gateway trên cùng máy): kết nối đến từ cổng của mạng wa-mcp-net
+      TRUSTED_PROXY_IPS: 127.0.0.1,::1,172.31.251.1
     volumes:
       - gateway-data:/app/gateway-data
     ports:
-      - "127.0.0.1:3160:3160"   # chỉ nginx trên cùng máy gọi tới
+      - "127.0.0.1:3161:3160"   # chỉ nginx trên cùng máy gọi tới
     networks: [wa-mcp-net]
     mem_limit: 384m
     logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
@@ -33,7 +33,7 @@ services:
 
   provisioner:
     image: wa-mcp:current
-    container_name: zmcp-provisioner
+    container_name: wamcp-provisioner
     command: ["node", "--disable-warning=ExperimentalWarning", "--import", "tsx", "src/bin/run-provisioner.ts"]
     restart: unless-stopped
     # Quyền đọc/ghi docker.sock qua nhóm docker của máy (không chạy bằng root)
@@ -61,8 +61,8 @@ networks:
     name: wa-mcp-net
     ipam:
       config:
-        - subnet: 172.31.250.0/24
-          gateway: 172.31.250.1
+        - subnet: 172.31.251.0/24
+          gateway: 172.31.251.1
 
 volumes:
   gateway-data:

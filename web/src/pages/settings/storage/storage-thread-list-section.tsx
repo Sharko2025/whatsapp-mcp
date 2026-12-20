@@ -19,8 +19,8 @@ const SORTS: Array<[string, string]> = [
 ];
 
 /**
- * Hội thoại xếp theo dung lượng file như "Tin nhắn media" của Zalo PC: tìm theo tên, sắp xếp, tick chọn rồi "Xóa dữ liệu" (xóa
- * file của cả hội thoại, tin nhắn vẫn giữ). Bấm vào tên hội thoại để xem lưới file của nó như Zalo điện thoại.
+ * Hội thoại xếp theo dung lượng file: tìm theo tên, sắp xếp, tick chọn rồi "Xóa dữ liệu" (xóa
+ * file của cả hội thoại, tin nhắn vẫn giữ). Bấm vào tên hội thoại để xem lưới file của nó.
  */
 export function StorageThreadListSection() {
   const { go } = useSettingsView();

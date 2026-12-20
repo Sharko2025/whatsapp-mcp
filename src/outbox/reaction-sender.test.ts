@@ -30,7 +30,7 @@ function setup(o: { readOnly?: boolean; connected?: boolean; fail?: boolean } = 
 }
 
 describe("thả cảm xúc từ dashboard (daemon làm)", () => {
-  it("gọi Zalo đúng tin + cảm xúc rồi đánh xong; hết yêu cầu thì không gọi gì", async () => {
+  it("gọi WhatsApp đúng tin + cảm xúc rồi đánh xong; hết yêu cầu thì không gọi gì", async () => {
     const s = setup();
     await s.sender.tick();
     await s.sender.tick();
@@ -41,7 +41,7 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
     assert.equal(getReactionRequest(s.db, s.id)!.doneAt, NOW);
   });
 
-  it("Chỉ đọc / khóa khẩn cấp: đánh lỗi, không gọi Zalo; Zalo báo lỗi thì ghi lại lỗi", async () => {
+  it("Chỉ đọc / khóa khẩn cấp: đánh lỗi, không gọi WhatsApp; WhatsApp báo lỗi thì ghi lại lỗi", async () => {
     const ro = setup({ readOnly: true });
     await ro.sender.tick();
     assert.match(getReactionRequest(ro.db, ro.id)!.error ?? "", /Chỉ đọc/);

@@ -3,7 +3,7 @@ import { MessageReactionPill } from "./message-reaction-pill";
 import { QUICK_REACTIONS, QuickReactionButton } from "./quick-reaction-button";
 
 /**
- * Cảm xúc mình đã thả trên tin (loại thả sau cùng, trong 6 cảm xúc nhanh): Zalo PC hiện nó trên nút cảm xúc thay cho 👍,
+ * Cảm xúc mình đã thả trên tin (loại thả sau cùng, trong 6 cảm xúc nhanh): hiện nó trên nút cảm xúc thay cho 👍,
  * luôn hiện, bấm là thả thêm đúng loại đó. Không có thì null.
  */
 export function myQuickReaction(reactions: ArchivedMessage["reactions"]): (typeof QUICK_REACTIONS)[number] | null {
@@ -15,7 +15,7 @@ export function myQuickReaction(reactions: ArchivedMessage["reactions"]): (typeo
 }
 
 /**
- * Dải dưới bong bóng như Zalo: viên cảm xúc (nếu có) đè mép dưới bên phải, nút Thích ngay cạnh khi rê chuột vào tin.
+ * Dải dưới bong bóng: viên cảm xúc (nếu có) đè mép dưới bên phải, nút Thích ngay cạnh khi rê chuột vào tin.
  * Tin chưa có cảm xúc: nút Thích nằm đè mép mà không chiếm chỗ, để tin không bị đẩy xa nhau.
  */
 export function MessageReactionRow({ reactions, onReact }: { reactions: ArchivedMessage["reactions"]; onReact?: (code: string) => void }) {

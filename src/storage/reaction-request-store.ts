@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
 
 /**
- * Yêu cầu thả cảm xúc vào một tin (bấm trên dashboard). Dashboard chỉ GHI yêu cầu; daemon (nơi duy nhất gọi Zalo) lấy ra,
+ * Yêu cầu thả cảm xúc vào một tin (bấm trên dashboard). Dashboard chỉ GHI yêu cầu; daemon (nơi duy nhất gọi WhatsApp) lấy ra,
  * thả, rồi đánh xong hoặc lỗi. Cảm xúc thật vào kho qua listener như mọi cảm xúc khác.
  */
 export type ReactionRequest = {

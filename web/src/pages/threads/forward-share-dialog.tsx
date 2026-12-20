@@ -18,7 +18,7 @@ const TABS: Array<[ForwardTab, string]> = [
 ];
 
 /**
- * Hộp "Chia sẻ" như Zalo: tìm + chọn tối đa 100 hội thoại (tab Gần đây / Nhóm trò chuyện / Bạn bè), xem lại tin sẽ chia
+ * Hộp "Chia sẻ": tìm + chọn tối đa 100 hội thoại (tab Gần đây / Nhóm trò chuyện / Bạn bè), xem lại tin sẽ chia
  * sẻ, kèm lời nhắn tùy chọn. Một tin (nút Chuyển tiếp trên tin) hay nhiều tin (Chọn nhiều tin nhắn): tin không chuyển
  * được (video, file...) bị bỏ qua và báo trước. Bấm Chia sẻ chỉ GHI vào hàng đợi, daemon gửi lần lượt vài giây một tin.
  */

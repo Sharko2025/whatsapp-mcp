@@ -3,7 +3,7 @@ import { dayKey, formatClock } from "../../shared/format-archive-time";
 import { sameOriginUrl } from "../../shared/same-origin-media-url";
 
 /**
- * Một ảnh / video trong cửa sổ xem như Zalo PC, kèm đủ thông tin cho thanh dưới (người gửi, giờ, cảm
+ * Một ảnh / video trong cửa sổ xem, kèm đủ thông tin cho thanh dưới (người gửi, giờ, cảm
  * xúc) và "Xem tin nhắn gốc". Dựng được từ tin trong khung chat hoặc từ danh sách ảnh của hội thoại.
  * Module thuần.
  */
@@ -57,7 +57,7 @@ export function viewerItemFromShared(a: SharedAttachment): ViewerItem | null {
   });
 }
 
-/** "00:33", "12:05", "1:02:03" - thời lượng video như Zalo */
+/** "00:33", "12:05", "1:02:03" - thời lượng video */
 export function formatVideoDuration(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
   const h = Math.floor(total / 3600);

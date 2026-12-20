@@ -1,7 +1,7 @@
 import type { MemberAvatar, SearchResult, ThreadKind } from "../../archive-api-types";
 
 /**
- * "Tìm gần đây" như Zalo: các hội thoại vừa mở từ ô tìm kiếm, mới nhất trước, tối đa `MAX_RECENT`.
+ * "Tìm gần đây": các hội thoại vừa mở từ ô tìm kiếm, mới nhất trước, tối đa `MAX_RECENT`.
  * Chỉ là tiện ích theo trình duyệt (localStorage): hỏng hay bị chặn thì danh sách rỗng, không lỗi.
  * Nhóm không có ảnh riêng lưu kèm vài thành viên (`memberAvatars`) để ghép avatar như danh sách hội thoại; mục lưu từ bản cũ
  * chưa có thì hiện chữ viết tắt tới lần mở lại.

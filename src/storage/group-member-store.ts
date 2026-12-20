@@ -2,8 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { inTransaction } from "../shared/db-transaction.js";
 
 /**
- * Thành viên của nhóm theo Zalo (không phải "ai đã nhắn"): dùng để ghép avatar
- * nhóm như Zalo, gồm cả người chưa từng nhắn. Thứ tự giữ theo danh sách Zalo trả về.
+ * Thành viên của nhóm theo WhatsApp (không phải "ai đã nhắn"): dùng để ghép avatar
+ * nhóm, gồm cả người chưa từng nhắn. Thứ tự giữ theo danh sách WhatsApp trả về.
  */
 
 /** Ghi lại TOÀN BỘ danh sách thành viên (từ thông tin nhóm) + tổng số thành viên */

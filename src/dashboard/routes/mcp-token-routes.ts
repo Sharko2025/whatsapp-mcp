@@ -15,7 +15,7 @@ const toItem = (r: McpTokenRecord): McpTokenItem => ({
 
 /**
  * Cài đặt › Kết nối AI (MCP): địa chỉ MCP, tạo / thu hồi token, nhật ký gọi. Token thuộc container (người dùng), không
- * thuộc nick Zalo. Token chỉ trả về MỘT lần lúc tạo; sau đó chỉ còn tên + đầu token.
+ * thuộc số WhatsApp. Token chỉ trả về MỘT lần lúc tạo; sau đó chỉ còn tên + đầu token.
  */
 export function mcpTokenRoutes(o: {
   instanceDb: DatabaseSync;

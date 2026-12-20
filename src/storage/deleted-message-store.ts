@@ -6,8 +6,9 @@ import { inTransaction } from "../shared/db-transaction.js";
  * Xóa hẳn tin khỏi kho + ghi nhớ mã tin (`deleted_messages`) để mọi đường đưa tin vào sau này (nghe trực tiếp, lấy bù,
  * đồng bộ điện thoại, phát lại nhật ký) không đưa tin đó vào lại. Hai nơi dùng:
  * - người dùng bấm Xóa khỏi kho trên dashboard (người dùng chốt 09/11/2026: xóa trong kho thì thôi, không đồng bộ lại);
- * - lệnh "xóa ở phía tôi" Zalo gửi về cho tin trong My Documents (người dùng chốt 03/11/2026).
- * Xóa trên Zalo ở mọi hội thoại khác thì kho vẫn giữ: không đi qua đây.
+ * - lệnh "xóa ở phía tôi" điện thoại đồng bộ về cho tin trong hội thoại nhắn cho chính mình (người dùng chốt trong
+ *   zalo-mcp 03/11/2026, xem `my-documents-deletion-store.ts`).
+ * Xóa trên điện thoại ở mọi hội thoại khác thì kho vẫn giữ: không đi qua đây.
  */
 
 /** Tin này đã bị xóa hẳn khỏi kho (không ghi lại) */

@@ -3,7 +3,7 @@ import type { ThreadKind } from "../archive/archived-message-types.js";
 import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow } from "./message-row-mapping.js";
 
 /**
- * Hai mục của bảng "Thông tin hội thoại" kiểu Zalo PC ngoài Ảnh/Video và File: Link đã gửi trong hội
+ * Hai mục của bảng "Thông tin hội thoại" trên dashboard ngoài Ảnh/Video và File: Link đã gửi trong hội
  * thoại (thẻ link, hoặc link nằm trong chữ), và Thành viên nhóm (tên gợi nhớ / tên trong danh bạ).
  */
 export type SharedLink = { messageId: number; url: string; title: string | null; domain: string; sentAt: string };
@@ -46,9 +46,9 @@ export function threadSharedLinks(
 export type ThreadMember = { userId: string; name: string | null; avatarUrl: string | null; isSelf: boolean };
 
 /**
- * Thành viên nhóm theo thứ tự Zalo trả về; ai đã biết tên (tên gợi nhớ / danh bạ) đứng trước - nhóm
+ * Thành viên nhóm theo thứ tự WhatsApp trả về; ai đã biết tên (tên gợi nhớ / danh bạ) đứng trước - nhóm
  * đông thì kho chỉ hỏi hồ sơ người đã nhắn, nên nhiều thành viên chưa có tên. `total` theo số thành
- * viên Zalo báo nếu có.
+ * viên WhatsApp báo nếu có.
  */
 export function threadMembers(db: DatabaseSync, q: { groupId: string; limit: number; offset: number }): { members: ThreadMember[]; total: number } {
   const known = (db.prepare("SELECT COUNT(*) AS n FROM group_members WHERE group_id = ?").get(q.groupId) as { n: number }).n;
