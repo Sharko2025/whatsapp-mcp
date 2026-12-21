@@ -9,7 +9,8 @@ import { markAttachmentDone } from "../storage/attachment-queue-store.js";
 import { saveAccountSeenStatus } from "../storage/seen-sync-setting-store.js";
 import { upsertMessage } from "../storage/message-write-store.js";
 import { getOutboxItem } from "../storage/outbox-store.js";
-import { getKillSwitch } from "../storage/send-control-store.js";
+import { BACKEND_TEXT_LANG, outboxT } from "../i18n/server-text.js";
+import { getKillSwitch, setKillSwitch } from "../storage/send-control-store.js";
 import { serializeExtras } from "../archive/message-extras.js";
 import { recordSendFailure } from "../outbox/send-failure-kill-switch.js";
 import { upsertContacts } from "../storage/contact-store.js";
@@ -329,7 +330,7 @@ describe("dashboard API: tiếng Anh / tiếng Việt theo yêu cầu", () => {
     assert.equal(((await (await s.call("/api/threads", { lang: "en" })).json()) as ErrorBody).error, "Not signed in to the dashboard");
   });
 
-  it("từ chối gửi theo ngôn ngữ; lỗi gửi + lý do khóa khẩn cấp đã lưu (tiếng Việt) hiện lại bằng tiếng Anh", async () => {
+  it("từ chối gửi theo ngôn ngữ; lỗi gửi + lý do khóa khẩn cấp đã lưu (tiếng Anh) hiện lại bằng tiếng Việt khi lang=vi", async () => {
     const s = await setup();
     const cookie = await login(s);
     const send = async (lang: "en" | "vi") =>
@@ -339,10 +340,10 @@ describe("dashboard API: tiếng Anh / tiếng Việt theo yêu cầu", () => {
     const missingThread = await s.call("/api/outbox", { ...s.json({ threadId: "khong-co", text: "Chào", when: "now" }), cookie, lang: "en" });
     assert.match(((await missingThread.json()) as ErrorBody).error, /^thread_id=khong-co is not in the archive/);
 
-    // Daemon ghi lỗi gửi bằng tiếng Việt (BACKEND_TEXT_LANG); web đọc theo ngôn ngữ người dùng
+    // Daemon ghi lỗi gửi bằng tiếng Anh (BACKEND_TEXT_LANG); web đọc theo ngôn ngữ người dùng
     const created = (await (await s.call("/api/outbox", { ...s.json({ threadId: "u-lan", text: "Chào", when: "now" }), cookie })).json()) as { id: number };
-    recordSendFailure(s.db, getOutboxItem(s.db, created.id)!, "WhatsApp không trả mã tin - không rõ tin đã tới chưa");
-    assert.match(getKillSwitch(s.db).reason ?? "", /^Lỗi khi gửi #\d+: WhatsApp không trả mã tin/);
+    recordSendFailure(s.db, getOutboxItem(s.db, created.id)!, outboxT(BACKEND_TEXT_LANG).t("sendNoMsgId"));
+    assert.equal(getKillSwitch(s.db).reason, `Send #${created.id} failed: WhatsApp returned no message ID; it's unclear whether the message arrived`);
     const settings = async (lang: "en" | "vi") =>
       ((await (await s.call("/api/settings", { cookie, lang })).json()) as { killSwitch: { reason: string } }).killSwitch.reason;
     assert.equal(await settings("en"), `Send #${created.id} failed: WhatsApp returned no message ID; it's unclear whether the message arrived`);
@@ -351,6 +352,11 @@ describe("dashboard API: tiếng Anh / tiếng Việt theo yêu cầu", () => {
       ((await (await s.call(`/api/outbox/${created.id}`, { cookie, lang })).json()) as { error: string }).error;
     assert.equal(await item("en"), "WhatsApp returned no message ID; it's unclear whether the message arrived");
     assert.equal(await item("vi"), "WhatsApp không trả mã tin - không rõ tin đã tới chưa");
+
+    // Dòng cũ (lưu bằng tiếng Việt trước khi đổi BACKEND_TEXT_LANG) vẫn hiện đúng ở cả hai ngôn ngữ
+    setKillSwitch(s.db, true, "Lỗi khi gửi #7: Khóa khẩn cấp đang bật (khóa trên dashboard).");
+    assert.equal(await settings("en"), "Send #7 failed: Emergency stop is on (locked on the dashboard).");
+    assert.equal(await settings("vi"), "Lỗi khi gửi #7: Khóa khẩn cấp đang bật (khóa trên dashboard).");
   });
 
   it("thông báo nhóm dựng lại theo ngôn ngữ: khung chat và dòng xem trước của danh sách", async () => {

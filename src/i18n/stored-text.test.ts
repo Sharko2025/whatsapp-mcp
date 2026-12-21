@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { BACKEND_TEXT_LANG, outboxT, sessionT } from "./server-text.js";
 import { localizeGroupNoticeText, localizeStoredText } from "./stored-text.js";
 
 describe("câu đã lưu → ngôn ngữ người đọc", () => {
@@ -16,6 +17,29 @@ describe("câu đã lưu → ngôn ngữ người đọc", () => {
       assert.equal(localizeStoredText(vi, "en"), en);
       assert.equal(localizeStoredText(vi, "vi"), vi);
       assert.equal(localizeStoredText(en, "vi"), vi, "bản tiếng Anh (sau khi đổi BACKEND_TEXT_LANG) đọc lại được tiếng Việt");
+    }
+  });
+
+  it("câu daemon ghi từ phase 3 (BACKEND_TEXT_LANG = en) đọc lại được bằng tiếng Việt", () => {
+    assert.equal(BACKEND_TEXT_LANG, "en");
+    const cases: Array<[string, string]> = [
+      [outboxT(BACKEND_TEXT_LANG).t("storedOverdue", { hours: 48 }), "Quá hạn: chờ hơn 48 giờ so với giờ dự kiến, không gửi nữa."],
+      [outboxT(BACKEND_TEXT_LANG).t("recallDaemonTimeout"), "Hết giờ chờ daemon - đã bỏ yêu cầu thu hồi"],
+      [outboxT(BACKEND_TEXT_LANG).t("reactionDaemonTimeout"), "Hết giờ chờ daemon"],
+      [outboxT(BACKEND_TEXT_LANG).t("policyContactsOnly"), "WhatsApp: chỉ gửi tới hội thoại đã có trong kho hoặc người trong danh bạ điện thoại (nhắn người lạ dễ bị khóa số)."],
+      [outboxT(BACKEND_TEXT_LANG).t("recallOnlySent"), outboxT("vi").t("recallOnlySent")],
+      [sessionT(BACKEND_TEXT_LANG).t("eventSuspended"), sessionT("vi").t("eventSuspended")],
+      [sessionT(BACKEND_TEXT_LANG).t("backfillNewSession"), sessionT("vi").t("backfillNewSession")],
+      [
+        outboxT(BACKEND_TEXT_LANG).t("killSendFailed", { id: 4, detail: outboxT(BACKEND_TEXT_LANG).t("reactionKillSwitch", { reason: outboxT(BACKEND_TEXT_LANG).t("killOnDashboard") }) }),
+        "Lỗi khi gửi #4: Khóa khẩn cấp đang bật (khóa trên dashboard).",
+      ],
+      ["Send #9 failed: Stream Errored (conflict)", "Lỗi khi gửi #9: Stream Errored (conflict)"],
+    ];
+    for (const [stored, vi] of cases) {
+      assert.match(stored, /^[\x20-\x7e]+$/, `câu lưu là tiếng Anh: ${stored}`);
+      assert.equal(localizeStoredText(stored, "vi"), vi);
+      assert.equal(localizeStoredText(stored, "en"), stored);
     }
   });
 

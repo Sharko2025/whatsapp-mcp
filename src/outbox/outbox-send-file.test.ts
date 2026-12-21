@@ -49,29 +49,29 @@ function setup() {
 describe("gửi file qua kho", () => {
   it("chặn cứng file bí mật; file mẫu .env.example và file thường thì cho", () => {
     for (const p of ["C:\\x\\.env", "/a/.env.production", "/a/id_rsa", "/a/server.pem", "/a/k.kdbx", "/h/.ssh/config", "/a/.npmrc", "/a/credentials.enc"]) {
-      assert.ok(secretFileReason(p), p);
+      assert.ok(secretFileReason(p, "en"), p);
     }
-    for (const p of ["/a/.env.example", "/a/bao-gia.pdf", "/a/id_rsa.pub", "C:\\Users\\a\\Downloads\\anh.jpg"]) assert.equal(secretFileReason(p), null, p);
+    for (const p of ["/a/.env.example", "/a/bao-gia.pdf", "/a/id_rsa.pub", "C:\\Users\\a\\Downloads\\anh.jpg"]) assert.equal(secretFileReason(p, "en"), null, p);
     // Dấu phân cách lẫn lộn (Windows trên macOS và ngược lại) vẫn chặn đúng tên file / thư mục
-    for (const p of ["/Users/a/proj\\.env", "C:\\Users\\a/.ssh/config", "D:\\keys\\server.KEY"]) assert.ok(secretFileReason(p), p);
+    for (const p of ["/Users/a/proj\\.env", "C:\\Users\\a/.ssh/config", "D:\\keys\\server.KEY"]) assert.ok(secretFileReason(p, "en"), p);
   });
 
   it("đường dẫn trên máy + file trong kho (tên gốc); từ chối: tương đối, không có, bí mật, dữ liệu nội bộ kho, quá 10 file", () => {
     const s = setup();
-    const ok = resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "bao-gia.pdf"), path.join(s.docs, "anh.png")], attachmentIds: [s.attId] });
+    const ok = resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "bao-gia.pdf"), path.join(s.docs, "anh.png")], attachmentIds: [s.attId] }, "en");
     assert.ok("files" in ok);
     assert.deepEqual(
       ok.files.map((f) => [f.name, f.kind, f.size]),
       [["bao-gia.pdf", "file", 3], ["anh.png", "image", PNG.length], ["bang-tinh.xlsx", "file", 9]],
     );
     const err = (r: ReturnType<typeof resolveOutboxFiles>) => ("error" in r ? r.error : "");
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: ["bao-gia.pdf"] })), /tuyệt đối/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "khong-co.pdf")] })), /không thấy file/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, ".env")] })), /bị chặn: file biến môi trường/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, ".ssh", "config")] })), /thư mục cất khóa/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.dirs.dataDir, "accounts", "1", "archive.db")] })), /dữ liệu nội bộ của kho/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { attachmentIds: Array.from({ length: 11 }, (_, i) => i + 1) })), /tối đa 10 file/);
-    assert.match(err(resolveOutboxFiles(s.db, s.dirs, {})), /Chưa có file/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: ["bao-gia.pdf"] }, "en")), /not an absolute path/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "khong-co.pdf")] }, "en")), /file not found/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, ".env")] }, "en")), /is blocked: environment files/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, ".ssh", "config")] }, "en")), /folder that holds keys/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.dirs.dataDir, "accounts", "1", "archive.db")] }, "en")), /internal archive data/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, { attachmentIds: Array.from({ length: 11 }, (_, i) => i + 1) }, "en")), /At most 10 files/);
+    assert.match(err(resolveOutboxFiles(s.db, s.dirs, {}, "en")), /No files to send/);
     fs.rmSync(s.root, { recursive: true, force: true });
   });
 
@@ -91,9 +91,9 @@ describe("gửi file qua kho", () => {
 
   it("gửi WhatsApp: từng file đúng loại (ảnh / tài liệu) với tên gốc, rồi chữ SAU CÙNG; mã tin = tin cuối", async () => {
     const s = setup();
-    const r = resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "anh.png")], attachmentIds: [s.attId] });
+    const r = resolveOutboxFiles(s.db, s.dirs, { paths: [path.join(s.docs, "anh.png")], attachmentIds: [s.attId] }, "en");
     assert.ok("files" in r);
-    const q = enqueueSingle({ db: s.db, env, readOnly: false }, { threadId: "g-1", text: "gửi anh", files: r.files, when: "now", createdBy: "dashboard" });
+    const q = enqueueSingle({ db: s.db, env, readOnly: false, lang: "en" as const }, { threadId: "g-1", text: "gửi anh", files: r.files, when: "now", createdBy: "dashboard" });
     assert.ok(q.ok);
     const fake = new FakeWhatsApp();
     const stop = startOutboxSender({ conn: fake, db: s.db, env, log: createSilentLogger(), isListenerConnected: () => true, isReadOnly: () => false });
@@ -117,9 +117,9 @@ describe("gửi file qua kho", () => {
 
   it("hàng đợi giữ file, chú thích không bắt buộc; daemon gửi bằng đường gửi file, không giả đang soạn", async () => {
     const s = setup();
-    const r = resolveOutboxFiles(s.db, s.dirs, { attachmentIds: [s.attId] });
+    const r = resolveOutboxFiles(s.db, s.dirs, { attachmentIds: [s.attId] }, "en");
     assert.ok("files" in r);
-    const q = enqueueSingle({ db: s.db, env, readOnly: false }, { threadId: "g-1", text: "  ", files: r.files, when: "now", createdBy: "mcp" });
+    const q = enqueueSingle({ db: s.db, env, readOnly: false, lang: "en" as const }, { threadId: "g-1", text: "  ", files: r.files, when: "now", createdBy: "mcp" });
     assert.equal(q.ok, true);
     const calls: string[] = [];
     const sender = new OutboxSender({

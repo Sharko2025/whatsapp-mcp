@@ -37,7 +37,7 @@ describe("thông báo nhóm: tiếng Anh / tiếng Việt", () => {
     }
   });
 
-  it("mặc định (MCP, chưa tới phase 3): tiếng Việt như trước", () => {
-    assert.equal(groupNoticeText(notice("icon"), names).text, "Bạn đã đổi ảnh nhóm");
+  it("mặc định (BACKEND_TEXT_LANG, từ phase 3): tiếng Anh", () => {
+    assert.equal(groupNoticeText(notice("icon"), names).text, "You changed the group photo");
   });
 });

@@ -1,3 +1,5 @@
+import { MCP_LANG } from "../i18n/server-text.js";
+import { localizeStoredText } from "../i18n/stored-text.js";
 import { getKillSwitch } from "../storage/send-control-store.js";
 import { attachmentStatusCounts } from "../storage/attachment-queue-store.js";
 import { listenerGaps, recentConnectionEvents } from "../storage/connection-event-store.js";
@@ -48,21 +50,21 @@ export function syncStatusTool(ctx: ReadToolContext & { readonly readOnly: boole
   const media = attachmentStatusCounts(db);
 
   const lines = [
-    `Tài khoản: ${getMeta(db, "self_display_name") ?? "?"} (số ${getMeta(db, "self_uid") ?? "?"}), thư mục ${ctx.accountId}.`,
-    `Kho: ${counts.messages} tin, ${counts.threads} hội thoại, từ ${t(counts.oldest)} tới ${t(counts.newest)} (giờ ${tz}).`,
-    `Theo nguồn: ${bySource.map((s) => `${s.source}=${s.n}`).join(", ") || "chưa có"}.`,
-    `Listener: heartbeat cuối ${t(heartbeat)}.`,
+    `Account: ${getMeta(db, "self_display_name") ?? "?"} (number ${getMeta(db, "self_uid") ?? "?"}), folder ${ctx.accountId}.`,
+    `Archive: ${counts.messages} messages, ${counts.threads} conversations, from ${t(counts.oldest)} to ${t(counts.newest)} (${tz} time).`,
+    `By source: ${bySource.map((s) => `${s.source}=${s.n}`).join(", ") || "none yet"}.`,
+    `Listener: last heartbeat ${t(heartbeat)}.`,
     describeListenerGaps(gaps, t, GAP_LOOKBACK_DAYS),
-    `Sự kiện kết nối gần nhất: ${events.map((e) => `${t(e.at)} ${e.kind}${e.code !== null ? `(${e.code})` : ""}`).join("; ") || "chưa có"}.`,
-    `Media: ${Object.entries(media).map(([k, v]) => `${k}=${v}`).join(", ") || "chưa có"}.`,
-    `Hàng đợi gửi: ${outbox.map((o) => `${o.status}=${o.n}`).join(", ") || "trống"}.`,
+    `Latest connection events: ${events.map((e) => `${t(e.at)} ${e.kind}${e.code !== null ? `(${e.code})` : ""}`).join("; ") || "none yet"}.`,
+    `Media: ${Object.entries(media).map(([k, v]) => `${k}=${v}`).join(", ") || "none yet"}.`,
+    `Outbox: ${outbox.map((o) => `${o.status}=${o.n}`).join(", ") || "empty"}.`,
     // Số Chỉ đọc: daemon chạy vẫn không gửi gì, nên không được để model hiểu "running" là gửi được
     ctx.readOnly
-      ? `Daemon: ${sessionState ?? "chưa từng chạy"}. Số này CHỈ ĐỌC: không soạn, không gửi tin nào (người dùng tự mở gửi trên dashboard).`
-      : `Daemon: ${sessionState ?? "chưa từng chạy"} (running = đang gửi được); kill switch ${kill.killed ? `ĐANG KHÓA (${kill.reason})` : "mở"}.`,
-    "Nguồn: live = tin nhận lúc đang nghe; history_sync = lịch sử điện thoại gửi lúc liên kết (WhatsApp chỉ gửi một phần, " +
-      "dài ngắn tùy điện thoại) - tin cũ hơn phần đó không có trong kho. Media: pending = chờ tải, expired = máy chủ WhatsApp " +
-      "không còn giữ file, failed = hỏng sau nhiều lần thử.",
+      ? `Daemon: ${sessionState ?? "never started"}. This number is READ-ONLY: nothing can be drafted or sent (the user turns sending on in the dashboard).`
+      : `Daemon: ${sessionState ?? "never started"} (running = able to send); Emergency stop ${kill.killed ? `is ON (${localizeStoredText(kill.reason, MCP_LANG)})` : "is off"}.`,
+    "Sources: live = received while listening; history_sync = history the phone sent when the device was linked (WhatsApp " +
+      "sends only part of it, how much depends on the phone); messages older than that are not in the archive. Media: pending = " +
+      "waiting to download, expired = WhatsApp's servers no longer have the file, failed = failed after several attempts.",
   ];
   return toolOk(lines.join("\n"));
 }

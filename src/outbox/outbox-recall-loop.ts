@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Logger } from "pino";
 import type { OutboxItem } from "../storage/outbox-item-mapping.js";
 import { markRecalled, markRecallFailed, nextRecallRequest, sentMessageRecord } from "../storage/outbox-recall-store.js";
-import { outboxT } from "../i18n/server-text.js";
+import { BACKEND_TEXT_LANG, outboxT } from "../i18n/server-text.js";
 import type { Lang } from "../shared/i18n/lang.js";
 
 /**
@@ -16,8 +16,11 @@ export type RecallFn = (m: SentMessageRef) => Promise<void>;
 
 const INTERVAL_MS = 2_000;
 
-/** Lý do không thu hồi được mục này (null = thu hồi được). `lang`: dashboard theo yêu cầu; MCP / daemon không truyền */
-export function recallProblem(db: DatabaseSync, item: OutboxItem, lang?: Lang): string | null {
+/**
+ * Lý do không thu hồi được mục này (null = thu hồi được). `lang` bắt buộc: dashboard theo yêu cầu, MCP tiếng Anh, daemon
+ * BACKEND_TEXT_LANG (câu được lưu vào DB)
+ */
+export function recallProblem(db: DatabaseSync, item: OutboxItem, lang: Lang): string | null {
   const t = outboxT(lang);
   if (item.status !== "sent" || !item.sentMsgId) return t.t("recallOnlySent");
   if (item.recalledAt) return t.t("recallAlreadyDone");
@@ -50,7 +53,7 @@ export class OutboxRecaller {
       const item = nextRecallRequest(db);
       if (!item) return;
       if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, outboxT().t("recallReadOnly"));
-      const problem = recallProblem(db, item);
+      const problem = recallProblem(db, item, BACKEND_TEXT_LANG);
       if (problem) return void markRecallFailed(db, item.id, problem);
       try {
         await this.d.recall({ threadId: item.threadId, threadType: item.threadType, msgId: item.sentMsgId! });

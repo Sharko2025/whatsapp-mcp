@@ -16,16 +16,22 @@ import { vi as sessionVi } from "./session.vi.js";
  *   outbox (từ chối gửi, lỗi tải file, lỗi hàng đợi đã lưu) · session (liên kết, phiên, sự kiện kết nối đã lưu).
  *
  * Ngôn ngữ: route dashboard lấy theo yêu cầu (`requestLang(c)`: cookie `lang` → Accept-Language → tiếng Anh).
- * Chữ sinh ra KHÔNG theo yêu cầu nào (đầu ra công cụ MCP, câu daemon ghi vào DB / giữ trong bộ nhớ) dùng BACKEND_TEXT_LANG.
+ * Đầu ra công cụ MCP: MCP_LANG (tiếng Anh). Chữ sinh ra KHÔNG theo yêu cầu nào (câu daemon ghi vào DB / giữ trong bộ nhớ)
+ * dùng BACKEND_TEXT_LANG.
  */
 
 /**
- * Ngôn ngữ của chữ không gắn với yêu cầu nào: đầu ra MCP (giữ tiếng Việt tới phase 3 - phase 3 chuyển MCP sang tiếng Anh)
- * và câu daemon ghi vào DB. Câu đã lưu đổi sang ngôn ngữ người đọc lúc đọc (stored-text.ts), nên đổi giá trị này không
- * làm dòng cũ hỏng.
+ * Ngôn ngữ của chữ không gắn với yêu cầu nào: câu daemon ghi vào DB / giữ trong bộ nhớ (lỗi gửi, lý do khóa khẩn cấp, sự
+ * kiện kết nối...), câu của CLI. Câu đã lưu đổi sang ngôn ngữ người đọc lúc đọc (stored-text.ts), nên dòng cũ tiếng Việt
+ * vẫn hiện đúng ở cả hai giao diện. Route dashboard KHÔNG dựa vào giá trị này: luôn truyền `requestLang(c)`.
  */
-// i18n: phase 3 (MCP) - đổi sang "en" khi MCP chuyển sang tiếng Anh
-export const BACKEND_TEXT_LANG: Lang = "vi";
+export const BACKEND_TEXT_LANG: Lang = "en";
+
+/**
+ * Ngôn ngữ của mọi chữ công cụ MCP trả cho model (Claude, ChatGPT...): chỉ tiếng Anh. Lệnh MCP truyền rõ giá trị này vào
+ * các hàm dùng chung với dashboard (enqueueSingle, readThread, recallProblem...), không dựa vào mặc định.
+ */
+export const MCP_LANG: Lang = "en";
 
 export const dashboardApiCatalog = defineCatalog(dashboardEn, dashboardVi);
 export const archiveDisplayCatalog = defineCatalog(archiveEn, archiveVi);

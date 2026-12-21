@@ -25,7 +25,7 @@ describe("định dạng chữ của tin gửi đi", () => {
   });
 
   it("từ chối mã lạ (kể cả màu / cỡ chữ / gạch chân - WhatsApp không có), mã lặp, vị trí ngoài chữ", () => {
-    assert.match(String((checkOutboxStyles([{ start: 0, len: 1, st: "x" }], "ab") as { error: string }).error), /Mã định dạng lạ/);
+    assert.match(String((checkOutboxStyles([{ start: 0, len: 1, st: "x" }], "ab") as { error: string }).error), /Unknown formatting code/);
     for (const st of ["u", "c_db342e", "f_18"]) assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st }], "ab"), st);
     assert.ok("error" in checkOutboxStyles([{ start: 0, len: 1, st: "b,b" }], "ab"));
     assert.ok("error" in checkOutboxStyles([{ start: 1, len: 5, st: "b" }], "ab"));

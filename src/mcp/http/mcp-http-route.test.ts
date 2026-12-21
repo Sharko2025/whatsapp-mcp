@@ -106,7 +106,7 @@ describe("MCP qua HTTP (/mcp)", () => {
     for (let i = 0; i < 4; i += 1) {
       const wrong = await s.rawPost(s.token, "/mcp-oauth");
       assert.equal(wrong.status, 401);
-      assert.match(((await wrong.json()) as { error: string }).error, /\/mcp,/);
+      assert.match(((await wrong.json()) as { error: string }).error, /works at the \/mcp address/);
       assert.equal((await s.rawPost(s.oauthToken, "/mcp")).status, 401);
     }
     assert.equal((await s.rawPost(s.token)).status, 200, "IP không bị chặn vì dán nhầm địa chỉ");

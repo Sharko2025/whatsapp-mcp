@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { MCP_LANG } from "../i18n/server-text.js";
 import { foldVietnameseForSearch } from "../shared/fold-vietnamese-for-search.js";
 import { startOfLocalDayUtc } from "../shared/local-date-range.js";
 import { listUnrepliedThreads, UNREPLIED_SCAN_LIMIT as SCAN_LIMIT, type UnrepliedThread } from "../storage/unreplied-thread-queries.js";
@@ -11,22 +12,22 @@ import { wrapUntrustedContent } from "./wrap-untrusted-content.js";
 const DEFAULT_DAYS = 14;
 
 const NOTE =
-  'Kho không biết bạn đã đọc tin trên điện thoại hay chưa: "chưa trả lời" = sau tin của họ bạn chưa nhắn lại, chưa nghe máy, ' +
-  "chưa thả cảm xúc. Nhóm chỉ tính tin nhắc tên bạn (không tính @All) hoặc trả lời tin của bạn. Xem cả đoạn: read_thread với " +
-  'around_id = số sau "từ #".';
+  'The archive does not know whether the user read a message on the phone: "unreplied" = after their message the user has ' +
+  "not written back, answered a call or reacted. In groups only messages that mention the user (not @All) or reply to the " +
+  'user\'s messages count. To see the whole exchange: read_thread with around_id = the number after "from #".';
 
 function formatUnreplied(t: UnrepliedThread, timeZone: string): string {
   const latest = t.pending[0]!;
   const first = t.pending.at(-1)!;
-  const name = t.thread.name ?? "(chưa rõ tên)";
+  const name = t.thread.name ?? "(unknown name)";
   const at = formatLocalTime(latest.sentAt, timeZone);
   if (t.reason === "mention") {
-    return `- ${name} | thread_id=${t.thread.threadId} | nhóm | ${t.pending.length} tin nhắc tên / trả lời bạn chưa đáp (từ #${first.id}) | mới nhất ${at}, ${latest.senderName ?? "?"}: "${latest.preview}"`;
+    return `- ${name} | thread_id=${t.thread.threadId} | group | ${t.pending.length} unanswered mention(s) / reply(ies) to the user (from #${first.id}) | latest ${at}, ${latest.senderName ?? "?"}: "${latest.preview}"`;
   }
-  const kind = t.thread.isFriend ? "bạn bè" : "1-1 (chưa kết bạn)";
+  const kind = t.thread.isFriend ? "contact" : "1-to-1 (not a contact)";
   const count = t.pending.length >= SCAN_LIMIT ? `${SCAN_LIMIT}+` : String(t.pending.length);
-  const what = latest.missedCall ? `cuộc gọi nhỡ lúc ${at}` : `mới nhất ${at}: "${latest.preview}"`;
-  return `- ${name} | thread_id=${t.thread.threadId} | ${kind} | ${count} tin chưa trả lời (từ #${first.id}) | ${what}`;
+  const what = latest.missedCall ? `missed call at ${at}` : `latest ${at}: "${latest.preview}"`;
+  return `- ${name} | thread_id=${t.thread.threadId} | ${kind} | ${count} unreplied message(s) (from #${first.id}) | ${what}`;
 }
 
 /** list_threads với unreplied_only: hội thoại đang chờ người dùng trả lời, tin chờ mới nhất trước */
@@ -34,19 +35,19 @@ export function unrepliedThreadsTool(ctx: ReadToolContext, args: { query?: strin
   const tz = ctx.env.ARCHIVE_TIMEZONE;
   const fromDate = args.from_date ?? DateTime.now().setZone(tz).minus({ days: DEFAULT_DAYS }).toISODate()!;
   const sinceIso = startOfLocalDayUtc(fromDate, tz);
-  if (!sinceIso) return toolError("from_date phải dạng YYYY-MM-DD.");
+  if (!sinceIso) return toolError("from_date must be YYYY-MM-DD.");
   const needle = foldVietnameseForSearch(args.query?.trim() ?? "");
-  const all = listUnrepliedThreads(ctx.db, { sinceIso }).filter(
+  const all = listUnrepliedThreads(ctx.db, { sinceIso, lang: MCP_LANG }).filter(
     (t) => !needle || t.thread.threadId === args.query?.trim() || foldVietnameseForSearch(t.thread.name ?? "").includes(needle),
   );
-  const since = `từ ${DateTime.fromISO(fromDate).toFormat("dd/LL/yyyy")}`;
-  if (all.length === 0) return toolOk(`Không có hội thoại nào chờ bạn trả lời ${since}${args.query ? ` khớp "${args.query}"` : ""}.\n${NOTE}`);
+  const since = `since ${DateTime.fromISO(fromDate).toFormat("dd/LL/yyyy")}`;
+  if (all.length === 0) return toolOk(`No conversations are waiting for the user's reply ${since}${args.query ? ` matching "${args.query}"` : ""}.\n${NOTE}`);
   const shown = all.slice(0, args.limit ?? 30);
-  const more = all.length > shown.length ? `\nCòn ${all.length - shown.length} hội thoại nữa: tăng limit hoặc thu hẹp from_date.` : "";
+  const more = all.length > shown.length ? `\n${all.length - shown.length} more conversation(s): raise limit or narrow from_date.` : "";
   // Tên hội thoại và đầu tin do người khác viết nên nằm trong khối bọc
   const body = shown.map((t) => formatUnreplied(t, tz)).join("\n");
   return toolOk(
-    `${all.length} hội thoại chờ bạn trả lời ${since} (giờ ${tz}), tin chờ mới nhất trước:\n` +
-      `${wrapUntrustedContent(body, "hội thoại chưa trả lời")}${more}\n${NOTE}`,
+    `${all.length} conversation(s) waiting for the user's reply ${since} (${tz} time), most recent first:\n` +
+      `${wrapUntrustedContent(body, "unreplied conversations")}${more}\n${NOTE}`,
   );
 }

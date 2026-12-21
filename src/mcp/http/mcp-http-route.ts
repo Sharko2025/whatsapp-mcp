@@ -47,13 +47,13 @@ export function mcpHttpRoute(o: {
     const blocked = ip ? failures.blockedMs(ip, at.getTime()) : 0;
     if (blocked > 0) {
       log("blocked");
-      return c.json({ error: `Sai token quá nhiều lần - thử lại sau ${Math.ceil(blocked / 60_000)} phút` }, 429);
+      return c.json({ error: `Too many wrong tokens. Try again in ${Math.ceil(blocked / 60_000)} minute(s)` }, 429);
     }
     const auth = c.req.header("authorization");
     if (!auth) {
       log("unauthorized");
       return c.json(
-        { error: "Đây là địa chỉ MCP cho ứng dụng AI (Claude, Gemini...), cần token: Authorization: Bearer <token>. Tạo token ở Cài đặt › Kết nối AI (MCP)." },
+        { error: "This is an MCP address for AI apps (Claude, ChatGPT, Gemini...). It needs a token: Authorization: Bearer <token>. Create one in Settings › AI connections (MCP)." },
         401,
         { "www-authenticate": 'Bearer realm="wa-mcp"' },
       );
@@ -67,16 +67,16 @@ export function mcpHttpRoute(o: {
       const error =
         check.reason === "wrong_address"
           ? via === "oauth"
-            ? "Token này dùng ở địa chỉ /mcp, không dùng ở /mcp-oauth"
-            : "Token OAuth chỉ dùng ở địa chỉ /mcp-oauth"
-          : "Token MCP không hợp lệ, đã thu hồi hoặc hết hạn";
+            ? "This token works at the /mcp address, not at /mcp-oauth"
+            : "OAuth tokens only work at the /mcp-oauth address"
+          : "The MCP token is invalid, revoked or expired";
       return c.json({ error }, 401, { "www-authenticate": 'Bearer realm="wa-mcp"' });
     }
     if (ip) failures.recordSuccess(ip);
     const who = { id: check.record.id, name: check.record.name };
     if (!rate.allow(check.record.id, at.getTime())) {
       log("rate_limited", who);
-      return c.json({ error: "Gọi quá nhiều lần trong một phút - chậm lại" }, 429, { "retry-after": "60" });
+      return c.json({ error: "Too many calls in one minute. Slow down" }, 429, { "retry-after": "60" });
     }
 
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -89,7 +89,7 @@ export function mcpHttpRoute(o: {
     } catch (err) {
       o.log?.error({ err }, "MCP qua HTTP lỗi");
       log("error", who);
-      return c.json({ error: "Lỗi máy chủ MCP" }, 500);
+      return c.json({ error: "MCP server error" }, 500);
     } finally {
       void server.close().catch(() => undefined);
     }

@@ -46,10 +46,10 @@ describe("gửi tin trả lời một tin (ô trích dẫn)", () => {
       assert.equal(r.ok, false);
       return (r as { error?: string }).error ?? "";
     };
-    assert.match(err(idOf("806")), /Không thấy tin #\d+ trong hội thoại/);
-    assert.match(err(999_999), /Không thấy tin/);
-    assert.match(err(idOf("805")), /đã bị xóa với mọi người/);
-    assert.match(err(idOf("804")), /thông báo nhóm/);
+    assert.match(err(idOf("806")), /Message #\d+ is not in conversation/);
+    assert.match(err(999_999), /is not in conversation/);
+    assert.match(err(idOf("805")), /was deleted for everyone/);
+    assert.match(err(idOf("804")), /group notice/);
     assert.equal(listOutbox(db, { limit: 10 }).length, 0);
   });
 

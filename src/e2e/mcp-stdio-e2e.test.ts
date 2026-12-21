@@ -49,7 +49,7 @@ describe("MCP stdio trên kho demo (L3)", () => {
     assert.match(threadId, /@g\.us$/);
     const read = textOf(await client.callTool({ name: "read_thread", arguments: { thread_id: threadId, limit: 30 } }));
     assert.match(read, /<whatsapp_data_[0-9a-f]+/);
-    assert.match(read, /thông báo nhóm/);
+    assert.match(read, /\(group notice\)/);
   });
 
   it("search_messages tìm không dấu", async () => {
@@ -62,7 +62,7 @@ describe("MCP stdio trên kho demo (L3)", () => {
     const threadId = /thread_id=([^\s|]+)/.exec(list)![1]!;
     const r = (await client.callTool({ name: "send_message", arguments: { thread_id: threadId, text: "thử" } })) as ToolText;
     assert.equal(r.isError, true);
-    assert.match(textOf(r), /chưa sẵn sàng gửi/);
+    assert.match(textOf(r), /not ready to send/);
     const outbox = textOf(await client.callTool({ name: "list_outbox", arguments: {} }));
     assert.doesNotMatch(outbox, /thử/);
   });

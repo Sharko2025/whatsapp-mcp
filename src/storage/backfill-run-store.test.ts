@@ -44,7 +44,7 @@ describe("backfillForGap (đợt lịch sử WhatsApp gửi khi nối lại)", (
     recordBackfillRun(db, run({}));
     const r = backfillForGap(db, GAP_END);
     assert.equal(r.status, "incomplete");
-    assert.match(r.detail ?? "", /liên kết lại/);
+    assert.match(r.detail ?? "", /just linked again/);
   });
 
   it("không có đợt lịch sử nào quanh lúc nối lại: chưa rõ", () => {

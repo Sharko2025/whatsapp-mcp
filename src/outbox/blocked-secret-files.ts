@@ -1,4 +1,6 @@
 import path from "node:path";
+import { outboxT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Chặn cứng file rõ ràng là bí mật khi gửi file qua WhatsApp (người dùng chốt 2026-11-09): kể cả khi người dùng đã duyệt, một tin
@@ -23,19 +25,19 @@ const SECRET_DIRS = new Set([".ssh", ".aws", ".gnupg", ".azure", ".kube", ".dock
 /** File mẫu cấu hình (.env.example...) không chứa bí mật thật */
 const TEMPLATE_SUFFIX = /\.(example|sample|template|dist)$/i;
 
-// i18n: phase 3 (MCP) - chỉ công cụ gửi file của MCP dùng; câu lỗi chưa dịch
 /**
- * Lý do chặn (null = gửi được). `filePath` là đường dẫn trên máy. Tách theo cả `\` lẫn `/` bất kể máy chạy Windows hay
+ * Lý do chặn (null = gửi được), bằng ngôn ngữ `lang` (MCP truyền tiếng Anh). `filePath` là đường dẫn trên máy. Tách theo cả `\` lẫn `/` bất kể máy chạy Windows hay
  * macOS: chặn giống nhau mọi nơi (trên macOS `path.basename("C:\\x\\.env")` trả cả chuỗi, file .env lọt qua).
  */
-export function secretFileReason(filePath: string): string | null {
+export function secretFileReason(filePath: string, lang: Lang): string | null {
+  const t = outboxT(lang);
   const parts = filePath.toLowerCase().split(/[\\/]+/);
   const name = parts.at(-1) ?? "";
   const dirs = parts.slice(0, -1);
-  if (dirs.some((d) => SECRET_DIRS.has(d))) return "nằm trong thư mục cất khóa / mật khẩu";
-  if ((name === ".env" || name.startsWith(".env.")) && !TEMPLATE_SUFFIX.test(name)) return "file biến môi trường (.env) thường chứa mật khẩu, khóa API";
-  if (SECRET_NAMES.has(name)) return "file chứa mật khẩu / thông tin đăng nhập";
-  if (/^id_(rsa|dsa|ecdsa|ed25519)$/.test(name)) return "khóa SSH riêng";
-  if (SECRET_EXT.has(path.extname(name))) return "khóa / chứng chỉ / kho mật khẩu";
+  if (dirs.some((d) => SECRET_DIRS.has(d))) return t.t("secretKeyDir");
+  if ((name === ".env" || name.startsWith(".env.")) && !TEMPLATE_SUFFIX.test(name)) return t.t("secretEnvFile");
+  if (SECRET_NAMES.has(name)) return t.t("secretCredentials");
+  if (/^id_(rsa|dsa|ecdsa|ed25519)$/.test(name)) return t.t("secretSshKey");
+  if (SECRET_EXT.has(path.extname(name))) return t.t("secretKeyFile");
   return null;
 }

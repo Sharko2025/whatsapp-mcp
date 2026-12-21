@@ -44,17 +44,17 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
   it("Chỉ đọc / khóa khẩn cấp: đánh lỗi, không gọi WhatsApp; WhatsApp báo lỗi thì ghi lại lỗi", async () => {
     const ro = setup({ readOnly: true });
     await ro.sender.tick();
-    assert.match(getReactionRequest(ro.db, ro.id)!.error ?? "", /Chỉ đọc/);
+    assert.match(getReactionRequest(ro.db, ro.id)!.error ?? "", /Read-only/);
 
     const killed = setup();
     setKillSwitch(killed.db, true, "thử");
     await killed.sender.tick();
-    assert.match(getReactionRequest(killed.db, killed.id)!.error ?? "", /Khóa khẩn cấp/);
+    assert.match(getReactionRequest(killed.db, killed.id)!.error ?? "", /Emergency stop is on/);
     assert.equal(killed.calls.length, 0);
 
     const bad = setup({ fail: true });
     await bad.sender.tick();
-    assert.match(getReactionRequest(bad.db, bad.id)!.error ?? "", /WhatsApp không nhận: mã lỗi 114/);
+    assert.match(getReactionRequest(bad.db, bad.id)!.error ?? "", /WhatsApp did not accept it: mã lỗi 114/);
   });
 
   it("listener đang rớt: để yêu cầu chờ, không đánh lỗi", async () => {
@@ -73,14 +73,14 @@ describe("thả cảm xúc từ dashboard (daemon làm)", () => {
     upsertMessage(s.db, sampleMessage({ msgId: "IMPORTED1", threadId: "g-1", threadType: "group" }), { source: "import", receivedAt: NOW });
     const idOf = (msgId: string) => (s.db.prepare("SELECT id FROM messages WHERE msg_id = ?").get(msgId) as { id: number }).id;
     // "Ngủ" = cho daemon chạy một lượt
-    const ok = await reactToArchivedMessage(s.db, idOf("8470002"), "😂", { waitMs: 5_000, sleep: () => s.sender.tick() });
+    const ok = await reactToArchivedMessage(s.db, idOf("8470002"), "😂", { waitMs: 5_000, sleep: () => s.sender.tick(), lang: "en" });
     assert.deepEqual(ok, { ok: true });
     assert.deepEqual(s.calls.at(-1) && [s.calls.at(-1)!.msgId, s.calls.at(-1)!.icon], ["8470002", "😂"]);
-    const imported = await reactToArchivedMessage(s.db, idOf("IMPORTED1"), "😂", { waitMs: 5_000 });
-    assert.match(imported.ok ? "" : imported.error, /nhập từ máy/);
-    const odd = await reactToArchivedMessage(s.db, idOf("8470002"), "/-rose", { waitMs: 5_000 });
-    assert.match(odd.ok ? "" : odd.error, /không hợp lệ/);
-    const late = await reactToArchivedMessage(s.db, idOf("8470002"), "❤️", { waitMs: 0, sleep: async () => {} });
+    const imported = await reactToArchivedMessage(s.db, idOf("IMPORTED1"), "😂", { waitMs: 5_000, lang: "en" });
+    assert.match(imported.ok ? "" : imported.error, /Imported messages/);
+    const odd = await reactToArchivedMessage(s.db, idOf("8470002"), "/-rose", { waitMs: 5_000, lang: "en" });
+    assert.match(odd.ok ? "" : odd.error, /Invalid reaction/);
+    const late = await reactToArchivedMessage(s.db, idOf("8470002"), "❤️", { waitMs: 0, sleep: async () => {}, lang: "en" });
     assert.equal(late.ok ? false : late.timedOut, true);
     await s.sender.tick();
     assert.equal(s.calls.length, 1, "yêu cầu quá giờ đã bỏ, daemon không thả muộn");

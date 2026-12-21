@@ -30,7 +30,7 @@ export async function reactToArchivedMessage(
   db: DatabaseSync,
   messageId: number,
   icon: string,
-  o: { waitMs: number; now?: () => Date; sleep?: (ms: number) => Promise<void>; /** ngôn ngữ câu lỗi; MCP không truyền */ lang?: Lang },
+  o: { waitMs: number; now?: () => Date; sleep?: (ms: number) => Promise<void>; /** ngôn ngữ câu lỗi: dashboard theo yêu cầu, MCP tiếng Anh */ lang: Lang },
 ): Promise<ReactionOutcome> {
   const t = outboxT(o.lang);
   if (!ICONS.has(icon)) return { ok: false, error: t.t("reactionInvalid") };
