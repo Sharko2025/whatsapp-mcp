@@ -53,9 +53,9 @@ export function SettingsModal({ initial, onClose }: { initial: SettingsSection; 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 sm:p-4" {...nen} role="dialog" aria-modal="true" aria-label="Cài đặt">
-      <div className="flex h-full w-full flex-col overflow-hidden bg-surface shadow-2xl sm:h-[min(88dvh,880px)] sm:max-w-[1120px] sm:rounded-2xl lg:flex-row">
+      <div className="flex h-full w-full flex-col overflow-hidden border border-line bg-surface sm:h-[min(88dvh,880px)] sm:max-w-[1120px] sm:rounded-2xl lg:flex-row">
         <nav className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line p-2 lg:w-72 lg:flex-col lg:items-stretch lg:border-b-0 lg:border-r lg:p-3">
-          <h1 className="hidden px-3 pb-4 pt-2 text-[22px] font-semibold text-ink lg:block">Cài đặt</h1>
+          <h1 className="hidden px-3 pb-4 pt-2 text-[22px] font-bold text-ink lg:block">Cài đặt</h1>
           {MENU.map((m) => {
             const active = view.section === m.section;
             return (
@@ -64,7 +64,7 @@ export function SettingsModal({ initial, onClose }: { initial: SettingsSection; 
                 type="button"
                 onClick={() => setView({ section: m.section })}
                 aria-current={active ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] ${active ? "bg-brand-50 font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-tile"}`}
+                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] ${active ? "bg-brand-50 font-bold text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-tile"}`}
               >
                 <m.icon size={20} />
                 {m.label}

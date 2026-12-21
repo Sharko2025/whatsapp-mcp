@@ -23,7 +23,7 @@ export function ComposerMentionPicker({
       role="listbox"
       aria-label="Nhắc tên thành viên"
       onMouseDown={(e) => e.preventDefault()}
-      className="absolute bottom-full left-0 z-30 mb-2 max-h-[264px] w-[320px] max-w-[90vw] overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-lg"
+      className="absolute bottom-full left-0 z-30 mb-2 max-h-[264px] w-[320px] max-w-[90vw] overflow-y-auto rounded-xl border border-line bg-surface py-1"
     >
       {items.length === 0 ? (
         <p className="px-3 py-2 text-[13px] text-ink-soft">{loading ? "Đang tìm..." : "Không thấy thành viên nào"}</p>

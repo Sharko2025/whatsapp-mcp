@@ -30,7 +30,7 @@ export function ThreadStartCard({ thread }: { thread: ThreadMessagesResponse["th
   const more = members ? total - members.list.length : 0;
   return (
     <div className="mb-2 mt-4 flex flex-col items-center">
-      <h2 className="max-w-[85%] truncate text-[24px] font-semibold text-chat-ink">{threadDisplayName(thread.name)}</h2>
+      <h2 className="max-w-[85%] truncate text-[24px] font-bold text-chat-ink">{threadDisplayName(thread.name)}</h2>
       {members && members.list.length > 0 && (
         <div className="mt-4 grid grid-cols-4 gap-x-4 gap-y-3">
           {members.list.map((m) => (

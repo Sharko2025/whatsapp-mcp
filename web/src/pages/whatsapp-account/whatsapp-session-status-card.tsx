@@ -65,7 +65,7 @@ export function WhatsAppSessionStatusCard({
       <div className="mb-4 flex items-center gap-3">
         <ContactAvatar name={name} seed={s.account?.uid ?? s.account?.id ?? "số"} url={s.account?.avatarUrl} size="lg" />
         <div className="min-w-0">
-          <div className="truncate text-[16px] font-semibold text-ink">{name}</div>
+          <div className="truncate text-[16px] font-bold text-ink">{name}</div>
           <div className="truncate font-mono text-[12px] text-ink-soft">{s.selfUid ?? s.account?.uid ?? s.account?.id}</div>
         </div>
       </div>
@@ -86,13 +86,14 @@ export function WhatsAppSessionStatusCard({
       </div>
 
       {waiting && (
-        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          {waiting}. Không cần liên kết lại - thường gặp khi mạng chập chờn. Muốn nhanh thì bấm <b>Nối lại ngay</b>; tin trong lúc
+        <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] leading-relaxed text-ink">
+          ▲ {waiting}. Không cần liên kết lại - thường gặp khi mạng chập chờn. Muốn nhanh thì bấm <b>Nối lại ngay</b>; tin trong lúc
           mất kết nối được điện thoại gửi bù khi nối lại (điện thoại cần mở mạng).
         </div>
       )}
       {needsRelogin && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] leading-relaxed text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+        <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-[13px] leading-relaxed text-ink">
+          ✕{" "}
           {s.state === "gave_up"
             ? "WhatsApp đóng kết nối và không cho nối lại (thiết bị khác thay chỗ, hoặc bị chặn). "
             : "Mở phiên không thành công. "}
@@ -101,7 +102,7 @@ export function WhatsAppSessionStatusCard({
       )}
       {s.lastError && (
         <p className="mt-3 break-words text-[12px] text-ink-soft">
-          Lỗi gần nhất: <span className="font-mono text-red-600 dark:text-red-400">{s.lastError}</span>
+          Lỗi gần nhất: <span className="font-mono text-ink">{s.lastError}</span>
         </p>
       )}
 

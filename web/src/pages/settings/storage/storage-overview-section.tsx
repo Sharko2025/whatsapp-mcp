@@ -56,24 +56,24 @@ export function StorageOverviewSection() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h2 className="text-[18px] font-semibold text-ink">Dữ liệu kho</h2>
+        <h2 className="text-[18px] font-bold text-ink">Dữ liệu kho</h2>
         <div className="mt-2 text-[34px] font-bold leading-tight text-brand-600 dark:text-brand-500">{disk ? formatFileSize(archiveTotalBytes(disk)) : "Đang đo..."}</div>
       </div>
 
       <div>
         <div className="text-[13px] text-ink-soft">Vị trí lưu trữ</div>
-        <div className="text-[15px] font-medium text-ink" title={data.location}>
+        <div className="text-[15px] font-bold text-ink" title={data.location}>
           {driveLabel(data.location)}
         </div>
         {bar && disk && (
           <>
             <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
               <div className="bg-brand-500" style={{ width: `${bar.archive}%` }} />
-              <div className="bg-sky-400" style={{ width: `${bar.other}%` }} />
+              <div className="bg-brand-200" style={{ width: `${bar.other}%` }} />
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink">
               <Legend color="bg-brand-500">Kho WhatsApp</Legend>
-              <Legend color="bg-sky-400">Ứng dụng khác</Legend>
+              <Legend color="bg-brand-200">Ứng dụng khác</Legend>
               <span className="ml-auto text-ink-soft">{formatFileSize(disk.drive.freeBytes)} trống</span>
             </div>
           </>
@@ -108,8 +108,8 @@ export function StorageOverviewSection() {
         />
       )}
       {disk && disk.backups.length > 0 && (
-        <div className="rounded-xl bg-surface p-4 shadow-sm">
-          <div className="text-[15px] font-medium text-ink">Bản sao cũ của kho</div>
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <div className="text-[15px] font-bold text-ink">Bản sao cũ của kho</div>
           <div className="mt-1 text-[13px] text-ink-soft">Bản sao tạo trước các lần sửa lớn; kho chạy ổn rồi thì xóa được.</div>
           <ul className="mt-2 divide-y divide-line">
             {disk.backups.map((b) => (
@@ -118,7 +118,7 @@ export function StorageOverviewSection() {
                   {b.name} <span className="text-ink-soft">- {formatDateTime(b.modifiedAt, tz)}</span>
                 </span>
                 <span className="shrink-0 tabular-nums text-ink">{formatFileSize(b.bytes)}</span>
-                <button type="button" onClick={() => void deleteBackup(b.name, b.bytes)} className="shrink-0 rounded-md px-2 py-1 text-[13px] font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">
+                <button type="button" onClick={() => void deleteBackup(b.name, b.bytes)} className="shrink-0 rounded-md px-2 py-1 text-[13px] font-bold text-ink hover:bg-tile">
                   Xóa
                 </button>
               </li>
@@ -130,7 +130,7 @@ export function StorageOverviewSection() {
       <p className="text-[13px] text-ink-soft">
         {data.computing ? "Đang đo lại dung lượng trên ổ..." : disk ? `Cập nhật lần cuối lúc ${formatDateTime(disk.computedAt, tz)}. ` : ""}
         {!data.computing && (
-          <button type="button" onClick={() => load(true)} className="font-medium text-brand-600 hover:underline dark:text-brand-500">
+          <button type="button" onClick={() => load(true)} className="font-bold text-brand-600 hover:underline dark:text-brand-500">
             Làm mới
           </button>
         )}
@@ -155,19 +155,19 @@ function Card({ onOpen, icon, title, hint, size, children }: { onOpen?: () => vo
     <div className="flex items-start gap-4">
       <span className="mt-0.5 shrink-0 text-ink-soft">{icon}</span>
       <div className="min-w-0 flex-1">
-        <div className="text-[15px] font-medium text-ink">{title}</div>
+        <div className="text-[15px] font-bold text-ink">{title}</div>
         <div className="mt-0.5 text-[13px] leading-snug text-ink-soft">{hint}</div>
         {children}
       </div>
-      <span className="shrink-0 text-[16px] font-medium tabular-nums text-ink">{size}</span>
+      <span className="shrink-0 text-[16px] font-bold tabular-nums text-ink">{size}</span>
       {onOpen && <IconChevronDown size={18} className="mt-0.5 shrink-0 -rotate-90 text-ink-soft" />}
     </div>
   );
   return onOpen ? (
-    <button type="button" onClick={onOpen} className="block w-full rounded-xl bg-surface p-4 text-left shadow-sm hover:bg-tile/60">
+    <button type="button" onClick={onOpen} className="block w-full rounded-xl border border-line bg-surface p-4 text-left hover:bg-tile/60">
       {body}
     </button>
   ) : (
-    <div className="rounded-xl bg-surface p-4 shadow-sm">{body}</div>
+    <div className="rounded-xl border border-line bg-surface p-4">{body}</div>
   );
 }

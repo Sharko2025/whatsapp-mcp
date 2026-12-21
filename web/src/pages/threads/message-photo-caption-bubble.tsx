@@ -34,7 +34,7 @@ export function MessagePhotoCaptionBubble(p: {
   return (
     <div
       className={`flex w-fit min-w-[220px] max-w-full flex-col overflow-hidden rounded-lg text-[15px] leading-[1.5] text-chat-ink ${
-        p.self ? "border border-bubble-self-line bg-bubble-self" : "border border-black/5 bg-bubble shadow-[0_1px_1px_rgba(0,0,0,0.05)] dark:border-white/5"
+        p.self ? "border border-bubble-self-line bg-bubble-self" : "border border-[#2D2926]/5 bg-bubble dark:border-white/5"
       } ${p.dimmed ? "opacity-75" : ""}`}
     >
       {p.name && <div className="px-3.5 pt-2 text-[12px] text-chat-time">{p.name}</div>}

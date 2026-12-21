@@ -35,7 +35,7 @@ export function MessageLinkCard({ link, onMediaLoad }: { link: NonNullable<Archi
           )}
           <div className={`space-y-0.5 ${thumb ? "mt-2.5" : ""}`}>
             {link.title && (
-              <div className="truncate text-[15px] font-semibold leading-[22px] text-chat-ink group-hover/card:underline">{link.title}</div>
+              <div className="truncate text-[15px] font-bold leading-[22px] text-chat-ink group-hover/card:underline">{link.title}</div>
             )}
             {link.description && <div className="line-clamp-2 text-[14px] leading-5 text-chat-time [overflow-wrap:anywhere]">{link.description}</div>}
             <div className="text-[14px] leading-5 text-brand-600 dark:text-brand-600">{link.domain}</div>

@@ -48,7 +48,7 @@ export function MessageBareContent({
   const albumCaption = album ? album.map((m) => m.text.trim()).filter(Boolean).join("\n") : "";
   return (
     <>
-      {name && <div className="mb-1 rounded-full bg-bubble px-2.5 py-0.5 text-[12px] text-chat-time shadow-sm">{name}</div>}
+      {name && <div className="mb-1 rounded-full border border-line bg-bubble px-2.5 py-0.5 text-[12px] text-chat-time">{name}</div>}
       <div className={`space-y-1 ${recalled ? "opacity-70" : ""}`}>
         {stickers ? (
           <MessageStickerRun stickers={stickers} self={self} actions={actions} onMediaLoad={onMediaLoad} />
@@ -63,14 +63,14 @@ export function MessageBareContent({
         )}
       </div>
       {albumCaption && (
-        <div className="mt-1 max-w-[450px] whitespace-pre-wrap rounded-lg border border-black/5 bg-bubble px-3 py-2 text-[14.5px] leading-[1.45] text-chat-ink dark:border-white/5">
+        <div className="mt-1 max-w-[450px] whitespace-pre-wrap rounded-lg border border-[#2D2926]/5 bg-bubble px-3 py-2 text-[14.5px] leading-[1.45] text-chat-ink dark:border-white/5">
           {albumCaption}
         </div>
       )}
       {/* Cụm sticker: cảm xúc nằm dưới từng sticker */}
       {!stickers && <MessageReactionRow reactions={album ? mergeAlbumReactions(album) : msg.reactions} onReact={onReact} />}
       {clock && (
-        <span title={timeTitle} className="mt-1 rounded-full bg-black/25 px-2 py-0.5 text-[11px] tabular-nums text-white dark:bg-white/15">
+        <span title={timeTitle} className="mt-1 rounded-full bg-[#2D2926]/25 px-2 py-0.5 text-[11px] tabular-nums text-white dark:bg-white/15">
           {clock}
         </span>
       )}

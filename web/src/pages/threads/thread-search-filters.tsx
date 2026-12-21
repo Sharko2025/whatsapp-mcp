@@ -38,7 +38,7 @@ function FilterDropdown({ icon, label, active, children }: { icon: ReactNode; la
         <IconChevronDown size={15} className="shrink-0" />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 min-w-[220px] rounded-lg border border-line bg-surface py-1 shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 min-w-[220px] rounded-lg border border-line bg-surface py-1">
           {children(() => setOpen(false))}
         </div>
       )}
@@ -72,7 +72,7 @@ export function SenderFilter({ threadId, value, onChange }: { threadId: string; 
               <span className="flex-1">Tất cả</span>
               {!value && <IconCheck size={15} className="text-brand-500" />}
             </button>
-            {error && <p className="px-3 py-2 text-[12px] text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="px-3 py-2 text-[12px] text-ink">✕ {error}</p>}
             {!senders && !error && <p className="px-3 py-2 text-[13px] text-ink-soft">Đang tải...</p>}
             {shown.map((s) => (
               <button key={s.senderId} type="button" onClick={() => (onChange({ senderId: s.senderId, name: nameOf(s) }), close())} className={OPTION}>
@@ -118,7 +118,7 @@ export function DateFilter({ timeZone, value, onChange }: { timeZone: string; va
               type="button"
               disabled={!from || !to}
               onClick={() => (onChange(customRange(from, to)), close())}
-              className="mt-2 w-full rounded-md bg-brand-500 py-1.5 text-[13.5px] font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+              className="mt-2 w-full rounded-md bg-brand-500 py-1.5 text-[13.5px] font-bold text-white dark:text-[#2D2926] hover:bg-brand-600 disabled:opacity-50"
             >
               Áp dụng
             </button>

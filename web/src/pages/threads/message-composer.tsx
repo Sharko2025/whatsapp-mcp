@@ -164,7 +164,7 @@ export function MessageComposer({
   return (
     <div className="border-t border-line bg-surface">
       {killSwitch?.killed && (
-        <p className="flex items-center gap-1.5 px-4 pt-2 text-[12px] font-medium text-red-600 dark:text-red-400">
+        <p className="flex items-center gap-1.5 px-4 pt-2 text-[12px] font-bold text-ink">
           <IconWarning size={14} /> Khóa khẩn cấp đang bật: tin sẽ nằm trong hàng đợi, không được gửi đi.
         </p>
       )}
@@ -237,7 +237,7 @@ export function MessageComposer({
       {(error || send.progress || tracking.item) && (
         <div className="space-y-1 px-4 pb-2">
           {send.progress && <p className="text-[12px] text-ink-soft">{send.progress}</p>}
-          {error && <p className="break-words text-[12px] text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="break-words text-[12px] text-ink">✕ {error}</p>}
           {tracking.item && <OutboxSendStatusLine item={tracking.item} timedOut={tracking.timedOut} timeZone={me.timeZone} onDismiss={tracking.clear} />}
         </div>
       )}

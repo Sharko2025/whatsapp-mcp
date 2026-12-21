@@ -52,7 +52,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
         aria-label="Cài đặt"
         className={
           variant === "rail"
-            ? `relative flex h-12 w-12 items-center justify-center rounded-lg text-white transition-colors hover:bg-black/10 ${open ? "bg-black/25 hover:bg-black/25" : ""}`
+            ? `relative flex h-12 w-12 items-center justify-center rounded-lg transition-colors ${open ? "bg-white text-[#0031A7]" : "text-white hover:bg-white/15"}`
             : `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] ${open ? "text-brand-500" : "text-ink-soft"}`
         }
       >
@@ -61,7 +61,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
       {open && (
         <div
           role="menu"
-          className={`absolute z-50 w-64 rounded-xl border border-line bg-surface py-1.5 text-[15px] text-ink shadow-[0_8px_30px_rgba(0,0,0,0.18)] ${
+          className={`absolute z-50 w-64 rounded-xl border border-line bg-surface py-1.5 text-[15px] text-ink ${
             variant === "rail" ? "bottom-0 left-full ml-2" : "bottom-full right-1 mb-2"
           }`}
         >
@@ -119,7 +119,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
  */
 function Sub({ variant, children }: { variant: "rail" | "tab"; children: ReactNode }) {
   return variant === "rail" ? (
-    <div role="menu" className="absolute -bottom-1.5 left-full ml-2 w-56 rounded-xl border border-line bg-surface py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.18)]">
+    <div role="menu" className="absolute -bottom-1.5 left-full ml-2 w-56 rounded-xl border border-line bg-surface py-1.5">
       {children}
     </div>
   ) : (
@@ -151,7 +151,7 @@ function Item({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-tile ${active ? "bg-tile" : ""} ${danger ? "text-red-600 dark:text-red-400" : ""}`}
+      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-tile ${active ? "bg-tile" : ""} ${danger ? "font-bold text-ink" : ""}`}
     >
       {icon && <span className={danger ? "" : "text-ink-soft"}>{icon}</span>}
       <span className="min-w-0 flex-1">{children}</span>

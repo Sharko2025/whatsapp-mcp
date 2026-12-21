@@ -88,7 +88,7 @@ function FmtButton({ title, active = false, onClick, children }: { title: string
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[3px] ${
-        active ? "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-[#e5e7eb] dark:hover:bg-tile"
+        active ? "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-tile"
       }`}
     >
       {children}

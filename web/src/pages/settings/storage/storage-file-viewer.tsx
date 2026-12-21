@@ -10,7 +10,7 @@ import { threadDisplayName } from "../../../shared/thread-kind-badge";
 import { downloadUrlOf, previewKind } from "./storage-display-rules";
 import { StorageFilePreviewStage } from "./storage-file-preview-stage";
 
-const BAR_BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium hover:bg-white/15";
+const BAR_BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-bold hover:bg-white/15";
 const NAV_BTN = "absolute top-1/2 z-[1] -translate-y-1/2 rounded-full bg-white/10 p-2.5 hover:bg-white/25 disabled:opacity-25 disabled:hover:bg-white/10";
 
 /**
@@ -60,10 +60,10 @@ export function StorageFileViewer(props: {
   const sub = [threadDisplayName(file.threadName), formatFileSize(file.sizeBytes), formatDateTime(file.sentAt, tz)].join(" · ");
 
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#0b0b0d]/[0.97] text-white" role="dialog" aria-modal="true" aria-label="Xem file">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#2D2926]/[0.97] text-white" role="dialog" aria-modal="true" aria-label="Xem file">
       <header className="flex items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-medium">{file.fileName ?? (file.kind === "voice" ? "Tin nhắn thoại" : file.kind === "video" ? "Video" : "Ảnh")}</p>
+          <p className="truncate text-[15px] font-bold">{file.fileName ?? (file.kind === "voice" ? "Tin nhắn thoại" : file.kind === "video" ? "Video" : "Ảnh")}</p>
           <p className="truncate text-[12.5px] text-white/70">{sub}</p>
         </div>
         <span className="shrink-0 text-[13px] tabular-nums text-white/70">

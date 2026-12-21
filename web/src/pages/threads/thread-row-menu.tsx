@@ -68,7 +68,7 @@ export function ThreadRowMenu({
       role="menu"
       aria-label="Thao tác hội thoại"
       style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
-      className="fixed z-50 w-60 rounded-xl border border-line bg-surface p-1.5 text-[14px] text-ink shadow-[0_8px_30px_rgba(0,0,0,0.18)]"
+      className="fixed z-50 w-60 rounded-xl border border-line bg-surface p-1.5 text-[14px] text-ink"
       onContextMenu={(e) => e.preventDefault()}
     >
       <Item icon={<IconPin size={18} />} onClick={run(onTogglePin)}>

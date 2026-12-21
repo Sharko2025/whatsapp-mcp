@@ -110,7 +110,7 @@ export function useMessageActions({
       )}
       {notice && (
         <div role="status" className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex justify-center px-4">
-          <span className="rounded-full bg-ink/85 px-4 py-2 text-[13px] text-surface shadow-lg">{notice}</span>
+          <span className="rounded-full bg-ink/85 px-4 py-2 text-[13px] text-surface">{notice}</span>
         </div>
       )}
     </>

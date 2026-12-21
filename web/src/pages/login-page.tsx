@@ -39,7 +39,8 @@ export function LoginPage() {
     <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-4">
       <div className="gc-card w-full max-w-sm p-8">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <img src="/app-logo.png" alt="" className="h-16 w-16" />
+          <img src="/brand/pebsteel-logo-fullcolor.svg" alt="Pebsteel" className="block dark:hidden" style={{ height: 112, width: "auto" }} />
+          <img src="/brand/pebsteel-logo-white.svg" alt="Pebsteel" className="hidden dark:block" style={{ height: 112, width: "auto" }} />
           <div className="text-[20px] font-bold tracking-tight text-ink">WhatsApp MCP</div>
           <div className="text-[13px] text-ink-soft">Kho lưu trữ tin nhắn tài khoản WhatsApp cá nhân</div>
         </div>
@@ -81,11 +82,11 @@ function PasswordLoginForm({ onDone, onNoPassword }: { onDone: () => void; onNoP
 
   return (
     <form onSubmit={submit}>
-      <label htmlFor="dashboard-password" className="mb-1.5 block text-[13px] font-medium text-ink">
+      <label htmlFor="dashboard-password" className="mb-1.5 block text-[13px] font-bold text-ink">
         Mật khẩu dashboard
       </label>
       <SecretInput id="dashboard-password" value={password} onChange={setPassword} autoFocus className="mb-3" />
-      {error && <p className="mb-3 text-[13px] text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mb-3 text-[13px] text-ink">✕ {error}</p>}
       <button type="submit" disabled={busy || password.length === 0} className={`${btnClass("primary", "lg")} w-full`}>
         {busy ? "Đang đăng nhập..." : "Đăng nhập"}
       </button>

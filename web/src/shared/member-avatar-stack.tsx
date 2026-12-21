@@ -62,7 +62,7 @@ export function MemberAvatarStack({
       {cell(members[2]!, "bottom-0 left-0")}
       {showCount ? (
         <span
-          className={`absolute bottom-0 right-0 flex items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-200 ${s.count} ${s.ring}`}
+          className={`absolute bottom-0 right-0 flex items-center justify-center rounded-full bg-brand-100 font-bold text-ink ${s.count} ${s.ring}`}
         >
           {total > 99 ? "99+" : total}
         </span>

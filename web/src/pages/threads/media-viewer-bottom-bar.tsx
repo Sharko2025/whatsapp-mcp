@@ -69,7 +69,7 @@ export function MediaViewerBottomBar({
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <ContactAvatar name={name} seed={item.senderId} url={item.senderAvatarUrl} size="sm" />
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold text-white">{name}</div>
+          <div className="truncate text-[14px] font-bold text-white">{name}</div>
           <div className="text-[12px] text-white/60">{viewerTimeLabel(item.sentAt, timeZone)}</div>
         </div>
       </div>
@@ -112,7 +112,7 @@ export function MediaViewerBottomBar({
             <IconMore size={20} />
           </button>
           {menu && (
-            <div className="absolute bottom-full right-0 mb-2 w-48 overflow-hidden rounded-lg bg-surface py-1 shadow-xl">
+            <div className="absolute bottom-full right-0 mb-2 w-48 overflow-hidden rounded-lg border border-line bg-surface py-1">
               {image && (
                 <button type="button" onClick={() => (setMenu(false), onCopy())} className={MENU_ITEM}>
                   Copy

@@ -58,7 +58,7 @@ export function SearchStartPanel({
   if (active) {
     return (
       <div>
-        <button type="button" onClick={() => setFilter(null)} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] font-semibold text-ink hover:bg-tile/70">
+        <button type="button" onClick={() => setFilter(null)} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] font-bold text-ink hover:bg-tile/70">
           <IconArrowLeft size={17} /> {active.label}
         </button>
         {list.error && <div className="px-4"><ErrorNote message={list.error} /></div>}
@@ -74,7 +74,7 @@ export function SearchStartPanel({
 
   return (
     <div>
-      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-semibold text-ink">Tìm gần đây</h4>
+      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">Tìm gần đây</h4>
       {recent.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">Chưa có hội thoại nào mở từ ô tìm kiếm.</p>}
       <ul>
         {recent.map((r) => (
@@ -98,7 +98,7 @@ export function SearchStartPanel({
         ))}
       </ul>
       <div className="mx-4 mt-1 border-t border-line pt-3">
-        <h4 className="text-[14.5px] font-semibold text-ink">Lọc tin nhắn</h4>
+        <h4 className="text-[14.5px] font-bold text-ink">Lọc tin nhắn</h4>
         <div className="mt-2 flex flex-wrap gap-2 pb-4">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)} className="rounded-full bg-tile px-3.5 py-1.5 text-[14px] text-ink hover:bg-line">

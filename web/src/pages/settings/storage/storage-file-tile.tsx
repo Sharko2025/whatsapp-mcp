@@ -46,7 +46,7 @@ export function StorageFileTile({
             {f.fileName ?? (f.kind === "voice" ? "Tin nhắn thoại" : "File")}
           </div>
           <div className="flex items-center gap-1">
-            <span className={`font-semibold tabular-nums text-ink ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
+            <span className={`font-bold tabular-nums text-ink ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
             {!compact && f.sharedWith > 0 && <SharedChip />}
           </div>
         </div>
@@ -54,12 +54,12 @@ export function StorageFileTile({
       {visual && (
         <>
           {f.kind === "video" && (
-            <span className="absolute left-1.5 top-1.5 rounded bg-black/45 p-0.5 text-white">
+            <span className="absolute left-1.5 top-1.5 rounded bg-[#2D2926]/45 p-0.5 text-white">
               <IconPlay size={12} />
             </span>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-gradient-to-t from-black/60 to-transparent px-1.5 pb-1 pt-4 text-white">
-            <span className={`font-semibold tabular-nums ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-[#2D2926]/60 px-1.5 pb-1 pt-4 text-white">
+            <span className={`font-bold tabular-nums ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
             {!compact && f.sharedWith > 0 && <SharedChip />}
             {duration && <span className="ml-auto text-[11.5px] tabular-nums">{duration}</span>}
           </div>
@@ -71,7 +71,7 @@ export function StorageFileTile({
           type="button"
           onClick={onOpen}
           aria-label={`Xem ${f.fileName ?? "file"}`}
-          className="absolute inset-0 z-[1] cursor-zoom-in hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-brand-500"
+          className="absolute inset-0 z-[1] cursor-zoom-in hover:bg-[#2D2926]/10 focus-visible:outline-2 focus-visible:outline-brand-500"
         />
       )}
       {/* Vòng chọn: vùng bấm rộng hơn hình tròn cho dễ trúng */}
@@ -85,7 +85,7 @@ export function StorageFileTile({
           className="absolute right-0 top-0 z-[2] p-1.5"
         >
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected ? "border-brand-500 bg-brand-500 text-white" : "border-white bg-black/20 hover:bg-black/40"}`}
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected ? "border-brand-500 bg-brand-500 text-white dark:text-[#2D2926]" : "border-white bg-[#2D2926]/20 hover:bg-[#2D2926]/40"}`}
           >
             {selected && <IconCheck size={13} strokeWidth={3} />}
           </span>
@@ -98,7 +98,7 @@ export function StorageFileTile({
 /** Nhãn "Dùng chung": tin khác cũng dùng đúng file này - xóa ở đây thì ổ chưa trống ra */
 function SharedChip() {
   return (
-    <span title="Tin khác cũng dùng đúng file này: xóa ở đây thì file vẫn giữ trên ổ cho tin kia" className="rounded bg-amber-500/90 px-1 text-[10.5px] font-medium text-white">
+    <span title="Tin khác cũng dùng đúng file này: xóa ở đây thì file vẫn giữ trên ổ cho tin kia" className="rounded bg-[#0031A7] px-1 text-[10.5px] font-bold text-white">
       Dùng chung
     </span>
   );

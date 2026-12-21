@@ -83,8 +83,8 @@ function ConfirmDialog({
       onClick={() => onClose(false)}
       className={
         options.preferCancel
-          ? "rounded-lg bg-brand-500 px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-600"
-          : "rounded-lg border border-line px-4 py-2 text-[14px] font-medium text-ink-soft hover:bg-tile"
+          ? "rounded-lg bg-brand-500 px-4 py-2 text-[14px] font-bold text-white dark:text-[#2D2926] hover:bg-brand-600"
+          : "rounded-lg border border-line px-4 py-2 text-[14px] text-ink-soft hover:bg-tile"
       }
     >
       {options.cancelLabel ?? "Hủy"}
@@ -97,8 +97,8 @@ function ConfirmDialog({
       onClick={() => onClose(true)}
       className={
         options.preferCancel
-          ? `rounded-lg border px-4 py-2 text-[14px] font-medium ${danger ? "border-red-300 text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-950/40" : "border-line text-ink-soft hover:bg-tile"}`
-          : `rounded-lg px-4 py-2 text-[14px] font-medium text-white ${danger ? "bg-red-600 hover:bg-red-700" : "bg-brand-500 hover:bg-brand-600"}`
+          ? `rounded-lg border px-4 py-2 text-[14px] font-bold ${danger ? "border-ink text-ink hover:bg-tile" : "border-line text-ink-soft hover:bg-tile"}`
+          : `rounded-lg px-4 py-2 text-[14px] font-bold ${danger ? "bg-ink text-surface hover:bg-ink/85" : "bg-brand-500 text-white dark:text-[#2D2926] hover:bg-brand-600"}`
       }
     >
       {options.confirmLabel ?? "Xóa"}
@@ -118,15 +118,15 @@ function ConfirmDialog({
           phủ là `fixed inset-0` nên trang cuộn cũng không kéo nó vào. `dvh`
           chứ không `vh` để trên điện thoại còn trừ đúng phần thanh địa chỉ
           đang chiếm chỗ. */}
-      <div className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl">
+      <div className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-line bg-surface p-5">
         <div className="flex gap-3.5">
           {danger && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-ink">
               <IconWarning size={19} />
             </span>
           )}
           <div className="min-w-0 pt-0.5">
-            <h2 className="text-[15px] font-semibold text-ink">{options.title}</h2>
+            <h2 className="text-[15px] font-bold text-ink">{options.title}</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{options.message}</p>
           </div>
         </div>

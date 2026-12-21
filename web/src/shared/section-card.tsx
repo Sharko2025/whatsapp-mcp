@@ -33,7 +33,7 @@ export function SectionCard({
             </span>
           )}
           <div className="min-w-0">
-            <h2 className="text-[16px] font-semibold text-ink">{title}</h2>
+            <h2 className="text-[16px] font-bold text-ink">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[13px] text-ink-soft">{subtitle}</p>}
           </div>
         </div>

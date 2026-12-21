@@ -110,7 +110,7 @@ export function SelectMenuPopup({
        * ngoài và đẻ thanh cuộn ngang cho cả drawer. `max-w-full` chặn trần đó
        * lại; phần thừa do `truncate` của từng dòng lo.
        */
-      className={`absolute left-0 right-0 z-30 min-w-max max-w-full overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-lg shadow-ink/10 outline-none ${
+      className={`absolute left-0 right-0 z-30 min-w-max max-w-full overflow-hidden rounded-xl border border-line bg-surface py-1 outline-none ${
         moLen ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]"
       }`}
     >
@@ -188,7 +188,7 @@ function DongOption({
       }`}
     >
       {opt.dotClass && <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass}`} />}
-      <span className="min-w-0 flex-1 truncate font-medium">{opt.label}</span>
+      <span className="min-w-0 flex-1 truncate font-bold">{opt.label}</span>
       {/* `truncate` + `min-w-0`: hint dài trong khung hẹp phải CO LẠI chứ không
           được đẩy cả popup rộng ra. `shrink` (mặc định) thay cho `shrink-0`,
           và nhãn vẫn giữ ưu tiên vì nó có `flex-1`. */}

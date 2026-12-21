@@ -4,7 +4,7 @@ import { IconCopy, IconForward, IconListCheck, IconMore, IconQuote, IconTrash } 
 import { canForward, canReply, copyTextOf, MENU_W, menuPosition, notForwardableHint, type MessageActions } from "./message-action-rules";
 
 const ROUND =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-ink-soft shadow-sm hover:text-brand-500 disabled:opacity-40 disabled:hover:text-ink-soft";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft hover:text-brand-500 disabled:opacity-40 disabled:hover:text-ink-soft";
 
 /**
  * Ba nút cạnh bong bóng khi rê chuột vào tin: Trả lời, Chuyển tiếp, Thêm (Copy tin nhắn, Chọn nhiều tin
@@ -97,7 +97,7 @@ function MoreButton({ self, menuAt, onMenuAt, children }: { self: boolean; menuA
         <div
           role="menu"
           style={{ ...menuAt, width: MENU_W }}
-          className="fixed z-50 rounded-xl border border-line bg-surface py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.15)]"
+          className="fixed z-50 rounded-xl border border-line bg-surface py-1.5"
           onClick={() => onMenuAt(null)}
         >
           {children}
@@ -116,9 +116,7 @@ function MenuItem({ icon, danger = false, disabled = false, onClick, children }:
       role="menuitem"
       disabled={disabled}
       onClick={onClick}
-      className={`flex w-full items-center gap-3.5 px-4 py-2.5 text-left text-[15px] hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent ${
-        danger ? "text-red-600 dark:text-red-400" : "text-ink"
-      }`}
+      className={`flex w-full items-center gap-3.5 px-4 py-2.5 text-left text-[15px] hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent ${danger ? "font-bold" : ""} text-ink`}
     >
       {icon}
       {children}

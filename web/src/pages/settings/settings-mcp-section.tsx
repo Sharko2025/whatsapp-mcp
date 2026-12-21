@@ -9,29 +9,29 @@ import { btnClass, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { MCP_CLIENTS, mcpClientSnippet, type McpClientId } from "./mcp-client-snippets";
 
 const OUTCOME: Record<McpCallItem["outcome"], { label: string; cls: string }> = {
-  ok: { label: "✓ OK", cls: "bg-brand-50 text-brand-700 dark:bg-brand-500/15" },
-  tool_error: { label: "! Tool báo lỗi / từ chối", cls: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
-  rate_limited: { label: "! Gọi quá nhanh", cls: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
-  unauthorized: { label: "✕ Token sai", cls: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300" },
-  blocked: { label: "✕ IP đang bị chặn", cls: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300" },
-  error: { label: "✕ Lỗi máy chủ", cls: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300" },
+  ok: { label: "✓ OK", cls: "bg-brand-50 text-ink" },
+  tool_error: { label: "▲ Tool báo lỗi / từ chối", cls: "bg-brand-100 text-ink" },
+  rate_limited: { label: "▲ Gọi quá nhanh", cls: "bg-brand-100 text-ink" },
+  unauthorized: { label: "✕ Token sai", cls: "bg-brand-100 text-ink" },
+  blocked: { label: "✕ IP đang bị chặn", cls: "bg-brand-100 text-ink" },
+  error: { label: "✕ Lỗi máy chủ", cls: "bg-brand-100 text-ink" },
 };
 
-/** Màu của hai cách kết nối: ① OAuth xanh lá, ② Token xanh dương (khác cả độ sáng, không chỉ sắc); off = IT đang tắt */
+/** Màu của hai cách kết nối (chỉ tông xanh Pebsteel, phân biệt bằng độ sáng + số ①②): ① OAuth tint đậm, ② Token tint nhạt; off = IT đang tắt */
 const TONE = {
   oauth: {
-    border: "border-emerald-200 dark:border-emerald-500/30",
-    head: "border-emerald-100 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-500/10",
-    card: "bg-emerald-50 dark:bg-emerald-500/10",
-    dot: "bg-emerald-700",
-    chip: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200",
-    text: "text-emerald-800 dark:text-emerald-300",
+    border: "border-brand-500",
+    head: "border-brand-200 bg-brand-100",
+    card: "bg-brand-100",
+    dot: "bg-[#0031A7]",
+    chip: "bg-brand-200 text-ink",
+    text: "text-brand-700",
   },
   token: {
     border: "border-brand-200 dark:border-brand-500/30",
     head: "border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10",
     card: "bg-brand-50 dark:bg-brand-500/10",
-    dot: "bg-brand-600",
+    dot: "bg-[#4C6FC1]",
     chip: "bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200",
     text: "text-brand-700 dark:text-brand-200",
   },
@@ -39,7 +39,7 @@ const TONE = {
     border: "border-line",
     head: "border-line bg-tile",
     card: "bg-tile",
-    dot: "bg-slate-500",
+    dot: "bg-[#6B6662]",
     chip: "bg-tile text-ink-soft",
     text: "text-ink-soft",
   },
@@ -112,7 +112,7 @@ export function McpConnectionSection() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h2 className="text-[18px] font-semibold text-ink">Kết nối AI (MCP)</h2>
+        <h2 className="text-[18px] font-bold text-ink">Kết nối AI (MCP)</h2>
         <p className="text-[13.5px] text-ink-soft">
           Cho ứng dụng AI đọc tin WhatsApp của bạn (và gửi tin, nếu số đang Mở gửi tin).{twoWays ? " Có hai cách kết nối, tùy ứng dụng bạn dùng." : ""}
         </p>
@@ -122,7 +122,7 @@ export function McpConnectionSection() {
       {info && (
         <>
           {info.readOnly !== false && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-[13.5px] text-ink">
               <IconWarning size={18} />
               <span className="min-w-0 flex-1">
                 {info.readOnly === null ? (
@@ -189,7 +189,7 @@ export function McpConnectionSection() {
               onError={setError}
             />
             <div className="space-y-1.5">
-              <h4 className="text-[13.5px] font-semibold text-ink">Token đang dùng ({plainTokens.length})</h4>
+              <h4 className="text-[13.5px] font-bold text-ink">Token đang dùng ({plainTokens.length})</h4>
               {plainTokens.length === 0 ? (
                 <Empty title="Chưa có token nào" text='Đặt tên theo app và máy (vd "Claude Desktop - laptop"), chọn hạn dùng, bấm Tạo token.' />
               ) : (
@@ -210,15 +210,15 @@ export function McpConnectionSection() {
 function WayCard(p: { tone: Tone; num: number; title: string; count: string; forWhom: string; desc: string; onClick: () => void }) {
   const t = TONE[p.tone];
   return (
-    <button type="button" onClick={p.onClick} className={`flex flex-col gap-1.5 rounded-xl border p-4 text-left transition-shadow hover:shadow-sm ${t.border} ${t.card}`}>
+    <button type="button" onClick={p.onClick} className={`flex flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors ${t.border} ${t.card}`}>
       <span className="flex w-full items-center gap-2.5">
         <Dot tone={p.tone} num={p.num} />
         <b className="text-[15.5px] text-ink">{p.title}</b>
-        <span className={`ml-auto text-[12.5px] font-semibold ${t.text}`}>{p.count}</span>
+        <span className={`ml-auto text-[12.5px] font-bold ${t.text}`}>{p.count}</span>
       </span>
-      <span className="text-[13.5px] font-semibold text-ink">{p.forWhom}</span>
+      <span className="text-[13.5px] font-bold text-ink">{p.forWhom}</span>
       <span className="text-[13px] leading-relaxed text-ink-soft">{p.desc}</span>
-      <span className={`text-[13px] font-semibold ${t.text}`}>
+      <span className={`text-[13px] font-bold ${t.text}`}>
         Xem phần <N n={p.num} tone={p.tone} /> ↓
       </span>
     </button>
@@ -261,13 +261,13 @@ function Part(p: {
     <section ref={p.sectionRef} className={`scroll-mt-4 overflow-hidden rounded-2xl border bg-surface ${t.border}`}>
       <div className={`flex flex-wrap items-center gap-2 border-b px-4 py-3 ${t.head}`}>
         {p.num !== null && <Dot tone={p.tone} num={p.num} />}
-        <h3 className="text-[16px] font-semibold text-ink">{p.title}</h3>
+        <h3 className="text-[16px] font-bold text-ink">{p.title}</h3>
         {p.chips.map((c) => (
-          <span key={c} className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${t.chip}`}>
+          <span key={c} className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${t.chip}`}>
             {c}
           </span>
         ))}
-        {p.badge && <span className="ml-auto rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-ink-soft">{p.badge}</span>}
+        {p.badge && <span className="ml-auto rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-bold text-ink-soft">{p.badge}</span>}
         <p className="basis-full text-[13px] leading-relaxed text-ink-soft">{p.sub}</p>
       </div>
       <div className="space-y-4 p-4">{p.children}</div>
@@ -309,7 +309,7 @@ function OAuthPart(p: {
         <>
           <AddressRow label="Địa chỉ OAuth" url={p.oauth.url} />
           <div className="space-y-1.5">
-            <h4 className="text-[13.5px] font-semibold text-ink">Cách kết nối trong ChatGPT</h4>
+            <h4 className="text-[13.5px] font-bold text-ink">Cách kết nối trong ChatGPT</h4>
             <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {OAUTH_STEPS.map((s, i) => (
                 <li key={i} className="space-y-1 rounded-xl border border-line p-3">
@@ -333,7 +333,7 @@ function OAuthPart(p: {
       )}
       {(on || p.tokens.length > 0) && (
         <div className={`space-y-1.5 ${on ? "" : "opacity-60"}`}>
-          <h4 className="text-[13.5px] font-semibold text-ink">Kết nối đang có ({p.tokens.length})</h4>
+          <h4 className="text-[13.5px] font-bold text-ink">Kết nối đang có ({p.tokens.length})</h4>
           {p.tokens.length === 0 ? (
             <Empty title="Chưa kết nối ứng dụng nào" text="Làm 4 bước ở trên trong ChatGPT. Bấm Cho phép xong, kết nối tự hiện ở đây." />
           ) : (
@@ -351,7 +351,7 @@ function OAuthPart(p: {
 function AddressRow({ label, url }: { label: string; url: string }) {
   return (
     <div className="space-y-1.5">
-      <h4 className="text-[13.5px] font-semibold text-ink">{label}</h4>
+      <h4 className="text-[13.5px] font-bold text-ink">{label}</h4>
       <div className="flex items-center gap-2">
         <code className="min-w-0 flex-1 truncate rounded-lg bg-tile px-3 py-2 text-[13px] text-ink">{url}</code>
         <button type="button" onClick={() => void copy(url)} className={btnClass("secondary", "sm")}>
@@ -365,14 +365,14 @@ function AddressRow({ label, url }: { label: string; url: string }) {
 function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="rounded-xl border border-dashed border-line px-4 py-5 text-center">
-      <p className="text-[14px] font-semibold text-ink">{title}</p>
+      <p className="text-[14px] font-bold text-ink">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-ink-soft">{text}</p>
     </div>
   );
 }
 
 function TokenTable({ kind, rows, tz, onRevoke }: { kind: "oauth" | "token"; rows: McpTokenItem[]; tz: string; onRevoke: (t: McpTokenItem) => void }) {
-  const th = "border-b border-line px-2.5 py-2 font-semibold";
+  const th = "border-b border-line px-2.5 py-2 font-bold";
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
       <table className="w-full min-w-[600px] border-collapse text-[13.5px]">
@@ -401,10 +401,10 @@ function TokenTable({ kind, rows, tz, onRevoke }: { kind: "oauth" | "token"; row
         <tbody>
           {rows.map((t) => (
             <tr key={t.id} className="border-b border-line/60 last:border-b-0">
-              <td className="px-2.5 py-2.5 font-medium text-ink">{t.name}</td>
+              <td className="px-2.5 py-2.5 font-bold text-ink">{t.name}</td>
               <td className="px-2.5 py-2.5">
                 {kind === "oauth" ? (
-                  <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-semibold ${TONE.oauth.chip}`}>{t.client}</span>
+                  <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold ${TONE.oauth.chip}`}>{t.client}</span>
                 ) : (
                   <span className="font-mono text-[12.5px] text-ink-soft">{t.prefix}</span>
                 )}
@@ -435,7 +435,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
       type="button"
       aria-pressed={only === value}
       onClick={() => setOnly(value)}
-      className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-semibold ${only === value ? "bg-ink text-surface" : cls}`}
+      className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-bold ${only === value ? "bg-ink text-surface" : cls}`}
     >
       {label}
     </button>
@@ -443,7 +443,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
   return (
     <section className="gc-card p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h3 className="mr-auto text-[15px] font-semibold text-ink">Nhật ký gọi MCP (gần nhất)</h3>
+        <h3 className="mr-auto text-[15px] font-bold text-ink">Nhật ký gọi MCP (gần nhất)</h3>
         {filterable && (
           <div role="group" aria-label="Lọc theo cách kết nối" className="flex gap-1.5">
             {chip(null, "Tất cả", "bg-tile text-ink")}
@@ -463,7 +463,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
             <thead>
               <tr className="text-left text-[12px] text-ink-soft">
                 {["Lúc", "Kết nối", "Tool", "Kết quả", "IP"].map((h) => (
-                  <th key={h} scope="col" className="border-b border-line px-2 py-2 font-semibold">
+                  <th key={h} scope="col" className="border-b border-line px-2 py-2 font-bold">
                     {h}
                   </th>
                 ))}
@@ -485,7 +485,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
                   </td>
                   <td className="px-2 py-2 font-mono text-[12.5px]">{c.tool ?? c.method}</td>
                   <td className="px-2 py-2">
-                    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-semibold ${OUTCOME[c.outcome].cls}`}>
+                    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold ${OUTCOME[c.outcome].cls}`}>
                       {OUTCOME[c.outcome].label}
                     </span>
                   </td>
@@ -528,7 +528,7 @@ function CreateTokenForm({
   };
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-2 rounded-xl border border-line bg-tile/50 p-3">
-      <h4 className="text-[13.5px] font-semibold text-ink">Tạo token mới</h4>
+      <h4 className="text-[13.5px] font-bold text-ink">Tạo token mới</h4>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[12px] text-ink-soft">
           Tên (để nhận ra app nào dùng)
@@ -558,7 +558,7 @@ function CreateTokenForm({
           {busy ? "Đang tạo..." : "Tạo token"}
         </button>
       </div>
-      {days === 0 && <p className="text-[12.5px] text-amber-700 dark:text-amber-300">Token không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
+      {days === 0 && <p className="text-[12.5px] text-ink">▲ Token không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
     </form>
   );
 }
@@ -571,8 +571,8 @@ function CreatedTokenCard({ url, token, name, pointToOauth, onDone }: { url: str
   return (
     <div className="space-y-3 rounded-xl border-2 border-brand-500 p-4 ring-4 ring-brand-50 dark:ring-brand-500/15">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="mr-auto text-[15px] font-semibold text-ink">Token mới: “{name}”</h4>
-        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[12.5px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+        <h4 className="mr-auto text-[15px] font-bold text-ink">Token mới: “{name}”</h4>
+        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[12.5px] font-bold text-ink">
           Chỉ hiện một lần. Chép và cất kỹ.
         </span>
       </div>
@@ -583,7 +583,7 @@ function CreatedTokenCard({ url, token, name, pointToOauth, onDone }: { url: str
         </button>
       </div>
       <div className="space-y-1.5">
-        <p className="text-[13px] font-semibold text-ink">Dán vào app nào?</p>
+        <p className="text-[13px] font-bold text-ink">Dán vào app nào?</p>
         <div role="tablist" aria-label="Ứng dụng dùng token" className="flex flex-wrap gap-1.5">
           {MCP_CLIENTS.map((c) => (
             <button

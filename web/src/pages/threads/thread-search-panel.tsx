@@ -46,9 +46,9 @@ export function ThreadSearchPanel({
   const nothing = messages.items?.length === 0 && files.items?.length === 0;
 
   return (
-    <aside className="absolute inset-y-0 right-0 z-20 flex w-full flex-col sm:w-[360px] border-l border-line bg-surface shadow-xl xl:static xl:shadow-none">
+    <aside className="absolute inset-y-0 right-0 z-20 flex w-full flex-col sm:w-[360px] border-l border-line bg-surface xl:static">
       <div className="flex h-[68px] shrink-0 items-center border-b border-line px-4">
-        <h3 className="flex-1 text-center text-[17px] font-semibold text-ink">Tìm kiếm trong trò chuyện</h3>
+        <h3 className="flex-1 text-center text-[17px] font-bold text-ink">Tìm kiếm trong trò chuyện</h3>
         <button type="button" onClick={onClose} aria-label="Đóng tìm kiếm trong trò chuyện" className={BTN_ICON}>
           <IconClose size={18} />
         </button>
@@ -111,7 +111,7 @@ function Section({
   if (hideWhenEmpty && list.items?.length === 0) return null;
   return (
     <section className="border-b-8 border-tile">
-      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-semibold text-ink">{title}</h4>
+      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">{title}</h4>
       {list.error && <div className="px-4 pb-2"><ErrorNote message={list.error} /></div>}
       {list.items === null && !list.error && <LoadingText text="Đang tìm..." />}
       {list.items?.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">Không có {title.toLowerCase()} nào khớp.</p>}

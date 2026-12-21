@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
-/* Cùng bộ màu với app chính (web/src/styles.css) */
+/*
+ * Bộ màu Pebsteel (Brand Guidelines v2.0), cùng token với app chính (web/src/styles.css):
+ * chỉ Pebsteel Blue #0031A7, Pantone Black #2D2926, trắng và các tông xanh nhạt 10-90%.
+ * Chữ trắng chỉ trên xanh 70-100%; chữ đen chỉ trên tông <= 50% hoặc nền trắng. Không gradient, không bóng đổ.
+ * ink-soft #6B6662 là xám trung tính duy nhất (lấy từ Pantone Black) cho chữ phụ - ngoại lệ đã thống nhất.
+ * Font: chỉ Arial, Regular 400 và Bold 700.
+ */
 @theme {
-  --font-sans: "Segoe UI", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
-  --color-brand-50: #e7f6f0;
-  --color-brand-100: #cdeee1;
-  --color-brand-500: #0f9d6e;
-  --color-brand-600: #0c845c;
-  --color-brand-700: #09694a;
-  --color-canvas: #f4f6fa;
+  --font-sans: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
+  --color-brand-50: #e6eaf6;   /* xanh 10% */
+  --color-brand-100: #ccd6ed;  /* xanh 20% */
+  --color-brand-200: #b2c1e5;  /* xanh 30% */
+  --color-brand-500: #0031a7;  /* Pebsteel Blue */
+  --color-brand-600: #1a46b0;  /* xanh 90% (hover) */
+  --color-brand-700: #0031a7;
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-ink: #081c36;
-  --color-ink-soft: #5a6478;
-  --color-line: #e4e8ef;
-  --color-tile: #eef1f6;
+  --color-ink: #2d2926;        /* Pantone Black */
+  --color-ink-soft: #6b6662;
+  --color-line: #ccd6ed;
+  --color-tile: #e6eaf6;
 }
 
-html, body { background: var(--color-canvas); color: var(--color-ink); }
+html, body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-weight: 400; }
 .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-.btn:hover { background: var(--color-tile); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--color-tile); }
+/* Nút tắt: không làm mờ (mờ ra màu ngoài bộ nhận diện) mà đổi chữ sang xám phụ */
+.btn:disabled { color: var(--color-ink-soft); cursor: not-allowed; }
 .btn-primary { background: var(--color-brand-500); border-color: var(--color-brand-500); color: #fff; }
-.btn-primary:hover { background: var(--color-brand-600); }
-.btn-danger { background: #c42b2b; border-color: #c42b2b; color: #fff; }
-.btn-danger:hover { background: #a82222; }
-.input { height: 36px; border: 1px solid #c9d2e0; border-radius: 8px; padding: 0 10px; font-size: 13.5px; background: var(--color-surface); }
+.btn-primary:disabled { opacity: 1; background: var(--color-brand-200); border-color: var(--color-brand-200); color: var(--color-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-600); }
+/* Nút xóa: nền Pantone Black thay cho đỏ (đỏ không có trong bộ màu), chữ luôn ghi rõ "Xóa" */
+.btn-danger { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.btn-danger:disabled { background: var(--color-tile); border-color: var(--color-line); color: var(--color-ink-soft); }
+.btn-danger:hover:not(:disabled) { background: var(--color-ink); text-decoration: underline; }
+.input { height: 36px; border: 1px solid var(--color-brand-200); border-radius: 8px; padding: 0 10px; font-size: 13.5px; background: var(--color-surface); }
 .input:focus { outline: none; border-color: var(--color-brand-500); }
-.th { font-size: 12px; font-weight: 600; color: var(--color-ink-soft); text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.th { font-size: 12px; font-weight: 700; color: var(--color-ink-soft); text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
 .td { font-size: 13px; padding: 10px; border-bottom: 1px solid var(--color-tile); vertical-align: middle; }
+/* Nút chính dạng viên thuốc của trang vào cửa (đăng nhập Google): nền Pebsteel Blue, chữ trắng đậm, cao 48px */
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 6px 24px; border-radius: 999px; border: 0; background: var(--color-brand-500); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+/* Có dấu G trong vòng tròn trắng: lề trái nhỏ để vòng tròn nằm sát mép viên thuốc */
+.pill-g { padding-left: 8px; }
+.pill:hover:not(:disabled) { background: var(--color-brand-600); }
+.pill:focus-visible { outline: 3px solid var(--color-brand-200); outline-offset: 2px; }
+.pill:disabled { background: var(--color-brand-200); color: var(--color-ink); cursor: not-allowed; }

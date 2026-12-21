@@ -63,14 +63,14 @@ export function ChatItemRow({
     <>
       {layout.separatorLabel && (
         <div className="mb-1 mt-4 flex justify-center first:mt-1">
-          <span className="rounded-full bg-black/25 px-3 py-1 text-[12px] font-medium text-white dark:bg-white/15">{layout.separatorLabel}</span>
+          <span className="rounded-full bg-[#2D2926]/25 px-3 py-1 text-[12px] font-bold text-white dark:bg-white/15">{layout.separatorLabel}</span>
         </div>
       )}
       <div
         data-msg-ids={itemMessages(item)
           .map((p) => p.id)
           .join(" ")}
-        className={`rounded-xl transition-colors duration-700 ${highlighted ? "bg-amber-300/40 dark:bg-amber-400/20" : ""}`}
+        className={`rounded-xl transition-colors duration-700 ${highlighted ? "bg-brand-200/60" : ""}`}
       >
         {selection ? (
           <div
@@ -80,12 +80,12 @@ export function ChatItemRow({
             tabIndex={0}
             onClick={selection.onToggle}
             onKeyDown={onKey}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl px-1 ${selection.selected ? "bg-brand-500/10" : "hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"}`}
+            className={`flex cursor-pointer items-center gap-2 rounded-xl px-1 ${selection.selected ? "bg-brand-500/10" : "hover:bg-[#2D2926]/[0.03] dark:hover:bg-white/[0.04]"}`}
           >
             <span
               aria-hidden="true"
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                selection.selected ? "border-brand-500 bg-brand-500 text-white" : "border-ink-soft/50 bg-surface"
+                selection.selected ? "border-brand-500 bg-brand-500 text-white dark:text-[#2D2926]" : "border-ink-soft/50 bg-surface"
               }`}
             >
               {selection.selected && <IconCheck size={12} strokeWidth={3} />}

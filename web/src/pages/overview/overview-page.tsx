@@ -48,10 +48,10 @@ export function OverviewPage() {
       <PageHeader icon={IconGrid} title="Tổng quan" subtitle="Số liệu kho tin nhắn và tình trạng kết nối" />
 
       {notListening && session && (
-        <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          <span className="font-semibold">Kho đang không nhận tin mới</span> - phiên WhatsApp:{" "}
+        <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] text-ink">
+          <span className="font-bold">▲ Kho đang không nhận tin mới</span> - phiên WhatsApp:{" "}
           {session.state === "running" ? (listenerRetryText(session, tz) ?? "listener chưa kết nối") : SESSION_STATE_LABEL[session.state]}.{" "}
-          <button type="button" onClick={() => openSettings("account")} className="font-medium underline underline-offset-2">
+          <button type="button" onClick={() => openSettings("account")} className="font-bold underline underline-offset-2">
             Mở Tài khoản WhatsApp
           </button>
         </div>

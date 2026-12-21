@@ -70,9 +70,9 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-2 backdrop-blur-[2px] sm:p-4" {...nen} role="dialog" aria-modal="true" aria-label="Chia sẻ">
-      <div className="flex max-h-[92dvh] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl bg-surface shadow-xl">
+      <div className="flex max-h-[92dvh] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex shrink-0 items-center border-b border-line px-5 py-3">
-          <h2 className="text-[17px] font-semibold text-ink">{multi ? `Chia sẻ ${messages.length} tin nhắn` : "Chia sẻ"}</h2>
+          <h2 className="text-[17px] font-bold text-ink">{multi ? `Chia sẻ ${messages.length} tin nhắn` : "Chia sẻ"}</h2>
           <button type="button" onClick={onClose} aria-label="Đóng" className="ml-auto rounded-full p-1.5 text-ink-soft hover:bg-tile">
             <IconClose size={20} />
           </button>
@@ -91,7 +91,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-brand-500 font-medium text-brand-600 dark:text-brand-500" : "border-transparent text-ink-soft hover:text-ink"}`}
+                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-brand-500 font-bold text-brand-600 dark:text-brand-500" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
                 {label}
               </button>
@@ -128,7 +128,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
 
         <div className="shrink-0 space-y-2 border-t border-line px-5 py-3">
           <div className="rounded-lg bg-tile px-3 py-2">
-            <div className="text-[13px] font-semibold text-ink">{multi ? `Chia sẻ ${plan.forwardable.length} tin nhắn` : "Chia sẻ tin nhắn"}</div>
+            <div className="text-[13px] font-bold text-ink">{multi ? `Chia sẻ ${plan.forwardable.length} tin nhắn` : "Chia sẻ tin nhắn"}</div>
             <div className="mt-0.5 max-h-[4.5em] space-y-1 overflow-y-auto text-[14px] leading-snug text-ink">
               {plan.forwardable.map((m) => (
                 <ForwardPreview key={m.id} msg={m} clamp={multi} />
@@ -136,7 +136,7 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
             </div>
           </div>
           {plan.skipped > 0 && (
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-amber-700 dark:text-amber-400">
+            <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
               <IconWarning size={14} /> Chuyển {plan.forwardable.length}/{messages.length} tin; bỏ qua {plan.skipped} tin video, file, sticker, ảnh
               chưa tải về kho hoặc đã thu hồi (kho chưa chuyển tiếp được).
             </p>
@@ -150,31 +150,31 @@ export function ForwardShareDialog({ messages, onClose, onDone }: { messages: Ar
             className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500"
           />
           {killSwitch?.killed && (
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-red-600 dark:text-red-400">
+            <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
               <IconWarning size={14} /> Khóa khẩn cấp đang bật: tin sẽ nằm trong hàng đợi, không được gửi đi.
             </p>
           )}
           {multi && chosen.size > 0 && (
-            <p className={`text-[12px] ${plan.tooMany ? "font-medium text-red-600 dark:text-red-400" : "text-ink-soft"}`}>
+            <p className={`text-[12px] ${plan.tooMany ? "font-bold text-ink" : "text-ink-soft"}`}>
               Sẽ gửi {plan.forwardable.length} tin x {chosen.size} nơi = {plan.total} tin
               {plan.tooMany ? `, quá mức ${MAX_FORWARD_ITEMS} tin mỗi lần: bớt tin hoặc bớt nơi nhận.` : "."}
             </p>
           )}
-          {error && <p className="text-[12px] text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-[12px] text-ink">✕ {error}</p>}
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-5 py-3">
           <span className="mr-auto text-[13px] text-ink-soft sm:hidden">
             Đã chọn {chosen.size}/{MAX_TARGETS}
           </span>
-          <button type="button" onClick={onClose} className="rounded-lg bg-tile px-5 py-2 text-[15px] font-medium text-ink hover:bg-line">
+          <button type="button" onClick={onClose} className="rounded-lg bg-tile px-5 py-2 text-[15px] font-bold text-ink hover:bg-line">
             Hủy
           </button>
           <button
             type="button"
             onClick={() => void share()}
             disabled={chosen.size === 0 || busy || plan.forwardable.length === 0 || plan.tooMany}
-            className="rounded-lg bg-brand-500 px-5 py-2 text-[15px] font-semibold text-white hover:bg-brand-600 disabled:opacity-40 disabled:hover:bg-brand-500"
+            className="rounded-lg bg-brand-500 px-5 py-2 text-[15px] font-bold text-white dark:text-[#2D2926] hover:bg-brand-600 disabled:opacity-40 disabled:hover:bg-brand-500"
           >
             {busy ? "Đang xếp..." : "Chia sẻ"}
           </button>

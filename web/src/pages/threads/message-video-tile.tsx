@@ -31,7 +31,7 @@ export function MessageVideoTile({
       onClick={onOpen}
       title="Xem video"
       style={{ width, aspectRatio: String(ratio), maxWidth: "100%" }}
-      className="relative block overflow-hidden rounded-lg bg-black"
+      className="relative block overflow-hidden rounded-lg bg-[#2D2926]"
     >
       <VideoPosterFace url={url} durationMs={video?.durationMs ?? null} onMediaLoad={onMediaLoad} />
     </button>

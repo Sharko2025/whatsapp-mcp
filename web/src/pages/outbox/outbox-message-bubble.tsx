@@ -23,7 +23,7 @@ export function OutboxMessageBubble({ text }: { text: string }) {
         </p>
       </div>
       {(clamped || expanded) && (
-        <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-0.5 text-[12.5px] font-medium text-brand-600 hover:underline dark:text-brand-500">
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-0.5 text-[12.5px] font-bold text-brand-600 hover:underline dark:text-brand-500">
           {expanded ? "Thu gọn" : "Xem thêm"}
         </button>
       )}

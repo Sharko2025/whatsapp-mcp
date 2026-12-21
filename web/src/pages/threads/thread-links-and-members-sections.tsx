@@ -42,9 +42,9 @@ function InfoSection({ title, count, children }: { title: string; count: number;
   return (
     <section className="border-b-8 border-tile px-4 py-3">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between py-1 text-left">
-        <span className="text-[15px] font-semibold text-ink">
+        <span className="text-[15px] font-bold text-ink">
           {title}
-          {count > 0 && <span className="ml-1.5 text-[13px] font-medium text-ink-soft">({formatNumber(count)})</span>}
+          {count > 0 && <span className="ml-1.5 text-[13px] text-ink-soft">({formatNumber(count)})</span>}
         </span>
         <IconChevronDown size={18} className={`text-ink-soft transition-transform ${open ? "" : "-rotate-90"}`} />
       </button>
@@ -54,7 +54,7 @@ function InfoSection({ title, count, children }: { title: string; count: number;
 }
 
 const MoreButton = ({ label, onClick, busy }: { label: string; onClick: () => void; busy: boolean }) => (
-  <button type="button" onClick={onClick} disabled={busy} className="mt-2.5 w-full rounded-md bg-tile py-2 text-[14px] font-semibold text-ink hover:bg-line disabled:opacity-60">
+  <button type="button" onClick={onClick} disabled={busy} className="mt-2.5 w-full rounded-md bg-tile py-2 text-[14px] font-bold text-ink hover:bg-line disabled:opacity-60">
     {busy ? "Đang tải..." : label}
   </button>
 );
@@ -65,7 +65,7 @@ export function ThreadLinksSection({ threadId, timeZone }: { threadId: string; t
   const list = usePagedPanelList<SharedLink>(fetchPage, 3, 20);
   return (
     <InfoSection title="Link" count={list.total}>
-      {list.error && <p className="text-[12px] text-red-600 dark:text-red-400">{list.error}</p>}
+      {list.error && <p className="text-[12px] text-ink">✕ {list.error}</p>}
       {!list.error && list.loaded && list.total === 0 && <p className="py-2 text-[13px] text-ink-soft">Chưa có link nào trong kho.</p>}
       <ul className="space-y-1">
         {list.items.map((l) => (
@@ -75,7 +75,7 @@ export function ThreadLinksSection({ threadId, timeZone }: { threadId: string; t
                 <IconLink size={18} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-medium text-ink">{l.title || l.url}</span>
+                <span className="block truncate text-[14px] font-bold text-ink">{l.title || l.url}</span>
                 <span className="flex justify-between gap-2 text-[12px]">
                   <span className="truncate text-brand-500">{l.domain}</span>
                   <span className="shrink-0 text-ink-soft">{listTime(l.sentAt, timeZone)}</span>
@@ -107,7 +107,7 @@ export function ThreadMembersSection({ threadId }: { threadId: string }) {
           <IconUsers size={18} className="text-ink-soft" /> {formatNumber(list.total)} thành viên
         </div>
       )}
-      {list.error && <p className="text-[12px] text-red-600 dark:text-red-400">{list.error}</p>}
+      {list.error && <p className="text-[12px] text-ink">✕ {list.error}</p>}
       <ul className="mt-1">
         {list.items.map((m) => {
           const name = m.isSelf ? "Bạn" : m.name?.trim() || "Chưa rõ tên";

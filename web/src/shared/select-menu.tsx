@@ -16,7 +16,7 @@ import { SelectMenuPopup } from "./select-menu-popup";
 export type SelectOption = {
   value: string;
   label: string;
-  /** Chấm trạng thái bên trái, vd bg-emerald-500 */
+  /** Chấm trạng thái bên trái, vd bg-brand-500 */
   dotClass?: string;
   /** Chữ phụ bên phải, vd "online" */
   hint?: string;
@@ -151,7 +151,7 @@ export function SelectMenu({
             `truncate` lo phần thừa. */}
         <span
           className={`min-w-0 max-w-full grow shrink-0 basis-auto truncate ${
-            prefix ? "text-[13px] font-semibold leading-[22px]" : "font-medium"
+            prefix ? "text-[13px] font-bold leading-[22px]" : "font-bold"
           } ${current ? "" : "text-ink-soft"}`}
         >
           {current?.label ?? placeholder}

@@ -10,7 +10,7 @@ export function RecalledNote({ onReveal }: { onReveal: () => void }) {
         onClick={onReveal}
         title="Xem nội dung kho đã lưu"
         aria-label="Xem nội dung tin đã thu hồi"
-        className="rounded-full p-1 text-chat-time hover:bg-black/[0.06] hover:text-chat-ink dark:hover:bg-white/10"
+        className="rounded-full p-1 text-chat-time hover:bg-[#2D2926]/[0.06] hover:text-chat-ink dark:hover:bg-white/10"
       >
         <IconEye size={16} />
       </button>
@@ -21,9 +21,9 @@ export function RecalledNote({ onReveal }: { onReveal: () => void }) {
 /** Đang xem nội dung tin đã thu hồi: nhãn đỏ + nút ẩn lại */
 export function RecalledShownLabel({ title, onHide }: { title: string; onHide: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 font-medium text-red-600 dark:text-red-400" title={title}>
+    <span className="inline-flex items-center gap-1 font-bold text-ink" title={title}>
       Đã thu hồi
-      <button type="button" onClick={onHide} title="Ẩn lại" aria-label="Ẩn nội dung tin đã thu hồi" className="rounded-full p-0.5 hover:bg-black/[0.06] dark:hover:bg-white/10">
+      <button type="button" onClick={onHide} title="Ẩn lại" aria-label="Ẩn nội dung tin đã thu hồi" className="rounded-full p-0.5 hover:bg-[#2D2926]/[0.06] dark:hover:bg-white/10">
         <IconEyeOff size={14} />
       </button>
     </span>

@@ -79,17 +79,17 @@ export function WhatsAppLinkPanel({
     <div className="flex flex-col items-center gap-4 rounded-xl border border-line bg-tile/40 p-5 text-center sm:flex-row sm:items-start sm:text-left">
       <div className="flex h-56 w-56 shrink-0 items-center justify-center rounded-xl border border-line bg-white p-2">
         {code ? (
-          <span className="font-mono text-[28px] font-semibold tracking-[0.2em] text-slate-900">
+          <span className="font-mono text-[28px] font-bold tracking-[0.2em] text-[#2D2926]">
             {code.slice(0, 4)}-{code.slice(4)}
           </span>
         ) : image && status !== "expired" ? (
           <img src={`data:image/gif;base64,${image}`} alt="Mã QR liên kết WhatsApp" className="h-full w-full object-contain [image-rendering:pixelated]" />
         ) : (
-          <span className="animate-pulse text-[13px] text-slate-500">{status === "expired" ? "Mã đã hết hạn" : "Đang tạo mã..."}</span>
+          <span className="animate-pulse text-[13px] text-[#6B6662]">{status === "expired" ? "Mã đã hết hạn" : "Đang tạo mã..."}</span>
         )}
       </div>
       <div className="min-w-0 space-y-3">
-        <div className="text-[15px] font-semibold text-ink">{code || status === "waiting_code" ? "Liên kết bằng mã ghép" : "Liên kết bằng mã QR"}</div>
+        <div className="text-[15px] font-bold text-ink">{code || status === "waiting_code" ? "Liên kết bằng mã ghép" : "Liên kết bằng mã QR"}</div>
         <p className="text-[14px] leading-relaxed text-ink-soft">{status ? STATUS_TEXT[status] : "Đang chờ WhatsApp tạo mã..."}</p>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
           {canRegenerate && (

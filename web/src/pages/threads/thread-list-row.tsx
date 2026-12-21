@@ -68,7 +68,7 @@ export function ThreadListRow({
           {unread && (
             <span
               aria-label={`${badge} tin chưa đọc`}
-              className="absolute -right-1.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e5252a] px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
+              className="absolute -right-1.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0031A7] px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
             >
               {badge}
             </span>
@@ -76,7 +76,7 @@ export function ThreadListRow({
           {dot && (
             <span
               aria-label="Đánh dấu chưa đọc"
-              className="absolute -right-0.5 top-0 h-3.5 w-3.5 rounded-full bg-[#e5252a] ring-2 ring-surface"
+              className="absolute -right-0.5 top-0 h-3.5 w-3.5 rounded-full bg-[#0031A7] ring-2 ring-surface"
             />
           )}
         </span>
@@ -85,19 +85,19 @@ export function ThreadListRow({
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               {/* Nhóm có biểu tượng người trước tên */}
               {t.threadType === "group" && <IconGroup size={18} className="shrink-0 text-ink-soft" />}
-              <span className={`min-w-0 truncate text-[16px] text-ink ${unread ? "font-semibold" : ""}`}>{name}</span>
+              <span className={`min-w-0 truncate text-[16px] text-ink ${unread ? "font-bold" : ""}`}>{name}</span>
             </span>
             {/* Rê chuột / mở menu: giờ nhường chỗ cho nút ⋯ (giữ chỗ để tên không nhảy) */}
             <span
-              className={`shrink-0 text-[12px] ${unread ? "font-semibold text-brand-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
+              className={`shrink-0 text-[12px] ${unread ? "font-bold text-brand-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
             >
               {listTime(t.lastMessageAt, timeZone)}
             </span>
           </span>
-          <span className={`mt-1 flex min-w-0 items-center gap-1 pr-6 text-[14px] ${unread && !draftText ? "font-medium text-ink" : "text-ink-soft"}`}>
+          <span className={`mt-1 flex min-w-0 items-center gap-1 pr-6 text-[14px] ${unread && !draftText ? "font-bold text-ink" : "text-ink-soft"}`}>
             {draftText ? (
               <>
-                <span className="shrink-0 font-semibold text-red-600 dark:text-red-400">Đang soạn:</span>
+                <span className="shrink-0 font-bold text-ink">Đang soạn:</span>
                 <span className="min-w-0 truncate">{draftText}</span>
               </>
             ) : (

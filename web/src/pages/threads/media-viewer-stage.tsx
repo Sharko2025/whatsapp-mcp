@@ -27,7 +27,7 @@ export function MediaViewerStage({
   if (item.kind === "video") {
     return (
       <div className="flex h-full w-full items-center justify-center p-4">
-        <video key={item.id} src={item.url} controls autoPlay playsInline className="max-h-full max-w-full rounded bg-black" />
+        <video key={item.id} src={item.url} controls autoPlay playsInline className="max-h-full max-w-full rounded bg-[#2D2926]" />
       </div>
     );
   }

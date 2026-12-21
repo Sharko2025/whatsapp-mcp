@@ -27,7 +27,7 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
     setOpen(false);
     fn();
   };
-  const item = "flex h-10 w-full items-center gap-3 px-3 text-left text-[15px] text-ink hover:bg-[#e5e7eb] dark:hover:bg-tile";
+  const item = "flex h-10 w-full items-center gap-3 px-3 text-left text-[15px] text-ink hover:bg-tile";
 
   return (
     <div ref={box} className="relative">
@@ -37,7 +37,7 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
       {open && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 z-30 mb-1 w-[165px] rounded-lg border border-black/[0.08] bg-surface py-1.5 shadow-[0_0_1px_rgba(21,39,71,0.3),0_8px_24px_rgba(21,39,71,0.15)] dark:border-line"
+          className="absolute bottom-full left-0 z-30 mb-1 w-[165px] rounded-lg border border-line bg-surface py-1.5"
         >
           <button type="button" role="menuitem" className={item} onClick={() => pick(onPickFiles)}>
             <IconFileOutline size={20} /> Chọn File

@@ -31,11 +31,11 @@ export function ComposerReplyStrip({ target, onCancel }: { target: ArchivedMessa
       <IconQuote size={16} className="mt-0.5 shrink-0 text-brand-500" />
       <div className="min-w-0 flex-1">
         <div className="text-ink">
-          Trả lời <span className="font-semibold">{name}</span>
+          Trả lời <span className="font-bold">{name}</span>
         </div>
         <div className="truncate text-ink-soft">{replyTargetText(target)}</div>
       </div>
-      <button type="button" onClick={onCancel} title="Bỏ trả lời" aria-label="Bỏ trả lời" className="rounded p-0.5 text-ink-soft hover:bg-black/5 hover:text-ink dark:hover:bg-white/10">
+      <button type="button" onClick={onCancel} title="Bỏ trả lời" aria-label="Bỏ trả lời" className="rounded p-0.5 text-ink-soft hover:bg-[#2D2926]/5 hover:text-ink dark:hover:bg-white/10">
         <IconClose size={16} />
       </button>
     </div>

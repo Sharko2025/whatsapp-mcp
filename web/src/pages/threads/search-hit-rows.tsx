@@ -81,12 +81,12 @@ export function FileHitRow({ m, query, timeZone, onClick }: { m: SearchResult; q
           <FileTypeBadge name={name} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[14.5px] font-medium ${unavailable ? "text-ink-soft" : "text-ink"}`}>
+          <span className={`block truncate text-[14.5px] font-bold ${unavailable ? "text-ink-soft" : "text-ink"}`}>
             {highlightMatches(snippetAround(name, query, 14), query)}
           </span>
           <span className="mt-0.5 flex justify-between gap-2 text-[12.5px] text-ink-soft">
             <span className="min-w-0 truncate">
-              {unavailable ? <span className="font-medium text-red-500 dark:text-red-400">{unavailable} - </span> : file?.sizeBytes ? `${formatFileSize(file.sizeBytes)} - ` : ""}
+              {unavailable ? <span className="font-bold text-ink">{unavailable} - </span> : file?.sizeBytes ? `${formatFileSize(file.sizeBytes)} - ` : ""}
               {sender}
             </span>
             <span className="shrink-0">{formatDayMonthYear(m.sentAt, timeZone)}</span>
@@ -134,7 +134,7 @@ export function WideButton({ label, onClick, busy = false }: { label: string; on
         type="button"
         onClick={onClick}
         disabled={busy}
-        className="w-full rounded-md bg-tile py-2 text-[14.5px] font-semibold text-ink hover:bg-line disabled:opacity-60"
+        className="w-full rounded-md bg-tile py-2 text-[14.5px] font-bold text-ink hover:bg-line disabled:opacity-60"
       >
         {busy ? "Đang tải..." : label}
       </button>

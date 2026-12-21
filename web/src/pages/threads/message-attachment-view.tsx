@@ -67,8 +67,8 @@ export function MessageAttachmentView({
         onLoad={onMediaLoad}
         className={
           flush
-            ? "block max-h-[420px] w-full bg-black/5 object-cover dark:bg-white/5"
-            : "max-h-[360px] max-w-full rounded-lg border border-black/10 bg-bubble object-contain dark:border-white/10"
+            ? "block max-h-[420px] w-full bg-[#2D2926]/5 object-cover dark:bg-white/5"
+            : "max-h-[360px] max-w-full rounded-lg border border-[#2D2926]/10 bg-bubble object-contain dark:border-white/10"
         }
       />
     );
@@ -94,7 +94,7 @@ export function MessageAttachmentView({
   const playable = playableKind(att);
   const player =
     playable === "video" ? (
-      <video controls preload="metadata" src={url} onLoadedMetadata={onMediaLoad} className="max-h-80 max-w-full rounded-lg bg-black" />
+      <video controls preload="metadata" src={url} onLoadedMetadata={onMediaLoad} className="max-h-80 max-w-full rounded-lg bg-[#2D2926]" />
     ) : playable === "audio" ? (
       <audio controls preload="none" src={url} className="w-64 max-w-full" />
     ) : null;

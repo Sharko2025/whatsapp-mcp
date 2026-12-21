@@ -18,7 +18,7 @@ export function OverviewMediaStatCard({ storage }: { storage: OverviewResponse["
       type="button"
       onClick={() => openSettings("data")}
       title="Mở Quản lý dữ liệu"
-      className="rounded-2xl text-left transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500"
+      className="rounded-2xl text-left transition-colors focus-visible:outline-2 focus-visible:outline-brand-500"
     >
       <StatCard
         icon={IconImage}
@@ -28,7 +28,7 @@ export function OverviewMediaStatCard({ storage }: { storage: OverviewResponse["
           <>
             <span className="block">{disk ? `Kho chiếm ${formatFileSize(archiveTotalBytes(disk))} trên ổ` : "Đang đo dung lượng kho..."}</span>
             {storage.failedFiles > 0 && (
-              <span className="block text-amber-700 dark:text-amber-400">{formatNumber(storage.failedFiles)} file chưa tải được (hết hạn trên máy chủ WhatsApp)</span>
+              <span className="block text-ink">▲ {formatNumber(storage.failedFiles)} file chưa tải được (hết hạn trên máy chủ WhatsApp)</span>
             )}
           </>
         }

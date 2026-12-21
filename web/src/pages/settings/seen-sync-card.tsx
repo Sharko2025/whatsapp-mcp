@@ -94,7 +94,7 @@ function SeenStatusNote({ shown, checking, enabled }: { shown: boolean | null; c
   // Đã tắt đồng bộ thì không báo gì về WhatsApp, không có gì để cảnh báo
   if (!enabled) return null;
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-[13px] font-medium text-amber-700 dark:text-amber-400">
+    <p className="mt-2 flex items-start gap-1.5 text-[13px] font-bold text-ink">
       <IconWarning size={15} className="mt-0.5 shrink-0" />
       <span>
         {shown ? 'WhatsApp của bạn đang BẬT "Thông báo đã xem"' : 'Chưa biết WhatsApp của bạn đang bật hay tắt "Thông báo đã xem"'}: người

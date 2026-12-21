@@ -64,7 +64,7 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
         onFocus={open}
         title={mine ? `Gỡ ${mine.label}` : "Thích"}
         aria-label={mine ? `Gỡ cảm xúc ${mine.label}` : "Thả cảm xúc Thích"}
-        className={`flex h-6 w-6 items-center justify-center rounded-full border border-black/10 bg-bubble text-chat-time shadow-sm transition-opacity hover:text-brand-500 dark:border-white/10 ${
+        className={`flex h-6 w-6 items-center justify-center rounded-full border border-[#2D2926]/10 bg-bubble text-chat-time transition-opacity hover:text-brand-500 dark:border-white/10 ${
           barAt || mine ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
         }`}
       >
@@ -77,7 +77,7 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
           style={barAt}
           onMouseEnter={keepOpen}
           onMouseLeave={closeSoon}
-          className="fixed z-50 flex items-center justify-between rounded-full border border-line bg-surface px-2.5 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.15)]"
+          className="fixed z-50 flex items-center justify-between rounded-full border border-line bg-surface px-2.5 py-1.5"
         >
           {QUICK_REACTIONS.map((r) => (
             <button

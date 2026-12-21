@@ -101,8 +101,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             {/* Topbar chỉ ở mobile - desktop đã có cột icon cố định */}
             <header className="sticky top-0 z-30 flex h-[53px] items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden">
               <Link to="/threads" className="flex min-w-0 flex-1 items-center gap-2" title="Về trang tin nhắn">
-                <img src="/app-logo.png" alt="" className="h-7 w-7 shrink-0" />
-                <span className="truncate text-[15px] font-semibold text-ink">{APP_TAB_NAME}</span>
+                {/* Logo Pebsteel bản gốc, chỉ đặt chiều cao (viewBox đã gồm vùng trống); chế độ tối dùng bản trắng */}
+                <img src="/brand/pebsteel-logo-fullcolor.svg" alt="Pebsteel" className="block shrink-0 dark:hidden" style={{ height: 48, width: "auto", marginLeft: -10 }} />
+                <img src="/brand/pebsteel-logo-white.svg" alt="Pebsteel" className="hidden shrink-0 dark:block" style={{ height: 48, width: "auto", marginLeft: -10 }} />
+                <span className="truncate text-[15px] font-bold text-ink">{APP_TAB_NAME}</span>
               </Link>
             </header>
 

@@ -2,14 +2,18 @@ import { IconFileText, IconImage, IconPlay } from "./action-and-media-icons";
 import { iconBase, type IconProps } from "./dashboard-icons";
 import { fileTypeOfName, type FileTone } from "./file-type-of-name";
 
+/**
+ * Bảng màu Pebsteel chỉ có xanh + Pantone Black: mỗi loại file một tông xanh 70-100% (đủ đậm cho chữ trắng)
+ * hoặc đen; loại file đọc từ chữ viết tắt / icon trên ô, màu chỉ để phân nhóm phụ.
+ */
 const TONE: Record<FileTone, string> = {
-  purple: "bg-[#7b61ff]",
-  red: "bg-[#f04438]",
-  blue: "bg-[#2e72ff]",
-  green: "bg-[#12a150]",
-  orange: "bg-[#f97a1f]",
-  teal: "bg-[#14b8a6]",
-  gray: "bg-[#8a94a6]",
+  purple: "bg-[#4C6FC1]",
+  red: "bg-[#2D2926]",
+  blue: "bg-[#0031A7]",
+  green: "bg-[#335AB9]",
+  orange: "bg-[#1A46B0]",
+  teal: "bg-[#4C6FC1]",
+  gray: "bg-[#6B6662]",
 };
 
 const IconMusic = (p: IconProps) => (

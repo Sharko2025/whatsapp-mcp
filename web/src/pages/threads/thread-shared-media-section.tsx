@@ -67,15 +67,15 @@ export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadI
   return (
     <section className="border-b-8 border-tile px-4 py-3">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between py-1 text-left">
-        <span className="text-[15px] font-semibold text-ink">
+        <span className="text-[15px] font-bold text-ink">
           {kind === "visual" ? "Ảnh/Video" : "File"}
-          {total > 0 && <span className="ml-1.5 text-[13px] font-medium text-ink-soft">({formatNumber(total)})</span>}
+          {total > 0 && <span className="ml-1.5 text-[13px] text-ink-soft">({formatNumber(total)})</span>}
         </span>
         <IconChevronDown size={18} className={`text-ink-soft transition-transform ${open ? "" : "-rotate-90"}`} />
       </button>
       {open && (
         <div className="mt-2">
-          {error && <p className="text-[12px] text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-[12px] text-ink">✕ {error}</p>}
           {!error && loaded && total === 0 && <p className="py-2 text-[13px] text-ink-soft">Chưa có {kind === "visual" ? "ảnh hay video" : "file"} nào trong kho.</p>}
           {kind === "visual" ? (
             <div className="grid grid-cols-4 gap-1">
@@ -91,7 +91,7 @@ export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadI
             </ul>
           )}
           {items.length < total && !all && (
-            <button type="button" onClick={showAll} className="mt-2.5 w-full rounded-md bg-tile py-2 text-[14px] font-semibold text-ink hover:bg-line">
+            <button type="button" onClick={showAll} className="mt-2.5 w-full rounded-md bg-tile py-2 text-[14px] font-bold text-ink hover:bg-line">
               Xem tất cả
             </button>
           )}
@@ -111,9 +111,9 @@ function VisualTile({ a }: { a: SharedAttachment }) {
   if (!url) return <div className={`${tile} p-1 text-center text-[10.5px] leading-tight text-ink-soft`}>{unavailableFileLabel(a)}</div>;
   const body =
     a.kind === "video" ? (
-      <span className={`${tile} bg-[#1c2433]`}>
+      <span className={`${tile} bg-[#2D2926]`}>
         <video src={`${url}#t=0.5`} preload="metadata" muted className="h-full w-full object-cover opacity-80" />
-        <span className="absolute flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white">
+        <span className="absolute flex h-8 w-8 items-center justify-center rounded-full bg-[#2D2926]/60 text-white">
           <IconPlay size={16} />
         </span>
       </span>

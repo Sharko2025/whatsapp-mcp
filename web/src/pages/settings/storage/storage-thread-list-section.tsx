@@ -55,7 +55,7 @@ export function StorageThreadListSection() {
         <button type="button" onClick={() => go({ section: "data" })} aria-label="Quay lại Quản lý dữ liệu" className="rounded-full p-1.5 text-ink-soft hover:bg-tile">
           <IconArrowLeft size={20} />
         </button>
-        <h2 className="text-[18px] font-semibold text-ink">Ảnh, video, file theo hội thoại</h2>
+        <h2 className="text-[18px] font-bold text-ink">Ảnh, video, file theo hội thoại</h2>
       </div>
       <p className="mt-1 text-[13.5px] text-ink-soft">
         Dọn ảnh, video, file hoặc tin nhắn thoại của hội thoại để giải phóng dung lượng trên máy. Tin nhắn của các hội thoại này không bị xóa.
@@ -80,7 +80,7 @@ export function StorageThreadListSection() {
       </button>
 
       {/* Lấp hết chiều cao còn lại của cửa sổ Cài đặt (thanh Xóa dữ liệu sát đáy), màn thấp thì tối thiểu 240px */}
-      <div ref={scroll} className="mt-2 min-h-[240px] flex-1 overflow-y-auto rounded-xl bg-surface shadow-sm">
+      <div ref={scroll} className="mt-2 min-h-[240px] flex-1 overflow-y-auto rounded-xl border border-line bg-surface">
         {list.error && <ErrorNote message={list.error} onRetry={list.reload} />}
         {list.items.map((t) => (
           <div key={t.threadId} className="flex items-center gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-tile/60">
@@ -112,14 +112,14 @@ export function StorageThreadListSection() {
         <span className="text-[14px] text-ink">
           <b className="tabular-nums">{selected.size}</b> đã chọn ({formatFileSize(selectedBytes)})
         </span>
-        <button type="button" onClick={() => setSelected(new Map())} disabled={selected.size === 0} className="ml-auto rounded-lg bg-tile px-4 py-2 text-[14px] font-medium text-ink hover:bg-line disabled:opacity-40">
+        <button type="button" onClick={() => setSelected(new Map())} disabled={selected.size === 0} className="ml-auto rounded-lg bg-tile px-4 py-2 text-[14px] font-bold text-ink hover:bg-line disabled:opacity-40">
           Hủy
         </button>
         <button
           type="button"
           onClick={() => void removal.remove({ threadIds: [...selected.keys()] })}
           disabled={selected.size === 0 || removal.busy}
-          className="rounded-lg bg-red-600 px-4 py-2 text-[14px] font-medium text-white hover:bg-red-700 disabled:opacity-40"
+          className="rounded-lg bg-ink px-4 py-2 text-[14px] font-bold text-surface hover:bg-ink/85 disabled:opacity-40"
         >
           Xóa dữ liệu
         </button>
@@ -131,7 +131,7 @@ export function StorageThreadListSection() {
 
 function Check({ on }: { on: boolean }) {
   return (
-    <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border-2 ${on ? "border-brand-500 bg-brand-500 text-white" : "border-line bg-surface"}`}>
+    <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border-2 ${on ? "border-brand-500 bg-brand-500 text-white dark:text-[#2D2926]" : "border-line bg-surface"}`}>
       {on && <IconCheck size={12} strokeWidth={3} />}
     </span>
   );

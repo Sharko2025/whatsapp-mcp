@@ -35,7 +35,7 @@ export function SendSection() {
   const s = useSendSettings();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-semibold text-ink">Gửi tin và giới hạn</h2>
+      <h2 className="text-[18px] font-bold text-ink">Gửi tin và giới hạn</h2>
       {s.status}
       {s.data && <SendSettingsForm saved={s.data.settings} onSaved={s.accept} />}
     </div>
@@ -47,7 +47,7 @@ export function KillSwitchSection() {
   const s = useSendSettings();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-semibold text-ink">Khóa khẩn cấp</h2>
+      <h2 className="text-[18px] font-bold text-ink">Khóa khẩn cấp</h2>
       {s.status}
       {/* Bản của shell được hỏi lại mỗi 15 giây - Claude/CLI đổi khóa thì mục này cũng thấy */}
       {s.data && <KillSwitchPanel killSwitch={s.killSwitch ?? s.data.killSwitch} onChanged={s.accept} />}

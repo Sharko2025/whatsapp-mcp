@@ -39,7 +39,7 @@ export function ComposerTopToolbar(p: {
       </ComposerToolButton>
       {/* Bộ đếm chỉ có ích khi gần chạm trần */}
       {p.length > p.maxLength * 0.8 && (
-        <span className={`ml-auto pr-2 text-[11px] tabular-nums ${p.length > p.maxLength ? "text-red-600" : "text-ink-soft"}`}>
+        <span className={`ml-auto pr-2 text-[11px] tabular-nums ${p.length > p.maxLength ? "font-bold text-ink" : "text-ink-soft"}`}>
           {p.length}/{p.maxLength} ký tự
         </span>
       )}

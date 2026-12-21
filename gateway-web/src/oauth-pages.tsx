@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ConsentInfo, type ConsentResult, type OAuthErrorReason } from "./api";
-import { BtnLabel, Card, Center, Logo, Soft, Title } from "./ui";
+import { BtnLabel, Card, Center, ErrorText, LOGO_FULL_COLOR, Logo, Soft, Title } from "./ui";
 
 /**
  * Trang OAuth cho ChatGPT web (theo mockup đã duyệt): Trang đồng ý (/gw/oauth/consent) -> Đã kết nối / Đã từ chối (tự
@@ -34,9 +34,10 @@ const daysLabel = (d: number) => (d === 0 ? "Không hết hạn / Never" : `${d}
 function Shell({ email, children }: { email?: string; children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3">
-        <img src="/gw/app-logo.png" alt="" className="h-7 w-7" />
-        <span className="mr-auto text-[15px] font-bold">Pebsteel WhatsApp MCP</span>
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-1">
+        {/* Logo gốc cao 64px (nhỏ hơn mức tối thiểu 100px của bộ nhận diện: ngoại lệ cho thanh tiêu đề); lề âm bù khoảng trống trong viewBox */}
+        <img src={LOGO_FULL_COLOR} alt="Pebsteel" style={{ height: 64, width: "auto", marginLeft: -13 }} />
+        <span className="mr-auto text-[15px] font-bold text-brand-500">WhatsApp MCP</span>
         {email && (
           <span className="text-[12.5px] text-ink-soft">
             {email} ·{" "}
@@ -105,7 +106,6 @@ export function OAuthConsentPage({ email }: { email: string }) {
     return (
       <Shell email={email}>
         <Card>
-          <Logo />
           {result.allowed ? (
             <Title vi={`Đã kết nối ${app}`} en={`${app} is connected`} />
           ) : (
@@ -132,7 +132,6 @@ export function OAuthConsentPage({ email }: { email: string }) {
     <Shell email={email}>
       <div className="flex w-full max-w-[460px] flex-col gap-3">
         <div className="card flex flex-col gap-3.5 p-7">
-          <Logo />
           <Title vi={`${app} muốn kết nối kho WhatsApp của bạn`} en={`${app} wants to connect to your WhatsApp archive`} />
           <div>
             <Field k="Ứng dụng / App">
@@ -143,8 +142,8 @@ export function OAuthConsentPage({ email }: { email: string }) {
               {info.nick ? (
                 <>
                   {info.nick.name ?? "—"}{" "}
-                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${canSend ? "bg-brand-50 text-brand-600" : "bg-amber-50 text-amber-800"}`}>
-                    {canSend ? "Mở gửi tin" : "Chỉ đọc"}
+                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] font-bold text-ink ${canSend ? "bg-brand-50" : "bg-brand-100"}`}>
+                    {canSend ? "✓ Mở gửi tin" : "▲ Chỉ đọc"}
                   </span>
                 </>
               ) : (
@@ -153,7 +152,7 @@ export function OAuthConsentPage({ email }: { email: string }) {
             </Field>
           </div>
           <div className="rounded-xl bg-tile px-4 py-3 text-left text-[13.5px]">
-            <p className="m-0 mb-1.5 font-semibold">
+            <p className="m-0 mb-1.5 font-bold">
               {app} sẽ được / <span lang="en">{app} will be able to</span>
             </p>
             <p className="m-0">✓ Đọc, tìm tin nhắn và hội thoại · <span lang="en" className="text-ink-soft">Read and search messages</span></p>
@@ -166,7 +165,7 @@ export function OAuthConsentPage({ email }: { email: string }) {
               {canSend ? "Muốn chỉ cho đọc: chuyển số sang Chỉ đọc trong Cài đặt › Tài khoản WhatsApp." : "Muốn cho gửi tin: Cài đặt › Tài khoản WhatsApp › Mở gửi tin."}
             </p>
           </div>
-          <label className="flex flex-col gap-1 text-left text-[12.5px] font-semibold text-ink-soft">
+          <label className="flex flex-col gap-1 text-left text-[12.5px] font-bold text-ink-soft">
             <span>
               Hạn dùng / <span lang="en">Expires</span>
             </span>
@@ -179,8 +178,8 @@ export function OAuthConsentPage({ email }: { email: string }) {
             </select>
             <span className="font-normal">Kết nối hiện trong Cài đặt › Kết nối AI (MCP); thu hồi bất cứ lúc nào. · <span lang="en">Revoke anytime in Settings.</span></span>
           </label>
-          {days === 0 && <p className="m-0 text-left text-[12.5px] text-amber-700">Không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
-          {err && <p className="m-0 text-[13px] text-red-700">{err}</p>}
+          {days === 0 && <p className="m-0 rounded-lg bg-brand-100 px-3 py-2 text-left text-[12.5px] text-ink">▲ Không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
+          {err && <ErrorText>{err}</ErrorText>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn h-auto min-h-11 py-1.5" disabled={busy} onClick={() => void answer(false)}>
               <BtnLabel vi="Từ chối" en="Deny" />
