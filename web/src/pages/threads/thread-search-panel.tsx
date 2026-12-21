@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchT } from "../../i18n/search.catalog";
 import { IconClose, IconSearch } from "../../shared/dashboard-icons";
 import { BTN_ICON, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { useDebouncedValue } from "../../shared/use-debounced-value";
@@ -31,6 +32,7 @@ export function ThreadSearchPanel({
   const q = useDebouncedValue(text.trim(), 300);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => inputRef.current?.focus(), []);
+  const { t } = useSearchT();
 
   const ready = q !== "" || sender !== null || range !== null;
   const base: MessageSearchParams | null = ready
@@ -48,8 +50,8 @@ export function ThreadSearchPanel({
   return (
     <aside className="absolute inset-y-0 right-0 z-20 flex w-full flex-col sm:w-[360px] border-l border-line bg-surface xl:static">
       <div className="flex h-[68px] shrink-0 items-center border-b border-line px-4">
-        <h3 className="flex-1 text-center text-[17px] font-bold text-ink">Tìm kiếm trong trò chuyện</h3>
-        <button type="button" onClick={onClose} aria-label="Đóng tìm kiếm trong trò chuyện" className={BTN_ICON}>
+        <h3 className="flex-1 text-center text-[17px] font-bold text-ink">{t("inChatTitle")}</h3>
+        <button type="button" onClick={onClose} aria-label={t("inChatClose")} className={BTN_ICON}>
           <IconClose size={18} />
         </button>
       </div>
@@ -62,32 +64,32 @@ export function ThreadSearchPanel({
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && (text ? setText("") : onClose())}
-            placeholder="Nhập từ khóa để tìm kiếm"
-            aria-label="Tìm trong trò chuyện"
+            placeholder={t("inChatPlaceholder")}
+            aria-label={t("inChatLabel")}
             className="gc-input w-full py-2 pl-9 pr-14"
           />
           {text && (
             <button type="button" onClick={() => setText("")} className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 text-[13px] text-ink-soft hover:text-ink">
-              Xóa
+              {t("clear")}
             </button>
           )}
         </div>
         <div className="mt-2.5 flex items-center gap-2">
-          <span className="shrink-0 text-[13px] text-ink-soft">Lọc theo:</span>
+          <span className="shrink-0 text-[13px] text-ink-soft">{t("filterBy")}</span>
           <SenderFilter threadId={threadId} value={sender} onChange={setSender} />
           <DateFilter timeZone={timeZone} value={range} onChange={setRange} />
         </div>
       </div>
 
       <div className="scrollbar-stable min-h-0 flex-1 overflow-y-auto">
-        {!ready && <p className="px-6 py-10 text-center text-[13.5px] text-ink-soft">Nhập từ khóa, hoặc chọn người gửi / ngày gửi để tìm tin nhắn và file trong trò chuyện này.</p>}
-        {ready && nothing && <p className="px-6 py-10 text-center text-[13.5px] text-ink-soft">Không có tin nhắn hay file nào khớp.</p>}
+        {!ready && <p className="px-6 py-10 text-center text-[13.5px] text-ink-soft">{t("inChatHint")}</p>}
+        {ready && nothing && <p className="px-6 py-10 text-center text-[13.5px] text-ink-soft">{t("inChatNothing")}</p>}
         {ready && !nothing && (
           <>
-            <Section title="Tin nhắn" list={messages} hideWhenEmpty={false}>
+            <Section title={t("inChatMessages")} empty={t("inChatNoMessages")} list={messages} hideWhenEmpty={false}>
               {messages.items?.map((m) => <MessageHitRow key={m.id} m={m} query={q} timeZone={timeZone} inThread onClick={() => open(m.id)} />)}
             </Section>
-            <Section title="File" list={files} hideWhenEmpty>
+            <Section title={t("inChatFiles")} empty={t("inChatNoFiles")} list={files} hideWhenEmpty>
               {files.items?.map((m) => <FileHitRow key={m.id} m={m} query={q} timeZone={timeZone} onClick={() => open(m.id)} />)}
             </Section>
           </>
@@ -99,24 +101,28 @@ export function ThreadSearchPanel({
 
 function Section({
   title,
+  empty,
   list,
   hideWhenEmpty,
   children,
 }: {
   title: string;
+  /** Câu báo khi mục không có kết quả */
+  empty: string;
   list: ReturnType<typeof usePagedMessageSearch>;
   hideWhenEmpty: boolean;
   children: React.ReactNode;
 }) {
+  const { t } = useSearchT();
   if (hideWhenEmpty && list.items?.length === 0) return null;
   return (
     <section className="border-b-8 border-tile">
       <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">{title}</h4>
       {list.error && <div className="px-4 pb-2"><ErrorNote message={list.error} /></div>}
-      {list.items === null && !list.error && <LoadingText text="Đang tìm..." />}
-      {list.items?.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">Không có {title.toLowerCase()} nào khớp.</p>}
+      {list.items === null && !list.error && <LoadingText text={t("searching")} />}
+      {list.items?.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">{empty}</p>}
       <ul>{children}</ul>
-      {list.hasMore && <WideButton label="Xem thêm" onClick={list.loadMore} busy={list.loadingMore} />}
+      {list.hasMore && <WideButton label={t("seeMore")} onClick={list.loadMore} busy={list.loadingMore} />}
     </section>
   );
 }

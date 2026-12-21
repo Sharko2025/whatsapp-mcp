@@ -1,16 +1,19 @@
 import type { ArchivedMessage, AttachmentInfo } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { canOpenInNewTab, sameOriginUrl } from "../../shared/same-origin-media-url";
 import { MessageFileCard } from "./message-file-card";
 import { MessageVideoTile } from "./message-video-tile";
 import { UnavailableAttachment } from "./unavailable-attachment";
 
-const KIND_LABEL: Record<AttachmentInfo["kind"], string> = {
-  photo: "Ảnh",
-  gif: "Ảnh GIF",
-  video: "Video",
-  voice: "Tin nhắn thoại",
-  file: "File",
-  sticker: "Sticker",
+/** Tên thay khi file không có tên: khóa ở namespace chat (c) hoặc dashboardShared (s) */
+const KIND_LABEL: Record<AttachmentInfo["kind"], ["c", "kindPhoto" | "kindGif" | "kindVoice"] | ["s", "previewVideo" | "previewFile" | "previewSticker"]> = {
+  photo: ["c", "kindPhoto"],
+  gif: ["c", "kindGif"],
+  video: ["s", "previewVideo"],
+  voice: ["c", "kindVoice"],
+  file: ["s", "previewFile"],
+  sticker: ["s", "previewSticker"],
 };
 
 /** File gửi kèm mà thật ra là video/âm thanh (vd .mp4 gửi dạng file): phát ngay trong khung chat */
@@ -48,8 +51,11 @@ export function MessageAttachmentView({
   /** Ảnh kèm chú thích: ảnh tràn sát mép trên bong bóng (không viền, không bo góc riêng, rộng hết khung) */
   flush?: boolean;
 }) {
+  const { t } = useChatT();
+  const { t: ts } = useSharedT();
   const url = att.status === "done" ? sameOriginUrl(att.url) : null;
-  const name = att.fileName ?? KIND_LABEL[att.kind];
+  const kindLabel = KIND_LABEL[att.kind];
+  const name = att.fileName ?? (kindLabel[0] === "c" ? t(kindLabel[1]) : ts(kindLabel[1]));
 
   if (!url) return <UnavailableAttachment att={att} name={name} onRetried={onRetried} compact={compact} />;
 
@@ -74,13 +80,13 @@ export function MessageAttachmentView({
     );
     if (onOpen) {
       return (
-        <button type="button" onClick={onOpen} title="Xem ảnh" className={`block cursor-zoom-in ${flush ? "w-full" : ""}`}>
+        <button type="button" onClick={onOpen} title={t("viewPhoto")} className={`block cursor-zoom-in ${flush ? "w-full" : ""}`}>
           {img}
         </button>
       );
     }
     return canOpenInNewTab(att.mime) ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" title="Mở ảnh cỡ gốc trong tab mới" className="block cursor-zoom-in">
+      <a href={url} target="_blank" rel="noopener noreferrer" title={t("openFullSize")} className="block cursor-zoom-in">
         {img}
       </a>
     ) : (

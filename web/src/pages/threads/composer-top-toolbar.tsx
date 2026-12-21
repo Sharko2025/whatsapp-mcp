@@ -2,6 +2,7 @@ import { IconClock, IconFileText } from "../../shared/action-and-media-icons";
 import { IconPhoto, IconTextFormat } from "../../shared/composer-icons";
 import { ComposerAttachMenu } from "./composer-attach-menu";
 import { ComposerToolButton } from "./composer-tool-button";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 /**
  * Hàng công cụ phía trên ô soạn, thứ tự: Gửi hình ảnh, Đính kèm File, Định dạng tin nhắn; rồi Hẹn giờ, Lưu nháp của
@@ -22,25 +23,26 @@ export function ComposerTopToolbar(p: {
   onSchedule: () => void;
   onDraft: () => void;
 }) {
+  const { t } = useComposerT();
   return (
     <div className="flex items-center gap-3 border-b border-line px-2 py-1">
-      <ComposerToolButton title="Gửi hình ảnh" disabled={p.busy} onClick={p.onPhoto}>
+      <ComposerToolButton title={t("sendPhotos")} disabled={p.busy} onClick={p.onPhoto}>
         <IconPhoto size={24} />
       </ComposerToolButton>
       <ComposerAttachMenu disabled={p.busy} onPickFiles={p.onPickFiles} onPickFolder={p.onPickFolder} />
-      <ComposerToolButton title="Định dạng tin nhắn (Ctrl + Shift + X)" active={p.formatOn} onClick={p.onToggleFormat}>
+      <ComposerToolButton title={t("formatToggle")} active={p.formatOn} onClick={p.onToggleFormat}>
         <IconTextFormat size={24} />
       </ComposerToolButton>
-      <ComposerToolButton title="Hẹn giờ gửi tin này" active={p.scheduleOpen} disabled={p.busy} onClick={p.onSchedule}>
+      <ComposerToolButton title={t("scheduleThis")} active={p.scheduleOpen} disabled={p.busy} onClick={p.onSchedule}>
         <IconClock size={24} />
       </ComposerToolButton>
-      <ComposerToolButton title={p.draftBusy ? "Đang lưu nháp..." : "Lưu nháp: vào hàng đợi, chưa gửi"} disabled={!p.canSubmit} onClick={p.onDraft}>
+      <ComposerToolButton title={p.draftBusy ? t("savingDraft") : t("saveDraft")} disabled={!p.canSubmit} onClick={p.onDraft}>
         <IconFileText size={24} />
       </ComposerToolButton>
       {/* Bộ đếm chỉ có ích khi gần chạm trần */}
       {p.length > p.maxLength * 0.8 && (
         <span className={`ml-auto pr-2 text-[11px] tabular-nums ${p.length > p.maxLength ? "font-bold text-ink" : "text-ink-soft"}`}>
-          {p.length}/{p.maxLength} ký tự
+          {t("charCount", { length: p.length, max: p.maxLength })}
         </span>
       )}
     </div>

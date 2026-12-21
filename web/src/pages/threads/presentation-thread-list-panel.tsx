@@ -13,6 +13,7 @@ import { ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { useArchiveLiveChanges } from "../../shared/use-archive-live-changes";
 import { useDebouncedValue } from "../../shared/use-debounced-value";
 import { setThreadPinned, useOnThreadsChanged } from "./thread-pin-actions";
+import { useThreadsT } from "../../i18n/threads.catalog";
 import { useDraftTexts } from "./composer-draft-store";
 import { ThreadListRow } from "./thread-list-row";
 
@@ -25,6 +26,7 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
   const tz = useArchiveTimeZone();
   const drafts = useDraftTexts(useDashboardShell().session?.account?.id ?? "");
   const p = usePresentationMode();
+  const { t, tp, lang } = useThreadsT();
   const idsKey = p.threadIds.join(",");
   const [threads, setThreads] = useState<ThreadListItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,9 +91,9 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface">
       <div className="flex items-center gap-2 bg-brand-100 px-4 py-2.5 text-[13.5px] text-ink">
         <IconPresentation size={18} />
-        <span className="min-w-0 flex-1 font-bold">Đang trình chiếu - {p.threadIds.length} hội thoại</span>
+        <span className="min-w-0 flex-1 font-bold">{tp("presentingBanner", p.threadIds.length)}</span>
         <button type="button" onClick={p.requestStop} className="shrink-0 rounded-md bg-white/70 px-2.5 py-1 text-[13px] font-bold text-ink hover:bg-white dark:bg-white/10 dark:hover:bg-white/20">
-          Thoát
+          {t("exit")}
         </button>
       </div>
       <div className="border-b border-line px-4 py-3">
@@ -101,19 +103,19 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            placeholder="Tìm để thêm hội thoại khác..."
-            aria-label="Tìm để thêm hội thoại vào trình chiếu"
+            placeholder={t("searchToAdd")}
+            aria-label={t("searchToAddLabel")}
             className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500 focus:bg-surface"
           />
         </div>
-        {typed && !canSearchToAdd(query) && <p className="mt-2 text-[12.5px] text-ink-soft">Gõ ít nhất {MIN_ADD_SEARCH_CHARS} chữ để tìm</p>}
+        {typed && !canSearchToAdd(query) && <p className="mt-2 text-[12.5px] text-ink-soft">{t("typeAtLeast", { count: MIN_ADD_SEARCH_CHARS })}</p>}
         {typed && canSearchToAdd(query) && hits && (
           <div className="mt-2">
-            <p className="mb-1 text-[12.5px] text-ink-soft">{hits.length > 0 ? "Bấm để thêm vào trình chiếu" : "Không thấy hội thoại nào"}</p>
+            <p className="mb-1 text-[12.5px] text-ink-soft">{hits.length > 0 ? t("clickToAdd") : t("noConversationsFound")}</p>
             {hits.map((t) => (
               <button key={t.threadId} type="button" onClick={() => addAndOpen(t)} className="flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-tile">
                 <ThreadAvatar t={t} />
-                <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{threadDisplayName(t.name)}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{threadDisplayName(t.name, lang)}</span>
                 <IconPlus size={18} className="shrink-0 text-brand-500" />
               </button>
             ))}

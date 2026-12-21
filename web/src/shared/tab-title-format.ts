@@ -1,3 +1,7 @@
+import type { Lang } from "../../../src/shared/i18n/lang";
+import { txFor } from "../i18n/cached-translator";
+import { sharedCatalog } from "../i18n/shared.catalog";
+
 /** Tên app trên tab trình duyệt (trước là "Kho WhatsApp") */
 export const APP_TAB_NAME = "WhatsApp MCP";
 
@@ -22,10 +26,11 @@ export function threadBadgeLabel(unreadCount: number): string {
   return unreadCount > 5 ? "5+" : String(unreadCount);
 }
 
-/** Tên trang (không phải hội thoại) theo đường dẫn; null = chỉ tên app */
-export function routeTabLabel(pathname: string): string | null {
-  if (pathname.startsWith("/outbox")) return "Hàng đợi gửi";
-  if (pathname.startsWith("/overview")) return "Tổng quan";
-  if (pathname.startsWith("/whatsapp")) return "Tài khoản WhatsApp";
+/** Tên trang (không phải hội thoại) theo đường dẫn, theo ngôn ngữ; null = chỉ tên app */
+export function routeTabLabel(pathname: string, lang: Lang): string | null {
+  const { t } = txFor(sharedCatalog, lang);
+  if (pathname.startsWith("/outbox")) return t("tabOutbox");
+  if (pathname.startsWith("/overview")) return t("tabOverview");
+  if (pathname.startsWith("/whatsapp")) return t("tabWhatsApp");
   return null;
 }

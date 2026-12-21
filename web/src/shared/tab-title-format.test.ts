@@ -17,10 +17,14 @@ describe("tên + icon tab trình duyệt", () => {
   });
 
   it("tên trang theo đường dẫn", () => {
-    assert.equal(routeTabLabel("/outbox"), "Hàng đợi gửi");
-    assert.equal(routeTabLabel("/overview"), "Tổng quan");
-    assert.equal(routeTabLabel("/whatsapp"), "Tài khoản WhatsApp");
-    assert.equal(routeTabLabel("/threads"), null);
-    assert.equal(routeTabLabel("/threads/123"), null);
+    assert.equal(routeTabLabel("/outbox", "vi"), "Hàng đợi gửi");
+    assert.equal(routeTabLabel("/overview", "vi"), "Tổng quan");
+    assert.equal(routeTabLabel("/whatsapp", "vi"), "Tài khoản WhatsApp");
+    assert.equal(routeTabLabel("/threads", "vi"), null);
+    assert.equal(routeTabLabel("/threads/123", "vi"), null);
+    assert.equal(routeTabLabel("/outbox", "en"), "Outbox");
+    assert.equal(routeTabLabel("/overview", "en"), "Overview");
+    assert.equal(routeTabLabel("/whatsapp", "en"), "WhatsApp accounts");
+    assert.equal(routeTabLabel("/threads", "en"), null);
   });
 });

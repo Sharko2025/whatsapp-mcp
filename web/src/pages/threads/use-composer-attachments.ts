@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SendRequest } from "../../archive-api-types";
 import { api } from "../../dashboard-api-client";
 import { pasteProblem, pickProblem, sendAsForPasted, type SendAs } from "./composer-attachment-rules";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { useLang } from "../../../../src/shared/i18n/react";
+import { txFor } from "../../i18n/cached-translator";
+import { composerCatalog } from "../../i18n/composer.catalog";
 
 /** Một file trong khay chờ gửi: ảnh vào chùm có ảnh xem trước */
 export type PendingAttachment = { key: string; file: File; as: SendAs; previewUrl: string | null };
@@ -14,6 +18,7 @@ export function useComposerAttachments(
   onProblem: (message: string) => void,
   keep?: { initial: PendingAttachment[]; onLeave: (items: PendingAttachment[]) => void },
 ) {
+  const { lang } = useLang();
   const [items, setItems] = useState<PendingAttachment[]>(() => keep?.initial ?? []);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -34,7 +39,7 @@ export function useComposerAttachments(
   const add = useCallback(
     (files: File[], forcedAs?: SendAs) => {
       const already = itemsRef.current.length;
-      const problem = forcedAs ? pickProblem(files, forcedAs, already) : pasteProblem(files, already);
+      const problem = forcedAs ? pickProblem(files, forcedAs, lang, already) : pasteProblem(files, already, lang);
       if (problem) return onProblem(problem);
       const added = files.map((file) => {
         const as = forcedAs ?? sendAsForPasted(file.name);
@@ -42,7 +47,7 @@ export function useComposerAttachments(
       });
       setItems((cur) => [...cur, ...added]);
     },
-    [onProblem],
+    [onProblem, lang],
   );
 
   const remove = useCallback((key: string) => {
@@ -62,10 +67,15 @@ export function useComposerAttachments(
 }
 
 /** Tải lần lượt từng file lên máy chủ (file lớn không tranh băng thông nhau); báo tiến độ "2/5" */
-export async function uploadAll(entries: Array<{ file: File; as: SendAs }>, onProgress: (text: string) => void): Promise<NonNullable<SendRequest["uploads"]>> {
+export async function uploadAll(
+  entries: Array<{ file: File; as: SendAs }>,
+  onProgress: (text: string) => void,
+  lang: Lang,
+): Promise<NonNullable<SendRequest["uploads"]>> {
+  const { t } = txFor(composerCatalog, lang);
   const uploads: NonNullable<SendRequest["uploads"]> = [];
   for (const [i, e] of entries.entries()) {
-    onProgress(entries.length > 1 ? `Đang tải lên ${i + 1}/${entries.length}...` : "Đang tải lên...");
+    onProgress(entries.length > 1 ? t("uploadingOf", { i: i + 1, n: entries.length }) : t("uploading"));
     const up = await api.outboxUpload(e.file);
     uploads.push({ id: up.uploadId, as: e.as });
   }

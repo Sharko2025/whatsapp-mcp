@@ -3,12 +3,16 @@ import { IconClose } from "../../shared/dashboard-icons";
 import { replyTargetText } from "./composer-reply-strip";
 import { RichMessageText } from "./rich-message-text";
 import type { PendingOutgoing } from "./use-pending-outgoing";
+import { useComposerT } from "../../i18n/composer.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 
 /**
  * Bong bóng tạm của tin vừa gõ trên dashboard, cuối khung chat: hiện ngay khi bấm gửi, mờ nhẹ + đồng hồ nhỏ
  * trong lúc chờ daemon gửi; tin thật vào kho thì thay chỗ. Gửi hỏng thì báo đỏ kèm lý do, bấm X để bỏ.
  */
 export function PendingOutgoingBubbles({ items, onDismiss }: { items: PendingOutgoing[]; onDismiss: (id: number) => void }) {
+  const { t, lang } = useComposerT();
+  const shared = useSharedT();
   return (
     <>
       {items.map((p) => (
@@ -21,21 +25,21 @@ export function PendingOutgoingBubbles({ items, onDismiss }: { items: PendingOut
             >
               {p.quote && (
                 <div className="mb-1.5 rounded-md border-l-2 border-brand-500 bg-[#2D2926]/[0.04] px-2 py-1 text-[12.5px] dark:bg-white/5">
-                  <div className="font-bold">{p.quote.senderName?.trim() || (p.quote.isSelf ? "Bạn" : "Tin nhắn")}</div>
-                  <div className="truncate text-chat-time">{replyTargetText(p.quote)}</div>
+                  <div className="font-bold">{p.quote.senderName?.trim() || (p.quote.isSelf ? shared.t("you") : t("quoteMessage"))}</div>
+                  <div className="truncate text-chat-time">{replyTargetText(p.quote, lang)}</div>
                 </div>
               )}
               <RichMessageText text={p.text} styles={p.styles} />
               {!p.failed && (
-                <div className="mt-1 flex justify-end text-chat-time" title="Đang gửi">
+                <div className="mt-1 flex justify-end text-chat-time" title={t("pendingSending")}>
                   <IconClock size={12} />
                 </div>
               )}
             </div>
             {p.failed && (
               <div className="mt-1 flex items-center gap-1 text-[12px] text-ink">
-                <span className="[overflow-wrap:anywhere]">Không gửi được: {p.failed}</span>
-                <button type="button" onClick={() => onDismiss(p.item.id)} aria-label="Bỏ tin không gửi được" className="rounded p-0.5 hover:bg-brand-100">
+                <span className="[overflow-wrap:anywhere]">{t("pendingFailed", { error: p.failed })}</span>
+                <button type="button" onClick={() => onDismiss(p.item.id)} aria-label={t("dismissFailed")} className="rounded p-0.5 hover:bg-brand-100">
                   <IconClose size={13} />
                 </button>
               </div>

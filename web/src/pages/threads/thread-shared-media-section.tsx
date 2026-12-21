@@ -4,7 +4,8 @@ import { api, errorText } from "../../dashboard-api-client";
 import { IconPlay } from "../../shared/action-and-media-icons";
 import { unavailableFileLabel } from "../../shared/archive-status-labels";
 import { IconChevronDown } from "../../shared/dashboard-icons";
-import { formatNumber } from "../../shared/ui-bits";
+import { useThreadsT } from "../../i18n/threads.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { useLoadMoreWhenVisible } from "../../shared/use-load-more-when-visible";
 import { useMediaViewer } from "./media-viewer-context";
 import { viewerItemFromShared } from "./media-viewer-items";
@@ -21,6 +22,8 @@ const PAGE = 48;
  */
 export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadId: string; kind: "visual" | "file"; timeZone: string }) {
   const [open, setOpen] = useState(true);
+  const { t, fmt } = useThreadsT();
+  const shared = useSharedT();
   const [all, setAll] = useState(false);
   const [items, setItems] = useState<SharedAttachment[]>([]);
   const [total, setTotal] = useState(0);
@@ -68,15 +71,15 @@ export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadI
     <section className="border-b-8 border-tile px-4 py-3">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between py-1 text-left">
         <span className="text-[15px] font-bold text-ink">
-          {kind === "visual" ? "Ảnh/Video" : "File"}
-          {total > 0 && <span className="ml-1.5 text-[13px] text-ink-soft">({formatNumber(total)})</span>}
+          {kind === "visual" ? t("photosVideos") : t("files")}
+          {total > 0 && <span className="ml-1.5 text-[13px] text-ink-soft">({fmt.number(total)})</span>}
         </span>
         <IconChevronDown size={18} className={`text-ink-soft transition-transform ${open ? "" : "-rotate-90"}`} />
       </button>
       {open && (
         <div className="mt-2">
           {error && <p className="text-[12px] text-ink">✕ {error}</p>}
-          {!error && loaded && total === 0 && <p className="py-2 text-[13px] text-ink-soft">Chưa có {kind === "visual" ? "ảnh hay video" : "file"} nào trong kho.</p>}
+          {!error && loaded && total === 0 && <p className="py-2 text-[13px] text-ink-soft">{kind === "visual" ? t("noPhotosVideos") : t("noFiles")}</p>}
           {kind === "visual" ? (
             <div className="grid grid-cols-4 gap-1">
               {items.map((a) => (
@@ -92,12 +95,12 @@ export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadI
           )}
           {items.length < total && !all && (
             <button type="button" onClick={showAll} className="mt-2.5 w-full rounded-md bg-tile py-2 text-[14px] font-bold text-ink hover:bg-line">
-              Xem tất cả
+              {t("seeAll")}
             </button>
           )}
           {/* Đã bấm Xem tất cả: cuộn tới cuối mục là tự tải trang tiếp */}
           <div ref={moreRef} aria-hidden="true" className="h-px" />
-          {busy && <p className="py-1 text-center text-[12px] text-ink-soft">Đang tải...</p>}
+          {busy && <p className="py-1 text-center text-[12px] text-ink-soft">{shared.t("loading")}</p>}
         </div>
       )}
     </section>
@@ -106,9 +109,10 @@ export function ThreadSharedMediaSection({ threadId, kind, timeZone }: { threadI
 
 function VisualTile({ a }: { a: SharedAttachment }) {
   const viewer = useMediaViewer();
+  const { t, lang } = useThreadsT();
   const url = a.status === "done" ? sameOriginUrl(a.url) : null;
   const tile = "relative flex aspect-square items-center justify-center overflow-hidden rounded-md bg-tile";
-  if (!url) return <div className={`${tile} p-1 text-center text-[10.5px] leading-tight text-ink-soft`}>{unavailableFileLabel(a)}</div>;
+  if (!url) return <div className={`${tile} p-1 text-center text-[10.5px] leading-tight text-ink-soft`}>{unavailableFileLabel(a, lang)}</div>;
   const body =
     a.kind === "video" ? (
       <span className={`${tile} bg-[#2D2926]`}>
@@ -118,19 +122,19 @@ function VisualTile({ a }: { a: SharedAttachment }) {
         </span>
       </span>
     ) : (
-      <img src={url} alt="Ảnh" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
+      <img src={url} alt={t("photoAlt")} loading="lazy" className="aspect-square w-full rounded-md object-cover" />
     );
   // Bấm ô: mở cửa sổ xem ảnh của hội thoại
   const item = viewer ? viewerItemFromShared(a) : null;
   if (item) {
     return (
-      <button type="button" onClick={() => viewer?.open(item)} title={a.kind === "video" ? "Xem video" : "Xem ảnh"} className="block w-full">
+      <button type="button" onClick={() => viewer?.open(item)} title={a.kind === "video" ? t("viewVideo") : t("viewPhoto")} className="block w-full">
         {body}
       </button>
     );
   }
   return canOpenInNewTab(a.mime) ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" title="Mở cỡ gốc trong tab mới" className="block">
+    <a href={url} target="_blank" rel="noopener noreferrer" title={t("openOriginalNewTab")} className="block">
       {body}
     </a>
   ) : (

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { LOCALE, type Lang } from "../../../src/shared/i18n/lang";
+import { useSharedT } from "../i18n/shared.catalog";
 import type { IconFn } from "./dashboard-icons";
 
 /** Mảnh UI dùng chung theo mẫu dự án zalo-agent: badge trạng thái (tint + ký hiệu), stat card, panel, tile, nút */
@@ -158,12 +160,14 @@ export function InitialAvatar({ name, seed, size = "md" }: { name: string; seed:
   );
 }
 
-export function LoadingText({ text = "Đang tải..." }: { text?: string }) {
-  return <p className="animate-pulse py-6 text-center text-[14px] text-ink-soft">{text}</p>;
+export function LoadingText({ text }: { text?: string }) {
+  const { t } = useSharedT();
+  return <p className="animate-pulse py-6 text-center text-[14px] text-ink-soft">{text ?? t("loading")}</p>;
 }
 
 /** Khung lỗi: chữ đen trên tint xanh kèm ký hiệu ✕ (bảng màu Pebsteel không có đỏ), có nút thử lại tùy chọn */
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useSharedT();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] text-ink">
       <span className="min-w-0 break-words">
@@ -172,7 +176,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
       </span>
       {onRetry && (
         <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2">
-          Thử lại
+          {t("retry")}
         </button>
       )}
     </div>
@@ -183,6 +187,7 @@ export function EmptyState({ text }: { text: string }) {
   return <p className="py-10 text-center text-[14px] text-ink-soft/70">{text}</p>;
 }
 
-export function formatNumber(n: number): string {
-  return n.toLocaleString("vi-VN");
+/** Số theo ngôn ngữ (vi: 1.234, en: 1,234). `lang` bỏ trống = tiếng Việt; component nên dùng `fmt.number` của useT */
+export function formatNumber(n: number, lang: Lang = "vi"): string {
+  return n.toLocaleString(LOCALE[lang]);
 }

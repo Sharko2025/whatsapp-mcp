@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { PHOTO_ACCEPT, type SendAs } from "./composer-attachment-rules";
 import { zipPickedFolder } from "./zip-picked-folder";
+import { useLang } from "../../../../src/shared/i18n/react";
 
 /**
  * Ba ô chọn file ẩn của khung soạn: ảnh (nút Gửi hình ảnh - vào chùm ảnh), file (Chọn File - thẻ file, kể cả ảnh), thư mục
@@ -8,6 +9,7 @@ import { zipPickedFolder } from "./zip-picked-folder";
  * còn bỏ / thêm / thay rồi mới bấm gửi.
  */
 export function useComposerFilePickers(onPicked: (files: File[], as: SendAs) => void, onError: (message: string) => void) {
+  const { lang } = useLang();
   const photo = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
@@ -22,7 +24,7 @@ export function useComposerFilePickers(onPicked: (files: File[], as: SendAs) => 
     const files = [...(input.files ?? [])];
     input.value = "";
     try {
-      onPicked([await zipPickedFolder(files)], "file");
+      onPicked([await zipPickedFolder(files, lang)], "file");
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     }

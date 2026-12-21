@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLayoutT } from "../i18n/layout.catalog";
 import { useConfirmDialog } from "../shared/confirm-dialog";
 import {
   EMPTY_PRESENTATION,
@@ -51,6 +52,7 @@ export function PresentationModeProvider({ children }: { children: ReactNode }) 
   const [state, setState] = useState<PresentationState>(load);
   const [setupOpen, setSetupOpen] = useState(false);
   const { confirm, confirmDialog } = useConfirmDialog();
+  const { t } = useLayoutT();
 
   useEffect(() => {
     try {
@@ -72,14 +74,14 @@ export function PresentationModeProvider({ children }: { children: ReactNode }) 
   );
   const requestStop = useCallback(async () => {
     const ok = await confirm({
-      title: "Thoát chế độ trình chiếu?",
-      message: "Danh sách sẽ hiện lại mọi hội thoại. Nếu đang chia sẻ màn hình, người xem sẽ thấy hết.",
-      confirmLabel: "Thoát trình chiếu",
-      cancelLabel: "Tiếp tục trình chiếu",
+      title: t("exitPresentationTitle"),
+      message: t("exitPresentationBody"),
+      confirmLabel: t("exitPresentationConfirm"),
+      cancelLabel: t("exitPresentationCancel"),
       preferCancel: true,
     });
     if (ok) setState(EMPTY_PRESENTATION);
-  }, [confirm]);
+  }, [confirm, t]);
   const add = useCallback((threadId: string) => setState((s) => withThreadAdded(s, threadId)), []);
   const openSetup = useCallback(() => setSetupOpen(true), []);
   const closeSetup = useCallback(() => setSetupOpen(false), []);

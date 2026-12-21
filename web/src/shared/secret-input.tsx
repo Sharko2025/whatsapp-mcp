@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSharedT } from "../i18n/shared.catalog";
 import { IconEye, IconEyeOff } from "./dashboard-icons";
 
 /**
@@ -23,6 +24,7 @@ export function SecretInput({
   id?: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const { t } = useSharedT();
   return (
     <div className={`relative ${className}`}>
       <input
@@ -40,8 +42,8 @@ export function SecretInput({
         type="button"
         tabIndex={-1}
         onClick={() => setVisible((v) => !v)}
-        title={visible ? "Ẩn" : "Hiện"}
-        aria-label={visible ? "Ẩn nội dung" : "Hiện nội dung"}
+        title={visible ? t("secretHide") : t("secretShow")}
+        aria-label={visible ? t("secretHideLabel") : t("secretShowLabel")}
         className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer p-0.5 text-ink-soft/60 transition-colors hover:text-ink"
       >
         {visible ? <IconEyeOff size={16} /> : <IconEye size={16} />}

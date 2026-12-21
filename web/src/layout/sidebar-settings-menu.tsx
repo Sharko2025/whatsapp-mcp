@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IconDatabase } from "../shared/action-and-media-icons";
-import { IconCheck, IconChevronDown, IconGear, IconLogout, IconSun, IconUsers } from "../shared/dashboard-icons";
+import { useLayoutT } from "../i18n/layout.catalog";
+import { IconCheck, IconChevronDown, IconGear, IconGlobe, IconLogout, IconSun, IconUsers } from "../shared/dashboard-icons";
+import { LangSwitch } from "../shared/lang-switch";
 import { useTheme, type ThemeChoice } from "../shared/use-theme";
 import { useDashboardShell } from "./dashboard-shell-context";
 
-const THEMES: Array<[ThemeChoice, string]> = [
-  ["light", "Sáng"],
-  ["dark", "Tối"],
-  ["system", "Theo hệ thống"],
+const THEMES: Array<[ThemeChoice, "themeLight" | "themeDark" | "themeSystem"]> = [
+  ["light", "themeLight"],
+  ["dark", "themeDark"],
+  ["system", "themeSystem"],
 ];
 
 /**
  * Nút bánh răng ở đáy thanh bên + menu: Thông tin tài khoản, Cài đặt, Dữ liệu (Đồng bộ và sao lưu, Quản lý dữ
- * liệu) - đều mở cửa sổ Cài đặt đúng mục -, Giao diện (Sáng / Tối / Theo hệ thống), Đăng xuất (khỏi dashboard).
+ * liệu) - đều mở cửa sổ Cài đặt đúng mục -, Giao diện (Sáng / Tối / Theo hệ thống), Ngôn ngữ (English | Tiếng Việt, đổi ngay
+ * tại chỗ, menu không đóng), Đăng xuất (khỏi dashboard).
  * `variant`: "rail" = cột xanh màn rộng (menu mở lên trên, sang phải); "tab" = thanh đáy màn hẹp (menu mở lên trên, canh phải).
  */
 export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: "rail" | "tab"; onLogout: () => void; children: ReactNode }) {
@@ -21,6 +24,7 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
   const wrap = useRef<HTMLDivElement>(null);
   const { openSettings, me } = useDashboardShell();
   const { choice, choose } = useTheme();
+  const { t } = useLayoutT();
 
   useEffect(() => {
     if (!open) return;
@@ -48,8 +52,8 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
         onClick={() => (setOpen((v) => !v), setSub(null))}
         aria-expanded={open}
         aria-haspopup="menu"
-        title="Cài đặt"
-        aria-label="Cài đặt"
+        title={t("settings")}
+        aria-label={t("settings")}
         className={
           variant === "rail"
             ? `relative flex h-12 w-12 items-center justify-center rounded-lg transition-colors ${open ? "bg-white text-[#0031A7]" : "text-white hover:bg-white/15"}`
@@ -72,40 +76,47 @@ export function SidebarSettingsMenu({ variant, onLogout, children }: { variant: 
             </div>
           )}
           <Item icon={<IconUsers size={19} />} onClick={run(() => openSettings("account"))}>
-            Thông tin tài khoản
+            {t("accountInfo")}
           </Item>
           <Item icon={<IconGear size={19} />} onClick={run(() => openSettings("send"))}>
-            Cài đặt
+            {t("settings")}
           </Item>
           <div className="mx-3 my-1 border-t border-line" />
           <div className="relative">
             <Item icon={<IconDatabase size={19} />} chevron active={sub === "data"} onClick={() => setSub(sub === "data" ? null : "data")}>
-              Dữ liệu
+              {t("data")}
             </Item>
             {sub === "data" && (
               <Sub variant={variant}>
-                <Item onClick={run(() => openSettings("sync"))}>Đồng bộ và sao lưu</Item>
-                <Item onClick={run(() => openSettings("data"))}>Quản lý dữ liệu</Item>
+                <Item onClick={run(() => openSettings("sync"))}>{t("syncBackup")}</Item>
+                <Item onClick={run(() => openSettings("data"))}>{t("manageData")}</Item>
               </Sub>
             )}
           </div>
           <div className="relative">
             <Item icon={<IconSun size={19} />} chevron active={sub === "theme"} onClick={() => setSub(sub === "theme" ? null : "theme")}>
-              Giao diện
+              {t("appearance")}
             </Item>
             {sub === "theme" && (
               <Sub variant={variant}>
-                {THEMES.map(([value, label]) => (
+                {THEMES.map(([value, labelKey]) => (
                   <Item key={value} onClick={run(() => choose(value))} trailing={choice === value ? <IconCheck size={16} className="text-brand-500" /> : null}>
-                    {label}
+                    {t(labelKey)}
                   </Item>
                 ))}
               </Sub>
             )}
           </div>
+          {/* Ngôn ngữ: hai nút English | Tiếng Việt ngay trong menu (đổi tại chỗ, không đóng menu) */}
+          <div className="flex items-center gap-3 px-4 py-2" title={t("language")}>
+            <span className="text-ink-soft">
+              <IconGlobe size={19} />
+            </span>
+            <LangSwitch size="md" className="min-w-0 flex-1" />
+          </div>
           <div className="mx-3 my-1 border-t border-line" />
           <Item icon={<IconLogout size={19} />} danger onClick={run(onLogout)}>
-            Đăng xuất
+            {t("signOut")}
           </Item>
         </div>
       )}

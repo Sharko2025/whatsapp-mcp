@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError, errorText } from "../dashboard-api-client";
+import { useAuthT } from "../i18n/auth.catalog";
+import { LangSwitch } from "../shared/lang-switch";
 import { safeNextPath } from "../shared/safe-next-path";
 import { SecretInput } from "../shared/secret-input";
 import { btnClass, ErrorNote, LoadingText } from "../shared/ui-bits";
@@ -17,6 +19,7 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const [mode, setMode] = useState<Mode>("loading");
   const [gateError, setGateError] = useState("");
+  const { t } = useAuthT();
   const goNext = useCallback(() => navigate(safeNextPath(params.get("next")), { replace: true }), [navigate, params]);
 
   const check = useCallback(() => {
@@ -36,13 +39,15 @@ export function LoginPage() {
   }, [check]);
 
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-4">
+    <div className="relative flex min-h-[100dvh] items-center justify-center bg-canvas px-4">
+      {/* Chọn ngôn ngữ ở góc trên phải, như trang đăng nhập gateway */}
+      <LangSwitch className="absolute right-5 top-4" />
       <div className="gc-card w-full max-w-sm p-8">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <img src="/brand/pebsteel-logo-fullcolor.svg" alt="Pebsteel" className="block dark:hidden" style={{ height: 112, width: "auto" }} />
           <img src="/brand/pebsteel-logo-white.svg" alt="Pebsteel" className="hidden dark:block" style={{ height: 112, width: "auto" }} />
           <div className="text-[20px] font-bold tracking-tight text-ink">WhatsApp MCP</div>
-          <div className="text-[13px] text-ink-soft">Kho lưu trữ tin nhắn tài khoản WhatsApp cá nhân</div>
+          <div className="text-[13px] text-ink-soft">{t("tagline")}</div>
         </div>
 
         {gateError ? (
@@ -63,6 +68,7 @@ function PasswordLoginForm({ onDone, onNoPassword }: { onDone: () => void; onNoP
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const { t } = useAuthT();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -83,12 +89,12 @@ function PasswordLoginForm({ onDone, onNoPassword }: { onDone: () => void; onNoP
   return (
     <form onSubmit={submit}>
       <label htmlFor="dashboard-password" className="mb-1.5 block text-[13px] font-bold text-ink">
-        Mật khẩu dashboard
+        {t("passwordLabel")}
       </label>
       <SecretInput id="dashboard-password" value={password} onChange={setPassword} autoFocus className="mb-3" />
       {error && <p className="mb-3 text-[13px] text-ink">✕ {error}</p>}
       <button type="submit" disabled={busy || password.length === 0} className={`${btnClass("primary", "lg")} w-full`}>
-        {busy ? "Đang đăng nhập..." : "Đăng nhập"}
+        {busy ? t("signingIn") : t("signIn")}
       </button>
     </form>
   );

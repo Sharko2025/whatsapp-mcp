@@ -2,6 +2,8 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { MeResponse, SessionStatus } from "../archive-api-types";
 import { api, ApiError, errorText, loginPath } from "../dashboard-api-client";
+import { useLang } from "../../../src/shared/i18n/react";
+import { useLayoutT } from "../i18n/layout.catalog";
 import { setTabPage } from "../shared/browser-tab-indicator";
 import { APP_TAB_NAME, routeTabLabel } from "../shared/tab-title-format";
 import { useUnreadTabCount } from "../shared/thread-read-state";
@@ -40,13 +42,15 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const openSettings = useCallback((section: SettingsSection = "send") => setSettingsAt(section), []);
   const closeSettings = useCallback(() => setSettingsAt(null), []);
   const { pathname } = useLocation();
+  const { lang } = useLang();
+  const { t } = useLayoutT();
   const fullBleed = pathname.startsWith("/threads");
   const { session, killSwitch, applySession, applyKillSwitch } = useShellStatusPolling(me !== null);
   // Tên + icon tab: số hội thoại chưa đọc (mọi trang); tên trang - riêng hội thoại đang mở thì khung tin tự ghi tên hội thoại
   useUnreadTabCount(me ? (session?.account?.id ?? null) : null);
   useEffect(() => {
-    if (!/^\/threads\/./.test(pathname)) setTabPage(routeTabLabel(pathname));
-  }, [pathname]);
+    if (!/^\/threads\/./.test(pathname)) setTabPage(routeTabLabel(pathname, lang));
+  }, [pathname, lang]);
 
   const checkAuth = useCallback(() => {
     setGateError(null);
@@ -100,7 +104,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-hidden">
             {/* Topbar chỉ ở mobile - desktop đã có cột icon cố định */}
             <header className="sticky top-0 z-30 flex h-[53px] items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden">
-              <Link to="/threads" className="flex min-w-0 flex-1 items-center gap-2" title="Về trang tin nhắn">
+              <Link to="/threads" className="flex min-w-0 flex-1 items-center gap-2" title={t("backToMessages")}>
                 {/* Logo Pebsteel bản gốc, chỉ đặt chiều cao (viewBox đã gồm vùng trống); chế độ tối dùng bản trắng */}
                 <img src="/brand/pebsteel-logo-fullcolor.svg" alt="Pebsteel" className="block shrink-0 dark:hidden" style={{ height: 48, width: "auto", marginLeft: -10 }} />
                 <img src="/brand/pebsteel-logo-white.svg" alt="Pebsteel" className="hidden shrink-0 dark:block" style={{ height: 48, width: "auto", marginLeft: -10 }} />

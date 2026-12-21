@@ -5,6 +5,7 @@ import type { ComposerEditorHandle } from "./composer-rich-editor";
 import { stylesToSpans } from "./composer-text-format";
 import { uploadAll, type PendingAttachment } from "./use-composer-attachments";
 import type { useOutboxItemTracking } from "./use-outbox-item-tracking";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 export type ComposerBusy = SendRequest["when"] | "upload";
 
@@ -25,6 +26,7 @@ export function useComposerSend(o: {
   schedule: { date: string; time: string };
   onSent: () => void;
 }) {
+  const { t, lang } = useComposerT();
   const [busy, setBusy] = useState<ComposerBusy | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function useComposerSend(o: {
   async function submit(when: SendRequest["when"]) {
     const ed = o.editor.current;
     if (!ed || busy) return;
-    if (when === "schedule" && (!o.schedule.date || !o.schedule.time)) return setError("Chọn đủ ngày và giờ gửi.");
+    if (when === "schedule" && (!o.schedule.date || !o.schedule.time)) return setError(t("scheduleMissing"));
     const value = ed.read();
     const files = o.attachments.items;
     if (!value.text && files.length === 0) return;
@@ -67,7 +69,7 @@ export function useComposerSend(o: {
 
     setBusy(when);
     try {
-      const uploads = files.length > 0 ? await uploadAll(files, setProgress) : undefined;
+      const uploads = files.length > 0 ? await uploadAll(files, setProgress, lang) : undefined;
       const item = await api.outboxCreate(uploads ? { ...body, uploads } : body);
       ed.clear();
       o.attachments.clear();

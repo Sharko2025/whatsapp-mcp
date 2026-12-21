@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import type { SearchResult, ThreadListItem } from "../../archive-api-types";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { searchCatalog, useSearchT } from "../../i18n/search.catalog";
 import { EmptyState, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import type { RecentThread } from "./recent-search-threads";
 import { ContactHitRow, FileHitRow, MessageHitRow, WideButton } from "./search-hit-rows";
@@ -7,12 +10,18 @@ import { SearchStartPanel } from "./search-start-panel";
 import { usePagedMessageSearch } from "./use-paged-message-search";
 
 export type SearchTab = "all" | "contacts" | "messages" | "files";
-export const SEARCH_TABS: Array<{ id: SearchTab; label: string }> = [
-  { id: "all", label: "Tất cả" },
-  { id: "contacts", label: "Liên hệ" },
-  { id: "messages", label: "Tin nhắn" },
-  { id: "files", label: "File" },
-];
+const TAB_KEY = { all: "tabAll", contacts: "tabContacts", messages: "tabMessages", files: "tabFiles" } as const;
+const TAB_IDS: SearchTab[] = ["all", "contacts", "messages", "files"];
+
+/** Nhãn tab kết quả tìm theo ngôn ngữ: Tất cả / Liên hệ / Tin nhắn / File (All / Contacts / Messages / Files) */
+export function searchTabs(lang: Lang): Array<{ id: SearchTab; label: string }> {
+  const { t } = txFor(searchCatalog, lang);
+  return TAB_IDS.map((id) => ({ id, label: t(TAB_KEY[id]) }));
+}
+/** Các tab theo ngôn ngữ đang chọn (cho component) */
+export const useSearchTabs = () => searchTabs(useSearchT().lang);
+/** Bản tiếng Việt cố định, giữ cho chỗ gọi cũ; chỗ mới dùng useSearchTabs() / searchTabs(lang) */
+export const SEARCH_TABS = searchTabs("vi");
 
 /** Tab "Tất cả" xem gọn mỗi mục vài dòng, đếm tới 20 ("20+"); tab riêng thì tải từng trang */
 const PREVIEW = 3;
@@ -44,16 +53,15 @@ export function ThreadSearchResults({
   const all = tab === "all";
   const messages = usePagedMessageSearch(query && (all || tab === "messages") ? { q: query, files: "exclude" } : null, all ? ALL_PAGE : TAB_PAGE);
   const files = usePagedMessageSearch(query && (all || tab === "files") ? { q: query, files: "only" } : null, all ? ALL_PAGE : TAB_PAGE);
+  const { t } = useSearchT();
 
   if (!query) return <SearchStartPanel timeZone={timeZone} onOpenThread={onOpenThread} onOpenMessage={onOpenMessage} />;
 
   const take = <T,>(list: T[]) => (all ? list.slice(0, PREVIEW) : list);
   const count = (n: number, more: boolean) => `${n}${more ? "+" : ""}`;
-  const section = (title: string, n: string, rows: ReactNode, footer: ReactNode) => (
+  const section = (title: string, rows: ReactNode, footer: ReactNode) => (
     <section className="border-b border-line">
-      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">
-        {title} ({n})
-      </h4>
+      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">{title}</h4>
       <ul>{rows}</ul>
       {footer}
     </section>
@@ -61,7 +69,7 @@ export function ThreadSearchResults({
   const footer = (id: SearchTab, label: string, list: typeof messages) =>
     all
       ? (list.items?.length ?? 0) > PREVIEW && <WideButton label={label} onClick={() => onTab(id)} />
-      : list.hasMore && <WideButton label="Xem thêm" onClick={list.loadMore} busy={list.loadingMore} />;
+      : list.hasMore && <WideButton label={t("seeMore")} onClick={list.loadMore} busy={list.loadingMore} />;
 
   const showContacts = (all || tab === "contacts") && contacts.length > 0;
   const loading = (all || tab !== "contacts") && (messages.items === null || files.items === null) && !messages.error && !files.error;
@@ -75,28 +83,25 @@ export function ThreadSearchResults({
     <div>
       {showContacts &&
         section(
-          "Liên hệ",
-          String(contacts.length),
+          t("sectionContacts", { n: String(contacts.length) }),
           take(contacts).map((t) => <ContactHitRow key={t.threadId} t={t} query={query} onClick={() => onOpenThread(t)} />),
-          all && contacts.length > PREVIEW && <WideButton label="Xem tất cả liên hệ" onClick={() => onTab("contacts")} />,
+          all && contacts.length > PREVIEW && <WideButton label={t("seeAllContacts")} onClick={() => onTab("contacts")} />,
         )}
       {(messages.error || files.error) && <div className="p-3"><ErrorNote message={(messages.error ?? files.error)!} /></div>}
-      {loading && <LoadingText text="Đang tìm..." />}
+      {loading && <LoadingText text={t("searching")} />}
       {(all || tab === "messages") && !!messages.items?.length &&
         section(
-          "Tin nhắn",
-          count(messages.items.length, messages.hasMore),
+          t("sectionMessages", { n: count(messages.items.length, messages.hasMore) }),
           take(messages.items).map((m) => <MessageHitRow key={m.id} m={m} query={query} timeZone={timeZone} onClick={() => onOpenMessage(m)} />),
-          footer("messages", "Xem tất cả tin nhắn", messages),
+          footer("messages", t("seeAllMessages"), messages),
         )}
       {(all || tab === "files") && !!files.items?.length &&
         section(
-          "File",
-          count(files.items.length, files.hasMore),
+          t("sectionFiles", { n: count(files.items.length, files.hasMore) }),
           take(files.items).map((m) => <FileHitRow key={m.id} m={m} query={query} timeZone={timeZone} onClick={() => onOpenMessage(m)} />),
-          footer("files", "Xem tất cả files", files),
+          footer("files", t("seeAllFiles"), files),
         )}
-      {nothing && <EmptyState text="Không có kết quả nào khớp." />}
+      {nothing && <EmptyState text={t("noResults")} />}
     </div>
   );
 }

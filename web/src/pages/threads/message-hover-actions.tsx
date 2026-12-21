@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ArchivedMessage } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
 import { IconCopy, IconForward, IconListCheck, IconMore, IconQuote, IconTrash } from "../../shared/message-action-icons";
 import { canForward, canReply, copyTextOf, MENU_W, menuPosition, notForwardableHint, type MessageActions } from "./message-action-rules";
 
@@ -12,6 +13,7 @@ const ROUND =
  */
 export function MessageHoverActions({ msg, album, actions, self }: { msg: ArchivedMessage; album: ArchivedMessage[] | null; actions: MessageActions; self: boolean }) {
   const [menuAt, setMenuAt] = useState<CSSProperties | null>(null);
+  const { t, lang } = useChatT();
   const ids = album ? album.map((p) => p.id) : [msg.id];
   const copyText = copyTextOf(msg, album);
   const messages = album ?? [msg];
@@ -24,7 +26,7 @@ export function MessageHoverActions({ msg, album, actions, self }: { msg: Archiv
       } ${self ? "flex-row-reverse" : ""}`}
     >
       {actions.reply && canReply(msg) && (
-        <button type="button" className={ROUND} title="Trả lời" aria-label="Trả lời tin này" onClick={() => actions.reply?.(msg)}>
+        <button type="button" className={ROUND} title={t("reply")} aria-label={t("replyLabel")} onClick={() => actions.reply?.(msg)}>
           <IconQuote size={15} />
         </button>
       )}
@@ -33,8 +35,8 @@ export function MessageHoverActions({ msg, album, actions, self }: { msg: Archiv
           type="button"
           className={ROUND}
           disabled={!forwardable}
-          title={forwardable ? "Chia sẻ" : notForwardableHint(messages)}
-          aria-label="Chuyển tiếp tin này"
+          title={forwardable ? t("forward") : notForwardableHint(messages, lang)}
+          aria-label={t("forwardLabel")}
           onClick={() => actions.forward?.(messages)}
         >
           <IconForward size={15} />
@@ -42,15 +44,15 @@ export function MessageHoverActions({ msg, album, actions, self }: { msg: Archiv
       )}
       <MoreButton self={self} menuAt={menuAt} onMenuAt={setMenuAt}>
         <MenuItem icon={<IconCopy size={20} />} disabled={!copyText} onClick={() => copyText && actions.copy(copyText)}>
-          Copy tin nhắn
+          {t("copyMessage")}
         </MenuItem>
         <Divider />
         <MenuItem icon={<IconListCheck size={20} />} onClick={() => actions.startSelect(ids)}>
-          Chọn nhiều tin nhắn
+          {t("selectMessages")}
         </MenuItem>
         <Divider />
         <MenuItem icon={<IconTrash size={20} />} danger onClick={() => actions.remove(ids)}>
-          Xóa khỏi kho
+          {t("deleteFromArchive")}
         </MenuItem>
       </MoreButton>
     </div>
@@ -60,6 +62,7 @@ export function MessageHoverActions({ msg, album, actions, self }: { msg: Archiv
 /** Nút Thêm + menu của nó; bấm ra ngoài, Esc, hay cuộn khung chat thì đóng */
 function MoreButton({ self, menuAt, onMenuAt, children }: { self: boolean; menuAt: CSSProperties | null; onMenuAt: (p: CSSProperties | null) => void; children: ReactNode }) {
   const wrap = useRef<HTMLSpanElement>(null);
+  const { t } = useChatT();
   const open = menuAt !== null;
   useEffect(() => {
     if (!open) return;
@@ -84,8 +87,8 @@ function MoreButton({ self, menuAt, onMenuAt, children }: { self: boolean; menuA
       <button
         type="button"
         className={`${ROUND} ${open ? "text-brand-500" : ""}`}
-        title="Thêm"
-        aria-label="Thêm thao tác"
+        title={t("more")}
+        aria-label={t("moreActions")}
         aria-expanded={open}
         onClick={(e) =>
           onMenuAt(open ? null : menuPosition(e.currentTarget.getBoundingClientRect(), self, { width: window.innerWidth, height: window.innerHeight }))

@@ -1,4 +1,7 @@
 import type { ArchivedMessage } from "../../archive-api-types";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { sharedCatalog } from "../../i18n/shared.catalog";
 import { dayKey, formatClock, formatDayHeading } from "../../shared/format-archive-time";
 
 /**
@@ -30,18 +33,23 @@ export function sameGroup(a: ArchivedMessage | undefined, b: ArchivedMessage | u
   return Math.abs(Date.parse(b.sentAt) - Date.parse(a.sentAt)) <= GROUP_GAP_MS;
 }
 
-/** "Hôm nay", "Hôm qua", hoặc "Thứ Năm, 12/03/2026" theo giờ của kho */
-export function chatDayLabel(iso: string, tz: string, now: Date = new Date()): string {
+/**
+ * "Hôm nay", "Hôm qua", hoặc "Thứ Năm, 12/03/2026" theo giờ của kho; tiếng Anh "Today", "Yesterday", "Thursday, 12/03/2026".
+ * `lang` bỏ trống = tiếng Việt (chỗ gọi cũ chưa truyền ngôn ngữ).
+ */
+export function chatDayLabel(iso: string, tz: string, now: Date = new Date(), lang: Lang = "vi"): string {
   const key = dayKey(iso, tz);
-  if (key === dayKey(now.toISOString(), tz)) return "Hôm nay";
-  if (key === dayKey(new Date(now.getTime() - 86_400_000).toISOString(), tz)) return "Hôm qua";
-  return formatDayHeading(iso, tz);
+  const { t } = txFor(sharedCatalog, lang);
+  if (key === dayKey(now.toISOString(), tz)) return t("today");
+  if (key === dayKey(new Date(now.getTime() - 86_400_000).toISOString(), tz)) return t("yesterday");
+  return formatDayHeading(iso, tz, lang);
 }
 
-export function layoutMessages(messages: ArchivedMessage[], tz: string, now: Date = new Date()): MessageLayout[] {
+export function layoutMessages(messages: ArchivedMessage[], tz: string, lang: Lang, now: Date = new Date()): MessageLayout[] {
   return layoutSpans(
     messages.map((m) => ({ head: m, tail: m })),
     tz,
+    lang,
     now,
   );
 }
@@ -50,7 +58,7 @@ export function layoutMessages(messages: ArchivedMessage[], tz: string, now: Dat
  * Như `layoutMessages` cho các mục gộp nhiều tin (cụm sticker): khoảng cách với mục TRƯỚC tính từ tin đầu (`head`), với mục
  * SAU tính từ tin cuối (`tail`) - cụm 9 sticker kéo dài vài phút thì tin kế tiếp vẫn cùng cụm, không mọc avatar / vạch giờ sai.
  */
-export function layoutSpans(spans: Array<{ head: ArchivedMessage; tail: ArchivedMessage }>, tz: string, now: Date = new Date()): MessageLayout[] {
+export function layoutSpans(spans: Array<{ head: ArchivedMessage; tail: ArchivedMessage }>, tz: string, lang: Lang, now: Date = new Date()): MessageLayout[] {
   return spans.map(({ head, tail }, i) => {
     const prev = spans[i - 1]?.tail;
     const next = spans[i + 1]?.head;
@@ -59,7 +67,9 @@ export function layoutSpans(spans: Array<{ head: ArchivedMessage; tail: Archived
       dayKey(prev.sentAt, tz) !== dayKey(head.sentAt, tz) ||
       Date.parse(head.sentAt) - Date.parse(prev.sentAt) >= SEPARATOR_GAP_MS;
     return {
-      separatorLabel: separator ? `${formatClock(head.sentAt, tz)} ${chatDayLabel(head.sentAt, tz, now)}` : null,
+      separatorLabel: separator
+        ? txFor(sharedCatalog, lang).t("daySeparator", { time: formatClock(head.sentAt, tz), day: chatDayLabel(head.sentAt, tz, now, lang) })
+        : null,
       firstInGroup: !sameGroup(prev, head, tz),
       lastInGroup: !sameGroup(tail, next, tz),
     };

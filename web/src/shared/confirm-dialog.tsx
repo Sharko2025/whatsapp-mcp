@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChotNen } from "./backdrop-close-guard";
+import { useSharedT } from "../i18n/shared.catalog";
 import { IconWarning } from "./dashboard-icons";
 
 /**
@@ -64,6 +65,7 @@ function ConfirmDialog({
   const confirmRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const danger = (options.tone ?? "danger") === "danger";
+  const { t } = useSharedT();
   const nen = useChotNen(() => onClose(false));
 
   useEffect(() => {
@@ -87,7 +89,7 @@ function ConfirmDialog({
           : "rounded-lg border border-line px-4 py-2 text-[14px] text-ink-soft hover:bg-tile"
       }
     >
-      {options.cancelLabel ?? "Hủy"}
+      {options.cancelLabel ?? t("cancel")}
     </button>
   );
   const confirmButton = (
@@ -101,7 +103,7 @@ function ConfirmDialog({
           : `rounded-lg px-4 py-2 text-[14px] font-bold ${danger ? "bg-ink text-surface hover:bg-ink/85" : "bg-brand-500 text-white dark:text-[#2D2926] hover:bg-brand-600"}`
       }
     >
-      {options.confirmLabel ?? "Xóa"}
+      {options.confirmLabel ?? t("delete")}
     </button>
   );
 

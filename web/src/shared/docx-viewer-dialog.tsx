@@ -4,6 +4,7 @@ import { IconDownload } from "./action-and-media-icons";
 import { IconClose } from "./dashboard-icons";
 import { DocxDocumentFrame } from "./docx-document-frame";
 import { FileTypeBadge } from "./file-type-badge";
+import { useSharedT } from "../i18n/shared.catalog";
 import { formatFileSize } from "./format-file-size";
 import { downloadUrlOf } from "./same-origin-media-url";
 
@@ -22,6 +23,7 @@ export function DocxViewerDialog({
   sizeBytes: number | null;
   onClose: () => void;
 }) {
+  const { t, lang } = useSharedT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -30,12 +32,12 @@ export function DocxViewerDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const name = fileName ?? "File Word";
+  const name = fileName ?? t("wordFile");
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Xem file ${name}`}
+      aria-label={t("viewFile", { name })}
       className="fixed inset-0 z-[60] flex flex-col bg-[#2D2926] text-white"
       {...STOP_BUBBLE}
     >
@@ -43,7 +45,7 @@ export function DocxViewerDialog({
         <FileTypeBadge name={fileName ?? "file.docx"} size={34} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-bold">{name}</p>
-          <p className="text-[12.5px] text-white/70">{formatFileSize(sizeBytes)}</p>
+          <p className="text-[12.5px] text-white/70">{formatFileSize(sizeBytes, lang)}</p>
         </div>
         <a
           href={downloadUrlOf(url)}
@@ -51,9 +53,9 @@ export function DocxViewerDialog({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-bold hover:bg-white/15"
         >
           <IconDownload size={16} />
-          Lưu về máy
+          {t("download")}
         </a>
-        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)" className="shrink-0 rounded-full bg-white/10 p-2 hover:bg-white/20">
+        <button type="button" onClick={onClose} aria-label={t("close")} title={t("closeEsc")} className="shrink-0 rounded-full bg-white/10 p-2 hover:bg-white/20">
           <IconClose size={20} />
         </button>
       </header>

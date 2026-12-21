@@ -1,3 +1,6 @@
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { chatCatalog } from "../../i18n/chat.catalog";
 import type { ArchivedMessage } from "../../archive-api-types";
 
 /** Cỡ menu Thêm (rộng cố định; cao ước lượng để biết có đủ chỗ mở xuống không) */
@@ -37,7 +40,7 @@ export const forwardablePhoto = (m: ArchivedMessage) => m.attachments.find((a) =
 export const canForward = (m: ArchivedMessage) => m.recalledAt === null && m.source !== "import" && !NOT_A_MESSAGE.has(m.msgType);
 
 /** Chú thích của nút Chuyển tiếp khi không tin nào chuyển được */
-export const notForwardableHint = (_messages: ArchivedMessage[]) => "Không chuyển tiếp được thông báo, cuộc gọi, tin xem một lần hay tin nhập từ máy";
+export const notForwardableHint = (_messages: ArchivedMessage[], lang: Lang) => txFor(chatCatalog, lang).t("notForwardable");
 
 /** Khớp MAX_FORWARD_TARGETS / MAX_FORWARD_ITEMS phía server (src/outbox/enqueue-forward-request.ts) */
 export const MAX_FORWARD_TARGETS = 20;

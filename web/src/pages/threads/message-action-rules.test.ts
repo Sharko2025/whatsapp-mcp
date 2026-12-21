@@ -41,7 +41,8 @@ describe("thao tác trên tin (thanh nút khi rê chuột)", () => {
     for (const t of ["group_event", "system", "call", "view_once"]) assert.equal(canForward(msg({ msgType: t })), false, t);
     assert.equal(canForward(msg({ source: "import" })), false);
     assert.equal(canForward(msg({ recalledAt: "2026-11-09T04:00:00.000Z" })), false);
-    assert.match(notForwardableHint([msg({ msgType: "call" })]), /cuộc gọi/);
+    assert.match(notForwardableHint([msg({ msgType: "call" })], "vi"), /cuộc gọi/);
+    assert.match(notForwardableHint([msg({ msgType: "call" })], "en"), /calls/);
     assert.equal(canReply(msg({ msgType: "image", text: "" })), true);
     assert.equal(canReply(msg({ msgType: "group_event" })), false);
     assert.equal(canReply(msg({ recalledAt: "2026-11-09T04:00:00.000Z" })), false);

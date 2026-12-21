@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { dayKey, formatClock, formatDateTime, formatDuration } from "./format-archive-time";
+import { dayKey, formatClock, formatDateTime, formatDayHeading, formatDuration } from "./format-archive-time";
 import { formatFileSize } from "./format-file-size";
 import { safeNextPath } from "./safe-next-path";
 
@@ -36,6 +36,17 @@ describe("format-archive-time", () => {
   it("độ dài khoảng mất kết nối", () => {
     assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T10:00:20Z"), "dưới 1 phút");
     assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T11:05:00Z"), "1 giờ 5 phút");
+    assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T11:05:00Z", "vi"), "1 giờ 5 phút");
+    assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T10:00:20Z", "en"), "under a minute");
+    assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T10:07:00Z", "en"), "7 min");
+    assert.equal(formatDuration("2026-10-28T10:00:00Z", "2026-10-28T11:05:00Z", "en"), "1 h 5 min");
+    assert.equal(formatDuration("2026-10-20T10:00:00Z", "2026-10-28T10:00:00Z", "en"), "8 days");
+    assert.equal(formatDuration("2026-10-20T10:00:00Z", "2026-10-28T10:00:00Z", "vi"), "8 ngày");
+  });
+
+  it("dải ngày trong khung chat theo ngôn ngữ", () => {
+    assert.equal(formatDayHeading("2026-03-11T05:00:00Z", VN, "vi"), "Thứ Tư, 11/03/2026");
+    assert.equal(formatDayHeading("2026-03-11T05:00:00Z", VN, "en"), "Wednesday, 11/03/2026");
   });
 });
 
@@ -43,6 +54,7 @@ describe("formatFileSize", () => {
   it("đổi đơn vị và bỏ qua giá trị không hợp lệ", () => {
     assert.equal(formatFileSize(512), "512 B");
     assert.equal(formatFileSize(1536), "1,5 KB");
+    assert.equal(formatFileSize(1536, "en"), "1.5 KB");
     assert.equal(formatFileSize(null), "-");
     assert.equal(formatFileSize(-1), "-");
   });

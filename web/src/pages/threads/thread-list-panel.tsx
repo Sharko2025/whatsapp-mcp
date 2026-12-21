@@ -7,13 +7,14 @@ import { useTabUnreadCount } from "../../shared/browser-tab-indicator";
 import { useConfirmDialog } from "../../shared/confirm-dialog";
 import { markAllThreadsRead, onReadStateChange, setThreadReadState } from "../../shared/thread-read-state";
 import { IconArrowLeft, IconCheckDouble, IconInbox, IconSearch } from "../../shared/dashboard-icons";
-import { EmptyState, ErrorNote, formatNumber, LoadingText } from "../../shared/ui-bits";
+import { EmptyState, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { useDebouncedValue } from "../../shared/use-debounced-value";
 import { useLoadMoreWhenVisible } from "../../shared/use-load-more-when-visible";
+import { useThreadsT } from "../../i18n/threads.catalog";
 import { useDraftTexts } from "./composer-draft-store";
 import { ThreadListRow } from "./thread-list-row";
 import { recentThreadOf, recentThreadOfHit, rememberRecentThread, type RecentThread } from "./recent-search-threads";
-import { SEARCH_TABS, ThreadSearchResults, type SearchTab } from "./thread-search-results";
+import { ThreadSearchResults, useSearchTabs, type SearchTab } from "./thread-search-results";
 import { setThreadPinned, useOnThreadsChanged } from "./thread-pin-actions";
 import { useThreadListLiveRefresh } from "./use-thread-list-live-refresh";
 
@@ -38,6 +39,8 @@ export function ThreadListPanel({
   onOpenMessage: (threadId: string, messageId: number) => void;
 }) {
   const tz = useArchiveTimeZone();
+  const { t: tt, tp, fmt } = useThreadsT();
+  const searchTabs = useSearchTabs();
   const { session } = useDashboardShell();
   const drafts = useDraftTexts(session?.account?.id ?? "");
   const [query, setQuery] = useState("");
@@ -145,12 +148,9 @@ export function ThreadListPanel({
   const { confirm, confirmDialog } = useConfirmDialog();
   const readAll = async () => {
     const ok = await confirm({
-      title: `Đánh dấu ${formatNumber(unreadThreads)} hội thoại là đã đọc?`,
-      message: session?.account?.readOnly
-        ? "Số Chỉ đọc: chỉ đổi trong kho, WhatsApp trên điện thoại không đổi."
-        : 'WhatsApp trên điện thoại cũng hết số chưa đọc, trừ khi bạn đã tắt "Đồng bộ đã đọc sang điện thoại" trong Cài đặt.',
-      confirmLabel: "Đánh dấu đã đọc",
-      cancelLabel: "Hủy",
+      title: tp("markAllReadTitle", unreadThreads),
+      message: session?.account?.readOnly ? tt("markAllReadReadOnly") : tt("markAllReadSynced"),
+      confirmLabel: tt("markReadConfirm"),
       tone: "normal",
     });
     if (ok) await markAllThreadsRead().catch((err: unknown) => setError(errorText(err)));
@@ -172,22 +172,22 @@ export function ThreadListPanel({
               <button
                 type="button"
                 onClick={() => openArchived(false)}
-                title="Về danh sách hội thoại"
-                aria-label="Về danh sách hội thoại"
+                title={tt("backToConversations")}
+                aria-label={tt("backToConversations")}
                 className="-my-1 -ml-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-tile"
               >
                 <IconArrowLeft size={18} />
               </button>
             )}
             <h1 className="min-w-0 flex-1 text-[16px] font-bold text-ink">
-              {showArchived ? "Đã lưu trữ" : "Hội thoại"} <span className="text-[13px] text-ink-soft">({formatNumber(total)})</span>
+              {showArchived ? tt("archived") : tt("conversations")} <span className="text-[13px] text-ink-soft">({fmt.number(total)})</span>
             </h1>
             {!showArchived && unreadThreads > 0 && (
               <button
                 type="button"
                 onClick={() => void readAll()}
-                title="Đánh dấu tất cả đã đọc"
-                aria-label="Đánh dấu tất cả đã đọc"
+                title={tt("markAllRead")}
+                aria-label={tt("markAllRead")}
                 className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/15"
               >
                 <IconCheckDouble size={20} />
@@ -203,20 +203,20 @@ export function ThreadListPanel({
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setSearchOpen(true)}
               onKeyDown={(e) => e.key === "Escape" && closeSearch()}
-              placeholder="Tìm kiếm"
-              aria-label="Tìm kiếm"
+              placeholder={tt("search")}
+              aria-label={tt("search")}
               className="h-[34px] w-full rounded-md border border-transparent bg-tile pl-9 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-soft focus:border-brand-500 focus:bg-surface"
             />
           </div>
           {searching && (
             <button type="button" onClick={closeSearch} className="shrink-0 rounded-md px-2 py-1.5 text-[14px] font-bold text-ink hover:bg-tile">
-              Đóng
+              {tt("closeSearch")}
             </button>
           )}
         </div>
         {searching && query.trim() !== "" && (
           <div className="mt-2 flex gap-4">
-            {SEARCH_TABS.map((t) => (
+            {searchTabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -251,7 +251,7 @@ export function ThreadListPanel({
           </div>
         )}
         {!loading && !error && threads.length === 0 && (
-          <EmptyState text={debounced ? "Không có hội thoại nào khớp." : showArchived ? "Không có hội thoại nào đã lưu trữ." : "Kho chưa có hội thoại nào."} />
+          <EmptyState text={debounced ? tt("noMatchingConversations") : showArchived ? tt("noArchivedConversations") : tt("emptyArchive")} />
         )}
         {!showArchived && archivedCount > 0 && (
           <button
@@ -262,8 +262,8 @@ export function ThreadListPanel({
             <span className="flex h-12 w-12 shrink-0 items-center justify-center text-brand-500">
               <IconInbox size={22} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">Đã lưu trữ</span>
-            <span className="text-[13px] text-ink-soft">{formatNumber(archivedCount)}</span>
+            <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">{tt("archived")}</span>
+            <span className="text-[13px] text-ink-soft">{fmt.number(archivedCount)}</span>
           </button>
         )}
         <ul>

@@ -1,17 +1,18 @@
+import type { Lang } from "../../../src/shared/i18n/lang";
 import type { SessionState, SessionStatus } from "../archive-api-types";
+import { txFor } from "../i18n/cached-translator";
+import { sharedCatalog } from "../i18n/shared.catalog";
 import { formatClock } from "./format-archive-time";
 import type { BadgeTone } from "./ui-bits";
 
-/** Nhãn tiếng Việt cho từng trạng thái phiên WhatsApp - dùng chung sidebar + trang Tài khoản */
-export const SESSION_STATE_LABEL: Record<SessionState, string> = {
-  logged_out: "Chưa đăng nhập",
-  qr_pending: "Đang chờ liên kết",
-  logging_in: "Đang đăng nhập",
-  running: "Đang chạy",
-  stopped: "Đã dừng",
-  gave_up: "Mất kết nối, cần đăng nhập lại",
-  error: "Lỗi đăng nhập",
-};
+/** Nhãn trạng thái phiên WhatsApp theo ngôn ngữ (sidebar + trang Tài khoản) */
+export function sessionStateLabel(state: SessionState, lang: Lang): string {
+  return txFor(sharedCatalog, lang).raw(`session_${state}`);
+}
+
+const SESSION_STATES: SessionState[] = ["logged_out", "qr_pending", "logging_in", "running", "stopped", "gave_up", "error"];
+/** Bản tiếng Việt cố định, giữ cho chỗ gọi cũ; chỗ mới dùng sessionStateLabel(state, lang) */
+export const SESSION_STATE_LABEL = Object.fromEntries(SESSION_STATES.map((st) => [st, sessionStateLabel(st, "vi")])) as Record<SessionState, string>;
 
 /**
  * Màu tổng hợp của phiên. "running" mà listener chưa nối thì KHÔNG xanh: đã
@@ -34,10 +35,11 @@ export function sessionTone(s: SessionStatus | null): BadgeTone {
 }
 
 /** Câu ngắn cho chân sidebar */
-export function sessionShortText(s: SessionStatus | null): string {
-  if (!s) return "Chưa rõ phiên";
-  if (s.state === "running") return s.listenerConnected ? "Đang nghe tin" : "Mất kết nối listener";
-  return SESSION_STATE_LABEL[s.state];
+export function sessionShortText(s: SessionStatus | null, lang: Lang): string {
+  const { t } = txFor(sharedCatalog, lang);
+  if (!s) return t("sessionUnknown");
+  if (s.state === "running") return s.listenerConnected ? t("sessionListening") : t("sessionListenerLost");
+  return sessionStateLabel(s.state, lang);
 }
 
 export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
@@ -53,8 +55,10 @@ export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
  * Listener đang chờ tự nối lại (WhatsApp vừa đóng kết nối): "WhatsApp đóng kết nối (mã <mã> - <lý do>),
  * kho tự nối lại lúc 08:30". null khi không ở tình huống đó (đang kết nối, đã dừng, cần đăng nhập lại...).
  */
-export function listenerRetryText(s: SessionStatus | null, timeZone: string): string | null {
+export function listenerRetryText(s: SessionStatus | null, timeZone: string, lang: Lang = "vi"): string | null {
   if (!s || s.state !== "running" || s.listenerConnected || !s.listenerRetryAt) return null;
-  const why = s.listenerCloseCode !== null ? ` (mã ${s.listenerCloseCode}${s.listenerCloseReason ? ` - ${s.listenerCloseReason}` : ""})` : "";
-  return `WhatsApp đóng kết nối${why}, kho tự nối lại lúc ${formatClock(s.listenerRetryAt, timeZone)}`;
+  const { t } = txFor(sharedCatalog, lang);
+  const code = s.listenerCloseCode;
+  const why = code === null ? "" : s.listenerCloseReason ? t("listenerRetryCodeReason", { code, reason: s.listenerCloseReason }) : t("listenerRetryCode", { code });
+  return t("listenerRetry", { why, time: formatClock(s.listenerRetryAt, timeZone) });
 }

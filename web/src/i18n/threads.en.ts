@@ -1,0 +1,113 @@
+/**
+ * Namespace "threads" (dashboard, phần A): trang Hội thoại - cột danh sách, dòng hội thoại + menu, đầu khung chat, bảng
+ * thông tin (thành viên, ảnh / file / link đã chia sẻ), khung tin, chế độ trình chiếu. Tiếng Anh là nguồn của khóa; tiếng
+ * Việt ở threads.vi.ts. Glossary: xem shared.en.ts.
+ */
+export const en = {
+  // ---------- cột danh sách ----------
+  conversations: "Conversations",
+  archived: "Archived",
+  backToConversations: "Back to conversations",
+  markAllRead: "Mark all as read",
+  markAllReadTitle_one: "Mark {count} conversation as read?",
+  markAllReadTitle_other: "Mark {count} conversations as read?",
+  markAllReadReadOnly: "Read-only number: this only changes the archive. WhatsApp on the phone stays the same.",
+  markAllReadSynced: 'WhatsApp on the phone also clears its unread count, unless you turned off "Sync read status to phone" in Settings.',
+  markReadConfirm: "Mark as read",
+  search: "Search",
+  closeSearch: "Close",
+  noMatchingConversations: "No matching conversations.",
+  noArchivedConversations: "No archived conversations.",
+  emptyArchive: "The archive has no conversations yet.",
+
+  // ---------- một dòng hội thoại + menu ----------
+  unreadBadge: "{count} unread messages",
+  markedUnread: "Marked as unread",
+  draftLabel: "Draft:",
+  pin: "Pin conversation",
+  pinToTop: "Pin conversation to top",
+  unpin: "Unpin conversation",
+  more: "More",
+  moreActions: "More actions",
+  rowMenu: "Conversation actions",
+  markRead: "Mark as read",
+  markUnread: "Mark as unread",
+
+  // ---------- trang ----------
+  hiddenWhilePresenting: "This conversation is hidden while presenting.",
+  pickConversation: "Select a conversation on the left to see its messages.",
+
+  // ---------- đầu khung chat ----------
+  subtitleGroupMembers_one: "Group · {count} member",
+  subtitleGroupMembers_other: "Group · {count} members",
+  subtitleGroup: "Group",
+  subtitleMyDocuments: "Save and sync data across your devices",
+  subtitleContact: "Contact",
+  subtitleStranger: "Not a contact",
+  subtitle: "{kind} · {stored}",
+  storedMessages_one: "{count} message in the archive",
+  storedMessages_other: "{count} messages in the archive",
+  members_one: "{count} member",
+  members_other: "{count} members",
+  backToList: "Back to list",
+  searchInChat: "Search in conversation",
+  hideInfo: "Hide conversation info",
+  showInfo: "Conversation info: photos, files",
+  infoLabel: "Conversation info",
+
+  // ---------- bảng thông tin ----------
+  groupInfo: "Group info",
+  conversationInfo: "Conversation info",
+  closeInfo: "Close conversation info",
+  unpinFromTop: "Unpin conversation from the top of the list",
+  pinToTopOfList: "Pin conversation to the top of the list",
+  membersTitle: "Members",
+  unknownMember: "Unknown name",
+  links: "Links",
+  noLinks: "No links in the archive yet.",
+  seeAll: "See all",
+  seeMore: "See more",
+  photosVideos: "Photos/Videos",
+  files: "Files",
+  noPhotosVideos: "No photos or videos in the archive yet.",
+  noFiles: "No files in the archive yet.",
+  photoAlt: "Photo",
+  viewPhoto: "View photo",
+  viewVideo: "View video",
+  openOriginalNewTab: "Open full size in a new tab",
+  fileFallback: "File",
+  viewInArchive: "View the file right here",
+  openNewTab: "Open in a new tab",
+  downloadFile: "Download file",
+
+  // ---------- khung tin ----------
+  noMessages: "This conversation has no messages in the archive yet.",
+  loadingOlder: "Loading older messages...",
+  loadingNewer: "Loading newer messages...",
+  latestMessage: "Latest message",
+  readOnlyNotice: "This number is {readOnly}: the archive only listens and stores messages, it sends nothing. Change it on the WhatsApp accounts page.",
+  readOnly: "Read-only",
+
+  // ---------- chế độ trình chiếu ----------
+  presentationMode: "Presentation mode",
+  presentationIntro:
+    "Choose the conversations to use while sharing your screen. While presenting, the list shows only these; to add more, type at least 3 characters in the search box. This box shows every conversation, so finish choosing before you start sharing your screen.",
+  searchConversations: "Search conversations...",
+  tabRecent: "Recent",
+  tabGroups: "Groups",
+  tabContacts: "Contacts",
+  tabChosen: "Selected ({count})",
+  chooseAtLeastOne: "✕ Choose at least one conversation",
+  chosenCount_one: "{count} conversation selected",
+  chosenCount_other: "{count} conversations selected",
+  clearAll: "Clear all",
+  startPresenting: "Start presenting",
+  presentingBanner_one: "Presenting - {count} conversation",
+  presentingBanner_other: "Presenting - {count} conversations",
+  exit: "Exit",
+  searchToAdd: "Search to add another conversation...",
+  searchToAddLabel: "Search for a conversation to add to the presentation",
+  typeAtLeast: "Type at least {count} characters to search",
+  clickToAdd: "Click to add to the presentation",
+  noConversationsFound: "No conversations found",
+} as const;

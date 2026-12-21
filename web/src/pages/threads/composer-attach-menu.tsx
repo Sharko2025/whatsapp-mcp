@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { IconAttach, IconFileOutline, IconFolderOutline } from "../../shared/composer-icons";
 import { ComposerToolButton } from "./composer-tool-button";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 /**
  * Nút Đính kèm File: bấm mở menu nhỏ ngay trên nút với 2 mục Chọn File / Chọn Thư mục. Nút sáng nền khi menu đang mở; bấm ra ngoài hoặc Esc thì đóng.
  */
 export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { disabled: boolean; onPickFiles: () => void; onPickFolder: () => void }) {
   const [open, setOpen] = useState(false);
+  const { t } = useComposerT();
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
 
   return (
     <div ref={box} className="relative">
-      <ComposerToolButton title="Đính kèm File" active={open} disabled={disabled} onClick={() => setOpen((v) => !v)}>
+      <ComposerToolButton title={t("attachFile")} active={open} disabled={disabled} onClick={() => setOpen((v) => !v)}>
         <IconAttach size={24} />
       </ComposerToolButton>
       {open && (
@@ -40,10 +42,10 @@ export function ComposerAttachMenu({ disabled, onPickFiles, onPickFolder }: { di
           className="absolute bottom-full left-0 z-30 mb-1 w-[165px] rounded-lg border border-line bg-surface py-1.5"
         >
           <button type="button" role="menuitem" className={item} onClick={() => pick(onPickFiles)}>
-            <IconFileOutline size={20} /> Chọn File
+            <IconFileOutline size={20} /> {t("chooseFiles")}
           </button>
           <button type="button" role="menuitem" className={item} onClick={() => pick(onPickFolder)}>
-            <IconFolderOutline size={20} /> Chọn Thư mục
+            <IconFolderOutline size={20} /> {t("chooseFolder")}
           </button>
         </div>
       )}

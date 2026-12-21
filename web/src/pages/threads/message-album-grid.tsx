@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ArchivedMessage } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
 import { canOpenInNewTab, MessageAttachmentView, sameOriginUrl } from "./message-attachment-view";
 import { useMediaViewer } from "./media-viewer-context";
 import { viewerItemFromMessage } from "./media-viewer-items";
@@ -61,6 +62,7 @@ function AlbumPhoto({
   onMediaRetried: () => void;
 }) {
   const viewer = useMediaViewer();
+  const { t } = useChatT();
   const att = msg.attachments.find((a) => a.kind === "photo" || a.kind === "video") ?? msg.attachments[0];
   const url = att?.status === "done" ? sameOriginUrl(att.url) : null;
   const frame: CSSProperties = {
@@ -84,7 +86,7 @@ function AlbumPhoto({
   const img = isVideo ? (
     <VideoPosterFace url={url} durationMs={msg.video?.durationMs ?? null} onMediaLoad={onMediaLoad} compact />
   ) : (
-    <img src={url} alt={att.fileName ?? "Ảnh"} loading="lazy" onLoad={onMediaLoad} className="block h-full w-full" style={{ objectFit: cell.fit }} />
+    <img src={url} alt={att.fileName ?? t("kindPhoto")} loading="lazy" onLoad={onMediaLoad} className="block h-full w-full" style={{ objectFit: cell.fit }} />
   );
   const item = viewer ? viewerItemFromMessage(msg, att) : null;
   if (item) {
@@ -92,7 +94,7 @@ function AlbumPhoto({
       <button
         type="button"
         onClick={() => viewer?.open(item)}
-        title={isVideo ? "Xem video" : "Xem ảnh"}
+        title={isVideo ? t("viewVideo") : t("viewPhoto")}
         style={frame}
         className={`${frameClass} block ${isVideo ? "bg-[#2D2926]" : "cursor-zoom-in"}`}
       >
@@ -101,7 +103,7 @@ function AlbumPhoto({
     );
   }
   return canOpenInNewTab(att.mime) ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" title="Mở ảnh cỡ gốc trong tab mới" style={frame} className={`${frameClass} block cursor-zoom-in`}>
+    <a href={url} target="_blank" rel="noopener noreferrer" title={t("openFullSize")} style={frame} className={`${frameClass} block cursor-zoom-in`}>
       {img}
     </a>
   ) : (

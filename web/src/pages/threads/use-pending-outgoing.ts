@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { ArchivedMessage, OutboxItem, OutboxStatus, TextStyleSpan } from "../../archive-api-types";
 import { api } from "../../dashboard-api-client";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { useLang } from "../../../../src/shared/i18n/react";
+import { txFor } from "../../i18n/cached-translator";
+import { composerCatalog } from "../../i18n/composer.catalog";
 
 /** Tin vừa gõ trên dashboard, đang chờ daemon gửi + listener ghi lại vào kho */
 export type PendingOutgoing = {
@@ -19,9 +23,9 @@ const SENT_GRACE_MS = 15_000;
 const FAILED: ReadonlySet<OutboxStatus> = new Set(["failed", "cancelled", "rejected"]);
 
 /** Trạng thái mới của một bong bóng tạm theo mục hàng đợi vừa hỏi về */
-function withStatus(p: PendingOutgoing, next: OutboxItem, now: number): PendingOutgoing {
+function withStatus(p: PendingOutgoing, next: OutboxItem, now: number, lang: Lang): PendingOutgoing {
   if (next.status === "sent") return { ...p, item: next, sentSeenAt: now };
-  if (FAILED.has(next.status)) return { ...p, item: next, failed: next.error ?? "Không gửi được." };
+  if (FAILED.has(next.status)) return { ...p, item: next, failed: next.error ?? txFor(composerCatalog, lang).t("pendingFailedDefault") };
   return { ...p, item: next };
 }
 
@@ -38,6 +42,7 @@ export function usePendingOutgoing(o: {
   refreshLatest: () => Promise<void>;
 }) {
   const [pending, setPending] = useState<PendingOutgoing[]>([]);
+  const { lang } = useLang();
   const { refreshLatest, atLatest, backToLatest, stickToBottom, scrollRef } = o;
   const have = useMemo(() => new Set(o.messages.map((m) => m.msgId)), [o.messages]);
   const live = useRef({ pending, have });
@@ -68,7 +73,7 @@ export function usePendingOutgoing(o: {
       for (const p of cur.filter((x) => !x.failed && x.sentSeenAt === null)) {
         api.outboxGet(p.item.id).then(
           (next) => {
-            setPending((list) => list.map((x) => (x.item.id === next.id ? withStatus(x, next, Date.now()) : x)));
+            setPending((list) => list.map((x) => (x.item.id === next.id ? withStatus(x, next, Date.now(), lang) : x)));
             // Vừa gửi xong: tải lại phần mới nhất (thường SSE đã báo trước khi listener ghi tin)
             if (next.status === "sent") setTimeout(() => void refreshLatest(), 400);
           },
@@ -77,7 +82,7 @@ export function usePendingOutgoing(o: {
       }
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [active, refreshLatest]);
+  }, [active, refreshLatest, lang]);
 
   const visible = pending.filter((p) => !(p.item.sentMsgId !== null && have.has(p.item.sentMsgId)));
 

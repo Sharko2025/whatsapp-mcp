@@ -37,6 +37,13 @@ describe("bố cục khung chat", () => {
     assert.equal(chatDayLabel("2037-10-28T16:30:00.000Z", TZ, NOW), "Hôm qua", "16:30 UTC ngày 28 = 23:30 ngày 28 giờ VN");
     assert.equal(chatDayLabel("2037-10-28T03:00:00.000Z", TZ, NOW), "Hôm qua");
     assert.match(chatDayLabel("2037-10-22T03:00:00.000Z", TZ, NOW), /22\/10\/2037$/);
+    assert.equal(chatDayLabel("2037-10-28T03:00:00.000Z", TZ, NOW, "vi"), "Hôm qua");
+  });
+
+  it("dải ngày tiếng Anh: Today, Yesterday, thứ + ngày", () => {
+    assert.equal(chatDayLabel("2037-10-29T01:00:00.000Z", TZ, NOW, "en"), "Today");
+    assert.equal(chatDayLabel("2037-10-28T03:00:00.000Z", TZ, NOW, "en"), "Yesterday");
+    assert.equal(chatDayLabel("2037-10-22T03:00:00.000Z", TZ, NOW, "en"), "Thursday, 22/10/2037");
   });
 
   it("tin liên tiếp cùng người trong vài phút thành một cụm; đổi người, cách lâu, tin hệ thống hay sang ngày thì tách", () => {
@@ -48,7 +55,7 @@ describe("bố cục khung chat", () => {
       msg("2037-10-29T03:31:00.000Z", "lan"),
       msg("2037-10-29T03:50:00.000Z", "lan"),
     ];
-    const l = layoutMessages(list, TZ, NOW);
+    const l = layoutMessages(list, TZ, "vi", NOW);
     assert.deepEqual(
       l.map((x) => [x.firstInGroup, x.lastInGroup]),
       [
@@ -74,8 +81,12 @@ describe("bố cục khung chat", () => {
       msg("2037-10-29T14:03:00.000Z", "lan"), // 21:03, cách hơn 4 giờ: có vạch
     ];
     assert.deepEqual(
-      layoutMessages(list, TZ, new Date("2037-10-29T15:00:00.000Z")).map((x) => x.separatorLabel),
+      layoutMessages(list, TZ, "vi", new Date("2037-10-29T15:00:00.000Z")).map((x) => x.separatorLabel),
       ["16:25 Hôm qua", "16:00 Hôm nay", null, "21:03 Hôm nay"],
+    );
+    assert.deepEqual(
+      layoutMessages(list, TZ, "en", new Date("2037-10-29T15:00:00.000Z")).map((x) => x.separatorLabel),
+      ["Yesterday 16:25", "Today 16:00", null, "Today 21:03"],
     );
   });
 });

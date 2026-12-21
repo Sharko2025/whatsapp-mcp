@@ -2,29 +2,30 @@ import { useState } from "react";
 import type { AttachmentInfo } from "../../archive-api-types";
 import { api, errorText } from "../../dashboard-api-client";
 import { IconFileText, IconImage, IconRefresh } from "../../shared/action-and-media-icons";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { chatCatalog, useChatT } from "../../i18n/chat.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { mediaStatusLabel } from "../../shared/archive-status-labels";
 
 const isImageKind = (kind: AttachmentInfo["kind"]) => kind === "photo" || kind === "gif" || kind === "sticker";
 
 /** Chữ cho file đã bị xóa khỏi máy chủ */
-const EXPIRED_LABEL: Record<AttachmentInfo["kind"], string> = {
-  photo: "Ảnh đã hết hạn",
-  gif: "Ảnh đã hết hạn",
-  sticker: "Ảnh đã hết hạn",
-  video: "Video đã hết hạn",
-  voice: "Tin nhắn thoại đã hết hạn",
-  file: "File đã hết hạn",
+const EXPIRED_LABEL: Record<AttachmentInfo["kind"], "expiredPhoto" | "expiredVideo" | "expiredVoice" | "expiredFile"> = {
+  photo: "expiredPhoto",
+  gif: "expiredPhoto",
+  sticker: "expiredPhoto",
+  video: "expiredVideo",
+  voice: "expiredVoice",
+  file: "expiredFile",
 };
-const EXPIRED_HINT =
-  "WhatsApp chỉ giữ file trên máy chủ một thời gian. File này hết hạn trước khi kho kịp tải; bấm Thử lại để xin điện thoại gửi lại (điện thoại phải còn file).";
-
-const REMOVED_HINT = "Bạn đã xóa file này khỏi kho (Cài đặt > Quản lý dữ liệu) để giải phóng dung lượng. Tin nhắn vẫn giữ, WhatsApp vẫn còn file.";
 
 /** Nhãn trạng thái của file chưa xem được; link hết hạn có nhãn riêng */
-function statusLabel(att: AttachmentInfo, retried: boolean): string {
-  if (retried || att.renewState === "waiting") return "Đang xin lại link";
-  if (att.renewState === "gave_up") return "File đã hết hạn trên máy chủ WhatsApp";
-  return mediaStatusLabel(att.status);
+function statusLabel(att: AttachmentInfo, retried: boolean, lang: Lang): string {
+  const { t } = txFor(chatCatalog, lang);
+  if (retried || att.renewState === "waiting") return t("relinking");
+  if (att.renewState === "gave_up") return t("expiredOnServer");
+  return mediaStatusLabel(att.status, lang);
 }
 
 /** Nút Thử lại: nhờ daemon tải lại (hết hạn thì xin điện thoại gửi lại); nhớ đúng bản `att` lúc bấm để hiện "Đang xin lại link" */
@@ -68,18 +69,20 @@ export function UnavailableAttachment({
   compact?: boolean;
 }) {
   const r = useRetry(att, onRetried);
+  const { t, lang } = useChatT();
+  const { t: ts } = useSharedT();
   const deleted = att.renewState === "deleted";
-  const hint = deleted ? EXPIRED_HINT : att.status === "removed" ? REMOVED_HINT : undefined;
+  const hint = deleted ? t("expiredHint") : att.status === "removed" ? t("removedHint") : undefined;
   const Icon = isImageKind(att.kind) ? IconImage : IconFileText;
   const retryButton = r.canRetry && (
     <button
       type="button"
       disabled={r.busy}
       onClick={r.retry}
-      title="Tải lại file (xin điện thoại gửi lại nếu đã hết hạn)"
+      title={t("retryTitle")}
       className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold text-brand-500 hover:bg-[#2D2926]/5 disabled:opacity-50 dark:hover:bg-white/10"
     >
-      <IconRefresh size={13} /> {r.busy ? "Đang gửi..." : "Thử lại"}
+      <IconRefresh size={13} /> {r.busy ? t("retrySending") : ts("retry")}
     </button>
   );
 
@@ -87,14 +90,14 @@ export function UnavailableAttachment({
     return (
       <div className="flex flex-col items-center gap-1 text-center text-[11.5px] leading-tight text-chat-time" title={hint}>
         <Icon size={18} />
-        <span>{deleted ? "Đã hết hạn" : statusLabel(att, r.retried)}</span>
+        <span>{deleted ? t("expired") : statusLabel(att, r.retried, lang)}</span>
         {retryButton}
       </div>
     );
   }
 
   // Ảnh / video đã bị xóa: chỉ một câu; file thì giữ tên file để biết là file nào
-  const label = deleted ? (att.kind === "file" ? `${name} · Đã hết hạn` : EXPIRED_LABEL[att.kind]) : null;
+  const label = deleted ? (att.kind === "file" ? t("nameExpired", { name }) : t(EXPIRED_LABEL[att.kind])) : null;
   return (
     <div
       className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#2D2926]/15 bg-bubble px-3 py-2 text-[13px] text-chat-time dark:border-white/15"
@@ -106,7 +109,7 @@ export function UnavailableAttachment({
       ) : (
         <>
           <span className="min-w-0 truncate">{name}</span>
-          <span className="shrink-0 text-[12px]">· {statusLabel(att, r.retried)}</span>
+          <span className="shrink-0 text-[12px]">· {statusLabel(att, r.retried, lang)}</span>
         </>
       )}
       {retryButton}

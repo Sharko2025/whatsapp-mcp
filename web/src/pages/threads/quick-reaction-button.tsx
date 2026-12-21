@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useChatT } from "../../i18n/chat.catalog";
 import { IconThumbUp } from "../../shared/message-action-icons";
 
 /** Sáu cảm xúc nhanh của WhatsApp - khớp QUICK_REACTIONS phía server (src/outbox/reaction-sender-loop.ts); mã = chính emoji */
-export const QUICK_REACTIONS: Array<{ code: string; emoji: string; label: string }> = [
-  { code: "👍", emoji: "👍", label: "Thích" },
-  { code: "❤️", emoji: "❤️", label: "Tim" },
-  { code: "😂", emoji: "😂", label: "Haha" },
-  { code: "😮", emoji: "😮", label: "Wow" },
-  { code: "😢", emoji: "😢", label: "Buồn" },
-  { code: "🙏", emoji: "🙏", label: "Cảm ơn" },
+export const QUICK_REACTIONS: Array<{ code: string; emoji: string; label: "reactLike" | "reactLove" | "reactHaha" | "reactWow" | "reactSad" | "reactThanks" }> = [
+  { code: "👍", emoji: "👍", label: "reactLike" },
+  { code: "❤️", emoji: "❤️", label: "reactLove" },
+  { code: "😂", emoji: "😂", label: "reactHaha" },
+  { code: "😮", emoji: "😮", label: "reactWow" },
+  { code: "😢", emoji: "😢", label: "reactSad" },
+  { code: "🙏", emoji: "🙏", label: "reactThanks" },
 ];
 /** Gỡ cảm xúc của mình (WhatsApp: mỗi người một cảm xúc, thả lại đúng cái đang có là gỡ) */
 const REMOVE = "";
@@ -30,6 +31,8 @@ function barPosition(btn: DOMRect): CSSProperties {
 export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: string) => void; mine?: (typeof QUICK_REACTIONS)[number] | null }) {
   const [barAt, setBarAt] = useState<CSSProperties | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const { t } = useChatT();
+  const like = t("reactLike");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const keepOpen = () => clearTimeout(closeTimer.current);
   const open = () => {
@@ -62,8 +65,8 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
         type="button"
         onClick={() => react(mine ? REMOVE : "👍")}
         onFocus={open}
-        title={mine ? `Gỡ ${mine.label}` : "Thích"}
-        aria-label={mine ? `Gỡ cảm xúc ${mine.label}` : "Thả cảm xúc Thích"}
+        title={mine ? t("reactRemoveTitle", { label: t(mine.label) }) : like}
+        aria-label={mine ? t("reactRemoveLabel", { label: t(mine.label) }) : t("reactAdd", { label: like })}
         className={`flex h-6 w-6 items-center justify-center rounded-full border border-[#2D2926]/10 bg-bubble text-chat-time transition-opacity hover:text-brand-500 dark:border-white/10 ${
           barAt || mine ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
         }`}
@@ -73,7 +76,7 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
       {barAt && (
         <span
           role="menu"
-          aria-label="Chọn cảm xúc"
+          aria-label={t("reactPick")}
           style={barAt}
           onMouseEnter={keepOpen}
           onMouseLeave={closeSoon}
@@ -84,8 +87,8 @@ export function QuickReactionButton({ onReact, mine = null }: { onReact: (code: 
               key={r.code}
               type="button"
               role="menuitem"
-              title={r.label}
-              aria-label={`Thả cảm xúc ${r.label}`}
+              title={t(r.label)}
+              aria-label={t("reactAdd", { label: t(r.label) })}
               onClick={() => react(mine?.code === r.code ? REMOVE : r.code)}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[26px] leading-none transition-transform hover:scale-125"
             >

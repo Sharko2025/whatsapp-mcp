@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { useChatT } from "../../i18n/chat.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { copyImageToClipboard } from "../../shared/copy-image-to-clipboard";
 import { IconChevronDown, IconClose } from "../../shared/dashboard-icons";
 import { MediaViewerBottomBar } from "./media-viewer-bottom-bar";
@@ -38,6 +40,8 @@ export function MediaViewer({
   const [scale, setScale] = useState(MIN_SCALE);
   const [rotate, setRotate] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const { t } = useChatT();
+  const { t: ts } = useSharedT();
 
   useEffect(() => {
     setScale(MIN_SCALE);
@@ -73,10 +77,10 @@ export function MediaViewer({
   }, [go, onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Xem ảnh, video - ${threadName}`} className="fixed inset-0 z-[60] flex flex-col bg-[#2D2926] text-white">
+    <div role="dialog" aria-modal="true" aria-label={t("viewerLabel", { name: threadName })} className="fixed inset-0 z-[60] flex flex-col bg-[#2D2926] text-white">
       <div className="relative flex h-11 shrink-0 items-center justify-center px-12">
         <h2 className="truncate text-[15px] font-bold">{threadName}</h2>
-        <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)" className="absolute right-2 flex h-9 w-9 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={onClose} aria-label={ts("close")} title={ts("closeEsc")} className="absolute right-2 flex h-9 w-9 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white">
           <IconClose size={18} />
         </button>
       </div>
@@ -85,10 +89,10 @@ export function MediaViewer({
         <div className="relative min-w-0 flex-1">
           <MediaViewerStage item={item} scale={scale} rotate={rotate} onZoom={(s) => item.kind !== "video" && zoom(s)} />
           <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-            <button type="button" onClick={() => go(-1)} disabled={index <= 0 && !hasOlder} aria-label="Ảnh trước" title="Ảnh trước" className={NAV_BTN}>
+            <button type="button" onClick={() => go(-1)} disabled={index <= 0 && !hasOlder} aria-label={t("previous")} title={t("previous")} className={NAV_BTN}>
               <IconChevronDown size={20} className="rotate-180" />
             </button>
-            <button type="button" onClick={() => go(1)} disabled={index === -1 || index >= items.length - 1} aria-label="Ảnh sau" title="Ảnh sau" className={NAV_BTN}>
+            <button type="button" onClick={() => go(1)} disabled={index === -1 || index >= items.length - 1} aria-label={t("next")} title={t("next")} className={NAV_BTN}>
               <IconChevronDown size={20} />
             </button>
           </div>
@@ -111,7 +115,7 @@ export function MediaViewer({
         onRotate={() => setRotate((r) => (r + 90) % 360)}
         onZoom={zoom}
         onToggleStrip={() => setShowStrip((v) => !v)}
-        onCopy={() => copyImageToClipboard(item.url).then(() => setNotice("Đã copy ảnh"), () => setNotice("Trình duyệt không cho copy ảnh"))}
+        onCopy={() => copyImageToClipboard(item.url).then(() => setNotice(t("imageCopied")), () => setNotice(t("imageCopyBlocked")))}
         onOpenMessage={() => onOpenMessage(item.messageId)}
       />
     </div>

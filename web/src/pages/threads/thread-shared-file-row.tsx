@@ -8,6 +8,7 @@ import { formatDateTime } from "../../shared/format-archive-time";
 import { FileTypeBadge } from "../../shared/file-type-badge";
 import { formatFileSize } from "../../shared/format-file-size";
 import { downloadUrlOf, opensInBrowser, sameOriginUrl } from "../../shared/same-origin-media-url";
+import { useThreadsT } from "../../i18n/threads.catalog";
 
 const ROW = "flex items-center gap-3 rounded-md px-1 py-1.5 hover:bg-tile";
 
@@ -18,6 +19,7 @@ const ROW = "flex items-center gap-3 rounded-md px-1 py-1.5 hover:bg-tile";
  */
 export function SharedFileRow({ a, timeZone }: { a: SharedAttachment; timeZone: string }) {
   const [docxOpen, setDocxOpen] = useState(false);
+  const { t, lang } = useThreadsT();
   const url = a.status === "done" ? sameOriginUrl(a.url) : null;
   const docx = !!url && isDocxFile(a.fileName, a.mime);
   const open = !!url && opensInBrowser(a.mime);
@@ -27,9 +29,9 @@ export function SharedFileRow({ a, timeZone }: { a: SharedAttachment; timeZone: 
         <FileTypeBadge name={a.fileName} size={40} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block truncate text-[14px] font-bold ${url ? "text-ink" : "text-ink-soft"}`}>{a.fileName ?? "File"}</span>
+        <span className={`block truncate text-[14px] font-bold ${url ? "text-ink" : "text-ink-soft"}`}>{a.fileName ?? t("fileFallback")}</span>
         <span className="flex justify-between gap-2 text-[12px] text-ink-soft">
-          {url ? <span>{formatFileSize(a.sizeBytes)}</span> : <span className="font-bold text-ink">{unavailableFileLabel(a)}</span>}
+          {url ? <span>{formatFileSize(a.sizeBytes, lang)}</span> : <span className="font-bold text-ink">{unavailableFileLabel(a, lang)}</span>}
           <span>{formatDateTime(a.sentAt, timeZone)}</span>
         </span>
       </span>
@@ -40,17 +42,17 @@ export function SharedFileRow({ a, timeZone }: { a: SharedAttachment; timeZone: 
     <li>
       {url && docx ? (
         <>
-          <button type="button" onClick={() => setDocxOpen(true)} title="Xem file ngay trong kho" className={`${ROW} w-full text-left`}>
+          <button type="button" onClick={() => setDocxOpen(true)} title={t("viewInArchive")} className={`${ROW} w-full text-left`}>
             {inner}
           </button>
           {docxOpen && <DocxViewerDialog url={url} fileName={a.fileName} sizeBytes={a.sizeBytes} onClose={() => setDocxOpen(false)} />}
         </>
       ) : url && open ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" title="Mở trong tab mới" className={ROW}>
+        <a href={url} target="_blank" rel="noopener noreferrer" title={t("openNewTab")} className={ROW}>
           {inner}
         </a>
       ) : url ? (
-        <a href={downloadUrlOf(url)} download={a.fileName ?? true} title="Tải file về máy" className={ROW}>
+        <a href={downloadUrlOf(url)} download={a.fileName ?? true} title={t("downloadFile")} className={ROW}>
           {inner}
         </a>
       ) : (

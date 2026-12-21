@@ -1,5 +1,6 @@
 import type { MentionCandidate } from "../../archive-api-types";
 import { ContactAvatar } from "../../shared/contact-avatar";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 /**
  * Danh sách gợi ý khi gõ "@" trong nhóm, nổi ngay trên ô soạn: tên hiển thị (chữ sẽ chèn), tên gợi nhớ của mình mờ
@@ -18,15 +19,16 @@ export function ComposerMentionPicker({
   onPick: (c: MentionCandidate) => void;
   onHover: (i: number) => void;
 }) {
+  const { t } = useComposerT();
   return (
     <div
       role="listbox"
-      aria-label="Nhắc tên thành viên"
+      aria-label={t("mentionList")}
       onMouseDown={(e) => e.preventDefault()}
       className="absolute bottom-full left-0 z-30 mb-2 max-h-[264px] w-[320px] max-w-[90vw] overflow-y-auto rounded-xl border border-line bg-surface py-1"
     >
       {items.length === 0 ? (
-        <p className="px-3 py-2 text-[13px] text-ink-soft">{loading ? "Đang tìm..." : "Không thấy thành viên nào"}</p>
+        <p className="px-3 py-2 text-[13px] text-ink-soft">{loading ? t("mentionSearching") : t("mentionNone")}</p>
       ) : (
         items.map((c, i) => (
           <button

@@ -1,55 +1,39 @@
-import type { AttachmentInfo, OutboxItem, OutboxStatus } from "../archive-api-types";
+import type { Lang } from "../../../src/shared/i18n/lang";
+import type { AttachmentInfo, OutboxStatus } from "../archive-api-types";
+import { txFor } from "../i18n/cached-translator";
+import { sharedCatalog } from "../i18n/shared.catalog";
+import { en } from "../i18n/shared.en";
 import type { BadgeTone } from "./ui-bits";
 
 /**
- * Nhãn tiếng Việt cho các mã trạng thái server trả về. Mã lạ (server thêm
- * trạng thái mới mà web chưa biết) thì hiện nguyên mã thay vì để trống.
+ * Nhãn (Anh / Việt, chữ ở i18n/shared.*.ts) cho các mã trạng thái server trả về. Mã lạ (server thêm trạng thái mới mà
+ * web chưa biết) thì hiện nguyên mã thay vì để trống. `lang` bỏ trống = tiếng Việt (chỗ gọi cũ chưa truyền ngôn ngữ).
  */
-function lookup(map: Record<string, string>, key: string): string {
-  return map[key] ?? key;
+function lookup(prefix: string, key: string, lang: Lang): string {
+  const k = `${prefix}_${key}`;
+  return k in en ? txFor(sharedCatalog, lang).raw(k as keyof typeof en) : key;
 }
 
-const MEDIA_STATUS: Record<AttachmentInfo["status"], string> = {
-  pending: "Chờ tải",
-  downloading: "Đang tải",
-  done: "Đã tải",
-  failed: "Tải hỏng",
-  too_large: "Quá cỡ, không tải",
-  blocked_host: "Máy chủ file bị chặn",
-  removed: "Đã xóa file khỏi kho",
-};
-export const mediaStatusLabel = (status: string) => lookup(MEDIA_STATUS, status);
+export const mediaStatusLabel = (status: string, lang: Lang = "vi") => lookup("media", status, lang);
 
 /**
  * File chưa xem được, chữ ngắn cho danh sách (kết quả tìm, mục File của hội thoại) để biết trước khi bấm: đã bị xóa
  * khỏi máy chủ thì "Đã hết hạn"; file đã tải thì null.
  */
-export function unavailableFileLabel(a: Pick<AttachmentInfo, "status" | "renewState">): string | null {
+export function unavailableFileLabel(a: Pick<AttachmentInfo, "status" | "renewState">, lang: Lang = "vi"): string | null {
   if (a.status === "done") return null;
-  if (a.renewState === "deleted") return "Đã hết hạn";
-  if (a.renewState === "waiting") return "Đang xin lại link";
-  if (a.renewState === "gave_up") return "Link hết hạn";
-  return mediaStatusLabel(a.status);
+  const { t } = txFor(sharedCatalog, lang);
+  if (a.renewState === "deleted") return t("fileExpired");
+  if (a.renewState === "waiting") return t("fileRelinking");
+  if (a.renewState === "gave_up") return t("fileLinkExpired");
+  return mediaStatusLabel(a.status, lang);
 }
 
-const SOURCE: Record<string, string> = {
-  live: "Trực tiếp",
-  history_sync: "Lịch sử từ điện thoại",
-  import: "Nhập từ máy",
-  journal_replay: "Phát lại nhật ký",
-};
-export const sourceLabel = (source: string) => lookup(SOURCE, source);
+/** live, history_sync, import, journal_replay */
+export const sourceLabel = (source: string, lang: Lang = "vi") => lookup("source", source, lang);
 
-const OUTBOX_STATUS: Record<OutboxStatus, string> = {
-  draft: "Nháp",
-  approved: "Chờ gửi",
-  sending: "Đang gửi",
-  sent: "Đã gửi",
-  failed: "Lỗi",
-  cancelled: "Đã hủy",
-  rejected: "Bị từ chối",
-};
-export const outboxStatusLabel = (status: string) => lookup(OUTBOX_STATUS, status);
+/** draft, approved, sending, sent, failed, cancelled, rejected */
+export const outboxStatusLabel = (status: string, lang: Lang = "vi") => lookup("outbox", status, lang);
 
 const OUTBOX_TONE: Record<OutboxStatus, BadgeTone> = {
   draft: "gray",
@@ -62,21 +46,17 @@ const OUTBOX_TONE: Record<OutboxStatus, BadgeTone> = {
 };
 export const outboxStatusTone = (status: OutboxStatus): BadgeTone => OUTBOX_TONE[status] ?? "gray";
 
-const CREATED_BY: Record<OutboxItem["createdBy"], string> = {
-  mcp: "Claude (MCP)",
-  cli: "Dòng lệnh",
-  dashboard: "Dashboard",
-};
-export const createdByLabel = (by: string) => lookup(CREATED_BY, by);
+/** mcp, cli, dashboard */
+export const createdByLabel = (by: string, lang: Lang = "vi") => lookup("createdBy", by, lang);
 
-const EVENT_KIND: Record<string, { label: string; tone: BadgeTone }> = {
-  login: { label: "Đăng nhập", tone: "blue" },
-  connected: { label: "Đã kết nối", tone: "green" },
-  closed: { label: "Mất kết nối", tone: "amber" },
-  error: { label: "Lỗi", tone: "red" },
-  gave_up: { label: "Bỏ cuộc", tone: "red" },
-  stopped: { label: "Đã dừng", tone: "gray" },
+const EVENT_TONE: Record<string, BadgeTone> = {
+  login: "blue",
+  connected: "green",
+  closed: "amber",
+  error: "red",
+  gave_up: "red",
+  stopped: "gray",
 };
-export function eventKindInfo(kind: string): { label: string; tone: BadgeTone } {
-  return EVENT_KIND[kind] ?? { label: kind, tone: "gray" };
+export function eventKindInfo(kind: string, lang: Lang = "vi"): { label: string; tone: BadgeTone } {
+  return { label: lookup("event", kind, lang), tone: EVENT_TONE[kind] ?? "gray" };
 }

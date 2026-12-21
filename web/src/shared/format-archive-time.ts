@@ -9,17 +9,21 @@
  * vài trăm bong bóng tin mà mỗi cái dựng một Intl.DateTimeFormat là phí thấy rõ.
  */
 
+import { LOCALE, type Lang } from "../../../src/shared/i18n/lang";
+import { txFor } from "../i18n/cached-translator";
+import { sharedCatalog } from "../i18n/shared.catalog";
+
 const cache = new Map<string, Intl.DateTimeFormat>();
 
-function formatter(timeZone: string, kind: "parts" | "weekday"): Intl.DateTimeFormat {
-  const key = `${timeZone}|${kind}`;
+function formatter(timeZone: string, kind: "parts" | "weekday", lang: Lang = "vi"): Intl.DateTimeFormat {
+  const key = `${timeZone}|${kind}|${kind === "weekday" ? lang : ""}`;
   let f = cache.get(key);
   if (!f) {
     const opts: Intl.DateTimeFormatOptions =
       kind === "parts"
         ? { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }
         : { weekday: "long" };
-    const locale = kind === "parts" ? "en-US" : "vi-VN";
+    const locale = kind === "parts" ? "en-US" : LOCALE[lang];
     // Múi giờ server trả sai tên thì Intl ném RangeError - rơi về UTC thay vì trắng trang
     try {
       f = new Intl.DateTimeFormat(locale, { ...opts, timeZone });
@@ -68,12 +72,12 @@ export function formatDateTime(iso: string | null | undefined, timeZone: string,
   return `${p.day}/${p.month}${year} ${p.hour}:${p.minute}`;
 }
 
-/** "Thứ Tư, 11/03/2026" - dải phân cách ngày trong khung tin nhắn */
-export function formatDayHeading(iso: string, timeZone: string): string {
+/** "Thứ Tư, 11/03/2026" / "Wednesday, 11/03/2026" - dải phân cách ngày trong khung tin nhắn */
+export function formatDayHeading(iso: string, timeZone: string, lang: Lang = "vi"): string {
   const d = parse(iso);
   if (!d) return "-";
   const p = zonedParts(d, timeZone);
-  const weekday = formatter(timeZone, "weekday").format(d);
+  const weekday = formatter(timeZone, "weekday", lang).format(d);
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${p.day}/${p.month}/${p.year}`;
 }
 
@@ -91,17 +95,18 @@ export function nowInZone(timeZone: string, addMinutes = 0): { date: string; tim
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 }
 
-/** "3 phút", "2 giờ 5 phút" - độ dài khoảng mất kết nối */
-export function formatDuration(fromIso: string, toIso: string | null): string {
+/** "3 phút", "2 giờ 5 phút" / "3 min", "2 h 5 min" - độ dài khoảng mất kết nối. `lang` bỏ trống = tiếng Việt */
+export function formatDuration(fromIso: string, toIso: string | null, lang: Lang = "vi"): string {
   const from = parse(fromIso);
   const to = toIso ? parse(toIso) : new Date();
   if (!from || !to) return "-";
+  const tx = txFor(sharedCatalog, lang);
   const minutes = Math.max(0, Math.round((to.getTime() - from.getTime()) / 60_000));
-  if (minutes < 1) return "dưới 1 phút";
-  if (minutes < 60) return `${minutes} phút`;
+  if (minutes < 1) return tx.t("durationUnderMinute");
+  if (minutes < 60) return tx.t("durationMinutes", { m: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${hours} giờ ${minutes % 60} phút`;
-  return `${Math.floor(hours / 24)} ngày`;
+  if (hours < 48) return tx.t("durationHours", { h: hours, m: minutes % 60 });
+  return tx.tp("durationDays", Math.floor(hours / 24));
 }
 
 /** "24/07/2024" - ngày gửi file trong kết quả tìm */
