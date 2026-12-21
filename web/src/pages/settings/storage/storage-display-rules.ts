@@ -1,4 +1,8 @@
 import type { StorageFile, StorageOverviewResponse, StorageTab } from "../../../archive-api-types";
+import { settingsStorageCatalog } from "../../../i18n/settingsStorage.catalog";
+import type { en } from "../../../i18n/settingsStorage.en";
+import type { Lang } from "../../../../../src/shared/i18n/lang";
+import { createTranslator } from "../../../../../src/shared/i18n/translator";
 
 type Disk = NonNullable<StorageOverviewResponse["disk"]>;
 
@@ -17,21 +21,22 @@ export function driveBarParts(d: Disk): { archive: number; other: number; free: 
 }
 
 /** Ổ đĩa của thư mục kho (vd "D:") để hiện "Vị trí lưu trữ"; đường dẫn không có ổ thì hiện cả đường dẫn */
-export function driveLabel(location: string): string {
+export function driveLabel(location: string, lang: Lang): string {
   const m = /^([a-zA-Z]:)[\\/]/.exec(location);
-  return m ? `Ổ ${m[1]!.toUpperCase()}` : location;
+  return m ? createTranslator(settingsStorageCatalog, lang).t("drive", { drive: m[1]!.toUpperCase() }) : location;
 }
 
 // Link "Lưu về máy" dùng chung với khung chat
 export { downloadUrlOf } from "../../../shared/same-origin-media-url";
 
-export const TAB_LABELS: Array<[StorageTab, string]> = [
-  ["all", "Tất cả"],
-  ["photo", "Ảnh"],
-  ["video", "Video"],
-  ["file", "File"],
-  ["voice", "Tin nhắn thoại"],
-];
+/** Tab của lưới file; nhãn là khóa từ điển settingsStorage.* */
+export const TAB_LABELS = [
+  ["all", "tabAll"],
+  ["photo", "tabPhoto"],
+  ["video", "tabVideo"],
+  ["file", "tabFile"],
+  ["voice", "tabVoice"],
+] as const satisfies ReadonlyArray<readonly [StorageTab, Extract<keyof typeof en, `tab${string}`>]>;
 
 export type PreviewKind = "image" | "video" | "audio" | "docx" | "file";
 
@@ -73,9 +78,10 @@ const dayMonth = (day: string, withYear: boolean) => {
  * Dòng mô tả nhật ký tin thô: "5 ngày (01/03 - 05/03)" (một ngày thì "1 ngày (11/11)"); số đo lưu từ bản cũ chưa có số
  * ngày thì "Mỗi ngày một file".
  */
-export function journalRangeText(days: Disk["journalDays"]): string {
-  if (!days?.count || !days.first || !days.last) return "Mỗi ngày một file";
+export function journalRangeText(days: Disk["journalDays"], lang: Lang): string {
+  const tx = createTranslator(settingsStorageCatalog, lang);
+  if (!days?.count || !days.first || !days.last) return tx.t("journalOneFilePerDay");
   const withYear = days.first.slice(0, 4) !== days.last.slice(0, 4);
   const range = days.first === days.last ? dayMonth(days.last, false) : `${dayMonth(days.first, withYear)} - ${dayMonth(days.last, withYear)}`;
-  return `${days.count} ngày (${range})`;
+  return tx.tp("journalDays", days.count, { range });
 }

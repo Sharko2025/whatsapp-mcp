@@ -1,12 +1,14 @@
 import { useDashboardShell } from "../../layout/dashboard-shell-context";
 import { WhatsAppAccountPanel } from "../whatsapp-account/whatsapp-account-panel";
+import { useSettingsT } from "../../i18n/settings.catalog";
 import { SeenSyncCard } from "./seen-sync-card";
 
 /** Cài đặt > Tài khoản WhatsApp (trước là trang riêng): nick đang dùng, đăng nhập QR, đổi nick, Chỉ đọc */
 export function AccountSection() {
+  const { t } = useSettingsT();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <SectionTitle title="Tài khoản WhatsApp" hint="Liên kết, đổi số và trạng thái nghe tin" />
+      <SectionTitle title={t("menuAccount")} hint={t("accountHint")} />
       <WhatsAppAccountPanel />
     </div>
   );
@@ -15,15 +17,16 @@ export function AccountSection() {
 /** Cài đặt > Đồng bộ: đồng bộ đã đọc sang điện thoại */
 export function SyncSection() {
   const { session } = useDashboardShell();
+  const { t } = useSettingsT();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <SectionTitle title="Đồng bộ" hint="Đồng bộ đã đọc giữa dashboard và điện thoại" />
+      <SectionTitle title={t("syncTitle")} hint={t("syncHint")} />
       {session?.account ? (
         <>
           <SeenSyncCard key={session.account.id} readOnly={session.account.readOnly} />
         </>
       ) : (
-        <p className="text-[14px] text-ink-soft">Chưa có số WhatsApp nào. Liên kết ở mục Tài khoản WhatsApp trước.</p>
+        <p className="text-[14px] text-ink-soft">{t("syncNoAccount")}</p>
       )}
     </div>
   );

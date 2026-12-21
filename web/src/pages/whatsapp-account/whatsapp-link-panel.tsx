@@ -2,14 +2,14 @@ import { useState } from "react";
 import type { QrStatus, SessionStatus } from "../../archive-api-types";
 import { IconQr, IconRefresh } from "../../shared/action-and-media-icons";
 import { BTN_PRIMARY, BTN_SECONDARY, SectionCard } from "../../shared/ui-bits";
+import { useWhatsAppAccountT } from "../../i18n/whatsappAccount.catalog";
 
-const STATUS_TEXT: Record<QrStatus, string> = {
-  waiting_scan: "Trên điện thoại: WhatsApp > Cài đặt > Thiết bị đã liên kết > Liên kết thiết bị, rồi quét mã này.",
-  waiting_code:
-    "Trên điện thoại: WhatsApp > Cài đặt > Thiết bị đã liên kết > Liên kết thiết bị > Liên kết bằng số điện thoại, rồi nhập mã này.",
-  expired: 'Mã đã hết hạn. Bấm "Tạo mã mới" để lấy mã khác.',
-  declined: "Bạn đã từ chối liên kết trên điện thoại.",
-};
+const STATUS_KEY = {
+  waiting_scan: "statusWaitingScan",
+  waiting_code: "statusWaitingCode",
+  expired: "statusExpired",
+  declined: "statusDeclined",
+} as const satisfies Record<QrStatus, string>;
 
 /** Base64 ảnh hợp lệ thì mới ghép vào data URI - chuỗi lạ thì coi như chưa có ảnh */
 const BASE64 = /^[A-Za-z0-9+/=\s]+$/;
@@ -21,22 +21,20 @@ const PAIRING = /^[A-Z0-9]{8}$/i;
  * Dùng khi chưa có số nào, và khi bấm Liên kết / Liên kết số khác.
  */
 export function WhatsAppLinkChooser({ busy, onStart, onCancel }: { busy: boolean; onStart: (phone?: string) => void; onCancel?: () => void }) {
+  const { t, tr } = useWhatsAppAccountT();
   const [phone, setPhone] = useState("");
   const digits = phone.replace(/\D/g, "");
   return (
-    <SectionCard title="Liên kết WhatsApp" subtitle="Kho chạy như một thiết bị liên kết (giống WhatsApp Web) - điện thoại vẫn dùng bình thường">
+    <SectionCard title={t("linkTitle")} subtitle={t("linkSubtitle")}>
       <div className="space-y-4 text-[14px] leading-relaxed text-ink-soft">
-        <p>
-          Nên dùng <b>số phụ</b> trước. Điện thoại phải mở WhatsApp ít nhất 14 ngày một lần, nếu không WhatsApp tự gỡ thiết bị liên kết.
-          Lịch sử cũ chỉ có phần điện thoại chọn gửi lúc liên kết.
-        </p>
+        <p>{tr("linkIntro", { spare: <b>{t("spareNumber")}</b> })}</p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => onStart()}>
-            <IconQr size={16} /> Liên kết bằng mã QR
+            <IconQr size={16} /> {t("linkWithQr")}
           </button>
           {onCancel && (
             <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={onCancel}>
-              Để sau
+              {t("later")}
             </button>
           )}
         </div>
@@ -44,13 +42,13 @@ export function WhatsAppLinkChooser({ busy, onStart, onCancel }: { busy: boolean
           <input
             type="tel"
             inputMode="tel"
-            placeholder="Số điện thoại có mã nước, vd 84901234567"
+            placeholder={t("phonePlaceholder")}
             className="min-w-[16rem] flex-1 rounded-lg border border-line bg-surface px-3 py-2 text-[14px] text-ink"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
           <button type="button" className={BTN_SECONDARY} disabled={busy || digits.length < 8 || digits.length > 15} onClick={() => onStart(digits)}>
-            Lấy mã ghép
+            {t("getPairingCode")}
           </button>
         </div>
       </div>
@@ -70,6 +68,7 @@ export function WhatsAppLinkPanel({
   onRegenerate: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useWhatsAppAccountT();
   const image = session.qrImageBase64 && BASE64.test(session.qrImageBase64) ? session.qrImageBase64 : null;
   const code = session.pairingCode && PAIRING.test(session.pairingCode) ? session.pairingCode.toUpperCase() : null;
   const status = session.qrStatus;
@@ -83,22 +82,22 @@ export function WhatsAppLinkPanel({
             {code.slice(0, 4)}-{code.slice(4)}
           </span>
         ) : image && status !== "expired" ? (
-          <img src={`data:image/gif;base64,${image}`} alt="Mã QR liên kết WhatsApp" className="h-full w-full object-contain [image-rendering:pixelated]" />
+          <img src={`data:image/gif;base64,${image}`} alt={t("qrAlt")} className="h-full w-full object-contain [image-rendering:pixelated]" />
         ) : (
-          <span className="animate-pulse text-[13px] text-[#6B6662]">{status === "expired" ? "Mã đã hết hạn" : "Đang tạo mã..."}</span>
+          <span className="animate-pulse text-[13px] text-[#6B6662]">{status === "expired" ? t("codeExpired") : t("creatingCode")}</span>
         )}
       </div>
       <div className="min-w-0 space-y-3">
-        <div className="text-[15px] font-bold text-ink">{code || status === "waiting_code" ? "Liên kết bằng mã ghép" : "Liên kết bằng mã QR"}</div>
-        <p className="text-[14px] leading-relaxed text-ink-soft">{status ? STATUS_TEXT[status] : "Đang chờ WhatsApp tạo mã..."}</p>
+        <div className="text-[15px] font-bold text-ink">{code || status === "waiting_code" ? t("linkWithPairingCode") : t("linkWithQr")}</div>
+        <p className="text-[14px] leading-relaxed text-ink-soft">{status ? t(STATUS_KEY[status]) : t("waitingForCode")}</p>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
           {canRegenerate && (
             <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={onRegenerate}>
-              <IconRefresh size={16} /> Tạo mã mới
+              <IconRefresh size={16} /> {t("newCode")}
             </button>
           )}
           <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={onCancel}>
-            Hủy
+            {t("cancel")}
           </button>
         </div>
       </div>

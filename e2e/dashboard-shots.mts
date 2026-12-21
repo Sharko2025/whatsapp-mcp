@@ -259,5 +259,39 @@ await waitText("Chats");
 await shot("26-en-mobile-list");
 await send("Emulation.clearDeviceMetricsOverride");
 
+// 12. Tiếng Anh: Tổng quan, Hàng đợi, Cài đặt (Tài khoản WhatsApp, Kết nối AI, Gửi tin, Khóa khẩn cấp, Quản lý dữ liệu).
+// Ở cuối bài, khung đôi khi kẹt "Loading..." (lượt hỏi /api/session đầu tiên không về): tải lại trang, tối đa 3 lần
+const goAndWait = async (url: string, text: string) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await go(url);
+    for (let t = 0; t < 10_000; t += 250) {
+      if (await evalJs<boolean>(`document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+      await sleep(250);
+    }
+    console.log(`tải lại ${url} (chưa thấy "${text}")`);
+  }
+  await waitText(text, 1000);
+};
+await evalJs(`(localStorage.setItem("kho.lang", "en"), true)`);
+await goAndWait(`${B}/overview`, "Messages by day");
+await shot("30-en-overview");
+await goAndWait(`${B}/outbox`, "Drafts, messages waiting to send");
+await shot("31-en-outbox");
+// Địa chỉ cũ /settings/kill-switch mở cửa sổ Cài đặt ở mục Khóa khẩn cấp (không phụ thuộc chữ ở thanh bên); rồi bấm từng mục
+await goAndWait(`${B}/settings/kill-switch`, "Stop all sending right away");
+for (const [menu, text, name] of [
+  ["WhatsApp accounts", "Number in use", "32-en-settings-account"],
+  ["AI connections (MCP)", "Connect with a token", "33-en-settings-mcp"],
+  ["Sending and limits", "Sending settings", "34-en-settings-send"],
+  ["Emergency stop", "Stop all sending right away", "35-en-settings-emergency-stop"],
+  ["Sync and backup", "Sync read status to the phone", "36-en-settings-sync"],
+  ["Data management", "Storage location", "37-en-settings-data"],
+] as const) {
+  await check(await click(menu), `không thấy mục ${menu}`);
+  await waitText(text);
+  await sleep(500);
+  await shot(name);
+}
+
 console.log(`Xong: mọi bước đều đạt. Ảnh ở ${OUT}`);
 process.exit(0);

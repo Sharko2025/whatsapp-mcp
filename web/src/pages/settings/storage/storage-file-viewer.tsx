@@ -8,6 +8,7 @@ import { formatFileSize } from "../../../shared/format-file-size";
 import { sameOriginUrl } from "../../../shared/same-origin-media-url";
 import { threadDisplayName } from "../../../shared/thread-kind-badge";
 import { downloadUrlOf, previewKind } from "./storage-display-rules";
+import { useSettingsStorageT } from "../../../i18n/settingsStorage.catalog";
 import { StorageFilePreviewStage } from "./storage-file-preview-stage";
 
 const BAR_BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-bold hover:bg-white/15";
@@ -32,6 +33,7 @@ export function StorageFileViewer(props: {
 }) {
   const { files, index, hasMore, onIndex, onLoadMore, onClose } = props;
   const tz = useArchiveTimeZone();
+  const { t, lang } = useSettingsStorageT();
   const nen = useChotNen(onClose);
   const file = files[index];
   const canPrev = index > 0;
@@ -57,29 +59,29 @@ export function StorageFileViewer(props: {
   if (!file) return null;
   const url = sameOriginUrl(file.url) ?? file.url;
   const selected = props.isSelected(file);
-  const sub = [threadDisplayName(file.threadName), formatFileSize(file.sizeBytes), formatDateTime(file.sentAt, tz)].join(" · ");
+  const sub = [threadDisplayName(file.threadName, lang), formatFileSize(file.sizeBytes, lang), formatDateTime(file.sentAt, tz)].join(" · ");
 
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col bg-[#2D2926]/[0.97] text-white" role="dialog" aria-modal="true" aria-label="Xem file">
+    <div className="fixed inset-0 z-[65] flex flex-col bg-[#2D2926]/[0.97] text-white" role="dialog" aria-modal="true" aria-label={t("fileViewer")}>
       <header className="flex items-center gap-3 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold">{file.fileName ?? (file.kind === "voice" ? "Tin nhắn thoại" : file.kind === "video" ? "Video" : "Ảnh")}</p>
+          <p className="truncate text-[15px] font-bold">{file.fileName ?? (file.kind === "voice" ? t("voiceMessage") : file.kind === "video" ? t("video") : t("photo"))}</p>
           <p className="truncate text-[12.5px] text-white/70">{sub}</p>
         </div>
         <span className="shrink-0 text-[13px] tabular-nums text-white/70">
           {index + 1} / {props.total}
         </span>
-        <button type="button" onClick={onClose} aria-label="Đóng" className="shrink-0 rounded-full bg-white/10 p-2 hover:bg-white/20">
+        <button type="button" onClick={onClose} aria-label={t("close")} className="shrink-0 rounded-full bg-white/10 p-2 hover:bg-white/20">
           <IconClose size={20} />
         </button>
       </header>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-16 pb-2" {...nen}>
         <StorageFilePreviewStage key={file.id} file={file} onEscape={onClose} />
-        <button type="button" onClick={() => onIndex(index - 1)} disabled={!canPrev} aria-label="File trước" className={`${NAV_BTN} left-3`}>
+        <button type="button" onClick={() => onIndex(index - 1)} disabled={!canPrev} aria-label={t("previousFile")} className={`${NAV_BTN} left-3`}>
           <IconChevronDown size={24} className="rotate-90" />
         </button>
-        <button type="button" onClick={() => onIndex(index + 1)} disabled={!canNext} aria-label="File sau" className={`${NAV_BTN} right-3`}>
+        <button type="button" onClick={() => onIndex(index + 1)} disabled={!canNext} aria-label={t("nextFile")} className={`${NAV_BTN} right-3`}>
           <IconChevronDown size={24} className="-rotate-90" />
         </button>
       </div>
@@ -95,17 +97,17 @@ export function StorageFileViewer(props: {
           <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? "border-white" : "border-white/70"}`}>
             {selected && <IconCheck size={12} strokeWidth={3} />}
           </span>
-          {selected ? "Đã chọn để xóa" : "Chọn để xóa"}
+          {selected ? t("selectedForDeletion") : t("selectForDeletion")}
         </button>
         <button type="button" onClick={() => props.onOpenOriginal(file)} className={BAR_BTN}>
-          Xem tin gốc
+          {t("viewOriginal")}
         </button>
         <a href={downloadUrlOf(url)} download={file.fileName ?? true} className={BAR_BTN}>
-          Lưu về máy
+          {t("saveToComputer")}
         </a>
         {previewKind(file) === "file" && (
           <a href={url} target="_blank" rel="noopener noreferrer" className={BAR_BTN}>
-            Mở trong tab mới
+            {t("openInNewTab")}
           </a>
         )}
       </footer>

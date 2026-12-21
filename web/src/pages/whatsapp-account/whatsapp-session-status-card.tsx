@@ -5,8 +5,9 @@ import type { ConfirmOptions } from "../../shared/confirm-dialog";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { IconLogout } from "../../shared/dashboard-icons";
 import { formatDateTime } from "../../shared/format-archive-time";
-import { listenerRetryText, SESSION_STATE_LABEL, sessionTone } from "../../shared/session-state-labels";
+import { listenerRetryText, sessionStateLabel, sessionTone } from "../../shared/session-state-labels";
 import { Badge, BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, InfoTile, SectionCard } from "../../shared/ui-bits";
+import { useWhatsAppAccountT } from "../../i18n/whatsappAccount.catalog";
 
 export type SessionAction = "link" | "start" | "stop" | "logout" | "reconnect";
 
@@ -27,6 +28,7 @@ export function WhatsAppSessionStatusCard({
   onLink: () => void;
   confirm: (o: ConfirmOptions) => Promise<boolean>;
 }) {
+  const { t, tr, lang } = useWhatsAppAccountT();
   const name = s.account?.displayName ?? s.displayName ?? s.account?.id ?? "?";
   const needsRelogin = s.state === "gave_up" || s.state === "error";
   const canQr = s.state === "logged_out" || needsRelogin;
@@ -34,13 +36,13 @@ export function WhatsAppSessionStatusCard({
   const canStop = s.state === "running" || s.state === "logging_in";
   const canLogout = s.account?.hasCredentials === true && s.state !== "qr_pending";
   // WhatsApp vừa đóng kết nối, kho đang chờ tự nối lại: nói rõ, không cần liên kết lại
-  const waiting = listenerRetryText(s, timeZone);
+  const waiting = listenerRetryText(s, timeZone, lang);
 
   async function stop() {
     const ok = await confirm({
-      title: "Dừng nghe tin?",
-      message: "Trong lúc dừng, tin nhắn mới chưa vào kho (bấm Chạy lại thì điện thoại gửi bù tin lỡ). Khóa liên kết vẫn giữ.",
-      confirmLabel: "Dừng",
+      title: t("stopTitle"),
+      message: t("stopMessage"),
+      confirmLabel: t("stopConfirm"),
       tone: "normal",
     });
     if (ok) await onRun("stop", api.sessionStop);
@@ -48,19 +50,18 @@ export function WhatsAppSessionStatusCard({
 
   async function logout() {
     const ok = await confirm({
-      title: `Hủy liên kết ${name}?`,
-      message:
-        "Dừng nghe tin, gỡ thiết bị này khỏi WhatsApp (điện thoại sẽ thấy mất một thiết bị liên kết) và XÓA khóa trên máy chủ. Muốn chạy lại phải liên kết lại. Tin nhắn đã lưu trong kho vẫn giữ nguyên.",
-      confirmLabel: "Hủy liên kết",
+      title: t("unlinkTitle", { name }),
+      message: t("unlinkMessage"),
+      confirmLabel: t("unlinkConfirm"),
     });
     if (ok) await onRun("logout", api.sessionLogout);
   }
 
   return (
     <SectionCard
-      title="Số đang dùng"
-      subtitle="Tự cập nhật mỗi 15 giây, mỗi 2 giây khi đang liên kết"
-      aside={<Badge tone={sessionTone(s)}>{SESSION_STATE_LABEL[s.state]}</Badge>}
+      title={t("inUseTitle")}
+      subtitle={t("inUseSubtitle")}
+      aside={<Badge tone={sessionTone(s)}>{sessionStateLabel(s.state, lang)}</Badge>}
     >
       <div className="mb-4 flex items-center gap-3">
         <ContactAvatar name={name} seed={s.account?.uid ?? s.account?.id ?? "số"} url={s.account?.avatarUrl} size="lg" />
@@ -72,70 +73,67 @@ export function WhatsAppSessionStatusCard({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <InfoTile
-          label="Listener"
-          value={s.listenerConnected ? "Đang kết nối" : "Không kết nối"}
+          label={t("listener")}
+          value={s.listenerConnected ? t("connected") : t("notConnected")}
           hint={
             s.listenerConnected
-              ? "Tin mới đang vào kho"
+              ? t("newMessagesArriving")
               : s.listenerRetryAt
-                ? `Tự nối lại lúc ${formatDateTime(s.listenerRetryAt, timeZone)}`
-                : "Tin mới chưa vào kho"
+                ? t("retryAt", { time: formatDateTime(s.listenerRetryAt, timeZone) })
+                : t("newMessagesNotArriving")
           }
         />
-        <InfoTile label="Nhịp gần nhất" value={formatDateTime(s.lastHeartbeatAt, timeZone)} />
+        <InfoTile label={t("lastHeartbeat")} value={formatDateTime(s.lastHeartbeatAt, timeZone)} />
       </div>
 
       {waiting && (
         <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] leading-relaxed text-ink">
-          ▲ {waiting}. Không cần liên kết lại - thường gặp khi mạng chập chờn. Muốn nhanh thì bấm <b>Nối lại ngay</b>; tin trong lúc
-          mất kết nối được điện thoại gửi bù khi nối lại (điện thoại cần mở mạng).
+          {tr("waitingNote", { waiting, reconnectNow: <b>{t("reconnectNow")}</b> })}
         </div>
       )}
       {needsRelogin && (
         <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-[13px] leading-relaxed text-ink">
           ✕{" "}
-          {s.state === "gave_up"
-            ? "WhatsApp đóng kết nối và không cho nối lại (thiết bị khác thay chỗ, hoặc bị chặn). "
-            : "Mở phiên không thành công. "}
-          Hãy bấm <b>Liên kết lại</b> rồi liên kết / nhập mã ghép trên điện thoại. Có thể thử <b>Chạy</b> trước nếu chỉ là lỗi mạng thoáng qua.
+          {s.state === "gave_up" ? t("gaveUp") : t("openFailed")}
+          {tr("reloginNote", { relink: <b>{t("relink")}</b>, run: <b>{t("run")}</b> })}
         </div>
       )}
       {s.lastError && (
         <p className="mt-3 break-words text-[12px] text-ink-soft">
-          Lỗi gần nhất: <span className="font-mono text-ink">{s.lastError}</span>
+          {tr("lastError", { error: <span className="font-mono text-ink">{s.lastError}</span> })}
         </p>
       )}
 
       <div className="mt-5 flex flex-wrap gap-2">
         {canQr && (
           <button type="button" className={BTN_PRIMARY} disabled={busy !== null} onClick={onLink}>
-            <IconQr size={16} /> {needsRelogin || s.state === "logged_out" ? "Liên kết lại" : "Liên kết"}
+            <IconQr size={16} /> {needsRelogin || s.state === "logged_out" ? t("relink") : t("link")}
           </button>
         )}
         {canStart && (
           <button type="button" className={BTN_SECONDARY} disabled={busy !== null} onClick={() => onRun("start", api.sessionStart)}>
-            <IconPlay size={16} /> {busy === "start" ? "Đang chạy..." : "Chạy"}
+            <IconPlay size={16} /> {busy === "start" ? t("running") : t("run")}
           </button>
         )}
         {waiting && (
           <button type="button" className={BTN_PRIMARY} disabled={busy !== null} onClick={() => onRun("reconnect", api.sessionReconnect)}>
-            <IconPlay size={16} /> {busy === "reconnect" ? "Đang nối lại..." : "Nối lại ngay"}
+            <IconPlay size={16} /> {busy === "reconnect" ? t("reconnecting") : t("reconnectNow")}
           </button>
         )}
         {canStop && (
           <button type="button" className={BTN_SECONDARY} disabled={busy !== null} onClick={stop}>
-            <IconStop size={16} /> {busy === "stop" ? "Đang dừng..." : "Dừng"}
+            <IconStop size={16} /> {busy === "stop" ? t("stopping") : t("stop")}
           </button>
         )}
         {canLogout && (
           <button type="button" className={BTN_DANGER} disabled={busy !== null} onClick={logout}>
-            <IconLogout size={16} /> {busy === "logout" ? "Đang hủy liên kết..." : "Hủy liên kết"}
+            <IconLogout size={16} /> {busy === "logout" ? t("unlinking") : t("unlink")}
           </button>
         )}
       </div>
       {s.state === "stopped" && (
         <p className="mt-3 text-[12px] text-ink-soft">
-          Đã có khóa liên kết: bấm <b>Chạy</b> để nghe tin lại mà không cần liên kết lại.
+          {tr("stoppedNote", { run: <b>{t("run")}</b> })}
         </p>
       )}
     </SectionCard>

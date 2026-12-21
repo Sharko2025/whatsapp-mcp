@@ -3,6 +3,7 @@ import { IconQr } from "../../shared/action-and-media-icons";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { formatDateTime } from "../../shared/format-archive-time";
 import { Badge, BTN_SECONDARY, EmptyState, LoadingText, SectionCard } from "../../shared/ui-bits";
+import { useWhatsAppAccountT } from "../../i18n/whatsappAccount.catalog";
 
 export const nickLabel = (a: Pick<AccountSummary, "displayName" | "id">) => a.displayName ?? a.id;
 
@@ -27,14 +28,15 @@ export function WhatsAppNumberListCard({
   onAdd: () => void;
   onToggleReadOnly: (a: AccountSummary) => void;
 }) {
+  const { t } = useWhatsAppAccountT();
   return (
     <SectionCard
-      title="Các số WhatsApp"
-      subtitle="Mỗi lúc chỉ một số nghe tin. Chuyển số không xóa dữ liệu số cũ."
+      title={t("numbersTitle")}
+      subtitle={t("numbersSubtitle")}
       aside={
         canAdd && (
           <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={onAdd}>
-            <IconQr size={16} /> Liên kết số khác
+            <IconQr size={16} /> {t("linkAnother")}
           </button>
         )
       }
@@ -42,7 +44,7 @@ export function WhatsAppNumberListCard({
       {accounts === null ? (
         <LoadingText />
       ) : accounts.length === 0 ? (
-        <EmptyState text="Chưa có số nào - liên kết thiết bị để thêm số đầu tiên." />
+        <EmptyState text={t("noNumbers")} />
       ) : (
         <ul className="divide-y divide-line">
           {accounts.map((a) => (
@@ -51,26 +53,26 @@ export function WhatsAppNumberListCard({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14px] font-bold text-ink">{nickLabel(a)}</div>
                 <div className="truncate text-[12px] text-ink-soft">
-                  {a.uid ? `số ${a.uid}` : `thư mục ${a.id}`}
-                  {a.lastActiveAt ? ` · dùng lần cuối ${formatDateTime(a.lastActiveAt, timeZone)}` : ""}
-                  {!a.hasCredentials ? " · cần liên kết lại" : ""}
+                  {a.uid ? t("numberLine", { id: a.uid }) : t("folderLine", { id: a.id })}
+                  {a.lastActiveAt ? t("lastUsed", { date: formatDateTime(a.lastActiveAt, timeZone) }) : ""}
+                  {!a.hasCredentials ? t("needsRelink") : ""}
                 </div>
               </div>
-              {a.readOnly && <Badge tone="amber">Chỉ đọc</Badge>}
+              {a.readOnly && <Badge tone="amber">{t("readOnly")}</Badge>}
               <button
                 type="button"
                 className={BTN_SECONDARY}
                 disabled={busy}
                 onClick={() => onToggleReadOnly(a)}
-                title={a.readOnly ? "Cho phép soạn và gửi tin qua số này" : "Chỉ nghe và lưu tin, không gửi gì qua số này"}
+                title={a.readOnly ? t("allowSendingHint") : t("readOnlyHint")}
               >
-                {a.readOnly ? "Mở gửi tin" : "Chuyển sang Chỉ đọc"}
+                {a.readOnly ? t("turnSendingOn") : t("switchToReadOnly")}
               </button>
               {a.active ? (
-                <Badge tone="blue">Đang dùng</Badge>
+                <Badge tone="blue">{t("inUse")}</Badge>
               ) : (
                 <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={() => onSwitch(a)}>
-                  Chuyển sang
+                  {t("switchTo")}
                 </button>
               )}
             </li>

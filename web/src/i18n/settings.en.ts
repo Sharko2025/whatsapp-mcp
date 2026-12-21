@@ -1,0 +1,112 @@
+/**
+ * Namespace "settings": the Settings window (menu, WhatsApp accounts / Sync / Appearance sections, read receipts sync,
+ * sending settings and limits, emergency stop). MCP: settingsMcp.*; Data management: settingsStorage.*.
+ * English is the source of the keys; Vietnamese in settings.vi.ts.
+ */
+export const en = {
+  // ---------- window + menu ----------
+  settings: "Settings",
+  closeSettings: "Close settings",
+  menuAccount: "WhatsApp accounts",
+  menuSend: "Sending and limits",
+  menuKillSwitch: "Emergency stop",
+  menuMcp: "AI connections (MCP)",
+  menuSync: "Sync and backup",
+  menuData: "Data management",
+  menuAppearance: "Appearance",
+
+  // ---------- account / sync sections ----------
+  accountHint: "Linking, switching numbers and listening status",
+  syncTitle: "Sync",
+  syncHint: "Read receipts sync between the dashboard and the phone",
+  syncNoAccount: "No WhatsApp number yet. Link one in WhatsApp accounts first.",
+
+  // ---------- appearance ----------
+  themeMode: "Theme",
+  themeLight: "Light",
+  themeLightHint: "White background",
+  themeDark: "Dark",
+  themeDarkHint: "Dark background, easier on the eyes at night",
+  themeSystem: "System",
+  themeSystemHint: "Follows the Windows light / dark setting",
+
+  // ---------- read receipts sync ----------
+  seenTitle: "Sync read status to the phone",
+  seenSubtitle: "Read a message on the web and WhatsApp on the phone clears its unread count too",
+  on: "On",
+  off: "Off",
+  seenReadOnly: "This number is Read-only, so nothing is reported back to WhatsApp.",
+  seenOnBody: "When you read messages on the web, the unread count on the phone clears. If you turn this off, it stays until you open the messages on the phone.",
+  seenOffBody: "You have read messages on the web, but the unread count on the phone STAYS until you open them on the phone. Turn this back on to clear it automatically.",
+  seenChecking: "Checking the “Read receipts” setting in your WhatsApp...",
+  seenReceiptsOff: "Your WhatsApp has “Read receipts” OFF: senders do not see blue ticks when you read on the web.",
+  seenReceiptsOn: "Your WhatsApp has “Read receipts” ON",
+  seenReceiptsUnknown: "We don't know whether your WhatsApp has “Read receipts” on or off",
+  seenBlueTicks:
+    "{status}: senders may see blue ticks when you read on the web, just like reading on the phone. If you don't want that, turn off “Read receipts” in WhatsApp on the phone (Settings › Privacy).",
+
+  // ---------- sending settings ----------
+  sendFormTitle: "Sending settings",
+  sendFormSubtitle: "Pace and limits - apply to every way of sending (dashboard, Claude, command line)",
+  groupSingle: "Single messages",
+  groupBatch: "Sending to many people (batch) - one message at a time, each person their own text",
+  groupLookup: "Phone number lookup",
+  saved: "Saved. The daemon applies it from the next send.",
+  undo: "Undo",
+  saving: "Saving...",
+  saveSettings: "Save settings",
+
+  unitSeconds: "seconds",
+  unitHours: "hours",
+  unitMessages: "messages",
+  unitPeople: "people",
+  unitNumbers: "numbers",
+  errInteger: "Enter a whole number.",
+  errRange: "Between {min} and {max}.",
+  errMaxGap: "Must be greater than or equal to the shortest gap.",
+  errWindowEnd: "The end hour must be after the start hour.",
+
+  fieldSingleMinGapLabel: "Gap between two single messages",
+  fieldSingleMinGapHelp: "Single messages (send now, scheduled, sent by Claude) are at least this many seconds apart.",
+  fieldMaxLatenessLabel: "Drop messages late by more than",
+  fieldMaxLatenessHelp: "Scheduled or approved messages that are this late (daemon off, emergency stop on...) are dropped, not sent late.",
+  fieldBatchMinGapLabel: "Batch pace - shortest",
+  fieldBatchMinGapHelp: "Sending to many people: each message waits a random time between the shortest and the longest gap after the previous one.",
+  fieldBatchMaxGapLabel: "Batch pace - longest",
+  fieldBatchMaxGapHelp: "Must be greater than or equal to the shortest gap.",
+  fieldBatchWindowStartLabel: "Batch sending hours - from",
+  fieldBatchWindowStartHelp: "Batches only send within these hours, in the archive's time zone. Outside them they wait.",
+  fieldBatchWindowEndLabel: "Batch sending hours - until",
+  fieldBatchWindowEndHelp: "End hour, not included.",
+  fieldBatchDailyCapLabel: "Daily batch message cap",
+  fieldBatchDailyCapHelp: "Maximum batch messages per day; single messages don't count. Set 0 to stop batch sending.",
+  fieldBatchMaxItemsLabel: "Maximum people per batch",
+  fieldBatchMaxItemsHelp: "One send to many people can reach at most this many people.",
+  fieldLookupDailyCapLabel: "Maximum lookups per day",
+  fieldLookupDailyCapHelp:
+    "Claude asks the archive whether phone numbers use WhatsApp (lookup_phones): at most this many numbers per day (many lookups can get the number banned - keep it low). Set 0 to stop lookups.",
+  fieldLookupMinGapLabel: "Lookup pace - shortest",
+  fieldLookupMinGapHelp: "Each lookup waits a random time between the shortest and the longest gap after the previous one.",
+  fieldLookupMaxGapLabel: "Lookup pace - longest",
+  fieldLookupMaxGapHelp: "Must be greater than or equal to the shortest gap.",
+
+  // ---------- emergency stop ----------
+  killTitle: "Emergency stop",
+  killSubtitle: "Stop all sending right away, without shutting down the daemon",
+  killOn: "ON",
+  killOff: "Off",
+  killUnlockTitle: "Turn off the emergency stop?",
+  killUnlockMessage: "The daemon will resume sending the messages waiting in the outbox (including scheduled ones that are due).",
+  killUnlockConfirm: "Turn off",
+  killLockTitle: "Turn on the emergency stop?",
+  killLockMessage: "Every message (single, batch, scheduled, sent by Claude) stops right away. Messages stay in the outbox until you turn it off.",
+  killLockConfirm: "Turn on",
+  killOnSince: "On since {time}.",
+  killOnSinceReason: "On since {time} - reason: {reason}.",
+  killLastChange: "Last change: {time}.",
+  killReason: "Reason (optional)",
+  killReasonPlaceholder: "e.g. Claude may have sent something by mistake, pausing to check",
+  killChanging: "Changing...",
+  killClickToUnlock: "Click to turn off and resume sending",
+  killClickToLock: "Click to turn on and stop all messages",
+} as const;

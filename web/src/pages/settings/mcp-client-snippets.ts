@@ -1,35 +1,22 @@
+import type { en } from "../../i18n/settingsMcp.en";
+
 /**
  * Đoạn cấu hình để chép vào từng ứng dụng AI (mục Kết nối AI). Token chỉ có lúc vừa tạo; không có token thì dùng chữ giữ
  * chỗ <TOKEN> để người dùng tự điền token đã cất.
  */
 export type McpClientId = "claude-code" | "claude-ai" | "chatgpt" | "gemini-cli" | "antigravity";
 
-/** Thứ tự tab: Claude.ai / Claude Desktop trước (đa số người dùng), chọn sẵn sau khi tạo token. `hint` nhiều dòng = các bước */
-export const MCP_CLIENTS: Array<{ id: McpClientId; label: string; hint: string }> = [
-  {
-    id: "claude-ai",
-    label: "Claude.ai / Claude Desktop",
-    hint:
-      "1. Mở Settings › Plugins.\n" +
-      "2. Lần đầu chưa thấy nút Add: bấm Browse plugins (cuối danh sách) để mở trang Plugins. Từ lần sau nút Add có sẵn.\n" +
-      "3. Trên trang Plugins: Add ▾ › Add custom connector.\n" +
-      "4. Dán Server URL như dưới, bấm Continue.\n" +
-      "5. Sửa Name thành Pebsteel WhatsApp MCP; Sign-in method để API key; dán token vào ô API key; Send as giữ Authorization: Bearer.\n" +
-      "6. Bấm Add. Thấy Connected là xong.",
-  },
-  {
-    id: "chatgpt",
-    label: "ChatGPT Desktop",
-    hint:
-      "1. Mở Settings › Plugins › tab MCPs, bấm Add › kết nối MCP tùy chỉnh (Connect to a custom MCP).\n" +
-      "2. Name như dưới; Type chọn Streamable HTTP; URL như dưới (có /mcp ở cuối).\n" +
-      "3. Ô Bearer token env var để TRỐNG. Ở Headers thêm Key Authorization, Value là Bearer + dấu cách + token.\n" +
-      "4. Bấm Save, quay lại danh sách MCPs bấm ↻: thấy 16 tools là xong.",
-  },
-  { id: "claude-code", label: "Claude Code", hint: "Chạy một lần trong terminal:" },
-  { id: "gemini-cli", label: "Gemini CLI", hint: "Thêm vào ~/.gemini/settings.json:" },
-  { id: "antigravity", label: "Antigravity", hint: "Thêm vào ~/.gemini/config/mcp_config.json:" },
-];
+/**
+ * Thứ tự tab: Claude.ai / Claude Desktop trước (đa số người dùng), chọn sẵn sau khi tạo token. `hint` là khóa từ điển
+ * settingsMcp.* (chữ hướng dẫn nhiều dòng = các bước); đoạn cấu hình (mcpClientSnippet) không dịch.
+ */
+export const MCP_CLIENTS = [
+  { id: "claude-ai", label: "Claude.ai / Claude Desktop", hint: "hintClaudeAi" },
+  { id: "chatgpt", label: "ChatGPT Desktop", hint: "hintChatgpt" },
+  { id: "claude-code", label: "Claude Code", hint: "hintClaudeCode" },
+  { id: "gemini-cli", label: "Gemini CLI", hint: "hintGeminiCli" },
+  { id: "antigravity", label: "Antigravity", hint: "hintAntigravity" },
+] as const satisfies ReadonlyArray<{ id: McpClientId; label: string; hint: Extract<keyof typeof en, `hint${string}`> }>;
 
 const SERVER_NAME = "wa-mcp";
 

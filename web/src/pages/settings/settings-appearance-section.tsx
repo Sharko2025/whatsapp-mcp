@@ -1,24 +1,26 @@
 import type { ReactNode } from "react";
 import { IconMoon, IconSun } from "../../shared/dashboard-icons";
 import { useTheme, type ThemeChoice } from "../../shared/use-theme";
+import { useSettingsT } from "../../i18n/settings.catalog";
 
-const CHOICES: Array<[ThemeChoice, string, string]> = [
-  ["light", "Sáng", "Nền trắng"],
-  ["dark", "Tối", "Nền tối, đỡ chói ban đêm"],
-  ["system", "Theo hệ thống", "Đổi theo cài đặt sáng / tối của Windows"],
-];
+const CHOICES = [
+  ["light", "themeLight", "themeLightHint"],
+  ["dark", "themeDark", "themeDarkHint"],
+  ["system", "themeSystem", "themeSystemHint"],
+] as const satisfies ReadonlyArray<readonly [ThemeChoice, string, string]>;
 
 /** Cài đặt > Giao diện: chọn Sáng, Tối hoặc Theo hệ thống (thay cho nút mặt trời / mặt trăng rời trước đây) */
 export function AppearanceSection() {
   const { choice, choose } = useTheme();
+  const { t } = useSettingsT();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-bold text-ink">Giao diện</h2>
-      <div role="radiogroup" aria-label="Chế độ giao diện" className="divide-y divide-line rounded-xl border border-line bg-surface">
+      <h2 className="text-[18px] font-bold text-ink">{t("menuAppearance")}</h2>
+      <div role="radiogroup" aria-label={t("themeMode")} className="divide-y divide-line rounded-xl border border-line bg-surface">
         {CHOICES.map(([value, label, hint]) => (
           <Choice key={value} on={choice === value} onClick={() => choose(value)} icon={value === "dark" ? <IconMoon size={20} /> : <IconSun size={20} />}>
-            <span className="block text-[15px] text-ink">{label}</span>
-            <span className="block text-[13px] text-ink-soft">{hint}</span>
+            <span className="block text-[15px] text-ink">{t(label)}</span>
+            <span className="block text-[13px] text-ink-soft">{t(hint)}</span>
           </Choice>
         ))}
       </div>

@@ -3,6 +3,7 @@ import type { SettingsResponse } from "../../archive-api-types";
 import { api, errorText } from "../../dashboard-api-client";
 import { useDashboardShell } from "../../layout/dashboard-shell-context";
 import { ErrorNote, LoadingText } from "../../shared/ui-bits";
+import { useSettingsT } from "../../i18n/settings.catalog";
 import { KillSwitchPanel } from "./kill-switch-panel";
 import { SendSettingsForm } from "./send-settings-form";
 
@@ -33,9 +34,10 @@ function useSendSettings() {
 /** Cài đặt > Gửi tin và giới hạn: nhịp gửi tin lẻ, lô gửi nhiều người, khung giờ, trần ngày */
 export function SendSection() {
   const s = useSendSettings();
+  const { t } = useSettingsT();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-bold text-ink">Gửi tin và giới hạn</h2>
+      <h2 className="text-[18px] font-bold text-ink">{t("menuSend")}</h2>
       {s.status}
       {s.data && <SendSettingsForm saved={s.data.settings} onSaved={s.accept} />}
     </div>
@@ -45,9 +47,10 @@ export function SendSection() {
 /** Cài đặt > Khóa khẩn cấp: dừng ngay mọi tin đang chờ gửi */
 export function KillSwitchSection() {
   const s = useSendSettings();
+  const { t } = useSettingsT();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-bold text-ink">Khóa khẩn cấp</h2>
+      <h2 className="text-[18px] font-bold text-ink">{t("menuKillSwitch")}</h2>
       {s.status}
       {/* Bản của shell được hỏi lại mỗi 15 giây - Claude/CLI đổi khóa thì mục này cũng thấy */}
       {s.data && <KillSwitchPanel killSwitch={s.killSwitch ?? s.data.killSwitch} onChanged={s.accept} />}

@@ -11,6 +11,7 @@ import { downloadUrlOf, TAB_LABELS } from "./storage-display-rules";
 import { StorageFileTile } from "./storage-file-tile";
 import { StorageFileViewer } from "./storage-file-viewer";
 import { useSettingsView } from "../settings-view-context";
+import { useSettingsStorageT } from "../../../i18n/settingsStorage.catalog";
 import { useRemoveStoredFiles } from "./use-remove-stored-files";
 import { useStoragePagedList } from "./use-storage-paged-list";
 
@@ -21,6 +22,7 @@ import { useStoragePagedList } from "./use-storage-paged-list";
  */
 export function StorageFileGridSection() {
   const { view, go, openInMain } = useSettingsView();
+  const { t, tp, lang } = useSettingsStorageT();
   const thread = view.thread;
   const big = view.big === true;
   // Tên hội thoại truyền từ danh sách (hiện ngay, trước khi lưới tải xong)
@@ -43,7 +45,7 @@ export function StorageFileGridSection() {
   const sentinel = useRef<HTMLDivElement>(null);
   useLoadMoreWhenVisible({ sentinel, root: scroll, enabled: list.hasMore && !list.error, busy: list.loading, onLoadMore: list.loadMore });
 
-  const title = big ? "Ảnh, video, file lớn hơn 5 MB" : threadDisplayName(passedName ?? list.items[0]?.threadName ?? null);
+  const title = big ? t("bigFiles") : threadDisplayName(passedName ?? list.items[0]?.threadName ?? null, lang);
   const toggle = (f: StorageFile) =>
     setSelected((cur) => {
       const next = new Map(cur);
@@ -63,19 +65,20 @@ export function StorageFileGridSection() {
     <div className="mx-auto flex h-full max-w-4xl flex-col">
       {/* lg:pr-12: chừa chỗ cho nút X ở góc cửa sổ Cài đặt */}
       <div className="flex items-center gap-2 lg:pr-12">
-        <button type="button" onClick={() => go(big ? { section: "data" } : { section: "data", page: "threads" })} aria-label="Quay lại" className="rounded-full p-1.5 text-ink-soft hover:bg-tile">
+        <button type="button" onClick={() => go(big ? { section: "data" } : { section: "data", page: "threads" })} aria-label={t("back")} className="rounded-full p-1.5 text-ink-soft hover:bg-tile">
           <IconArrowLeft size={20} />
         </button>
         <div className="min-w-0">
           <h2 className="truncate text-[18px] font-bold text-ink">{title}</h2>
           <p className="text-[13px] text-ink-soft">
-            Đã chọn: {selected.size} mục{selected.size > 0 ? ` (${formatFileSize(selectedBytes)})` : ""}
-            {list.last ? ` - tổng ${list.last.total.toLocaleString("vi-VN")} file, ${formatFileSize(list.last.totalBytes)}` : ""}
+            {tp("selectedLine", selected.size)}
+            {selected.size > 0 ? t("selectedBytes", { size: formatFileSize(selectedBytes, lang) }) : ""}
+            {list.last ? tp("totalLine", list.last.total, { size: formatFileSize(list.last.totalBytes, lang) }) : ""}
           </p>
         </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value as "size" | "newest")} aria-label="Sắp xếp" className="ml-auto rounded-lg border border-line bg-surface px-2 py-1.5 text-[13.5px] text-ink">
-          <option value="size">Lớn nhất</option>
-          <option value="newest">Mới nhất</option>
+        <select value={sort} onChange={(e) => setSort(e.target.value as "size" | "newest")} aria-label={t("sort")} className="ml-auto rounded-lg border border-line bg-surface px-2 py-1.5 text-[13.5px] text-ink">
+          <option value="size">{t("sortSize")}</option>
+          <option value="newest">{t("sortNewest")}</option>
         </select>
       </div>
 
@@ -89,7 +92,7 @@ export function StorageFileGridSection() {
             onClick={() => (setTab(key), setSelected(new Map()))}
             className={`-mb-px shrink-0 border-b-2 py-2 ${tab === key ? "border-ink font-bold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -103,19 +106,19 @@ export function StorageFileGridSection() {
           ))}
         </div>
         <div ref={sentinel} aria-hidden="true" className="h-px" />
-        {list.loading && <p className="py-3 text-center text-[13px] text-ink-soft">Đang tải...</p>}
-        {!list.loading && !list.error && list.items.length === 0 && <p className="py-8 text-center text-[14px] text-ink-soft">Không có file nào ở mục này.</p>}
+        {list.loading && <p className="py-3 text-center text-[13px] text-ink-soft">{t("loading")}</p>}
+        {!list.loading && !list.error && list.items.length === 0 && <p className="py-8 text-center text-[14px] text-ink-soft">{t("noFilesHere")}</p>}
       </div>
 
       <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl border border-line bg-surface p-1.5">
-        <ActionButton label="Mở" disabled={!one} onClick={() => one && open(one)} />
-        <ActionButton label="Xem tin gốc" disabled={!one} onClick={() => one && openOriginal(one)} />
+        <ActionButton label={t("open")} disabled={!one} onClick={() => one && open(one)} />
+        <ActionButton label={t("viewOriginal")} disabled={!one} onClick={() => one && openOriginal(one)} />
         {one ? (
           <a href={downloadUrlOf(sameOriginUrl(one.url) ?? one.url)} download={one.fileName ?? true} className="rounded-lg py-2 text-center text-[14px] font-bold text-ink hover:bg-tile">
-            Lưu về máy
+            {t("saveToComputer")}
           </a>
         ) : (
-          <ActionButton label="Lưu về máy" disabled onClick={() => undefined} />
+          <ActionButton label={t("saveToComputer")} disabled onClick={() => undefined} />
         )}
         <button
           type="button"
@@ -123,7 +126,7 @@ export function StorageFileGridSection() {
           disabled={selected.size === 0 || removal.busy}
           className="rounded-lg py-2 text-[14px] font-bold text-ink hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent"
         >
-          Xóa{selected.size > 0 ? ` (${selected.size})` : ""}
+          {selected.size > 0 ? t("deleteCount", { count: selected.size }) : t("delete")}
         </button>
       </div>
       {viewing !== null && (
