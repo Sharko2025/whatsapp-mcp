@@ -7,6 +7,7 @@ import { ThreadAvatar } from "../../shared/thread-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
 import { threadBadgeLabel } from "../../shared/tab-title-format";
 import { previewParts, listTime, type PreviewIcon } from "../../shared/list-time-and-preview";
+import { useThreadsT } from "../../i18n/threads.catalog";
 import { draftPreviewText } from "./composer-draft-store";
 import { ThreadRowMenu, type ThreadRowMenuAt } from "./thread-row-menu";
 
@@ -40,8 +41,9 @@ export function ThreadListRow({
   /** Menu: đánh dấu đã đọc / chưa đọc */
   onReadState: (t: ThreadListItem, kind: "read" | "unread") => void;
 }) {
-  const name = threadDisplayName(t.name);
-  const preview = previewParts(t.lastMessage, t.threadType);
+  const { t: tt, lang } = useThreadsT();
+  const name = threadDisplayName(t.name, lang);
+  const preview = previewParts(t.lastMessage, t.threadType, lang);
   const badge = active ? "" : threadBadgeLabel(t.unreadCount);
   const dot = badge === "" && t.markedUnread;
   const unread = badge !== "" || dot;
@@ -67,7 +69,7 @@ export function ThreadListRow({
           <ThreadAvatar t={t} />
           {unread && (
             <span
-              aria-label={`${badge} tin chưa đọc`}
+              aria-label={tt("unreadBadge", { count: badge })}
               className="absolute -right-1.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0031A7] px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-surface"
             >
               {badge}
@@ -75,7 +77,7 @@ export function ThreadListRow({
           )}
           {dot && (
             <span
-              aria-label="Đánh dấu chưa đọc"
+              aria-label={tt("markedUnread")}
               className="absolute -right-0.5 top-0 h-3.5 w-3.5 rounded-full bg-[#0031A7] ring-2 ring-surface"
             />
           )}
@@ -91,13 +93,13 @@ export function ThreadListRow({
             <span
               className={`shrink-0 text-[12px] ${unread ? "font-bold text-brand-500" : "text-ink-soft"} ${menuAt ? "invisible" : "group-hover:invisible"}`}
             >
-              {listTime(t.lastMessageAt, timeZone)}
+              {listTime(t.lastMessageAt, timeZone, lang)}
             </span>
           </span>
           <span className={`mt-1 flex min-w-0 items-center gap-1 pr-6 text-[14px] ${unread && !draftText ? "font-bold text-ink" : "text-ink-soft"}`}>
             {draftText ? (
               <>
-                <span className="shrink-0 font-bold text-ink">Đang soạn:</span>
+                <span className="shrink-0 font-bold text-ink">{tt("draftLabel")}</span>
                 <span className="min-w-0 truncate">{draftText}</span>
               </>
             ) : (
@@ -115,8 +117,8 @@ export function ThreadListRow({
       <button
         type="button"
         onClick={() => onTogglePin(t)}
-        title={t.pinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại lên đầu"}
-        aria-label={t.pinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại lên đầu"}
+        title={t.pinned ? tt("unpin") : tt("pinToTop")}
+        aria-label={t.pinned ? tt("unpin") : tt("pinToTop")}
         className={`absolute bottom-2.5 right-3 rounded-md p-1 hover:bg-line ${
           t.pinned ? "text-ink-soft" : "text-ink-soft/70 opacity-0 focus:opacity-100 group-hover:opacity-100"
         }`}
@@ -130,8 +132,8 @@ export function ThreadListRow({
           setMenuAt((cur) => (cur ? null : { x: r.right, y: r.bottom + 4, alignRight: true }));
         }}
         onPointerDown={(e) => menuAt && e.stopPropagation()}
-        title="Thêm"
-        aria-label="Thêm thao tác"
+        title={tt("more")}
+        aria-label={tt("moreActions")}
         aria-haspopup="menu"
         aria-expanded={menuAt !== null}
         className={`absolute right-3 top-3 flex h-6 w-7 items-center justify-center rounded-md text-[18px] leading-none text-ink hover:bg-line ${

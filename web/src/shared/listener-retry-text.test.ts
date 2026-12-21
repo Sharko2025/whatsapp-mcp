@@ -26,5 +26,11 @@ describe("câu báo listener đang chờ tự nối lại", () => {
     assert.equal(listenerRetryText({ ...base, listenerConnected: true }, "Asia/Ho_Chi_Minh"), null);
     assert.equal(listenerRetryText({ ...base, listenerRetryAt: null }, "Asia/Ho_Chi_Minh"), null);
     assert.equal(listenerRetryText({ ...base, state: "gave_up" }, "Asia/Ho_Chi_Minh"), null);
+    assert.equal(listenerRetryText(base, "Asia/Ho_Chi_Minh", "vi"), "WhatsApp đóng kết nối (mã 3000 - NOT_AUTHENTICATED), kho tự nối lại lúc 08:30");
+  });
+
+  it("tiếng Anh", () => {
+    assert.equal(listenerRetryText(base, "Asia/Ho_Chi_Minh", "en"), "WhatsApp closed the connection (code 3000 - NOT_AUTHENTICATED), the archive reconnects at 08:30");
+    assert.equal(listenerRetryText({ ...base, listenerCloseCode: null }, "Asia/Ho_Chi_Minh", "en"), "WhatsApp closed the connection, the archive reconnects at 08:30");
   });
 });

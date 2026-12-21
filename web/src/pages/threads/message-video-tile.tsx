@@ -1,4 +1,5 @@
 import type { ArchivedMessage } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
 import { VideoPosterFace } from "./video-poster-face";
 
 /** Khung tối đa của ô video trong khung chat (px); video dọc thì chạm chiều cao, ngang thì chạm chiều rộng */
@@ -22,6 +23,7 @@ export function MessageVideoTile({
   onOpen: () => void;
   onMediaLoad?: () => void;
 }) {
+  const { t } = useChatT();
   const ratio = video?.width && video?.height ? video.width / video.height : 16 / 9;
   const width = Math.max(MIN_W, ratio < 1 ? MAX_H * ratio : MAX_W);
 
@@ -29,7 +31,7 @@ export function MessageVideoTile({
     <button
       type="button"
       onClick={onOpen}
-      title="Xem video"
+      title={t("viewVideo")}
       style={{ width, aspectRatio: String(ratio), maxWidth: "100%" }}
       className="relative block overflow-hidden rounded-lg bg-[#2D2926]"
     >

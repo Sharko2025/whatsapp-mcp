@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useThreadsT } from "../../i18n/threads.catalog";
 import { IconChatUnread, IconCheckDouble, IconPin } from "../../shared/dashboard-icons";
 
 /** Chỗ mở menu (tọa độ màn hình): bấm ⋯ thì canh phải theo nút, chuột phải thì mở ngay chỗ con trỏ */
@@ -28,6 +29,7 @@ export function ThreadRowMenu({
   onReadState: (kind: "read" | "unread") => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useThreadsT();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
@@ -66,21 +68,21 @@ export function ThreadRowMenu({
     <div
       ref={ref}
       role="menu"
-      aria-label="Thao tác hội thoại"
+      aria-label={t("rowMenu")}
       style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: -9999 }}
       className="fixed z-50 w-60 rounded-xl border border-line bg-surface p-1.5 text-[14px] text-ink"
       onContextMenu={(e) => e.preventDefault()}
     >
       <Item icon={<IconPin size={18} />} onClick={run(onTogglePin)}>
-        {pinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại"}
+        {pinned ? t("unpin") : t("pin")}
       </Item>
       {unread ? (
         <Item icon={<IconCheckDouble size={18} />} onClick={run(() => onReadState("read"))}>
-          Đánh dấu đã đọc
+          {t("markRead")}
         </Item>
       ) : (
         <Item icon={<IconChatUnread size={18} />} onClick={run(() => onReadState("unread"))}>
-          Đánh dấu chưa đọc
+          {t("markUnread")}
         </Item>
       )}
     </div>

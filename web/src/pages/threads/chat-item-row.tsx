@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from "react";
+import { useChatT } from "../../i18n/chat.catalog";
 import { IconCheck } from "../../shared/dashboard-icons";
 import type { MessageActions } from "./message-action-rules";
 import { MessageBubble } from "./message-bubble";
@@ -39,6 +40,7 @@ export function ChatItemRow({
   selection?: RowSelection;
 }) {
   const { msg: m, album } = item;
+  const { t } = useChatT();
   const bubble = (
     <MessageBubble
       msg={m}
@@ -76,7 +78,7 @@ export function ChatItemRow({
           <div
             role="checkbox"
             aria-checked={selection.selected}
-            aria-label="Chọn tin này"
+            aria-label={t("selectThis")}
             tabIndex={0}
             onClick={selection.onToggle}
             onKeyDown={onKey}

@@ -209,3 +209,12 @@ export const IconPlus = (p: IconProps) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+
+/** Quả địa cầu: mục chọn ngôn ngữ */
+export const IconGlobe = (p: IconProps) => (
+  <svg {...iconBase(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17" />
+    <path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z" />
+  </svg>
+);

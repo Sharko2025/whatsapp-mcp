@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ArchivedMessage } from "../../archive-api-types";
 import { api, errorText } from "../../dashboard-api-client";
+import { useChatT } from "../../i18n/chat.catalog";
 import { useConfirmDialog } from "../../shared/confirm-dialog";
 import { formatFileSize } from "../../shared/format-file-size";
 import { ForwardShareDialog } from "./forward-share-dialog";
@@ -30,6 +31,7 @@ export function useMessageActions({
   const [selected, setSelected] = useState<Set<number> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { confirm, confirmDialog } = useConfirmDialog();
+  const { t, tp, lang } = useChatT();
 
   useEffect(() => {
     if (!notice) return;
@@ -41,26 +43,24 @@ export function useMessageActions({
     async (ids: number[]) => {
       try {
         const p = await api.messageDeletePreview(ids);
-        if (p.messages === 0) return setNotice("Tin này không còn trong kho.");
-        const files = p.files > 0 ? ` Kèm ${p.files} file (${formatFileSize(p.bytes)}) bị xóa khỏi ổ.` : "";
+        if (p.messages === 0) return setNotice(t("noticeGone"));
+        const files = p.files > 0 ? tp("deleteFiles", p.files, { size: formatFileSize(p.bytes, lang) }) : "";
         const ok = await confirm({
-          title: p.messages === 1 ? "Xóa tin này khỏi kho?" : `Xóa ${p.messages} tin khỏi kho?`,
-          message:
-            `Chỉ xóa trong kho: WhatsApp trên điện thoại, máy tính và phía người kia vẫn còn.${files} ` +
-            "Không khôi phục được, và đồng bộ sau này cũng không lấy lại.",
-          confirmLabel: "Xóa khỏi kho",
+          title: p.messages === 1 ? t("deleteOneTitle") : t("deleteManyTitle", { count: p.messages }),
+          message: t("deleteBody", { files }),
+          confirmLabel: t("deleteFromArchive"),
         });
         if (!ok) return;
         const r = await api.messageDelete(ids);
         onDeleted(ids);
         setSelected(null);
         setReplyTarget((cur) => (cur && ids.includes(cur.id) ? null : cur));
-        setNotice(`Đã xóa ${r.deleted} tin khỏi kho${r.bytes > 0 ? `, giải phóng ${formatFileSize(r.bytes)}` : ""}.`);
+        setNotice(tp("deletedNotice", r.deleted, { freed: r.bytes > 0 ? t("deletedFreed", { size: formatFileSize(r.bytes, lang) }) : "" }));
       } catch (err) {
-        setNotice(`Không xóa được: ${errorText(err)}`);
+        setNotice(t("deleteFailed", { error: errorText(err) }));
       }
     },
-    [confirm, onDeleted],
+    [confirm, onDeleted, t, tp, lang],
   );
 
   const actions = useMemo<MessageActions>(
@@ -70,16 +70,16 @@ export function useMessageActions({
       // Cảm xúc hiện trên tin khi listener ghi lại (SSE tải lại); chỉ báo khi hỏng
       react: readOnly
         ? undefined
-        : (msg, code) => void api.messageReact(msg.id, code).catch((err: unknown) => setNotice(`Không thả được cảm xúc: ${errorText(err)}`)),
+        : (msg, code) => void api.messageReact(msg.id, code).catch((err: unknown) => setNotice(t("reactFailed", { error: errorText(err) }))),
       copy: (text) =>
         void navigator.clipboard.writeText(text).then(
-          () => setNotice("Đã copy tin nhắn."),
-          () => setNotice("Trình duyệt không cho copy."),
+          () => setNotice(t("copied")),
+          () => setNotice(t("copyBlocked")),
         ),
       startSelect: (ids) => setSelected(new Set(ids)),
       remove: (ids) => void remove(ids),
     }),
-    [readOnly, remove],
+    [readOnly, remove, t],
   );
 
   /** Bấm một mục khi đang chọn: chọn cả mục (album = mọi ảnh), bấm lại thì bỏ */

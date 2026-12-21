@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { usePresentationMode } from "../../layout/presentation-mode-context";
 import { IconChat, IconPresentation } from "../../shared/dashboard-icons";
+import { useThreadsT } from "../../i18n/threads.catalog";
 import { PresentationThreadListPanel } from "./presentation-thread-list-panel";
 import { ThreadListPanel } from "./thread-list-panel";
 import { ThreadMessagePane } from "./thread-message-pane";
@@ -23,6 +24,7 @@ import { ThreadMessagePane } from "./thread-message-pane";
  */
 export function ThreadsPage() {
   const { threadId } = useParams();
+  const { t } = useThreadsT();
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -58,7 +60,7 @@ export function ThreadsPage() {
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-ink">
               <IconPresentation size={26} />
             </span>
-            <p className="text-[14px] text-ink-soft">Hội thoại này đang ẩn vì đang trình chiếu.</p>
+            <p className="text-[14px] text-ink-soft">{t("hiddenWhilePresenting")}</p>
           </div>
         ) : threadId ? (
           <ThreadMessagePane key={threadId} threadId={threadId} focus={focus} onBack={() => navigate("/threads")} />
@@ -67,7 +69,7 @@ export function ThreadsPage() {
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
               <IconChat size={26} />
             </span>
-            <p className="text-[14px] text-ink-soft">Chọn một hội thoại bên trái để xem tin nhắn.</p>
+            <p className="text-[14px] text-ink-soft">{t("pickConversation")}</p>
           </div>
         )}
       </div>

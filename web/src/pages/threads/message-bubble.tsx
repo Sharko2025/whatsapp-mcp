@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ArchivedMessage, AttachmentInfo, TextStyleSpan } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
 import { sourceLabel } from "../../shared/archive-status-labels";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { formatClock, formatDateTime } from "../../shared/format-archive-time";
@@ -66,6 +67,7 @@ export function MessageBubble({
   actions?: MessageActions;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const { t, lang } = useChatT();
   const self = msg.isSelf;
   // Bấm ảnh / video: mở cửa sổ xem của hội thoại (ngoài khung chat thì không có, ảnh mở thẻ mới)
   const viewer = useMediaViewer();
@@ -79,7 +81,7 @@ export function MessageBubble({
   const name = msg.senderName?.trim() || msg.senderId;
   // Giờ của mục là giờ tin CUỐI (cụm sticker kéo dài vài phút: giờ dưới cụm là của sticker cuối)
   const timeMsg = stickers?.at(-1) ?? msg;
-  const timeTitle = `${formatDateTime(timeMsg.sentAt, timeZone)}${timeMsg.source !== "live" ? ` · ${sourceLabel(timeMsg.source)}` : ""}`;
+  const timeTitle = `${formatDateTime(timeMsg.sentAt, timeZone)}${timeMsg.source !== "live" ? ` · ${sourceLabel(timeMsg.source, lang)}` : ""}`;
 
   // Tin bình chọn có mã thì có nút Xem (+ thẻ bình chọn ở tin tạo); không đọc được mã thì hiện như thông báo thường
   if (isSystemMessage(msg)) return <MessageSystemNotice msg={msg} title={timeTitle} />;
@@ -112,7 +114,7 @@ export function MessageBubble({
         </span>
       )}
       {recalled && revealed && (
-        <RecalledShownLabel title={`Thu hồi lúc ${formatDateTime(msg.recalledAt, timeZone)}`} onHide={() => setRevealed(false)} />
+        <RecalledShownLabel title={t("recalledAt", { time: formatDateTime(msg.recalledAt, timeZone) })} onHide={() => setRevealed(false)} />
       )}
     </div>
   );

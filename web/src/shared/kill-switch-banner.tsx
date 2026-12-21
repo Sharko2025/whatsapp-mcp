@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, errorText } from "../dashboard-api-client";
 import { useDashboardShell } from "../layout/dashboard-shell-context";
+import { useSharedT } from "../i18n/shared.catalog";
 import { useConfirmDialog } from "./confirm-dialog";
 import { IconWarning } from "./dashboard-icons";
 import { formatDateTime } from "./format-archive-time";
@@ -14,14 +15,15 @@ export function KillSwitchBanner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { confirm, confirmDialog } = useConfirmDialog();
+  const { t } = useSharedT();
 
   if (!killSwitch?.killed) return null;
 
   async function unlock() {
     const ok = await confirm({
-      title: "Mở khóa khẩn cấp?",
-      message: "Daemon sẽ gửi tiếp các tin đang chờ trong hàng đợi (kể cả tin hẹn giờ đã tới hạn).",
-      confirmLabel: "Mở khóa",
+      title: t("killConfirmTitle"),
+      message: t("killConfirmBody"),
+      confirmLabel: t("killUnlock"),
       tone: "normal",
     });
     if (!ok) return;
@@ -40,9 +42,10 @@ export function KillSwitchBanner() {
     <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-100 px-4 py-3 sm:flex-row sm:items-center">
       <IconWarning size={22} className="shrink-0 text-ink" />
       <div className="min-w-0 flex-1 text-[13px] text-ink">
-        <div className="font-bold">▲ Khóa khẩn cấp đang BẬT - không tin nào được gửi đi</div>
+        <div className="font-bold">{t("killBanner")}</div>
         <div className="mt-0.5 break-words">
-          {killSwitch.reason ? `Lý do: ${killSwitch.reason} · ` : ""}Từ {formatDateTime(killSwitch.changedAt, me.timeZone)}
+          {killSwitch.reason ? t("killReason", { reason: killSwitch.reason }) : ""}
+          {t("killSince", { time: formatDateTime(killSwitch.changedAt, me.timeZone) })}
         </div>
         {error && <div className="mt-1 font-bold">✕ {error}</div>}
       </div>
@@ -52,7 +55,7 @@ export function KillSwitchBanner() {
         disabled={busy}
         className="shrink-0 rounded-lg bg-ink px-4 py-2 text-[14px] font-bold text-surface hover:bg-ink/85 disabled:opacity-50"
       >
-        {busy ? "Đang mở..." : "Mở khóa"}
+        {busy ? t("killUnlocking") : t("killUnlock")}
       </button>
       {confirmDialog}
     </div>

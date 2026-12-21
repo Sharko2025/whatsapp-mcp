@@ -6,6 +6,8 @@ import { useMarkThreadReadWhileVisible } from "../../shared/thread-read-state";
 import { EmptyState, ErrorNote, LoadingText } from "../../shared/ui-bits";
 import { useArchiveLiveChanges } from "../../shared/use-archive-live-changes";
 import { useLoadMoreWhenVisible } from "../../shared/use-load-more-when-visible";
+import { useThreadsT } from "../../i18n/threads.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { ChatItemList } from "./chat-item-list";
 import { loadDraftExtras, saveDraftReplyTarget } from "./composer-draft-store";
 import { ThreadStartCard } from "./thread-start-card";
@@ -30,6 +32,8 @@ import { useThreadMessages } from "./use-thread-messages";
 
 export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: string; focus: MessageFocus | null; onBack: () => void }) {
   const tz = useArchiveTimeZone();
+  const { t: tt, tr, lang } = useThreadsT();
+  const shared = useSharedT();
   // Nick Chỉ đọc: không có ô soạn tin (máy chủ cũng từ chối mọi lệnh gửi)
   const account = useDashboardShell().session?.account ?? null;
   const readOnly = account?.readOnly ?? false;
@@ -46,7 +50,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
   }, [accountId, threadId, acts.replyTarget]);
   // Đang mở + tab đang hiện: đánh dấu đã đọc (báo về WhatsApp khi số bật đồng bộ đã đọc). Tên tab: tên hội thoại
   useMarkThreadReadWhileVisible(threadId);
-  const tabName = t.thread ? threadDisplayName(t.thread.name) : null;
+  const tabName = t.thread ? threadDisplayName(t.thread.name, lang) : null;
   useEffect(() => {
     setTabPage(tabName);
     return () => setTabPage(null);
@@ -145,10 +149,10 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
   // Ảnh cùng album, sticker gửi liền nhau gộp thành một mục trước khi xếp cụm / vạch giờ; cụm sticker tính khoảng cách với tin
   // sau từ sticker cuối
   const items = useMemo(() => collapseStickerRuns(collapseAlbums(t.messages), tz), [t.messages, tz]);
-  const layouts = useMemo(() => layoutSpans(items.map((x) => ({ head: x.msg, tail: x.stickers?.at(-1) ?? x.msg })), tz), [items, tz]);
+  const layouts = useMemo(() => layoutSpans(items.map((x) => ({ head: x.msg, tail: x.stickers?.at(-1) ?? x.msg })), tz, lang), [items, tz, lang]);
 
   return (
-    <MediaViewerProvider threadId={threadId} threadName={threadDisplayName(t.thread?.name)} timeZone={tz} onOpenMessage={(id) => void jump.jumpToMessage(id)}>
+    <MediaViewerProvider threadId={threadId} threadName={threadDisplayName(t.thread?.name, lang)} timeZone={tz} onOpenMessage={(id) => void jump.jumpToMessage(id)}>
     <div className="relative flex h-full min-h-0 overflow-hidden bg-surface">
     <div className="relative flex min-w-0 flex-1 flex-col">
       <ThreadChatHeader
@@ -181,16 +185,16 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
       >
         {t.loading && <LoadingText />}
         {t.error && <ErrorNote message={t.error} onRetry={() => void t.reload()} />}
-        {!t.loading && !t.error && t.messages.length === 0 && <EmptyState text="Hội thoại này chưa có tin nào trong kho." />}
+        {!t.loading && !t.error && t.messages.length === 0 && <EmptyState text={tt("noMessages")} />}
 
         {/* Cuộn gần lên đầu là tự tải tin cũ hơn; hỏng thì có nút thử lại */}
         <div ref={olderRef} aria-hidden="true" className="h-px" />
-        {t.loadingOlder && <p className="pb-1 text-center text-[12px] text-chat-time">Đang tải tin cũ hơn...</p>}
+        {t.loadingOlder && <p className="pb-1 text-center text-[12px] text-chat-time">{tt("loadingOlder")}</p>}
         {t.olderError && (
           <p className="text-center text-[12px] text-ink">
             ✕ {t.olderError}{" "}
             <button type="button" onClick={loadOlder} className="font-bold underline">
-              Thử lại
+              {shared.t("retry")}
             </button>
           </p>
         )}
@@ -213,7 +217,7 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         <PendingOutgoingBubbles items={pending.visible} onDismiss={pending.dismiss} />
         {/* Đang xem đoạn cũ (nhảy từ kết quả tìm): cuộn xuống là tải tiếp tin mới hơn */}
         <div ref={newerRef} aria-hidden="true" className="h-px" />
-        {t.loadingNewer && <p className="pt-1 text-center text-[12px] text-chat-time">Đang tải tin mới hơn...</p>}
+        {t.loadingNewer && <p className="pt-1 text-center text-[12px] text-chat-time">{tt("loadingNewer")}</p>}
       </div>
 
       {/* Kéo lên đọc tin cũ, hoặc đang xem đoạn cũ vừa nhảy tới: nút về tin mới nhất */}
@@ -230,12 +234,12 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         />
       ) : readOnly ? (
         <div className="border-t border-line bg-surface px-4 py-3 text-center text-[13px] text-ink-soft">
-          Số này đang ở chế độ <b>Chỉ đọc</b>: kho chỉ nghe và lưu tin, không gửi gì. Đổi trong trang Tài khoản WhatsApp.
+          {tr("readOnlyNotice", { readOnly: <b>{tt("readOnly")}</b> })}
         </div>
       ) : (
         <MessageComposer
           threadId={threadId}
-          threadName={threadDisplayName(t.thread?.name)}
+          threadName={threadDisplayName(t.thread?.name, lang)}
           onQueued={pending.add}
           replyTarget={acts.replyTarget}
           onCancelReply={acts.cancelReply}

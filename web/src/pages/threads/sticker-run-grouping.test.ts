@@ -66,6 +66,7 @@ describe("gộp sticker gửi liền nhau", () => {
     const layouts = layoutSpans(
       items.map((x) => ({ head: x.msg, tail: x.stickers?.at(-1) ?? x.msg })),
       TZ,
+      "vi",
     );
     assert.deepEqual(shape(items), ["run3", "text"]);
     assert.equal(layouts[0]?.lastInGroup, false, "cụm sticker chưa phải cuối cụm tin");

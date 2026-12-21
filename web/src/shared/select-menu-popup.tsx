@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSharedT } from "../i18n/shared.catalog";
 import { IconCheck, IconSearch } from "./dashboard-icons";
 import { nhanKhopTuKhoa } from "./fold-for-search";
 import type { SelectOption } from "./select-menu";
@@ -36,6 +37,7 @@ export function SelectMenuPopup({
 }) {
   const coOTim = options.length >= NGUONG_HIEN_O_TIM;
   const [tuKhoa, setTuKhoa] = useState("");
+  const { t } = useSharedT();
   const khungRef = useRef<HTMLDivElement>(null);
   const oTimRef = useRef<HTMLInputElement>(null);
   const dsRef = useRef<HTMLDivElement>(null);
@@ -124,8 +126,8 @@ export function SelectMenuPopup({
             ref={oTimRef}
             value={tuKhoa}
             onChange={(e) => setTuKhoa(e.target.value)}
-            placeholder="Tìm..."
-            aria-label="Tìm trong danh sách"
+            placeholder={t("selectSearch")}
+            aria-label={t("selectSearchLabel")}
             aria-activedescendant={troToi >= 0 ? `${idPopup}-${troToi}` : undefined}
             className="w-full rounded-lg bg-tile/60 py-1.5 pl-7 pr-2 text-[13px] text-ink outline-none placeholder:text-ink-soft/60"
           />
@@ -134,7 +136,7 @@ export function SelectMenuPopup({
 
       <div ref={dsRef} role="listbox" className="max-h-64 overflow-y-auto py-1">
         {loc.length === 0 && (
-          <p className="px-3 py-2 text-[13px] text-ink-soft">Không có mục nào khớp.</p>
+          <p className="px-3 py-2 text-[13px] text-ink-soft">{t("selectNoMatch")}</p>
         )}
         {loc.map((opt, i) => (
           <DongOption

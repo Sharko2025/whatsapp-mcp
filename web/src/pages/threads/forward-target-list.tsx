@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import type { ThreadListItem } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { IconCheck } from "../../shared/dashboard-icons";
 import { ThreadAvatar } from "../../shared/thread-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
@@ -19,6 +21,8 @@ export function ForwardTargetList({
   onToggle: (t: ThreadListItem) => void;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
+  const { t: tc, lang } = useChatT();
+  const { t: ts } = useSharedT();
   const sentinel = useRef<HTMLDivElement>(null);
   useLoadMoreWhenVisible({ sentinel, root: scroll, enabled: list.hasMore && !list.error, busy: list.loading, onLoadMore: list.loadMore });
 
@@ -35,7 +39,7 @@ export function ForwardTargetList({
             aria-checked={chosen}
             disabled={locked}
             onClick={() => onToggle(t)}
-            title={locked ? "Đã chọn đủ 100 hội thoại" : undefined}
+            title={locked ? tc("targetsFull") : undefined}
             className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-tile disabled:opacity-50 disabled:hover:bg-transparent"
           >
             <span
@@ -45,14 +49,14 @@ export function ForwardTargetList({
               {chosen && <IconCheck size={12} strokeWidth={3} />}
             </span>
             <ThreadAvatar t={t} />
-            <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{threadDisplayName(t.name)}</span>
+            <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{threadDisplayName(t.name, lang)}</span>
           </button>
         );
       })}
       <div ref={sentinel} aria-hidden="true" className="h-px" />
-      {list.loading && <p className="py-2 text-center text-[12px] text-ink-soft">Đang tải...</p>}
+      {list.loading && <p className="py-2 text-center text-[12px] text-ink-soft">{ts("loading")}</p>}
       {list.error && <p className="py-2 text-center text-[12px] text-ink">✕ {list.error}</p>}
-      {!list.loading && !list.error && list.items.length === 0 && <p className="py-6 text-center text-[13px] text-ink-soft">Không có hội thoại nào.</p>}
+      {!list.loading && !list.error && list.items.length === 0 && <p className="py-6 text-center text-[13px] text-ink-soft">{tc("noChats")}</p>}
     </div>
   );
 }

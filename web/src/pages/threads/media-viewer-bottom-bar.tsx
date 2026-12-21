@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { IconDownload } from "../../shared/action-and-media-icons";
 import { ContactAvatar } from "../../shared/contact-avatar";
 import { iconBase, IconPanelRight, type IconProps } from "../../shared/dashboard-icons";
+import { useChatT } from "../../i18n/chat.catalog";
+import { useSharedT } from "../../i18n/shared.catalog";
 import { viewerTimeLabel, type ViewerItem } from "./media-viewer-items";
 
 const IconRotate = (p: IconProps) => (
@@ -59,8 +61,10 @@ export function MediaViewerBottomBar({
     return () => document.removeEventListener("mousedown", outside);
   }, [menu]);
 
+  const { t, lang } = useChatT();
+  const { t: ts } = useSharedT();
   const image = item.kind !== "video";
-  const name = item.isSelf ? item.senderName?.trim() || "Bạn" : item.senderName?.trim() || item.senderId;
+  const name = item.isSelf ? item.senderName?.trim() || ts("you") : item.senderName?.trim() || item.senderId;
   const reactionCount = item.reactions.reduce((n, r) => n + r.count, 0);
   const MENU_ITEM = "block w-full px-4 py-2 text-left text-[14px] text-ink hover:bg-tile";
 
@@ -70,25 +74,25 @@ export function MediaViewerBottomBar({
         <ContactAvatar name={name} seed={item.senderId} url={item.senderAvatarUrl} size="sm" />
         <div className="min-w-0">
           <div className="truncate text-[14px] font-bold text-white">{name}</div>
-          <div className="text-[12px] text-white/60">{viewerTimeLabel(item.sentAt, timeZone)}</div>
+          <div className="text-[12px] text-white/60">{viewerTimeLabel(item.sentAt, timeZone, lang)}</div>
         </div>
       </div>
 
       <div className="flex items-center">
-        <a href={item.url} download className={BTN} title="Lưu về máy" aria-label="Lưu về máy">
+        <a href={item.url} download className={BTN} title={ts("download")} aria-label={ts("download")}>
           <IconDownload size={19} />
         </a>
         {image && (
           <>
             <Divider />
-            <button type="button" onClick={onRotate} className={BTN} title="Xoay ảnh" aria-label="Xoay ảnh">
+            <button type="button" onClick={onRotate} className={BTN} title={t("rotate")} aria-label={t("rotate")}>
               <IconRotate size={18} />
             </button>
             <Divider />
-            <button type="button" onClick={() => onZoom(1)} disabled={!canZoomIn} className={BTN} title="Phóng to" aria-label="Phóng to">
+            <button type="button" onClick={() => onZoom(1)} disabled={!canZoomIn} className={BTN} title={t("zoomIn")} aria-label={t("zoomIn")}>
               <IconZoom size={19} />
             </button>
-            <button type="button" onClick={() => onZoom(-1)} disabled={!canZoomOut} className={BTN} title="Thu nhỏ" aria-label="Thu nhỏ">
+            <button type="button" onClick={() => onZoom(-1)} disabled={!canZoomOut} className={BTN} title={t("zoomOut")} aria-label={t("zoomOut")}>
               <IconZoom size={19} minus />
             </button>
           </>
@@ -104,25 +108,25 @@ export function MediaViewerBottomBar({
             <span className="tabular-nums">{reactionCount}</span>
           </span>
         )}
-        <button type="button" onClick={onToggleStrip} className={BTN} title="Ẩn / hiện danh sách ảnh" aria-label="Ẩn hoặc hiện danh sách ảnh">
+        <button type="button" onClick={onToggleStrip} className={BTN} title={t("toggleStrip")} aria-label={t("toggleStripLabel")}>
           <IconPanelRight size={18} />
         </button>
         <div ref={menuBox} className="relative">
-          <button type="button" onClick={() => setMenu((v) => !v)} className={BTN} title="Thêm" aria-label="Thêm" aria-expanded={menu}>
+          <button type="button" onClick={() => setMenu((v) => !v)} className={BTN} title={t("more")} aria-label={t("more")} aria-expanded={menu}>
             <IconMore size={20} />
           </button>
           {menu && (
             <div className="absolute bottom-full right-0 mb-2 w-48 overflow-hidden rounded-lg border border-line bg-surface py-1">
               {image && (
                 <button type="button" onClick={() => (setMenu(false), onCopy())} className={MENU_ITEM}>
-                  Copy
+                  {t("copy")}
                 </button>
               )}
               <button type="button" onClick={() => (setMenu(false), onOpenMessage())} className={MENU_ITEM}>
-                Xem tin nhắn gốc
+                {t("goToMessage")}
               </button>
               <a href={item.url} download onClick={() => setMenu(false)} className={MENU_ITEM}>
-                Lưu về máy
+                {ts("download")}
               </a>
             </div>
           )}

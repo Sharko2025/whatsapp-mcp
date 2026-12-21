@@ -7,9 +7,16 @@ describe("bộ lọc Ngày gửi", () => {
   it("lùi ngày qua đầu tháng / đầu năm; 7 ngày qua gồm cả hôm nay", () => {
     assert.equal(shiftDate("2026-03-01", -1), "2026-02-28");
     assert.equal(shiftDate("2026-01-03", -6), "2025-12-28");
-    assert.deepEqual(presetRange("today", "2026-10-30"), { from: "2026-10-30", to: "2026-10-30", label: "Hôm nay" });
-    assert.deepEqual(presetRange("7d", "2026-10-30"), { from: "2026-10-24", to: "2026-10-30", label: "7 ngày qua" });
-    assert.equal(presetRange("30d", "2026-10-30").from, "2026-10-01");
+    assert.deepEqual(presetRange("today", "2026-10-30", "vi"), { from: "2026-10-30", to: "2026-10-30", label: "Hôm nay", preset: "today" });
+    assert.deepEqual(presetRange("7d", "2026-10-30", "vi"), { from: "2026-10-24", to: "2026-10-30", label: "7 ngày qua", preset: "7d" });
+    assert.equal(presetRange("30d", "2026-10-30", "vi").from, "2026-10-01");
+    assert.equal(presetRange("30d", "2026-10-30", "vi").label, "30 ngày qua");
+  });
+
+  it("nhãn khoảng chọn sẵn bằng tiếng Anh", () => {
+    assert.deepEqual(presetRange("today", "2026-10-30", "en"), { from: "2026-10-30", to: "2026-10-30", label: "Today", preset: "today" });
+    assert.equal(presetRange("7d", "2026-10-30", "en").label, "Last 7 days");
+    assert.equal(presetRange("30d", "2026-10-30", "en").label, "Last 30 days");
   });
 
   it("khoảng tự chọn: chọn ngược thì đảo lại; một ngày thì nhãn một ngày", () => {

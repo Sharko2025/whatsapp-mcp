@@ -92,8 +92,16 @@ const check = async (cond: unknown, msg: string) => {
 await send("Page.enable");
 await send("Runtime.enable");
 
+// 0. Ngôn ngữ: Chrome headless mặc định tiếng Anh -> chụp trang tạo mật khẩu bản tiếng Anh, rồi chọn tiếng Việt cho các
+// bước dưới (chúng tìm nút / nhãn theo chữ tiếng Việt). Cuối bài có một lượt chụp lại bằng tiếng Anh.
+await go(`${B}/login`);
+await waitText("Create password");
+await shot("00-en-create-password");
+await evalJs(`(localStorage.setItem("kho.lang", "vi"), true)`);
+
 // 1. Lần đầu: tạo mật khẩu dashboard
 await go(`${B}/login`);
+await waitText("Tạo mật khẩu");
 await shot("01-tao-mat-khau");
 const pw = await evalJs<number>(`document.querySelectorAll("input[type=password]").length`);
 assert.ok(pw >= 1, "không thấy ô mật khẩu");
@@ -119,6 +127,26 @@ await evalJs(`(localStorage.setItem("wa-archive-theme", "dark"), document.docume
 await sleep(600);
 await shot("05-toi");
 await evalJs(`(localStorage.setItem("wa-archive-theme", "light"), document.documentElement.classList.remove("dark"), true)`);
+
+// 3b. Tiếng Anh: đổi ngôn ngữ ngay trong menu bánh răng (không tải lại trang), chụp các màn chính của kho demo để soát chữ
+// tràn / bị cắt, rồi về tiếng Việt cho các bước sau
+await check(await evalJs<boolean>(`(() => { const b = document.querySelector('aside [aria-label="Cài đặt"]'); b?.click(); return !!b; })()`), "không thấy nút Cài đặt");
+await sleep(300);
+await check(await evalJs<boolean>(`(() => { const b = [...document.querySelectorAll('[role="menu"] button[lang="en"]')][0]; b?.click(); return !!b; })()`), "không thấy nút English trong menu");
+await waitText("Conversations");
+await shot("20-en-settings-menu");
+assert.equal(await evalJs<string>(`localStorage.getItem("kho.lang")`), "en", "chọn English mà không lưu kho.lang");
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+await click("Nhóm Dự Án Mẫu");
+await sleep(1500);
+await shot("21-en-group-chat");
+await evalJs(`document.querySelector('[aria-label="Conversation info"]')?.click()`);
+await sleep(1200);
+await shot("22-en-info-panel");
+await evalJs(`document.querySelector('[aria-label="Search in conversation"]')?.click()`);
+await sleep(800);
+await shot("23-en-search-in-chat");
+await evalJs(`(localStorage.setItem("kho.lang", "vi"), true)`);
 
 // 4. Tổng quan
 await go(`${B}/overview`);
@@ -212,6 +240,24 @@ await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape
 await waitText("chế độ Chỉ đọc");
 assert.equal(await evalJs<boolean>(`!!document.querySelector('[aria-label="Nội dung tin nhắn"]')`), false, "Chỉ đọc mà vẫn có ô soạn");
 await shot("14-chi-doc");
+
+// 11. Tiếng Anh (số mới, Chỉ đọc): khung chat Chỉ đọc, hộp trình chiếu, màn hẹp
+await evalJs(`(localStorage.setItem("kho.lang", "en"), true)`);
+await go(`${B}/threads`);
+await waitText("Lan (danh bạ)");
+await click("Lan (danh bạ)");
+await waitText("Read-only");
+await shot("24-en-read-only-chat");
+await evalJs(`document.querySelector('[aria-label^="Presentation mode"]')?.click()`);
+await sleep(1000);
+await shot("25-en-presentation-setup");
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+// Màn hẹp (điện thoại): thanh icon ở đáy có nhãn chữ
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await go(`${B}/threads`);
+await waitText("Chats");
+await shot("26-en-mobile-list");
+await send("Emulation.clearDeviceMetricsOverride");
 
 console.log(`Xong: mọi bước đều đạt. Ảnh ở ${OUT}`);
 process.exit(0);

@@ -1,0 +1,52 @@
+import type { en } from "./search.en";
+
+/** Namespace "search": bản tiếng Việt (giữ đúng chữ cũ của dashboard) */
+export const vi = {
+  tabAll: "Tất cả",
+  tabContacts: "Liên hệ",
+  tabMessages: "Tin nhắn",
+  tabFiles: "File",
+
+  sectionContacts: "Liên hệ ({n})",
+  sectionMessages: "Tin nhắn ({n})",
+  sectionFiles: "File ({n})",
+  seeAllContacts: "Xem tất cả liên hệ",
+  seeAllMessages: "Xem tất cả tin nhắn",
+  seeAllFiles: "Xem tất cả files",
+  seeMore: "Xem thêm",
+  searching: "Đang tìm...",
+  noResults: "Không có kết quả nào khớp.",
+
+  recentTitle: "Tìm gần đây",
+  recentEmpty: "Chưa có hội thoại nào mở từ ô tìm kiếm.",
+  recentRemove: "Xóa khỏi tìm gần đây",
+  filterTitle: "Lọc tin nhắn",
+  filterMentions: "Nhắc bạn",
+  filterMentionsEmpty: "Chưa có tin nào nhắc tới bạn.",
+  filterReactions: "Biểu cảm",
+  filterReactionsEmpty: "Chưa có tin nào của bạn được thả cảm xúc.",
+
+  inChatTitle: "Tìm kiếm trong trò chuyện",
+  inChatClose: "Đóng tìm kiếm trong trò chuyện",
+  inChatPlaceholder: "Nhập từ khóa để tìm kiếm",
+  inChatLabel: "Tìm trong trò chuyện",
+  clear: "Xóa",
+  filterBy: "Lọc theo:",
+  inChatHint: "Nhập từ khóa, hoặc chọn người gửi / ngày gửi để tìm tin nhắn và file trong trò chuyện này.",
+  inChatNothing: "Không có tin nhắn hay file nào khớp.",
+  inChatMessages: "Tin nhắn",
+  inChatFiles: "File",
+  inChatNoMessages: "Không có tin nhắn nào khớp.",
+  inChatNoFiles: "Không có file nào khớp.",
+
+  sender: "Người gửi",
+  senderSearch: "Tìm tên",
+  senderSelf: "{name} (bạn)",
+  date: "Ngày gửi",
+  all: "Tất cả",
+  datePickRange: "Chọn khoảng ngày",
+  apply: "Áp dụng",
+  presetToday: "Hôm nay",
+  preset7d: "7 ngày qua",
+  preset30d: "30 ngày qua",
+} satisfies Record<keyof typeof en, string>;

@@ -32,12 +32,18 @@ describe("cửa sổ xem ảnh / video", () => {
   });
 
   it("nhãn ngày trên dải ảnh và giờ ở thanh dưới, theo giờ kho", () => {
-    assert.equal(stripDayLabel("2026-10-30T01:00:00.000Z", TZ, NOW), "Hôm nay");
-    assert.equal(stripDayLabel("2026-10-04T02:00:00.000Z", TZ, NOW), "04/10");
-    assert.equal(stripDayLabel("2025-12-31T01:00:00.000Z", TZ, NOW), "31/12/2025");
-    assert.equal(viewerTimeLabel("2026-10-30T06:11:00.000Z", TZ, NOW), "13:11 Hôm nay");
-    assert.equal(viewerTimeLabel("2026-10-29T01:02:00.000Z", TZ, NOW), "08:02 Hôm qua");
-    assert.equal(viewerTimeLabel("2026-10-23T05:15:00.000Z", TZ, NOW), "12:15 23/10/2026");
+    assert.equal(stripDayLabel("2026-10-30T01:00:00.000Z", TZ, "vi", NOW), "Hôm nay");
+    assert.equal(stripDayLabel("2026-10-04T02:00:00.000Z", TZ, "vi", NOW), "04/10");
+    assert.equal(stripDayLabel("2025-12-31T01:00:00.000Z", TZ, "vi", NOW), "31/12/2025");
+    assert.equal(viewerTimeLabel("2026-10-30T06:11:00.000Z", TZ, "vi", NOW), "13:11 Hôm nay");
+    assert.equal(viewerTimeLabel("2026-10-29T01:02:00.000Z", TZ, "vi", NOW), "08:02 Hôm qua");
+    assert.equal(viewerTimeLabel("2026-10-23T05:15:00.000Z", TZ, "vi", NOW), "12:15 23/10/2026");
+    // Tiếng Anh
+    assert.equal(stripDayLabel("2026-10-30T01:00:00.000Z", TZ, "en", NOW), "Today");
+    assert.equal(stripDayLabel("2026-10-04T02:00:00.000Z", TZ, "en", NOW), "04/10");
+    assert.equal(viewerTimeLabel("2026-10-30T06:11:00.000Z", TZ, "en", NOW), "13:11 Today");
+    assert.equal(viewerTimeLabel("2026-10-29T01:02:00.000Z", TZ, "en", NOW), "08:02 Yesterday");
+    assert.equal(viewerTimeLabel("2026-10-23T05:15:00.000Z", TZ, "en", NOW), "12:15 23/10/2026");
   });
 
   it("chỉ ảnh / video / gif đã tải mới mở được; ảnh SVG thì không", () => {

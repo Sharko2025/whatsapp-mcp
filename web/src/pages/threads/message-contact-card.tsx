@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { ArchivedMessage } from "../../archive-api-types";
+import { useChatT } from "../../i18n/chat.catalog";
 import { ContactAvatar } from "../../shared/contact-avatar";
 
 /**
@@ -10,6 +11,7 @@ import { ContactAvatar } from "../../shared/contact-avatar";
  */
 export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage["contactCard"]> }) {
   const [qrFailed, setQrFailed] = useState(false);
+  const { t } = useChatT();
   return (
     <div className="w-[320px] max-w-full overflow-hidden rounded-lg border border-[#2D2926]/5 bg-bubble dark:border-white/5">
       <div className="flex min-h-[136px] gap-3 bg-[#0031A7] p-4 text-white">
@@ -23,7 +25,7 @@ export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage
         {card.qrUrl && !qrFailed && (
           <img
             src={card.qrUrl}
-            alt={`Mã QR của ${card.name}`}
+            alt={t("qrOf", { name: card.name })}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setQrFailed(true)}
@@ -36,10 +38,10 @@ export function MessageContactCard({ card }: { card: NonNullable<ArchivedMessage
           to={`/threads/${encodeURIComponent(card.threadId)}`}
           className="block py-2.5 text-center text-[14.5px] font-bold text-chat-ink hover:bg-[#2D2926]/[0.04] dark:hover:bg-white/5"
         >
-          Mở hội thoại
+          {t("openChat")}
         </Link>
       ) : (
-        <div className="py-2 text-center text-[12.5px] text-chat-time">Danh thiếp</div>
+        <div className="py-2 text-center text-[12.5px] text-chat-time">{t("contactCard")}</div>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { useLang } from "../../../../src/shared/i18n/react";
 import { IconPlay } from "../../shared/action-and-media-icons";
 import { stripDayLabel, type ViewerItem } from "./media-viewer-items";
 
@@ -23,6 +24,7 @@ export function MediaViewerStrip({
   onLoadOlder: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const { lang } = useLang();
   const firstId = items[0]?.id;
   const before = useRef<{ firstId: number | undefined; height: number }>({ firstId, height: 0 });
 
@@ -46,7 +48,7 @@ export function MediaViewerStrip({
       className="flex h-full w-[104px] shrink-0 flex-col items-center gap-2 overflow-y-auto border-l border-white/10 px-2 py-3 [scrollbar-width:thin]"
     >
       {items.map((it) => {
-        const day = stripDayLabel(it.sentAt, timeZone);
+        const day = stripDayLabel(it.sentAt, timeZone, lang);
         const heading = day !== lastDay ? day : null;
         lastDay = day;
         const active = it.id === currentId;

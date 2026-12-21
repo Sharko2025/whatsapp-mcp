@@ -3,6 +3,9 @@
  * đăng nhập. Kiểu dữ liệu import thẳng từ hợp đồng phía server (`import type`
  * bị xóa lúc biên dịch nên không lọt byte nào của src/ vào bundle).
  */
+import { detectLang, LANG_STORAGE_KEY } from "../../src/shared/i18n/lang";
+import { txFor } from "./i18n/cached-translator";
+import { sharedCatalog } from "./i18n/shared.catalog";
 import type {
   AccountsResponse,
   AuthStatusResponse,
@@ -60,6 +63,20 @@ export function loginPath(next: string): string {
   return next && next !== "/" && next !== "/login" ? `/login?next=${encodeURIComponent(next)}` : "/login";
 }
 
+/**
+ * Chữ lỗi của client theo ngôn ngữ đang chọn. Ngoài cây React nên không dùng hook: đọc thẳng lựa chọn đã lưu (kho.lang,
+ * LangProvider ghi mỗi lần đổi) rồi ngôn ngữ trình duyệt. Câu lỗi do server trả (`error`) giữ nguyên.
+ */
+function apiTx() {
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+  } catch {
+    /* localStorage bị chặn */
+  }
+  return txFor(sharedCatalog, detectLang(stored, typeof navigator === "undefined" ? [] : navigator.languages));
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
@@ -70,18 +87,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     });
   } catch {
     // fetch chỉ ném khi không tới được server (daemon tắt, mất mạng)
-    throw new ApiError(0, "Không kết nối được máy chủ");
+    throw new ApiError(0, apiTx().t("apiUnreachable"));
   }
   if (res.status === 401 && !path.startsWith("/api/auth/")) {
     // Ngoài React tree nên không dùng được navigate() - đổi URL trực tiếp
     if (window.location.pathname !== "/login") {
       window.location.assign(loginPath(window.location.pathname + window.location.search));
     }
-    throw new ApiError(401, "Chưa đăng nhập");
+    throw new ApiError(401, apiTx().t("apiNotSignedIn"));
   }
   const data = (await res.json().catch(() => ({}))) as { error?: unknown };
   if (!res.ok) {
-    throw new ApiError(res.status, typeof data.error === "string" ? data.error : `Lỗi ${res.status}`);
+    throw new ApiError(res.status, typeof data.error === "string" ? data.error : apiTx().t("apiError", { status: res.status }));
   }
   return data as T;
 }
@@ -225,5 +242,5 @@ export const api = {
 /** Câu lỗi hiển thị được cho mọi thứ `catch` bắt về */
 export function errorText(err: unknown): string {
   if (err instanceof ApiError) return err.message;
-  return err instanceof Error ? err.message : "Lỗi không xác định";
+  return err instanceof Error ? err.message : apiTx().t("unknownError");
 }

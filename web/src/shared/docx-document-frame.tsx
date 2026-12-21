@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSharedT } from "../i18n/shared.catalog";
 import { safeDocxLinkHref } from "./docx-file-rules";
 
 /**
@@ -14,6 +15,7 @@ export function DocxDocumentFrame({ url, onEscape }: { url: string; onEscape?: (
   const frame = useRef<HTMLIFrameElement>(null);
   const [frameReady, setFrameReady] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const { t } = useSharedT();
   const escape = useRef(onEscape);
   escape.current = onEscape;
 
@@ -56,7 +58,7 @@ export function DocxDocumentFrame({ url, onEscape }: { url: string; onEscape?: (
     <div className="relative h-full w-full bg-[#E6EAF6]">
       <iframe
         ref={frame}
-        title="Nội dung file Word"
+        title={t("wordFrameTitle")}
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         srcDoc={FRAME_HTML}
         onLoad={() => setFrameReady(true)}
@@ -64,7 +66,7 @@ export function DocxDocumentFrame({ url, onEscape }: { url: string; onEscape?: (
       />
       {state !== "ready" && (
         <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-[14px] text-[#6B6662]">
-          {state === "loading" ? "Đang mở file Word..." : "Không đọc được file này trong kho (file hỏng hoặc không phải Word đời mới). Hãy tải về để mở bằng Word."}
+          {state === "loading" ? t("wordOpening") : t("wordUnreadable")}
         </div>
       )}
     </div>

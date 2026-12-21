@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SearchFilter, SearchResult } from "../../archive-api-types";
 import { api } from "../../dashboard-api-client";
 import { IconArrowLeft, IconClose } from "../../shared/dashboard-icons";
+import { useSearchT } from "../../i18n/search.catalog";
 import { ErrorNote, LoadingText } from "../../shared/ui-bits";
 import {
   forgetRecentThread,
@@ -14,10 +15,10 @@ import {
 import { ContactHitRow, MessageHitRow, WideButton } from "./search-hit-rows";
 import { usePagedMessageSearch } from "./use-paged-message-search";
 
-const FILTERS: Array<{ id: SearchFilter; label: string; empty: string }> = [
-  { id: "mentions", label: "Nhắc bạn", empty: "Chưa có tin nào nhắc tới bạn." },
-  { id: "reactions", label: "Biểu cảm", empty: "Chưa có tin nào của bạn được thả cảm xúc." },
-];
+const FILTERS = [
+  { id: "mentions", label: "filterMentions", empty: "filterMentionsEmpty" },
+  { id: "reactions", label: "filterReactions", empty: "filterReactionsEmpty" },
+] as const satisfies ReadonlyArray<{ id: SearchFilter; label: string; empty: string }>;
 
 /**
  * Ô tìm chung đang mở mà chưa gõ gì: "Tìm gần đây" (hội thoại vừa mở từ ô tìm) và "Lọc tin
@@ -34,6 +35,7 @@ export function SearchStartPanel({
 }) {
   const [recent, setRecent] = useState(loadRecentThreads);
   const [filter, setFilter] = useState<SearchFilter | null>(null);
+  const { t } = useSearchT();
 
   // Mục nhóm không có ảnh riêng lưu từ bản cũ: lấy lại thành viên để ghép avatar như danh sách hội thoại (lỗi thì để lần sau)
   useEffect(() => {
@@ -59,23 +61,23 @@ export function SearchStartPanel({
     return (
       <div>
         <button type="button" onClick={() => setFilter(null)} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] font-bold text-ink hover:bg-tile/70">
-          <IconArrowLeft size={17} /> {active.label}
+          <IconArrowLeft size={17} /> {t(active.label)}
         </button>
         {list.error && <div className="px-4"><ErrorNote message={list.error} /></div>}
         {list.items === null && !list.error && <LoadingText />}
-        {list.items?.length === 0 && <p className="px-4 py-6 text-center text-[13.5px] text-ink-soft">{active.empty}</p>}
+        {list.items?.length === 0 && <p className="px-4 py-6 text-center text-[13.5px] text-ink-soft">{t(active.empty)}</p>}
         <ul>
           {list.items?.map((m) => <MessageHitRow key={m.id} m={m} query="" timeZone={timeZone} onClick={() => onOpenMessage(m)} />)}
         </ul>
-        {list.hasMore && <WideButton label="Xem thêm" onClick={list.loadMore} busy={list.loadingMore} />}
+        {list.hasMore && <WideButton label={t("seeMore")} onClick={list.loadMore} busy={list.loadingMore} />}
       </div>
     );
   }
 
   return (
     <div>
-      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">Tìm gần đây</h4>
-      {recent.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">Chưa có hội thoại nào mở từ ô tìm kiếm.</p>}
+      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">{t("recentTitle")}</h4>
+      {recent.length === 0 && <p className="px-4 pb-3 text-[13px] text-ink-soft">{t("recentEmpty")}</p>}
       <ul>
         {recent.map((r) => (
           <ContactHitRow
@@ -87,8 +89,8 @@ export function SearchStartPanel({
               <button
                 type="button"
                 onClick={() => setRecent(forgetRecentThread(r.threadId))}
-                aria-label="Xóa khỏi tìm gần đây"
-                title="Xóa khỏi tìm gần đây"
+                aria-label={t("recentRemove")}
+                title={t("recentRemove")}
                 className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-ink-soft hover:bg-line hover:text-ink group-hover:block"
               >
                 <IconClose size={14} />
@@ -98,11 +100,11 @@ export function SearchStartPanel({
         ))}
       </ul>
       <div className="mx-4 mt-1 border-t border-line pt-3">
-        <h4 className="text-[14.5px] font-bold text-ink">Lọc tin nhắn</h4>
+        <h4 className="text-[14.5px] font-bold text-ink">{t("filterTitle")}</h4>
         <div className="mt-2 flex flex-wrap gap-2 pb-4">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)} className="rounded-full bg-tile px-3.5 py-1.5 text-[14px] text-ink hover:bg-line">
-              {f.label}
+              {t(f.label)}
             </button>
           ))}
         </div>

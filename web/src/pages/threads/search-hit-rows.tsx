@@ -11,6 +11,9 @@ import { snippetAround } from "../../shared/search-snippet";
 import { ThreadAvatar } from "../../shared/thread-avatar";
 import { threadDisplayName } from "../../shared/thread-kind-badge";
 import { listTime } from "../../shared/list-time-and-preview";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { sharedCatalog, useSharedT } from "../../i18n/shared.catalog";
 
 /**
  * Các dòng kết quả tìm kiếm, dùng chung cho tìm chung (cột trái) và tìm trong một hội thoại
@@ -19,7 +22,7 @@ import { listTime } from "../../shared/list-time-and-preview";
  */
 const ROW = "flex w-full gap-3 px-4 py-2.5 text-left hover:bg-tile/70";
 
-export const senderLabel = (m: SearchResult) => (m.isSelf ? "Bạn" : m.senderName?.trim() || m.senderId);
+export const senderLabel = (m: SearchResult, lang: Lang = "vi") => (m.isSelf ? txFor(sharedCatalog, lang).t("you") : m.senderName?.trim() || m.senderId);
 
 /**
  * Một tin khớp. `inThread`: đang tìm trong một hội thoại - avatar + tên là NGƯỜI GỬI;
@@ -38,7 +41,8 @@ export function MessageHitRow({
   inThread?: boolean;
   onClick: () => void;
 }) {
-  const title = inThread ? (m.isSelf ? m.senderName?.trim() || "Bạn" : senderLabel(m)) : threadDisplayName(m.threadName);
+  const { t, lang } = useSharedT();
+  const title = inThread ? (m.isSelf ? m.senderName?.trim() || t("you") : senderLabel(m, lang)) : threadDisplayName(m.threadName, lang);
   // Tìm chung: avatar của HỘI THOẠI, nhóm không có ảnh riêng thì ghép avatar thành viên như danh sách hội thoại
   const thread = {
     threadId: m.threadId,
@@ -55,10 +59,10 @@ export function MessageHitRow({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-soft">{title}</span>
-            <span className="shrink-0 text-[12px] text-ink-soft">{listTime(m.sentAt, timeZone)}</span>
+            <span className="shrink-0 text-[12px] text-ink-soft">{listTime(m.sentAt, timeZone, lang)}</span>
           </span>
           <span className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-ink [overflow-wrap:anywhere]">
-            {!inThread && `${senderLabel(m)}: `}
+            {!inThread && `${senderLabel(m, lang)}: `}
             {highlightMatches(snippetAround(m.text, query), query)}
           </span>
         </span>
@@ -71,9 +75,10 @@ export function MessageHitRow({
 export function FileHitRow({ m, query, timeZone, onClick }: { m: SearchResult; query: string; timeZone: string; onClick: () => void }) {
   const file = m.attachments.find((a) => a.kind === "file");
   const name = file?.fileName ?? m.text;
-  const sender = m.isSelf ? m.senderName?.trim() || "Bạn" : senderLabel(m);
+  const { t, lang } = useSharedT();
+  const sender = m.isSelf ? m.senderName?.trim() || t("you") : senderLabel(m, lang);
   // File không xem được (hết hạn trên máy chủ WhatsApp, tải hỏng...): báo ngay ở đây cho khỏi bấm vào mới biết
-  const unavailable = file ? unavailableFileLabel(file) : null;
+  const unavailable = file ? unavailableFileLabel(file, lang) : null;
   return (
     <li>
       <button type="button" onClick={onClick} className={`${ROW} items-center`}>
@@ -86,7 +91,7 @@ export function FileHitRow({ m, query, timeZone, onClick }: { m: SearchResult; q
           </span>
           <span className="mt-0.5 flex justify-between gap-2 text-[12.5px] text-ink-soft">
             <span className="min-w-0 truncate">
-              {unavailable ? <span className="font-bold text-ink">{unavailable} - </span> : file?.sizeBytes ? `${formatFileSize(file.sizeBytes)} - ` : ""}
+              {unavailable ? <span className="font-bold text-ink">{unavailable} - </span> : file?.sizeBytes ? `${formatFileSize(file.sizeBytes, lang)} - ` : ""}
               {sender}
             </span>
             <span className="shrink-0">{formatDayMonthYear(m.sentAt, timeZone)}</span>
@@ -110,7 +115,8 @@ export function ContactHitRow({
   /** Nút phụ hiện khi rê chuột (vd xóa khỏi "Tìm gần đây") */
   trailing?: ReactNode;
 }) {
-  const name = threadDisplayName(t.name);
+  const { lang } = useSharedT();
+  const name = threadDisplayName(t.name, lang);
   return (
     <li className="group relative">
       <button type="button" onClick={onClick} className={`${ROW} items-center`}>
@@ -128,6 +134,7 @@ export function ContactHitRow({
 
 /** Nút to cuối mỗi mục: "Xem tất cả tin nhắn", "Xem thêm"... */
 export function WideButton({ label, onClick, busy = false }: { label: string; onClick: () => void; busy?: boolean }) {
+  const { t } = useSharedT();
   return (
     <div className="px-4 pb-3 pt-1">
       <button
@@ -136,7 +143,7 @@ export function WideButton({ label, onClick, busy = false }: { label: string; on
         disabled={busy}
         className="w-full rounded-md bg-tile py-2 text-[14.5px] font-bold text-ink hover:bg-line disabled:opacity-60"
       >
-        {busy ? "Đang tải..." : label}
+        {busy ? t("loading") : label}
       </button>
     </div>
   );

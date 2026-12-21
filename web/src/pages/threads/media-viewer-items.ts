@@ -1,4 +1,7 @@
 import type { ArchivedMessage, AttachmentInfo, SharedAttachment } from "../../archive-api-types";
+import type { Lang } from "../../../../src/shared/i18n/lang";
+import { txFor } from "../../i18n/cached-translator";
+import { sharedCatalog } from "../../i18n/shared.catalog";
 import { dayKey, formatClock } from "../../shared/format-archive-time";
 import { sameOriginUrl } from "../../shared/same-origin-media-url";
 
@@ -67,22 +70,23 @@ export function formatVideoDuration(ms: number): string {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }
 
-/** Nhãn ngày trên dải ảnh: "Hôm nay", "04/10" (cùng năm), "04/10/2025" */
-export function stripDayLabel(iso: string, timeZone: string, now: Date = new Date()): string {
+/** Nhãn ngày trên dải ảnh: "Hôm nay" / "Today", "04/10" (cùng năm), "04/10/2025" */
+export function stripDayLabel(iso: string, timeZone: string, lang: Lang, now: Date = new Date()): string {
   const day = dayKey(iso, timeZone);
   const today = dayKey(now.toISOString(), timeZone);
-  if (day === today) return "Hôm nay";
+  if (day === today) return txFor(sharedCatalog, lang).t("today");
   const [y, mo, d] = day.split("-");
   return y === today.slice(0, 4) ? `${d}/${mo}` : `${d}/${mo}/${y}`;
 }
 
-/** Giờ gửi ở thanh dưới: "13:11 Hôm nay", "08:02 Hôm qua", "12:15 23/10/2026" */
-export function viewerTimeLabel(iso: string, timeZone: string, now: Date = new Date()): string {
+/** Giờ gửi ở thanh dưới: "13:11 Hôm nay", "08:02 Hôm qua", "12:15 23/10/2026" (tiếng Anh: Today, Yesterday) */
+export function viewerTimeLabel(iso: string, timeZone: string, lang: Lang, now: Date = new Date()): string {
+  const { t } = txFor(sharedCatalog, lang);
   const day = dayKey(iso, timeZone);
   const today = dayKey(now.toISOString(), timeZone);
   const yesterday = dayKey(new Date(now.getTime() - 86_400_000).toISOString(), timeZone);
   const [y, mo, d] = day.split("-");
-  const label = day === today ? "Hôm nay" : day === yesterday ? "Hôm qua" : `${d}/${mo}/${y}`;
+  const label = day === today ? t("today") : day === yesterday ? t("yesterday") : `${d}/${mo}/${y}`;
   return `${formatClock(iso, timeZone)} ${label}`;
 }
 

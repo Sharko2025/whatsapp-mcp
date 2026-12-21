@@ -1,5 +1,7 @@
-/** "1,2 MB" từ số byte; null/âm thì "-" (server chưa biết cỡ file) */
-export function formatFileSize(bytes: number | null | undefined): string {
+import { LOCALE, type Lang } from "../../../src/shared/i18n/lang";
+
+/** "1,2 MB" (vi) / "1.2 MB" (en) từ số byte; null/âm thì "-" (server chưa biết cỡ file). `lang` bỏ trống = tiếng Việt */
+export function formatFileSize(bytes: number | null | undefined, lang: Lang = "vi"): string {
   if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return "-";
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB", "TB"];
@@ -9,5 +11,5 @@ export function formatFileSize(bytes: number | null | undefined): string {
     value /= 1024;
     i++;
   }
-  return `${value.toLocaleString("vi-VN", { maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[i]}`;
+  return `${value.toLocaleString(LOCALE[lang], { maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[i]}`;
 }

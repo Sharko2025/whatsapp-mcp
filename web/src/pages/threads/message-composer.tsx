@@ -18,6 +18,7 @@ import { useComposerAttachments } from "./use-composer-attachments";
 import { useComposerFilePickers } from "./use-composer-file-pickers";
 import { useComposerSend } from "./use-composer-send";
 import { useOutboxItemTracking } from "./use-outbox-item-tracking";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 const NOOP = () => {};
 /** Khớp MAX_TEXT_LENGTH phía server (src/outbox/enqueue-outbox-request.ts) */
@@ -55,6 +56,7 @@ export function MessageComposer({
   onCancelReply?: () => void;
 }) {
   const { me, killSwitch, session } = useDashboardShell();
+  const { t } = useComposerT();
   // Chữ đang gõ dở giữ riêng từng nick + hội thoại (composer-draft-store.ts)
   const account = session?.account?.id ?? null;
   const accountRef = useRef(account);
@@ -165,7 +167,7 @@ export function MessageComposer({
     <div className="border-t border-line bg-surface">
       {killSwitch?.killed && (
         <p className="flex items-center gap-1.5 px-4 pt-2 text-[12px] font-bold text-ink">
-          <IconWarning size={14} /> Khóa khẩn cấp đang bật: tin sẽ nằm trong hàng đợi, không được gửi đi.
+          <IconWarning size={14} /> {t("killSwitchOn")}
         </p>
       )}
 
@@ -207,7 +209,7 @@ export function MessageComposer({
           ref={editor}
           formatOn={formatOn}
           fill={formatOn}
-          placeholder={formatOn ? "Nhấn Ctrl + Shift + X để định dạng tin nhắn" : `Nhập tin nhắn tới ${threadName}`}
+          placeholder={formatOn ? t("placeholderFormat") : t("placeholder", { name: threadName })}
           onEnterSend={() => canSubmit && void send.submit("now")}
           onToggleFormat={toggleFormat}
           onEscape={() => {

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { OutboxItem } from "../../archive-api-types";
 import { formatDateTime } from "../../shared/format-archive-time";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 /** Dòng kết quả dưới ô soạn tin: đang gửi / đã gửi / lỗi / đã lưu nháp / đã hẹn giờ */
 export function OutboxSendStatusLine({
@@ -14,34 +15,35 @@ export function OutboxSendStatusLine({
   timeZone: string;
   onDismiss: () => void;
 }) {
+  const { t } = useComposerT();
   let tone = "text-ink-soft";
   let text: string;
   switch (item.status) {
     case "draft":
-      text = `Đã lưu nháp #${item.id} - bấm Duyệt ở Hàng đợi để gửi.`;
+      text = t("statusDraft", { id: item.id });
       break;
     case "approved":
       if (item.notBefore && new Date(item.notBefore).getTime() > Date.now() + 60_000) {
-        text = `Đã hẹn gửi lúc ${formatDateTime(item.notBefore, timeZone)}.`;
+        text = t("statusScheduled", { time: formatDateTime(item.notBefore, timeZone) });
       } else {
-        text = timedOut ? "Tin vẫn đang chờ gửi sau 60 giây - xem kết quả ở Hàng đợi." : "Đang chờ gửi...";
+        text = timedOut ? t("statusWaitingLong") : t("statusWaiting");
       }
       break;
     case "sending":
-      text = timedOut ? "Tin vẫn đang gửi sau 60 giây - xem kết quả ở Hàng đợi." : "Đang gửi...";
+      text = timedOut ? t("statusSendingLong") : t("statusSending");
       tone = "text-ink";
       break;
     case "sent":
-      text = `Đã gửi lúc ${formatDateTime(item.finishedAt, timeZone)}.`;
+      text = t("statusSent", { time: formatDateTime(item.finishedAt, timeZone) });
       tone = "text-ink";
       break;
     case "failed":
     case "rejected":
-      text = `${item.status === "failed" ? "Gửi lỗi" : "Bị từ chối"}: ${item.error ?? "không rõ lý do"}`;
+      text = t(item.status === "failed" ? "statusFailed" : "statusRejected", { error: item.error ?? t("statusNoReason") });
       tone = "text-ink";
       break;
     case "cancelled":
-      text = "Tin đã bị hủy.";
+      text = t("statusCancelled");
       break;
     default:
       text = item.status;
@@ -53,12 +55,12 @@ export function OutboxSendStatusLine({
         {text}{" "}
         {(item.status === "draft" || timedOut || item.status === "approved") && (
           <Link to="/outbox" className="font-bold text-brand-600 underline-offset-2 hover:underline">
-            Mở Hàng đợi
+            {t("openOutbox")}
           </Link>
         )}
       </p>
       <button type="button" onClick={onDismiss} className="shrink-0 text-ink-soft hover:text-ink">
-        Ẩn
+        {t("hide")}
       </button>
     </div>
   );

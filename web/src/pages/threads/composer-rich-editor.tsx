@@ -5,6 +5,7 @@ import { readRichContent, type NodeLike, type RichValue } from "./composer-rich-
 import { richValueToEditorHtml } from "./composer-rich-content-writer";
 import { ComposerMentionPicker } from "./composer-mention-picker";
 import { useComposerMentions, type MentionSearch } from "./use-composer-mentions";
+import { useComposerT } from "../../i18n/composer.catalog";
 
 export type ComposerEditorHandle = {
   read: () => RichValue;
@@ -53,6 +54,7 @@ export function ComposerRichEditor({
 }) {
   const el = useRef<HTMLDivElement>(null);
   const [empty, setEmpty] = useState(true);
+  const { t } = useComposerT();
 
   const read = useCallback((): RichValue => (el.current ? readRichContent(el.current as unknown as NodeLike, { collapseWhitespace: false }) : { text: "", styles: [] }), []);
   const emitChange = useCallback(() => {
@@ -190,7 +192,7 @@ export function ComposerRichEditor({
         ref={el}
         role="textbox"
         aria-multiline="true"
-        aria-label="Nội dung tin nhắn"
+        aria-label={t("editorLabel")}
         contentEditable
         suppressContentEditableWarning
         spellCheck={false}
