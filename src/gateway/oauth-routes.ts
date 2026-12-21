@@ -5,6 +5,8 @@ import type { Logger } from "pino";
 import type { InstanceCall } from "./gateway-app.js";
 import type { GatewayEnv } from "./gateway-env.js";
 import { getUser, log, oauthEnabled, type GatewayUser } from "./gateway-store.js";
+import { logEvent } from "./i18n/log-catalog.js";
+import { reqT, type ServerKey } from "./i18n/server-catalog.js";
 import {
   appIdentity,
   authorizationServerMetadata,
@@ -55,7 +57,6 @@ const hostOf = (uri: string | undefined) => {
     return null;
   }
 };
-const days = (d: number) => (d === 0 ? "không hết hạn" : `hạn ${d} ngày`);
 const withQuery = (uri: string, q: Record<string, string | null | undefined>) => {
   const u = new URL(uri);
   for (const [k, v] of Object.entries(q)) if (v != null) u.searchParams.set(k, v);
@@ -70,9 +71,10 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
   const { env, db } = d;
   const app = new Hono();
   const open = cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["content-type", "authorization", "mcp-protocol-version"], maxAge: 600 });
-  const off = (c: Context) => c.json({ error: "Kết nối OAuth đang tắt" }, 404);
-  const oauthError = (c: Context, error: string, description: string, status: 400 | 401 = 400) =>
-    c.json({ error, error_description: description }, status, { "cache-control": "no-store" });
+  const off = (c: Context) => c.json({ error: reqT(c).t("oauthOff") }, 404);
+  /** Lỗi OAuth chuẩn (mã error giữ nguyên); error_description theo ngôn ngữ của yêu cầu (máy chủ ứng dụng AI: tiếng Anh) */
+  const oauthError = (c: Context, error: string, description: ServerKey, status: 400 | 401 = 400) =>
+    c.json({ error, error_description: reqT(c).td(description) }, status, { "cache-control": "no-store" });
 
   app.use("/.well-known/*", open);
   app.use(`${OAUTH_ISSUER_PATH}/token`, open);
@@ -100,7 +102,7 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
       if (r.error === "invalid_redirect_uri" && (seenBad.get(key) ?? 0) < Date.now() - 3_600_000) {
         if (seenBad.size > 500) seenBad.clear();
         seenBad.set(key, Date.now());
-        log(db, "oauth", null, `Chặn đăng ký ứng dụng: địa chỉ trả về không được phép (${key.slice(0, 80)})`);
+        log(db, "oauth", null, logEvent("oauthRegisterBlocked", { host: key.slice(0, 80) }));
       }
       return oauthError(c, r.error, r.description);
     }
@@ -108,13 +110,13 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
   });
 
   app.post(`${OAUTH_ISSUER_PATH}/token`, async (c) => {
-    if (!oauthEnabled(db)) return oauthError(c, "invalid_grant", "Kết nối OAuth đang tắt");
+    if (!oauthEnabled(db)) return oauthError(c, "invalid_grant", "oauthOff");
     const type = (c.req.header("content-type") ?? "").toLowerCase();
     const raw = type.includes("application/json")
       ? ((await c.req.json().catch(() => ({}))) as Record<string, unknown>)
       : Object.fromEntries(new URLSearchParams(await c.req.text().catch(() => "")));
     const p = (k: string) => (typeof raw[k] === "string" ? (raw[k] as string) : undefined);
-    if (p("grant_type") !== "authorization_code") return oauthError(c, "unsupported_grant_type", "Chỉ hỗ trợ authorization_code");
+    if (p("grant_type") !== "authorization_code") return oauthError(c, "unsupported_grant_type", "oauthOnlyAuthorizationCode");
 
     // Xác thực ứng dụng: client_id trong thân hoặc header Basic (kèm client_secret nếu lúc đăng ký xin có)
     const basic = /^Basic\s+(\S+)$/i.exec(c.req.header("authorization") ?? "")?.[1];
@@ -127,18 +129,18 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
     }
     const clientId = p("client_id") ?? basicId;
     const client = await d.clients.resolve(clientId);
-    if (!client) return oauthError(c, "invalid_client", "Ứng dụng không hợp lệ", 401);
+    if (!client) return oauthError(c, "invalid_client", "oauthInvalidClient", 401);
     if (client.authMethod !== "none") {
       const secret = p("client_secret") ?? basicSecret;
-      if (secret !== clientSecretFor(env.SESSION_SECRET, client.clientId)) return oauthError(c, "invalid_client", "Sai client_secret", 401);
+      if (secret !== clientSecretFor(env.SESSION_SECRET, client.clientId)) return oauthError(c, "invalid_client", "oauthBadClientSecret", 401);
     }
 
     const grant = d.codes.take(p("code"));
-    if (!grant || grant.clientId !== client.clientId) return oauthError(c, "invalid_grant", "Mã cấp quyền sai, đã dùng hoặc hết hạn");
-    if (p("redirect_uri") !== undefined && p("redirect_uri") !== grant.redirectUri) return oauthError(c, "invalid_grant", "redirect_uri không khớp");
-    if (!pkceMatches(p("code_verifier"), grant.challenge)) return oauthError(c, "invalid_grant", "code_verifier không khớp (PKCE)");
+    if (!grant || grant.clientId !== client.clientId) return oauthError(c, "invalid_grant", "oauthBadCode");
+    if (p("redirect_uri") !== undefined && p("redirect_uri") !== grant.redirectUri) return oauthError(c, "invalid_grant", "oauthRedirectMismatch");
+    if (!pkceMatches(p("code_verifier"), grant.challenge)) return oauthError(c, "invalid_grant", "oauthPkceMismatch");
     const user = getUser(db, grant.email);
-    if (!user || user.status !== "active") return oauthError(c, "invalid_grant", "Tài khoản WhatsApp MCP không còn hoạt động");
+    if (!user || user.status !== "active") return oauthError(c, "invalid_grant", "oauthAccountInactive");
 
     let token: string;
     try {
@@ -150,9 +152,10 @@ export function oauthPublicRoutes(d: OAuthDeps): Hono {
       ).token;
     } catch (err) {
       d.log?.warn({ err, instance: user.instanceId }, "Không tạo được token OAuth");
-      return oauthError(c, "invalid_grant", "Không tạo được token (WhatsApp MCP đang khởi động, hoặc đã đủ 20 token đang dùng)");
+      return oauthError(c, "invalid_grant", "oauthTokenFailed");
     }
-    log(db, "oauth", user.email, `Liên kết ${grant.tokenName} (${grant.appHost}), ${days(grant.days)}`);
+    const linked = { name: grant.tokenName, host: grant.appHost };
+    log(db, "oauth", user.email, grant.days === 0 ? logEvent("oauthLinkedNoExpiry", linked) : logEvent("oauthLinkedDays", { ...linked, days: grant.days }));
     return c.json(
       { access_token: token, token_type: "Bearer", scope: OAUTH_SCOPE, ...(grant.days > 0 ? { expires_in: grant.days * 86_400 } : {}) },
       200,
@@ -178,25 +181,25 @@ export function oauthAuthorizeRoute(d: OAuthDeps): Hono {
     const q = (k: string) => c.req.query(k);
     const client = await d.clients.resolve(q("client_id"));
     if (!client) {
-      log(db, "oauth", d.session(c)?.e ?? null, "Chặn xin quyền: ứng dụng không hợp lệ");
+      log(db, "oauth", d.session(c)?.e ?? null, logEvent("oauthAuthorizeBadClient"));
       return errorPage(c, "client");
     }
     const redirectUri = q("redirect_uri") ?? (client.redirectUris.length === 1 ? client.redirectUris[0] : undefined);
     if (!redirectUri || !client.redirectUris.includes(redirectUri)) {
       const host = hostOf(redirectUri);
-      log(db, "oauth", d.session(c)?.e ?? null, `Chặn xin quyền: địa chỉ trả về không khớp (${host ?? "?"})`);
+      log(db, "oauth", d.session(c)?.e ?? null, logEvent("oauthAuthorizeBadRedirect", { host: host ?? "?" }));
       return errorPage(c, "redirect", host);
     }
     // Từ đây địa chỉ trả về đã tin được: lỗi thì trả về ứng dụng theo chuẩn
-    const back = (error: string, description: string) =>
-      c.redirect(withQuery(redirectUri, { error, error_description: description, state: q("state"), iss: issuer }));
-    if (q("response_type") !== "code") return back("unsupported_response_type", "Chỉ hỗ trợ response_type=code");
+    const back = (error: string, description: ServerKey) =>
+      c.redirect(withQuery(redirectUri, { error, error_description: reqT(c).td(description), state: q("state"), iss: issuer }));
+    if (q("response_type") !== "code") return back("unsupported_response_type", "oauthOnlyResponseTypeCodeParam");
     const challenge = q("code_challenge");
     if (!challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge) || q("code_challenge_method") !== "S256") {
-      return back("invalid_request", "Bắt buộc PKCE S256");
+      return back("invalid_request", "oauthPkceRequired");
     }
     const resource = q("resource");
-    if (resource && resource.replace(/\/+$/, "") !== `${env.PUBLIC_URL}/mcp-oauth`) return back("invalid_target", "Chỉ cấp quyền cho /mcp-oauth");
+    if (resource && resource.replace(/\/+$/, "") !== `${env.PUBLIC_URL}/mcp-oauth`) return back("invalid_target", "oauthOnlyMcpOauth");
 
     const s = d.session(c);
     const here = `${c.req.path}?${new URL(c.req.url).searchParams.toString()}`;
@@ -221,12 +224,13 @@ export function oauthGwRoutes(d: OAuthDeps): Hono {
 
   const pending = (c: Context, raw: unknown) => {
     const s = d.session(c);
-    if (!s) return { error: c.json({ error: "Chưa đăng nhập" }, 401) } as const;
+    const { t } = reqT(c);
+    if (!s) return { error: c.json({ error: t("notSignedIn") }, 401) } as const;
     const p = readConsent(env.SESSION_SECRET, typeof raw === "string" ? raw : undefined);
-    if (!p || p.e !== s.e.toLowerCase()) return { error: c.json({ error: "Liên kết đã hết hạn hoặc không phải của bạn", reason: "expired" }, 400) } as const;
-    if (!oauthEnabled(db)) return { error: c.json({ error: "Kết nối OAuth đang tắt", reason: "disabled" }, 400) } as const;
+    if (!p || p.e !== s.e.toLowerCase()) return { error: c.json({ error: t("consentExpired"), reason: "expired" }, 400) } as const;
+    if (!oauthEnabled(db)) return { error: c.json({ error: t("oauthOff"), reason: "disabled" }, 400) } as const;
     const user = getUser(db, s.e);
-    if (!user || user.status !== "active") return { error: c.json({ error: "Chưa có tài khoản WhatsApp MCP đang hoạt động" }, 403) } as const;
+    if (!user || user.status !== "active") return { error: c.json({ error: t("consentNoAccount") }, 403) } as const;
     return { s, p, user } as const;
   };
 
@@ -257,11 +261,11 @@ export function oauthGwRoutes(d: OAuthDeps): Hono {
     const { p, user } = r;
     const baseName = `${p.an} web`;
     if (b.allow !== true) {
-      log(db, "oauth", user.email, `Từ chối kết nối ${baseName} (${p.ah})`);
-      return c.json({ redirect: withQuery(p.ru, { error: "access_denied", error_description: "Người dùng đã từ chối", state: p.st, iss: issuer }) });
+      log(db, "oauth", user.email, logEvent("oauthDenied", { name: baseName, host: p.ah }));
+      return c.json({ redirect: withQuery(p.ru, { error: "access_denied", error_description: reqT(c).t("oauthUserDenied"), state: p.st, iss: issuer }) });
     }
     const d0 = typeof b.days === "number" ? b.days : NaN;
-    if (!(OAUTH_LIFETIMES_DAYS as readonly number[]).includes(d0)) return c.json({ error: "Hạn dùng không hợp lệ" }, 400);
+    if (!(OAUTH_LIFETIMES_DAYS as readonly number[]).includes(d0)) return c.json({ error: reqT(c).t("consentBadLifetime") }, 400);
     const tokenName = uniqueTokenName(baseName, await existingTokenNames(d, user));
     const code = d.codes.issue({
       email: user.email,

@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { useLang } from "../../src/shared/i18n/react";
+import { LANG_LABEL, LANGS } from "../../src/shared/i18n/lang";
+import { useAccessT, useCommonT } from "./i18n";
 
 /**
  * Logo Pebsteel: file SVG gốc của bộ nhận diện (web/public/brand, chép nguyên byte), KHÔNG vẽ lại, đổi màu, cắt hay kéo méo.
@@ -7,9 +10,41 @@ import type { ReactNode } from "react";
 export const LOGO_FULL_COLOR = "/gw/brand/pebsteel-logo-fullcolor.svg";
 export const LOGO_WHITE = "/gw/brand/pebsteel-logo-white.svg";
 
-/** Khối dùng chung của các trang gateway (thẻ giữa màn hình, tiêu đề / chữ song ngữ Việt - Anh) */
+/**
+ * Chọn ngôn ngữ "English | Tiếng Việt": đổi ngay không tải lại trang, nhớ trong localStorage + cookie `lang`.
+ * Mỗi lựa chọn viết bằng chính ngôn ngữ đó (lang=...) để trình đọc màn hình đọc đúng.
+ */
+export function LangSwitch({ className = "" }: { className?: string }) {
+  const { lang, setLang } = useLang();
+  const { t } = useCommonT();
+  return (
+    <div role="group" aria-label={t("language")} className={`flex items-center gap-1 text-[12.5px] ${className}`}>
+      {LANGS.map((l, i) => (
+        <span key={l} className="flex items-center gap-1">
+          {i > 0 && <span aria-hidden="true" className="text-line">|</span>}
+          <button
+            type="button"
+            lang={l}
+            aria-pressed={lang === l}
+            onClick={() => setLang(l)}
+            className={`rounded px-1 py-0.5 ${lang === l ? "font-bold text-brand-500" : "text-ink-soft hover:text-ink hover:underline"}`}
+          >
+            {LANG_LABEL[l]}
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Khối dùng chung của các trang gateway (thẻ giữa màn hình); nút chọn ngôn ngữ ở góc trên phải */
 export function Center({ children }: { children: ReactNode }) {
-  return <div className="flex min-h-screen items-center justify-center p-6">{children}</div>;
+  return (
+    <div className="relative flex min-h-screen items-center justify-center p-6">
+      <LangSwitch className="absolute right-5 top-4" />
+      {children}
+    </div>
+  );
 }
 export function Card({ children }: { children: ReactNode }) {
   return <div className="card flex w-full max-w-[380px] flex-col gap-3.5 p-7 text-center">{children}</div>;
@@ -49,7 +84,8 @@ export function BrandSplit({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-12">
+      <main className="relative flex flex-1 flex-col items-center px-6 pb-8 pt-12">
+        <LangSwitch className="absolute right-5 top-4" />
         <div className="my-auto flex w-full max-w-[400px] flex-col gap-5">{children}</div>
         <p className="m-0 mt-12 text-[11px] font-bold uppercase tracking-[.12em] text-ink-soft">© 2026 PEB STEEL BUILDINGS CO.,LTD</p>
       </main>
@@ -81,36 +117,12 @@ export function GoogleMark() {
   );
 }
 
-/** Song ngữ: tiếng Việt trước, tiếng Anh nhỏ hơn ngay dưới */
-export function Title({ vi, en }: { vi: ReactNode; en: ReactNode }) {
-  return (
-    <div>
-      <h1 className="m-0 text-[18px] font-bold">{vi}</h1>
-      <p className="m-0 mt-0.5 text-[14px] text-ink-soft" lang="en">
-        {en}
-      </p>
-    </div>
-  );
+/** Tiêu đề thẻ + đoạn chữ phụ + nhãn nút (một ngôn ngữ, theo lựa chọn hiện tại) */
+export function Title({ children }: { children: ReactNode }) {
+  return <h1 className="m-0 text-[18px] font-bold">{children}</h1>;
 }
-export function Soft({ vi, en }: { vi: ReactNode; en: ReactNode }) {
-  return (
-    <div>
-      <p className="m-0 text-[13.5px] leading-relaxed text-ink">{vi}</p>
-      <p className="m-0 mt-1 text-[12.5px] leading-relaxed text-ink-soft" lang="en">
-        {en}
-      </p>
-    </div>
-  );
-}
-export function BtnLabel({ vi, en }: { vi: string; en: string }) {
-  return (
-    <span className="flex flex-col items-center leading-tight">
-      <span>{vi}</span>
-      <span className="text-[11.5px] font-normal" lang="en">
-        {en}
-      </span>
-    </span>
-  );
+export function Soft({ children }: { children: ReactNode }) {
+  return <p className="m-0 text-[13.5px] leading-relaxed text-ink">{children}</p>;
 }
 /** Logo màu đầy đủ trong thẻ giữa màn hình (trang OAuth) */
 export function Logo() {
@@ -126,9 +138,10 @@ export function ErrorText({ children }: { children: ReactNode }) {
   );
 }
 export function SignOut() {
+  const { t } = useAccessT();
   return (
     <a className="text-[12.5px] text-brand-500 hover:underline" href="/auth/logout">
-      Đăng xuất Google · <span lang="en">Sign out of Google</span>
+      {t("signOutGoogle")}
     </a>
   );
 }

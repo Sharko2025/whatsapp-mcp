@@ -40,7 +40,8 @@ export type ConsentResult = { redirect: string; tokenName?: string; expiresAt?: 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { credentials: "same-origin", ...init, headers: { "content-type": "application/json", ...init.headers } });
   const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) throw new Error(data.error ?? `Lỗi ${res.status}`);
+  // Lỗi từ gateway đã theo ngôn ngữ người dùng (cookie lang); không có chữ thì chỉ báo mã HTTP
+  if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
   return data as T;
 }
 const post = <T>(path: string, body: unknown = {}) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
@@ -69,6 +70,3 @@ export const api = {
   consent: (r: string) => request<ConsentInfo>(`/gw/api/oauth/consent?r=${enc(r)}`),
   answerConsent: (r: string, allow: boolean, days: number) => post<ConsentResult>("/gw/api/oauth/consent", { r, allow, days }),
 };
-
-export const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace(".", ",")} GB` : b >= 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.round(b / 1e3)} KB`);
-export const fmtTime = (iso: string) => new Date(iso).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });

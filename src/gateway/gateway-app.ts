@@ -12,6 +12,9 @@ import { tokenInstanceId } from "../mcp/http/mcp-token-store.js";
 import { adminRoutes } from "./gateway-admin-routes.js";
 import type { GatewayEnv } from "./gateway-env.js";
 import { emailSettingsView, type SendMail } from "./gateway-mailer.js";
+import { logEvent } from "./i18n/log-catalog.js";
+import { bilingualBody, bilingualSubject, reqT, requestLang, serverT } from "./i18n/server-catalog.js";
+import type { Lang } from "../shared/i18n/lang.js";
 import {
   createRequest,
   getUser,
@@ -121,19 +124,19 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const id = token ? tokenInstanceId(token) : null;
     const user = id ? getUserByInstance(db, id) : null;
     // Không có token / token không thuộc ai: để container của... không ai - trả 401 ngay, không lộ mã nào tồn tại
-    if (!user) return c.json({ error: "Token MCP không hợp lệ. Tạo token ở Cài đặt › Kết nối AI (MCP)." }, 401, { "www-authenticate": 'Bearer realm="wa-mcp"' });
-    if (user.status !== "active") return c.json({ error: "WhatsApp MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
+    if (!user) return c.json({ error: reqT(c).t("mcpTokenInvalid") }, 401, { "www-authenticate": 'Bearer realm="wa-mcp"' });
+    if (user.status !== "active") return c.json({ error: reqT(c).t("instancePausedContactIt") }, 503);
     return forward(c, user, { keepAuthorization: true });
   });
 
   // ---------- /mcp-oauth: như /mcp, token cấp qua OAuth; 401 chỉ đường tới mô tả OAuth (ChatGPT tự đăng nhập lại) ----------
   app.all(OAUTH_RESOURCE_PATH, async (c) => {
-    if (!oauthEnabled(db)) return c.json({ error: "Kết nối OAuth đang tắt - liên hệ IT" }, 404);
+    if (!oauthEnabled(db)) return c.json({ error: reqT(c).t("oauthOffContactIt") }, 404);
     const token = /^Bearer\s+(\S+)$/i.exec(c.req.header("authorization") ?? "")?.[1] ?? "";
     const id = token ? tokenInstanceId(token) : null;
     const user = id ? getUserByInstance(db, id) : null;
-    if (!user) return c.json({ error: "Cần đăng nhập: kết nối lại từ ứng dụng AI" }, 401, { "www-authenticate": oauthChallenge });
-    if (user.status !== "active") return c.json({ error: "WhatsApp MCP của bạn đang tạm dừng - liên hệ IT" }, 503);
+    if (!user) return c.json({ error: reqT(c).t("oauthSignInAgain") }, 401, { "www-authenticate": oauthChallenge });
+    if (user.status !== "active") return c.json({ error: reqT(c).t("instancePausedContactIt") }, 503);
     const res = await forward(c, user, { keepAuthorization: true });
     if (res.status === 401) res.headers.set("www-authenticate", oauthChallenge);
     return res;
@@ -144,9 +147,9 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   // Mô tả máy chủ MCP (RFC 9728): chỉ tên hiển thị + token gửi qua header. Không có authorization_servers: không phải OAuth
   app.get("/.well-known/oauth-protected-resource/mcp", (c) => resourceMetadata(c));
   app.get("/.well-known/oauth-protected-resource", (c) => resourceMetadata(c));
-  app.get("/.well-known/*", (c) => c.json({ error: "Không có" }, 404));
+  app.get("/.well-known/*", (c) => c.json({ error: reqT(c).t("notFound") }, 404));
   function resourceMetadata(c: Context) {
-    if (!env.MCP_RESOURCE_METADATA) return c.json({ error: "Không có" }, 404);
+    if (!env.MCP_RESOURCE_METADATA) return c.json({ error: reqT(c).t("notFound") }, 404);
     return c.json({ resource: `${env.PUBLIC_URL}/mcp`, resource_name: env.MCP_RESOURCE_NAME, bearer_methods_supported: ["header"] });
   }
 
@@ -158,11 +161,12 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const key = ip ?? "?";
     if ((blockedSeen.get(key) ?? 0) < Date.now() - 3_600_000) {
       blockedSeen.set(key, Date.now());
-      log(db, "blocked", null, `Chặn IP ngoài văn phòng: ${key} mở ${c.req.path.slice(0, 80)}`);
+      log(db, "blocked", null, logEvent("blockedIp", { ip: key, path: c.req.path.slice(0, 80) }));
     }
-    if (!wantsHtml(c)) return c.json({ error: "Chỉ truy cập được từ mạng văn phòng Pebsteel" }, 403);
-    if (c.req.path.startsWith("/oauth/")) return c.html(oauthBlockedPage(ip), 403);
-    return c.html(blockedPage(), 403);
+    const lang = requestLang(c);
+    if (!wantsHtml(c)) return c.json({ error: serverT(lang).t("officeOnlyJson") }, 403);
+    if (c.req.path.startsWith("/oauth/")) return c.html(oauthBlockedPage(lang, ip), 403);
+    return c.html(blockedPage(lang), 403);
   });
 
   // ---------- Trang cấp quyền OAuth (ChatGPT web): sau chốt IP văn phòng ----------
@@ -206,17 +210,17 @@ export function createGatewayApp(d: GatewayDeps): Hono {
 
   /** CHỈ khi chạy thử trên máy (DEV_LOGIN + PUBLIC_URL là 127.0.0.1/localhost): đăng nhập không qua Google */
   app.get("/auth/dev", (c) => {
-    if (!devLogin) return c.json({ error: "Không có route này" }, 404);
+    if (!devLogin) return c.json({ error: reqT(c).t("routeNotFound") }, 404);
     const email = (c.req.query("email") ?? "").trim().toLowerCase();
     return startSession(c, email, email, safeNext(c.req.query("next")), (r) => c.json({ error: r }, 403));
   });
 
   function startSession(c: Context, email: string, name: string, next: string, fail: (reason: DeniedReason, email?: string | null) => Response) {
     if (!emailDomainAllowed(email, env.ALLOWED_EMAIL_DOMAINS)) {
-      log(db, "signin", email, "Từ chối đăng nhập: ngoài tên miền công ty");
+      log(db, "signin", email, logEvent("signinDomainDenied"));
       return fail("domain", email);
     }
-    log(db, "signin", email, `Đăng nhập Google từ ${clientIp(c) ?? "?"}`);
+    log(db, "signin", email, logEvent("signin", { ip: clientIp(c) ?? "?" }));
     setCookie(c, SESSION_COOKIE, signValue(env.SESSION_SECRET, { e: email, n: name.slice(0, 80), exp: Math.floor(Date.now() / 1000) + SESSION_HOURS * 3600 }), cookieOpts(SESSION_HOURS * 3600));
     return c.redirect(next);
   }
@@ -230,7 +234,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   const gw = new Hono();
   gw.use("*", async (c, next) => {
     if (c.req.method === "POST" && !(c.req.header("content-type") ?? "").toLowerCase().startsWith("application/json")) {
-      return c.json({ error: "Cần Content-Type: application/json" }, 415);
+      return c.json({ error: reqT(c).t("needJson") }, 415);
     }
     await next();
   });
@@ -251,12 +255,13 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   });
   gw.post("/request", async (c) => {
     const s = session(c);
-    if (!s) return c.json({ error: "Chưa đăng nhập" }, 401);
+    if (!s) return c.json({ error: reqT(c).t("notSignedIn") }, 401);
     const body = (await c.req.json().catch(() => ({}))) as { note?: unknown };
     const r = createRequest(db, s.e, typeof body.note === "string" ? body.note : "");
-    if (!r.ok) return c.json({ error: r.error }, 409);
-    log(db, "request", s.e, "Gửi yêu cầu tạo tài khoản");
-    void notifyAdmins(`Yêu cầu tạo tài khoản WhatsApp MCP: ${s.e}`, `${s.e} vừa gửi yêu cầu tạo tài khoản WhatsApp MCP.\n\nDuyệt tại ${env.PUBLIC_URL}/admin`);
+    if (!r.ok) return c.json({ error: reqT(c).td(r.error) }, 409);
+    log(db, "request", s.e, logEvent("accountRequested"));
+    const vars = { email: s.e, url: `${env.PUBLIC_URL}/admin` };
+    void notifyAdmins(bilingualSubject("mailRequestSubject", vars), bilingualBody("mailRequestBody", vars));
     return c.json({ ok: true });
   });
   gw.route("/oauth", oauthGwRoutes(oauth));
@@ -278,7 +283,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       build: d.build ?? { revision: null, builtAt: null },
     }),
   );
-  gw.all("*", (c) => c.json({ error: "Không có route này" }, 404));
+  gw.all("*", (c) => c.json({ error: reqT(c).t("routeNotFound") }, 404));
   app.route("/gw/api", gw);
 
   async function notifyAdmins(subject: string, text: string) {
@@ -294,9 +299,11 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     const requested = path.resolve(distRoot, `.${rel}`);
     const inside = requested.startsWith(distRoot + path.sep);
     const file = inside && fs.existsSync(requested) && fs.statSync(requested).isFile() ? requested : path.join(distRoot, "index.html");
-    if (!fs.existsSync(file)) return c.text("Chưa build trang gateway: pnpm build:gateway-web", 503);
+    if (!fs.existsSync(file)) return c.text(reqT(c).t("gatewayNotBuilt"), 503);
     const type = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" }[path.extname(file)] ?? "application/octet-stream";
-    return c.body(fs.readFileSync(file), 200, { "content-type": type, "cache-control": file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-store" });
+    // index.html: đặt sẵn <html lang> theo ngôn ngữ của yêu cầu (trang tự đổi lại khi người dùng chọn ngôn ngữ khác)
+    const body = path.basename(file) === "index.html" ? fs.readFileSync(file, "utf8").replace(/<html lang="[a-z-]*">/, `<html lang="${requestLang(c)}">`) : fs.readFileSync(file);
+    return c.body(body, 200, { "content-type": type, "cache-control": file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-store" });
   };
   app.get("/gw/*", (c) => sendSpa(c, c.req.path.slice("/gw".length)));
   app.get("/admin", (c) => (session(c) ? sendSpa(c, "/index.html") : c.redirect("/gw/login?next=/admin")));
@@ -304,10 +311,10 @@ export function createGatewayApp(d: GatewayDeps): Hono {
   // ---------- Còn lại: chuyển tới WhatsApp MCP của chính người đăng nhập ----------
   app.all("*", async (c) => {
     const s = session(c);
-    if (!s) return wantsHtml(c) ? c.redirect(`/gw/login?next=${encodeURIComponent(c.req.path)}`) : c.json({ error: "Chưa đăng nhập" }, 401);
+    if (!s) return wantsHtml(c) ? c.redirect(`/gw/login?next=${encodeURIComponent(c.req.path)}`) : c.json({ error: reqT(c).t("notSignedIn") }, 401);
     const user = getUser(db, s.e);
     if (!user || user.status !== "active") {
-      return wantsHtml(c) ? sendSpa(c, "/index.html") : c.json({ error: user ? "WhatsApp MCP của bạn đang tạm dừng" : "Chưa có tài khoản WhatsApp MCP" }, 403);
+      return wantsHtml(c) ? sendSpa(c, "/index.html") : c.json({ error: reqT(c).td(user ? "instancePaused" : "noAccount") }, 403);
     }
     const res = await forward(c, user, { keepAuthorization: false });
     // Người dùng thu hồi kết nối OAuth ở Cài đặt: ghi vào nhật ký OAuth của gateway (container báo tên + kiểu token)
@@ -320,7 +327,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
           return {};
         }
       })();
-      if (typeof r.client === "string" && r.client) log(db, "oauth", user.email, `Thu hồi kết nối "${String(r.name).slice(0, 60)}" (${r.client})`);
+      if (typeof r.client === "string" && r.client) log(db, "oauth", user.email, logEvent("oauthRevoked", { name: String(r.name).slice(0, 60), client: r.client }));
       return new Response(text, { status: res.status, headers: res.headers });
     }
     return res;
@@ -351,7 +358,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       } as RequestInit);
     } catch (err) {
       d.log?.warn({ err, instance: user.instanceId }, "Không tới được container");
-      return c.json({ error: "WhatsApp MCP của bạn đang khởi động hoặc không chạy - thử lại sau ít phút" }, 502);
+      return c.json({ error: reqT(c).t("instanceUnreachable") }, 502);
     }
     const out = new Headers();
     res.headers.forEach((v, k) => {
@@ -371,7 +378,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: AbortSignal.timeout(5_000),
     });
-    if (!res.ok) throw new Error(`Container trả ${res.status}`);
+    if (!res.ok) throw new Error(`container HTTP ${res.status}`);
     return (await res.json()) as T;
   }
 
@@ -380,25 +387,27 @@ export function createGatewayApp(d: GatewayDeps): Hono {
 
 export type InstanceCall = <T>(user: GatewayUser, pathAndQuery: string, init?: { method?: string; body?: unknown }) => Promise<T>;
 
+const escHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+
 /** Mở trang cấp quyền OAuth ngoài văn phòng: giải thích liên kết một lần ở văn phòng, sau đó dùng ở mọi nơi */
-function oauthBlockedPage(ip: string | null): string {
-  const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
+export function oauthBlockedPage(lang: Lang, ip: string | null): string {
+  const { t } = serverT(lang);
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
 <style>body{margin:0;font-family:Arial,"Liberation Sans",Arimo,Helvetica,sans-serif;background:#fff;color:#2D2926;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
-.c{max-width:420px;background:#fff;border:1px solid #CCD6ED;border-radius:16px;padding:28px}.n{font-size:40px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:400;color:#6B6662;margin:0 0 12px}
-.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}.se{font-size:13px;color:#6B6662;line-height:1.5;margin:6px 0 0}.ip{font-size:12.5px;color:#6B6662;margin:14px 0 0}</style></head>
-<body><div class="c"><p class="n">403</p><p class="t">Chỉ kết nối được từ mạng văn phòng</p><p class="te" lang="en">Connecting is only available on the office network</p>
-<p class="s">Việc liên kết ChatGPT với kho WhatsApp cần làm một lần ở văn phòng Pebsteel. Sau khi liên kết, ChatGPT dùng được ở mọi nơi.</p>
-<p class="se" lang="en">Link ChatGPT once from a Pebsteel office; afterwards it works anywhere.</p>
-<p class="ip">IP của bạn / Your IP: ${esc(ip ?? "?")} · Cần trợ giúp? Liên hệ IT.</p></div></body></html>`;
+.c{max-width:420px;background:#fff;border:1px solid #CCD6ED;border-radius:16px;padding:28px}.n{font-size:40px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 12px}
+.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}.ip{font-size:12.5px;color:#6B6662;margin:14px 0 0}</style></head>
+<body><div class="c"><p class="n">403</p><p class="t">${escHtml(t("oauthBlockedTitle"))}</p>
+<p class="s">${escHtml(t("oauthBlockedBody"))}</p>
+<p class="ip">${escHtml(t("oauthBlockedIp", { ip: ip ?? "?" }))}</p></div></body></html>`;
 }
 
-function blockedPage(): string {
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
+/** Trang 403 khi mở trang web ngoài mạng văn phòng (một ngôn ngữ, theo cookie lang / Accept-Language) */
+export function blockedPage(lang: Lang): string {
+  const { t } = serverT(lang);
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
 <style>body{margin:0;font-family:Arial,"Liberation Sans",Arimo,Helvetica,sans-serif;background:#fff;color:#2D2926;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
-.c{max-width:380px}.n{font-size:44px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:400;color:#6B6662;margin:0 0 12px}
-.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}.se{font-size:13px;color:#6B6662;line-height:1.5;margin:6px 0 0}</style></head>
-<body><div class="c"><p class="n">403</p><p class="t">Chỉ mở trong mạng văn phòng</p><p class="te" lang="en">Office network only</p>
-<p class="s">Trang WhatsApp MCP chỉ truy cập được từ IP văn phòng Pebsteel. Kết nối AI qua MCP không bị giới hạn này.</p>
-<p class="se" lang="en">WhatsApp MCP can only be opened from Pebsteel office IPs. AI connections via MCP are not restricted.</p></div></body></html>`;
+.c{max-width:380px}.n{font-size:44px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 12px}
+.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}</style></head>
+<body><div class="c"><p class="n">403</p><p class="t">${escHtml(t("blockedTitle"))}</p>
+<p class="s">${escHtml(t("blockedBody"))}</p></div></body></html>`;
 }

@@ -3,7 +3,10 @@ import { Hono, type Context } from "hono";
 import type { BuildInfo, HostStats, InstanceStats } from "../provisioner/provisioner-core.js";
 import type { InstanceCall } from "./gateway-app.js";
 import type { GatewayEnv } from "./gateway-env.js";
-import { clearEmailSettings, emailSettingsView, markTested, saveEmailSettings, type SendMail } from "./gateway-mailer.js";
+import { clearEmailSettings, emailSettingsView, MailNotConfiguredError, markTested, saveEmailSettings, type SendMail } from "./gateway-mailer.js";
+import { createTranslator } from "../shared/i18n/translator.js";
+import { logCatalog, logEvent, type LogEvent } from "./i18n/log-catalog.js";
+import { bilingualBody, bilingualSubject, reqT, requestLang, type ServerKey } from "./i18n/server-catalog.js";
 import {
   addAdmin,
   addOfficeIp,
@@ -65,15 +68,18 @@ export function adminRoutes(o: {
   const { db, env } = o;
   const app = new Hono();
   app.use("*", async (c, next) => {
-    if (!o.actor(c)) return c.json({ error: "Chỉ admin" }, 403);
+    if (!o.actor(c)) return c.json({ error: reqT(c).t("adminOnly") }, 403);
     await next();
   });
   /** Admin đang thao tác (middleware trên đã bảo đảm có) */
   const me = (c: Context) => o.actor(c) ?? "?";
   const body = async (c: Context) => ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === "string" ? v : "");
-  const audit = (c: Context, text: string) => log(db, "admin", me(c), text);
-  const fail = (c: Context, error: string, status: 400 | 404 | 409 | 502 = 400) => c.json({ error }, status);
+  const audit = (c: Context, event: LogEvent) => log(db, "admin", me(c), event);
+  /** Lỗi JSON theo ngôn ngữ của yêu cầu (mã HTTP như cũ) */
+  const fail = (c: Context, key: ServerKey, status: 400 | 404 | 409 | 502 = 400, vars?: Record<string, string>) =>
+    c.json({ error: reqT(c).td(key, vars) }, status);
+  const errText = (c: Context, err: unknown) => (err instanceof Error ? err.message : reqT(c).t("unknownError"));
 
   /** Tên nick, Chỉ đọc, số token của một người (hỏi container; container tắt thì null) */
   async function instanceSummary(u: GatewayUser): Promise<Pick<UserRow, "nick" | "readOnly" | "tokens" | "oauthTokens">> {
@@ -135,9 +141,9 @@ export function adminRoutes(o: {
   const oauthView = () => ({ enabled: oauthEnabled(db), url: `${env.PUBLIC_URL}/mcp-oauth`, allowedHosts: env.OAUTH_ALLOWED_HOSTS });
   app.post("/oauth", async (c) => {
     const b = await body(c);
-    if (typeof b.enabled !== "boolean") return fail(c, "Cần enabled: true/false");
+    if (typeof b.enabled !== "boolean") return fail(c, "needEnabled");
     setOauthEnabled(db, b.enabled);
-    audit(c, b.enabled ? "Bật kết nối OAuth (ChatGPT web)" : "Tắt kết nối OAuth (ChatGPT web): token OAuth đang có thôi dùng được");
+    audit(c, logEvent(b.enabled ? "oauthOn" : "oauthOff"));
     return c.json(oauthView());
   });
 
@@ -145,17 +151,17 @@ export function adminRoutes(o: {
   async function createAccount(c: Context, rawEmail: string, makeAdmin: boolean) {
     const email = rawEmail.trim().toLowerCase();
     const domain = email.split("@")[1] ?? "";
-    if (!/^[^@\s]+@[^@\s]+$/.test(email) || !env.ALLOWED_EMAIL_DOMAINS.includes(domain)) return fail(c, "Chỉ tạo tài khoản cho email công ty");
-    if (getUser(db, email)) return fail(c, "Email này đã có tài khoản", 409);
+    if (!/^[^@\s]+@[^@\s]+$/.test(email) || !env.ALLOWED_EMAIL_DOMAINS.includes(domain)) return fail(c, "companyEmailOnly");
+    if (getUser(db, email)) return fail(c, "emailHasAccount", 409);
     const instanceId = nextInstanceId(db);
     try {
       const { secretHex } = await o.provisioner.create(instanceId, email);
       insertUser(db, { email, instanceId, secretBox: encryptSecret(o.keyHex, secretHex) });
     } catch (err) {
-      return fail(c, `Không tạo được container: ${err instanceof Error ? err.message : "lỗi"}`, 502);
+      return fail(c, "containerCreateFailed", 502, { error: errText(c, err) });
     }
     if (makeAdmin) addAdmin(db, email, env.ALLOWED_EMAIL_DOMAINS);
-    audit(c, `Tạo tài khoản ${email} (${instanceId})${makeAdmin ? ", cấp quyền admin" : ""}`);
+    audit(c, logEvent(makeAdmin ? "accountCreatedAdmin" : "accountCreated", { email, instance: instanceId }));
     return c.json({ ok: true, instanceId });
   }
 
@@ -167,36 +173,38 @@ export function adminRoutes(o: {
   app.post("/requests/:id/approve", async (c) => {
     const b = await body(c);
     const req = pendingRequests(db).find((r) => r.id === Number(c.req.param("id")));
-    if (!req) return fail(c, "Không có yêu cầu này", 404);
+    if (!req) return fail(c, "requestNotFound", 404);
     return createAccount(c, req.email, b.admin === true);
   });
 
   app.post("/requests/:id/reject", async (c) => {
     const b = await body(c);
     const req = rejectRequest(db, Number(c.req.param("id")), str(b.reason));
-    if (!req) return fail(c, "Không có yêu cầu này", 404);
-    audit(c, `Từ chối yêu cầu của ${req.email}`);
+    if (!req) return fail(c, "requestNotFound", 404);
+    audit(c, logEvent("requestRejected", { email: req.email }));
     return c.json({ ok: true });
   });
 
   const withUser = (handler: (c: Context, u: GatewayUser) => Promise<Response>) => async (c: Context) => {
     const u = getUser(db, decodeURIComponent(c.req.param("email") ?? ""));
-    return u ? handler(c, u) : fail(c, "Không có người dùng này", 404);
+    return u ? handler(c, u) : fail(c, "userNotFound", 404);
   };
-  const provisionAction = async (c: Context, label: string, f: () => Promise<void>) => {
+  /** Thao tác qua provisioner: lỗi thì báo "<thao tác> lỗi: ..." theo ngôn ngữ người xem; xong thì ghi nhật ký */
+  const provisionAction = async (c: Context, event: LogEvent, f: () => Promise<void>) => {
     try {
       await f();
     } catch (err) {
-      return fail(c, `${label} lỗi: ${err instanceof Error ? err.message : "lỗi"}`, 502);
+      const action = createTranslator(logCatalog, requestLang(c)).td(event.key, event.vars);
+      return fail(c, "actionFailed", 502, { action, error: errText(c, err) });
     }
-    audit(c, label);
+    audit(c, event);
     return c.json({ ok: true });
   };
 
   app.post(
     "/users/:email/pause",
     withUser((c, u) =>
-      provisionAction(c, `Tạm dừng ${u.email}`, async () => {
+      provisionAction(c, logEvent("userPaused", { email: u.email }), async () => {
         await o.provisioner.stop(u.instanceId);
         setUserStatus(db, u.email, "paused");
       }),
@@ -205,17 +213,17 @@ export function adminRoutes(o: {
   app.post(
     "/users/:email/resume",
     withUser((c, u) =>
-      provisionAction(c, `Chạy lại ${u.email}`, async () => {
+      provisionAction(c, logEvent("userResumed", { email: u.email }), async () => {
         await o.provisioner.start(u.instanceId);
         setUserStatus(db, u.email, "active");
       }),
     ),
   );
-  app.post("/users/:email/restart", withUser((c, u) => provisionAction(c, `Khởi động lại ${u.email}`, () => o.provisioner.restart(u.instanceId))));
+  app.post("/users/:email/restart", withUser((c, u) => provisionAction(c, logEvent("userRestarted", { email: u.email }), () => o.provisioner.restart(u.instanceId))));
   app.post(
     "/users/:email/revoke-tokens",
     withUser((c, u) =>
-      provisionAction(c, `Thu hồi mọi token MCP của ${u.email}`, async () => {
+      provisionAction(c, logEvent("tokensRevoked", { email: u.email }), async () => {
         const { tokens } = await o.instanceCall<{ tokens: Array<{ id: number }> }>(u, "/api/mcp/tokens");
         for (const t of tokens) await o.instanceCall(u, `/api/mcp/tokens/${t.id}/revoke`, { method: "POST", body: {} });
       }),
@@ -225,9 +233,9 @@ export function adminRoutes(o: {
     "/users/:email/delete",
     withUser(async (c, u) => {
       const b = await body(c);
-      if (str(b.confirm).trim().toLowerCase() !== u.email) return fail(c, "Gõ lại đúng email để xác nhận");
+      if (str(b.confirm).trim().toLowerCase() !== u.email) return fail(c, "confirmEmailMismatch");
       const deleteData = b.deleteData === true;
-      return provisionAction(c, `Xóa người dùng ${u.email}${deleteData ? " và XÓA DỮ LIỆU" : " (giữ dữ liệu)"}`, async () => {
+      return provisionAction(c, logEvent(deleteData ? "userDeletedWithData" : "userDeletedKeepData", { email: u.email }), async () => {
         await o.provisioner.remove(u.instanceId, deleteData);
         deleteUser(db, u.email);
       });
@@ -239,14 +247,14 @@ export function adminRoutes(o: {
     const email = str((await body(c)).email);
     const r = addAdmin(db, email, env.ALLOWED_EMAIL_DOMAINS);
     if (!r.ok) return fail(c, r.error);
-    audit(c, `Cấp quyền admin cho ${email.trim().toLowerCase()}`);
+    audit(c, logEvent("adminAdded", { email: email.trim().toLowerCase() }));
     return c.json({ ok: true });
   });
   app.post("/admins/remove", async (c) => {
     const email = str((await body(c)).email);
     const r = removeAdmin(db, email, me(c), env.BOOTSTRAP_ADMINS);
     if (!r.ok) return fail(c, r.error);
-    audit(c, `Bỏ quyền admin của ${email.toLowerCase()}`);
+    audit(c, logEvent("adminRemoved", { email: email.toLowerCase() }));
     return c.json({ ok: true });
   });
 
@@ -255,14 +263,15 @@ export function adminRoutes(o: {
     const b = await body(c);
     const r = addOfficeIp(db, str(b.text), str(b.label));
     if (!r.ok) return fail(c, r.error);
-    audit(c, `Thêm IP văn phòng ${str(b.text).trim()}${str(b.label) ? ` (${str(b.label).trim()})` : ""}`);
+    const ip = str(b.text).trim();
+    audit(c, str(b.label).trim() ? logEvent("officeIpAddedLabel", { ip, label: str(b.label).trim() }) : logEvent("officeIpAdded", { ip }));
     return c.json({ ok: true });
   });
   app.post("/office-ips/remove", async (c) => {
     const text = str((await body(c)).text);
     const r = removeOfficeIp(db, text, o.clientIp(c));
     if (!r.ok) return fail(c, r.error);
-    audit(c, `Xóa IP văn phòng ${text}`);
+    audit(c, logEvent("officeIpRemoved", { ip: text }));
     return c.json({ ok: true });
   });
 
@@ -285,26 +294,26 @@ export function adminRoutes(o: {
       notifyRequests: b.notifyRequests !== false,
     });
     if (!r.ok) return fail(c, r.error);
-    audit(c, str(b.appPassword) ? "Lưu cài đặt email (đổi app password)" : "Lưu cài đặt email");
+    audit(c, logEvent(str(b.appPassword) ? "emailSavedPassword" : "emailSaved"));
     return c.json(emailSettingsView(db));
   });
   app.post("/email/test", async (c) => {
     const to = me(c);
     try {
-      await o.sendMail({ to: [to], subject: "WhatsApp MCP: thư thử", text: "Cài đặt email thông báo của WhatsApp MCP hoạt động." });
+      await o.sendMail({ to: [to], subject: bilingualSubject("mailTestSubject"), text: bilingualBody("mailTestBody") });
     } catch (err) {
       markTested(db, `✕ ${new Date().toISOString()} lỗi`);
-      return fail(c, `Gửi thử lỗi: ${err instanceof Error ? err.message : "lỗi"}`, 502);
+      return fail(c, "testEmailFailed", 502, { error: err instanceof MailNotConfiguredError ? reqT(c).t("emailNotConfigured") : errText(c, err) });
     }
     markTested(db, `✓ ${new Date().toISOString()} tới ${to}`);
     return c.json(emailSettingsView(db));
   });
   app.post("/email/clear", (c) => {
     clearEmailSettings(db);
-    audit(c, "Xóa cài đặt email");
+    audit(c, logEvent("emailCleared"));
     return c.json(emailSettingsView(db));
   });
 
-  app.all("*", (c) => fail(c, "Không có route này", 404));
+  app.all("*", (c) => fail(c, "routeNotFound", 404));
   return app;
 }

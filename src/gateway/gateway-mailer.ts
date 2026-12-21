@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import nodemailer from "nodemailer";
+import type { ServerKey } from "./i18n/server-catalog.js";
 import { getSetting, setSetting } from "./gateway-store.js";
 import { decryptSecret, encryptSecret } from "./signed-value.js";
 
@@ -43,11 +44,11 @@ export function saveEmailSettings(
   db: DatabaseSync,
   keyHex: string,
   input: { from: string; displayName: string; appPassword?: string; recipients: string[]; notifyRequests: boolean },
-): { ok: true } | { ok: false; error: string } {
+): { ok: true } | { ok: false; error: ServerKey } {
   const from = input.from.trim().toLowerCase();
-  if (!EMAIL.test(from)) return { ok: false, error: "Địa chỉ gửi sai dạng" };
+  if (!EMAIL.test(from)) return { ok: false, error: "fromInvalid" };
   const recipients = [...new Set(input.recipients.map((r) => r.trim().toLowerCase()).filter(Boolean))];
-  if (recipients.some((r) => !EMAIL.test(r))) return { ok: false, error: "Có địa chỉ nhận sai dạng" };
+  if (recipients.some((r) => !EMAIL.test(r))) return { ok: false, error: "recipientInvalid" };
   const cur = read(db);
   const pw = input.appPassword?.replace(/\s+/g, "");
   setSetting(
@@ -73,11 +74,18 @@ export function clearEmailSettings(db: DatabaseSync): void {
 export type Mail = { to: string[]; subject: string; text: string };
 export type SendMail = (m: Mail) => Promise<void>;
 
+/** Chưa cài email thông báo (route dịch thành emailNotConfigured) */
+export class MailNotConfiguredError extends Error {
+  constructor() {
+    super("Notification email is not set up");
+  }
+}
+
 /** Gửi qua Gmail SMTP theo cài đặt hiện tại; chưa cài thì ném lỗi */
 export function gmailSender(db: DatabaseSync, keyHex: string): SendMail {
   return async (m) => {
     const s = read(db);
-    if (!s.from || !s.passwordBox) throw new Error("Chưa cài email thông báo");
+    if (!s.from || !s.passwordBox) throw new MailNotConfiguredError();
     const transport = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,

@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import type { ServerKey } from "./i18n/server-catalog.js";
 import { signValue, unsignValue } from "./signed-value.js";
 
 /**
@@ -68,26 +69,26 @@ type SignedClient = { k: "c"; r: string[]; n: string; a: ClientAuthMethod; exp: 
 
 export type RegisterResult =
   | { ok: true; body: Record<string, unknown> }
-  | { ok: false; error: "invalid_redirect_uri" | "invalid_client_metadata"; description: string; badHost: string | null };
+  | { ok: false; error: "invalid_redirect_uri" | "invalid_client_metadata"; description: ServerKey; badHost: string | null };
 
 /** DCR (RFC 7591): kiểm thông tin ứng dụng, trả client_id có ký (không lưu gì) */
 export function registerClient(secretHex: string, meta: unknown, allowed: string[], nowMs = Date.now()): RegisterResult {
   const m = (meta && typeof meta === "object" ? meta : {}) as Record<string, unknown>;
   const uris = m.redirect_uris;
   if (!Array.isArray(uris) || uris.length === 0 || uris.length > MAX_REDIRECTS) {
-    return { ok: false, error: "invalid_redirect_uri", description: "Cần 1-5 redirect_uris", badHost: null };
+    return { ok: false, error: "invalid_redirect_uri", description: "oauthNeedRedirectUris", badHost: null };
   }
   for (const u of uris) {
     const r = checkRedirectUri(u, allowed);
-    if (!r.ok) return { ok: false, error: "invalid_redirect_uri", description: "Địa chỉ trả về không được phép", badHost: r.host };
+    if (!r.ok) return { ok: false, error: "invalid_redirect_uri", description: "oauthRedirectNotAllowed", badHost: r.host };
   }
   const grants = m.grant_types;
   if (grants !== undefined && !(Array.isArray(grants) && grants.includes("authorization_code"))) {
-    return { ok: false, error: "invalid_client_metadata", description: "Chỉ hỗ trợ authorization_code", badHost: null };
+    return { ok: false, error: "invalid_client_metadata", description: "oauthOnlyAuthorizationCode", badHost: null };
   }
   const responses = m.response_types;
   if (responses !== undefined && !(Array.isArray(responses) && responses.includes("code"))) {
-    return { ok: false, error: "invalid_client_metadata", description: "Chỉ hỗ trợ response_type code", badHost: null };
+    return { ok: false, error: "invalid_client_metadata", description: "oauthOnlyResponseTypeCode", badHost: null };
   }
   const asked = m.token_endpoint_auth_method;
   const authMethod: ClientAuthMethod = asked === "client_secret_post" || asked === "client_secret_basic" ? asked : "none";

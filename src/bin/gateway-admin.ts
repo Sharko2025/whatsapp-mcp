@@ -4,6 +4,7 @@
 //   docker exec wa-gateway pnpm gateway:admin remove-user <email> [--delete-data]
 import { openGatewayRuntime } from "../gateway/gateway-runtime.js";
 import { addAdmin, deleteUser, getUser, insertUser, isAdmin, listUsers, log, nextInstanceId } from "../gateway/gateway-store.js";
+import { logEvent } from "../gateway/i18n/log-catalog.js";
 import { encryptSecret } from "../gateway/signed-value.js";
 
 const rt = openGatewayRuntime();
@@ -19,7 +20,7 @@ if (cmd === "list") {
   const { secretHex } = await rt.provisioner.create(id, email);
   insertUser(rt.db, { email, instanceId: id, secretBox: encryptSecret(rt.keyHex, secretHex) });
   if (flags.includes("--admin")) addAdmin(rt.db, email, rt.env.ALLOWED_EMAIL_DOMAINS);
-  log(rt.db, "admin", "cli", `Tạo tài khoản ${email} (${id}) bằng dòng lệnh`);
+  log(rt.db, "admin", "cli", logEvent("accountCreatedCli", { email, instance: id }));
   console.log(`Đã tạo ${email} -> wamcp-${id}`);
 } else if (cmd === "remove-user" && email) {
   const u = getUser(rt.db, email);
@@ -27,7 +28,7 @@ if (cmd === "list") {
   const deleteData = flags.includes("--delete-data");
   await rt.provisioner.remove(u.instanceId, deleteData);
   deleteUser(rt.db, email);
-  log(rt.db, "admin", "cli", `Xóa người dùng ${email}${deleteData ? " và XÓA DỮ LIỆU" : " (giữ dữ liệu)"} bằng dòng lệnh`);
+  log(rt.db, "admin", "cli", logEvent(deleteData ? "userDeletedWithDataCli" : "userDeletedKeepDataCli", { email }));
   console.log(`Đã xóa ${email}${deleteData ? " và dữ liệu" : " (giữ dữ liệu ở volume wamcp-data-" + u.instanceId + ")"}`);
 } else {
   console.log("Dùng: list | add-user <email> [--admin] | remove-user <email> [--delete-data]");
