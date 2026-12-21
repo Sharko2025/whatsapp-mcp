@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import { buildFtsMatchExpression } from "../shared/fold-vietnamese-for-search.js";
-import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type MessageRow } from "./message-row-mapping.js";
+import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type DisplayLang, type MessageRow } from "./message-row-mapping.js";
 
 export type MessageSearchOptions = {
   /** Từ khóa (tìm toàn văn, bỏ dấu); trống thì phải có người gửi hoặc khoảng ngày */
@@ -14,7 +14,7 @@ export type MessageSearchOptions = {
   files?: "only" | "exclude";
   limit: number;
   offset?: number;
-};
+} & DisplayLang;
 
 const HAS_FILE = "EXISTS (SELECT 1 FROM attachments a WHERE a.msg_id = m.msg_id AND a.kind = 'file')";
 const PAGE = "ORDER BY m.sent_at DESC, m.id DESC LIMIT :limit OFFSET :offset";
@@ -50,13 +50,13 @@ export function searchMessages(db: DatabaseSync, opts: MessageSearchOptions): Me
   const rows = db
     .prepare(`SELECT ${MESSAGE_COLUMNS} FROM ${from} ${SENDER_JOIN} WHERE ${where.join(" AND ")} ${PAGE}`)
     .all(params) as Array<Record<string, unknown>>;
-  return withAttachments(db, rows.map(toMessageRow));
+  return withAttachments(db, rows.map(toMessageRow), opts.lang);
 }
 
 /** Tin người khác nhắc tới mình (@tên mình, hoặc @Tất cả trong nhóm), mới nhất trước */
 export function listMessagesMentioningMe(
   db: DatabaseSync,
-  opts: { selfUid: string | null; limit: number; offset?: number },
+  opts: { selfUid: string | null; limit: number; offset?: number } & DisplayLang,
 ): MessageRow[] {
   if (!opts.selfUid) return [];
   const rows = db
@@ -69,13 +69,13 @@ export function listMessagesMentioningMe(
        ${PAGE}`,
     )
     .all({ self: opts.selfUid, limit: opts.limit, offset: opts.offset ?? 0 }) as Array<Record<string, unknown>>;
-  return withAttachments(db, rows.map(toMessageRow));
+  return withAttachments(db, rows.map(toMessageRow), opts.lang);
 }
 
 /** Tin của mình được người khác thả cảm xúc, tin vừa được thả gần nhất trước */
 export function listMyMessagesWithReactions(
   db: DatabaseSync,
-  opts: { selfUid: string | null; limit: number; offset?: number },
+  opts: { selfUid: string | null; limit: number; offset?: number } & DisplayLang,
 ): MessageRow[] {
   if (!opts.selfUid) return [];
   const rows = db
@@ -88,7 +88,7 @@ export function listMyMessagesWithReactions(
        ORDER BY last_reacted_at DESC, m.id DESC LIMIT :limit OFFSET :offset`,
     )
     .all({ self: opts.selfUid, limit: opts.limit, offset: opts.offset ?? 0 }) as Array<Record<string, unknown>>;
-  return withAttachments(db, rows.map(toMessageRow));
+  return withAttachments(db, rows.map(toMessageRow), opts.lang);
 }
 
 export type ThreadSender = { senderId: string; name: string | null; avatarUrl: string | null; isSelf: boolean; count: number };

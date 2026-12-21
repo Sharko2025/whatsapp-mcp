@@ -47,6 +47,7 @@ import {
   type WhatsAppConnector,
   type LinkedDevice,
 } from "./whatsapp-port.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /** Giữ tối đa chừng này sự kiện tới trước khi listener gắn (một lần đồng bộ lịch sử là vài chục sự kiện) */
 /** Giãn nhịp xin điện thoại gửi lại file cũ: giống người bấm xem ảnh cũ, không dội hàng trăm yêu cầu */
@@ -229,7 +230,7 @@ class BaileysSession implements WhatsAppConnection {
         const loggedOut = code === DisconnectReason.loggedOut;
         this.emit({ type: "connection", state: "closed", closeCode: code, closeReason: reason, loggedOut });
         if (this.firstOpen && (loggedOut || (code !== null && FATAL_CODES.has(code)))) {
-          this.firstOpen.reject(loggedOut ? new WhatsAppLoggedOutError() : new Error(`WhatsApp từ chối kết nối (${code}): ${reason ?? ""}`));
+          this.firstOpen.reject(loggedOut ? new WhatsAppLoggedOutError() : new Error(sessionT().t("connectionRefused", { code: code ?? "?", detail: reason ?? "" })));
           this.firstOpen = null;
           return;
         }
@@ -341,7 +342,7 @@ class BaileysSession implements WhatsAppConnection {
   }
 
   private live(): WASocket {
-    if (!this.open || !this.sock) throw new Error("WhatsApp chưa kết nối");
+    if (!this.open || !this.sock) throw new Error(sessionT().t("notConnected"));
     return this.sock;
   }
 
@@ -562,11 +563,11 @@ export class BaileysConnector implements WhatsAppConnector {
   constructor(private readonly o: BaileysOptions) {}
 
   async connect(opts: { authFile: string; keyHex: string; getMessage?: (key: WaKey) => unknown | undefined }): Promise<WhatsAppConnection> {
-    if (!fs.existsSync(opts.authFile)) throw new WhatsAppLoggedOutError("Chưa liên kết thiết bị");
+    if (!fs.existsSync(opts.authFile)) throw new WhatsAppLoggedOutError(sessionT().t("deviceNotLinked"));
     const store = new EncryptedAuthStore(opts.authFile, opts.keyHex);
     if (!store.hasCreds()) {
       store.close();
-      throw new WhatsAppLoggedOutError("Chưa liên kết thiết bị");
+      throw new WhatsAppLoggedOutError(sessionT().t("deviceNotLinked"));
     }
     const session = new BaileysSession(store, { ...this.o, getMessage: opts.getMessage ?? this.o.getMessage });
     try {
@@ -611,7 +612,7 @@ export class BaileysConnector implements WhatsAppConnector {
       if (aborted) return;
       sock?.end(undefined);
       store.close();
-      if (!me) throw new Error("Liên kết xong nhưng không biết là số nào");
+      if (!me) throw new Error(sessionT().t("linkedUnknownNumber"));
       removeAuthFile(opts.authFile);
       for (const suffix of ["", "-wal", "-shm"]) if (fs.existsSync(linkingFile + suffix)) fs.renameSync(linkingFile + suffix, opts.authFile + suffix);
       opts.onEvent({ type: "linked" });
@@ -653,7 +654,7 @@ export class BaileysConnector implements WhatsAppConnector {
           else if (!aborted) {
             store.close();
             removeAuthFile(linkingFile);
-            fail(new Error(code === 408 ? "Mã liên kết đã hết hạn - bấm tạo mã mới" : `Liên kết không thành công (${code ?? "?"}): ${closeMessageOf(u.lastDisconnect) ?? ""}`));
+            fail(new Error(code === 408 ? sessionT().t("linkCodeExpired") : sessionT().t("linkFailedCode", { code: code ?? "?", detail: closeMessageOf(u.lastDisconnect) ?? "" })));
           }
         }
       });

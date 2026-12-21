@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { BACKEND_TEXT_LANG, dashboardApiT } from "../../i18n/server-text.js";
+import type { Lang } from "../../shared/i18n/lang.js";
 
 /**
  * Token cho MCP qua HTTPS (`/mcp`), mỗi container (người dùng) một kho riêng: `data/instance.db` - không gắn với số
@@ -106,14 +108,16 @@ export type CreateTokenResult = { ok: true; token: string; record: McpTokenRecor
 
 export function createMcpToken(
   db: DatabaseSync,
-  o: { instanceId: string; name: string; days: number; now: Date; client?: string | null },
+  /** `lang`: ngôn ngữ câu lỗi (chỉ dashboard tạo token) */
+  o: { instanceId: string; name: string; days: number; now: Date; client?: string | null; lang?: Lang },
 ): CreateTokenResult {
+  const t = dashboardApiT(o.lang ?? BACKEND_TEXT_LANG);
   const client = o.client?.trim().toLowerCase() || null;
-  if (client !== null && !/^[a-z0-9.-]{1,80}$/.test(client)) return { ok: false, error: "Tên miền ứng dụng không hợp lệ" };
+  if (client !== null && !/^[a-z0-9.-]{1,80}$/.test(client)) return { ok: false, error: t.t("tokenClientInvalid") };
   const name = o.name.trim().replace(/\s+/g, " ");
-  if (!name || name.length > 60) return { ok: false, error: "Tên token 1-60 ký tự" };
-  if (!(TOKEN_LIFETIMES_DAYS as readonly number[]).includes(o.days)) return { ok: false, error: "Hạn dùng phải là 30 / 90 / 180 / 365 ngày hoặc không bao giờ hết hạn" };
-  if (listMcpTokens(db, o.now).length >= MAX_ACTIVE_TOKENS) return { ok: false, error: `Tối đa ${MAX_ACTIVE_TOKENS} token đang dùng - thu hồi bớt token cũ` };
+  if (!name || name.length > 60) return { ok: false, error: t.t("tokenNameLength") };
+  if (!(TOKEN_LIFETIMES_DAYS as readonly number[]).includes(o.days)) return { ok: false, error: t.t("tokenLifetimeInvalid") };
+  if (listMcpTokens(db, o.now).length >= MAX_ACTIVE_TOKENS) return { ok: false, error: t.t("tokenLimit", { max: MAX_ACTIVE_TOKENS }) };
   const token = `wmcp_${o.instanceId}_${randomBytes(32).toString("base64url")}`;
   const prefix = `${token.slice(0, `wmcp_${o.instanceId}_`.length + 4)}…`;
   const createdAt = o.now.toISOString();

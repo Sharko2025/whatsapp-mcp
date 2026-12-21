@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 import { createJsonFileExclusive, readJsonFile } from "../shared/json-file-store.js";
+import { BACKEND_TEXT_LANG, dashboardApiT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Mật khẩu dashboard do người dùng tạo ở lần mở đầu tiên. Chỉ lưu bản băm scrypt
@@ -32,11 +34,12 @@ export function dashboardPasswordFile(dataDir: string): string {
  */
 const normalize = (password: string) => password.normalize("NFC");
 
-/** Câu lỗi nếu mật khẩu mới không dùng được, null nếu ổn */
-export function passwordProblem(password: string): string | null {
+/** Câu lỗi (theo `lang`) nếu mật khẩu mới không dùng được, null nếu ổn */
+export function passwordProblem(password: string, lang: Lang = BACKEND_TEXT_LANG): string | null {
   const n = [...normalize(password)].length;
-  if (n < MIN_PASSWORD_LENGTH) return `Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự`;
-  if (n > MAX_PASSWORD_LENGTH) return `Mật khẩu dài tối đa ${MAX_PASSWORD_LENGTH} ký tự`;
+  const t = dashboardApiT(lang);
+  if (n < MIN_PASSWORD_LENGTH) return t.t("passwordTooShort", { min: MIN_PASSWORD_LENGTH });
+  if (n > MAX_PASSWORD_LENGTH) return t.t("passwordTooLong", { max: MAX_PASSWORD_LENGTH });
   return null;
 }
 

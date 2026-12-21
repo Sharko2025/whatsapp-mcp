@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
-import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type MessageRow } from "./message-row-mapping.js";
+import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type DisplayLang, type MessageRow } from "./message-row-mapping.js";
 
 // Danh sách hội thoại tách sang thread-list-queries.ts, dựng dòng tin sang message-row-mapping.ts,
 // tìm / lọc tin sang message-search-queries.ts; xuất lại để chỗ gọi cũ giữ nguyên
@@ -14,7 +14,7 @@ export { searchMessages } from "./message-search-queries.js";
  */
 export function readThread(
   db: DatabaseSync,
-  opts: { threadId: string; threadType: ThreadKind; beforeId?: number; limit: number },
+  opts: { threadId: string; threadType: ThreadKind; beforeId?: number; limit: number } & DisplayLang,
 ): MessageRow[] {
   const cursor = opts.beforeId
     ? (db.prepare("SELECT sent_at, id FROM messages WHERE id = ?").get(opts.beforeId) as
@@ -36,5 +36,5 @@ export function readThread(
       cursorId: cursor?.id ?? null,
       limit: opts.limit,
     }) as Array<Record<string, unknown>>;
-  return withAttachments(db, rows.reverse().map(toMessageRow));
+  return withAttachments(db, rows.reverse().map(toMessageRow), opts.lang);
 }

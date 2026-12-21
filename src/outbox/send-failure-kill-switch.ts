@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { markSendFailed, type OutboxItem } from "../storage/outbox-store.js";
 import { setKillSwitch } from "../storage/send-control-store.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Ghi một lần gửi hỏng và bật khóa khẩn cấp (CLAUDE.md: lỗi gửi đầu tiên bật kill switch). WhatsApp khóa số rất nặng tay
@@ -9,6 +10,6 @@ import { setKillSwitch } from "../storage/send-control-store.js";
  */
 export function recordSendFailure(db: DatabaseSync, item: OutboxItem, message: string): { killed: boolean } {
   markSendFailed(db, item.id, message);
-  setKillSwitch(db, true, `Lỗi khi gửi #${item.id}: ${message}`);
+  setKillSwitch(db, true, outboxT().t("killSendFailed", { id: item.id, detail: message }));
   return { killed: true };
 }

@@ -18,6 +18,7 @@ import { getSendSettings } from "../storage/send-settings-store.js";
 import { blockReasonBeforeSend, gatherSendPolicyInput } from "./gather-send-policy-input.js";
 import { recordSendFailure } from "./send-failure-kill-switch.js";
 import { evaluateSendPolicy, randomGapMs } from "./send-policy.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Gửi một tin chữ; `mentions` = nhắc tên (@) trong tin vào nhóm (rỗng = tin chữ thường); `replyTo` = tin gốc được trả lời;
@@ -109,7 +110,7 @@ export class OutboxSender {
     const maxLateHours = item.mode === "batch" ? Math.max(settings.maxLatenessHours, BATCH_MIN_LATENESS_HOURS) : settings.maxLatenessHours;
     const dueAt = new Date(item.notBefore ?? item.approvedAt ?? item.createdAt).getTime();
     if (now.getTime() - dueAt > maxLateHours * 3_600_000) {
-      markSendFailed(db, item.id, `Quá hạn: chờ hơn ${maxLateHours} giờ so với giờ dự kiến, không gửi nữa.`);
+      markSendFailed(db, item.id, outboxT().t("storedOverdue", { hours: maxLateHours }));
       log.warn({ id: item.id }, "Bỏ tin quá hạn");
       return 0;
     }
@@ -154,7 +155,7 @@ export class OutboxSender {
           : item.forwardOf !== null
             ? await this.d.forward(item)
             : await this.d.sendText(item.threadId, item.threadType, item.text, item.mentions, item.replyTo, item.styles);
-      if (!result.msgId) throw new Error("WhatsApp không trả mã tin - không rõ tin đã tới chưa");
+      if (!result.msgId) throw new Error(outboxT().t("sendNoMsgId"));
       markSent(db, item.id, result.msgId);
       log.info({ id: item.id, threadId: item.threadId, msgId: result.msgId }, "Đã gửi tin trong hàng đợi");
     } catch (err) {
@@ -165,7 +166,7 @@ export class OutboxSender {
   }
 
   private sendFiles(item: OutboxItem): Promise<{ msgId: string | null }> {
-    if (!this.d.sendFiles) throw new Error("Daemon chưa hỗ trợ gửi file");
+    if (!this.d.sendFiles) throw new Error(outboxT().t("sendFilesUnsupported"));
     return this.d.sendFiles(item);
   }
 

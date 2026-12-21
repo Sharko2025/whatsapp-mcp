@@ -124,6 +124,7 @@ function mentionPending(db: DatabaseSync, sinceIso: string, selfUid: string): Ar
   return out;
 }
 
+// i18n: phase 3 (MCP) - nhãn loại tin ở trên chỉ dùng cho công cụ MCP, chưa dịch
 /** Hội thoại chờ mình trả lời có tin từ `sinceIso`, tin chờ mới nhất trước */
 export function listUnrepliedThreads(db: DatabaseSync, opts: { sinceIso: string }): UnrepliedThread[] {
   const selfUid = getMeta(db, "self_uid");

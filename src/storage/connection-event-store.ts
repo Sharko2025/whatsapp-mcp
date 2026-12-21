@@ -1,4 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
+import { sessionT } from "../i18n/server-text.js";
+import { LANGS } from "../shared/i18n/lang.js";
 
 export type ConnectionEventKind = "login" | "connected" | "closed" | "error" | "gave_up" | "stopped" | "logged_out";
 
@@ -53,7 +55,11 @@ function lastLifecycleEvent(db: DatabaseSync, beforeIso?: string): { at: string;
  * nên khoảng thủng sau đó sẽ vô hình. Lúc khởi động, nếu trạng thái nghe cuối
  * vẫn là `connected`, ghi bù một `closed` tại mốc heartbeat cuối cùng còn biết.
  */
-const DANGLING_DETAIL = "Tiến trình dừng đột ngột (ghi bù lúc khởi động lại)";
+// Câu lưu trong DB (BACKEND_TEXT_LANG); dashboard dịch lúc đọc. So sánh bên dưới cũng dùng đúng câu đã lưu
+const DANGLING_DETAIL = sessionT().t("eventDaemonStopped");
+/** Dòng đã lưu là câu này (bản nào cũng được: dòng cũ tiếng Việt, dòng sau khi đổi BACKEND_TEXT_LANG) */
+const isDetail = (detail: string | null, key: "eventSuspended" | "eventDaemonStopped") =>
+  detail !== null && LANGS.some((lang) => sessionT(lang).t(key) === detail);
 
 export function closeDanglingConnection(db: DatabaseSync, lastHeartbeatAt: string | null): boolean {
   const last = lastLifecycleEvent(db);
@@ -64,7 +70,7 @@ export function closeDanglingConnection(db: DatabaseSync, lastHeartbeatAt: strin
 }
 
 /** Ghi chú của sự kiện `closed` do `recordSuspendGap` ghi bù - `listenerGaps` nhận ra khoảng máy ngủ qua nó */
-const SUSPEND_DETAIL = "Máy ngủ hoặc tiến trình bị treo (ghi bù khi chạy tiếp)";
+const SUSPEND_DETAIL = sessionT().t("eventSuspended");
 
 /**
  * Máy ngủ (gập máy) thì tiến trình đứng im và WebSocket chết im lặng: listener không ghi được
@@ -84,7 +90,7 @@ export function recordSuspendGap(
     .get(p.fromIso);
   recordConnectionEvent(db, "closed", { at: p.fromIso, detail: SUSPEND_DETAIL });
   if (p.listenerConnected && !afterSleep) {
-    recordConnectionEvent(db, "connected", { at: p.nowIso, detail: "Nghe tiếp sau khi máy thức" });
+    recordConnectionEvent(db, "connected", { at: p.nowIso, detail: sessionT().t("eventResumed") });
   }
 }
 
@@ -147,8 +153,8 @@ export function listenerGaps(db: DatabaseSync, sinceIso: string, opts?: GapOptio
         from: r.at,
         to: null,
         closeCode: r.code,
-        ...(r.detail === SUSPEND_DETAIL ? { asleep: true } : {}),
-        ...(r.detail === DANGLING_DETAIL || r.kind === "stopped" ? { daemonStopped: true } : {}),
+        ...(isDetail(r.detail, "eventSuspended") ? { asleep: true } : {}),
+        ...(isDetail(r.detail, "eventDaemonStopped") || r.kind === "stopped" ? { daemonStopped: true } : {}),
       };
     }
   }

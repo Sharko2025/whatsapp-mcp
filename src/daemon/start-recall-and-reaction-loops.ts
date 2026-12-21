@@ -4,6 +4,7 @@ import { OutboxRecaller } from "../outbox/outbox-recall-loop.js";
 import { ReactionSender } from "../outbox/reaction-sender-loop.js";
 import { whatsappKeyOf } from "../whatsapp/outbox-whatsapp-content.js";
 import type { WhatsAppConnection } from "../whatsapp/whatsapp-port.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Hai vòng nhỏ trong daemon làm việc người dùng yêu cầu trên một tin đã có: xóa với mọi người tin kho đã gửi (MCP /
@@ -32,7 +33,7 @@ export function startRecallAndReactionLoops(d: {
     isListenerConnected: d.isListenerConnected,
     react: async (r) => {
       const key = whatsappKeyOf(d.db, r.msgId);
-      if (!key) throw new Error("Không còn tin này trong kho");
+      if (!key) throw new Error(outboxT().t("messageGoneFromArchive"));
       await d.conn.react(key, r.icon);
     },
   });

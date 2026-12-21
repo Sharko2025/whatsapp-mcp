@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import { effectiveMime } from "../../shared/safe-mime-from-file-name.js";
 import { getAttachment } from "../../storage/attachment-queue-store.js";
 import type { DashboardContext } from "../dashboard-context.js";
+import { apiT } from "../../i18n/server-text.js";
 
 /** "bytes=a-b" / "bytes=a-" / "bytes=-n" -> [start, end] trong file; sai hoặc nhiều đoạn thì null */
 export function parseByteRange(header: string | undefined, size: number): [number, number] | null {
@@ -32,10 +33,10 @@ export function mediaFileRoute(ctx: DashboardContext): Hono {
   app.get("/media/:id", (c) => {
     const id = Number(c.req.param("id"));
     const a = Number.isInteger(id) && id > 0 ? getAttachment(ctx.db, id) : null;
-    if (!a || a.status !== "done" || typeof a.local_path !== "string") return c.json({ error: "File chưa có" }, 404);
+    if (!a || a.status !== "done" || typeof a.local_path !== "string") return c.json({ error: apiT(c).t("fileNotReady") }, 404);
     const mediaRoot = path.resolve(ctx.paths.mediaDir);
     const file = path.resolve(mediaRoot, a.local_path);
-    if (!file.startsWith(mediaRoot + path.sep) || !fs.existsSync(file)) return c.json({ error: "File chưa có" }, 404);
+    if (!file.startsWith(mediaRoot + path.sep) || !fs.existsSync(file)) return c.json({ error: apiT(c).t("fileNotReady") }, 404);
 
     const size = fs.statSync(file).size;
     const fileName = typeof a.file_name === "string" ? a.file_name : path.basename(file);

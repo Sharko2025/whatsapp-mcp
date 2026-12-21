@@ -4,6 +4,7 @@ import { getMeta } from "./thread-directory-store.js";
 /** Heartbeat ghi mỗi phút khi listener nối; cũ hơn 3 phút là daemon/listener không còn chạy */
 export const HEARTBEAT_STALE_MS = 3 * 60_000;
 
+// i18n: phase 3 (MCP) - lý do chỉ trả cho công cụ MCP, chưa dịch
 /**
  * Daemon có đang ở trạng thái gửi được không - để MCP báo ngay "daemon không
  * chạy" thay vì xếp tin vào hàng đợi rồi để nó nằm đó không ai gửi.

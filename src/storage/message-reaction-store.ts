@@ -1,6 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
 import { isDeletedMessage } from "./deleted-message-store.js";
+import { archiveDisplayT, BACKEND_TEXT_LANG } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /** Một lần thả cảm xúc (hoặc gỡ), đã chuẩn hóa từ sự kiện WhatsApp */
 export type ReactionInput = {
@@ -40,7 +42,12 @@ type TapRow = { msg_id: string; action_id: string; reactor_id: string; icon: str
  * Cảm xúc hiện tại của các tin, gộp theo loại (loại được thả đầu tiên đứng trước). WhatsApp: mỗi người chỉ MỘT cảm xúc
  * trên một tin - lần thả mới nhất của người đó thay mọi lần trước; lần mới nhất là gỡ (chuỗi rỗng) thì người đó không còn.
  */
-export function reactionSummaries(db: DatabaseSync, msgIds: string[], selfUid: string | null): Map<string, ReactionSummary[]> {
+export function reactionSummaries(
+  db: DatabaseSync,
+  msgIds: string[],
+  selfUid: string | null,
+  lang: Lang = BACKEND_TEXT_LANG,
+): Map<string, ReactionSummary[]> {
   const out = new Map<string, ReactionSummary[]>();
   if (msgIds.length === 0) return out;
   const rows = db
@@ -51,6 +58,7 @@ export function reactionSummaries(db: DatabaseSync, msgIds: string[], selfUid: s
     )
     .all(...msgIds) as TapRow[];
 
+  const you = archiveDisplayT(lang).t("you");
   // Lần thả mới nhất của từng người trên từng tin (rows đã xếp theo giờ)
   const latest = new Map<string, TapRow>();
   for (const row of rows) latest.set(`${row.msg_id}|${row.reactor_id}`, row);
@@ -64,7 +72,7 @@ export function reactionSummaries(db: DatabaseSync, msgIds: string[], selfUid: s
       list.push(s);
     }
     const mine = selfUid !== null && row.reactor_id === selfUid;
-    const name = mine ? "Bạn" : (row.display_name ?? row.reactor_id);
+    const name = mine ? you : (row.display_name ?? row.reactor_id);
     s.count++;
     s.tapIds.push(row.action_id);
     s.mine ||= mine;

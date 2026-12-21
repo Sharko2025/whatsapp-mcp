@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Logger } from "pino";
 import { getKillSwitch } from "../storage/send-control-store.js";
 import { markReactionDone, markReactionFailed, nextReactionRequest, type ReactionRequest } from "../storage/reaction-request-store.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Thả cảm xúc theo yêu cầu từ dashboard (rê chuột vào tin, bấm Thích hoặc một cảm xúc). Vòng này trong daemon
@@ -39,9 +40,9 @@ export class ReactionSender {
       const { db, log } = this.d;
       const req = nextReactionRequest(db);
       if (!req) return;
-      if (this.d.isReadOnly()) return void markReactionFailed(db, req.id, "Số đang ở chế độ Chỉ đọc - không thả cảm xúc.");
+      if (this.d.isReadOnly()) return void markReactionFailed(db, req.id, outboxT().t("reactionReadOnly"));
       const kill = getKillSwitch(db);
-      if (kill.killed) return void markReactionFailed(db, req.id, `Khóa khẩn cấp đang bật (${kill.reason ?? "không rõ lý do"}).`);
+      if (kill.killed) return void markReactionFailed(db, req.id, outboxT().t("reactionKillSwitch", { reason: kill.reason ?? outboxT().t("unknownReason") }));
       if (!this.d.isListenerConnected()) return;
       try {
         await this.d.react(req);
@@ -49,7 +50,7 @@ export class ReactionSender {
         log.info({ id: req.id, msgId: req.msgId, icon: req.icon }, "Đã thả cảm xúc");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        markReactionFailed(db, req.id, `WhatsApp không nhận: ${message}`);
+        markReactionFailed(db, req.id, outboxT().t("reactionRefused", { detail: message }));
         log.warn({ id: req.id, err }, "Thả cảm xúc hỏng");
       }
     } finally {

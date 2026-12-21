@@ -9,6 +9,9 @@ import { reactionSummaries, type ReactionSummary } from "./message-reaction-stor
 import type { TextStyleSpan } from "./message-text-styles.js";
 import { createNoticeRenderer, type NoticeAvatar } from "./system-notice-display.js";
 import { getMeta } from "./thread-directory-store.js";
+import { BACKEND_TEXT_LANG } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
+import { localizeGroupNoticeText } from "../i18n/stored-text.js";
 
 /**
  * Dựng một dòng tin để hiện (dùng chung cho đọc hội thoại, tìm kiếm, lọc): cột cần đọc, chuyển dòng SQL thành
@@ -113,12 +116,18 @@ export function toMessageRow(r: Record<string, unknown>): MessageRow {
   return row;
 }
 
+/**
+ * Ngôn ngữ của phần chữ dựng lúc đọc (thông báo nhóm, "Bạn" ở cảm xúc, nhãn trích dẫn): dashboard truyền theo yêu cầu,
+ * MCP không truyền (BACKEND_TEXT_LANG)
+ */
+export type DisplayLang = { lang?: Lang };
+
 /** Gắn đính kèm + cảm xúc cho các tin vừa đọc */
-export function withAttachments(db: DatabaseSync, messages: MessageRow[]): MessageRow[] {
+export function withAttachments(db: DatabaseSync, messages: MessageRow[], lang: Lang = BACKEND_TEXT_LANG): MessageRow[] {
   if (messages.length === 0) return messages;
   const selfUid = getMeta(db, "self_uid");
-  const reactions = reactionSummaries(db, messages.map((m) => m.msgId), selfUid);
-  const noticeOf = createNoticeRenderer(db);
+  const reactions = reactionSummaries(db, messages.map((m) => m.msgId), selfUid, lang);
+  const noticeOf = createNoticeRenderer(db, lang);
   const userThread = db.prepare("SELECT 1 FROM threads WHERE thread_id = ? AND thread_type = 'user'");
   for (const m of messages) {
     m.reactions = reactions.get(m.msgId) ?? [];
@@ -126,10 +135,12 @@ export function withAttachments(db: DatabaseSync, messages: MessageRow[]): Messa
     // Thông báo nhóm: câu theo danh bạ hiện tại, tên in đậm
     const notice = extras.notice ? noticeOf(extras.notice) : null;
     if (notice) Object.assign(m, { text: notice.text, textStyles: notice.textStyles, noticeAvatars: notice.avatars, noticePeople: notice.people });
-    m.quote = quotePreviewFromExtras(extras.quote, selfUid);
+    // Dòng thông báo cũ không có dữ liệu để dựng lại: đổi câu đã lưu sang ngôn ngữ người đọc
+    else if (m.msgType === "group_event") m.text = localizeGroupNoticeText(m.text, lang);
+    m.quote = quotePreviewFromExtras(extras.quote, selfUid, lang);
     if (m.contactCard?.userId && userThread.get(m.contactCard.userId)) m.contactCard.threadId = m.contactCard.userId;
   }
-  resolveQuotePreviews(db, messages);
+  resolveQuotePreviews(db, messages, lang);
   applyMentionNames(db, messages, (m) => mentionSourceOf.get(m));
   const stmt = db.prepare(
     `SELECT id, msg_id, kind, status, file_name, local_path, size_bytes, mime, last_error, sha256

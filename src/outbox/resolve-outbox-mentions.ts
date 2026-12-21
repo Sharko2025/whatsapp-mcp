@@ -2,6 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import type { ThreadSummary } from "../storage/message-read-queries.js";
 import type { OutboxMention } from "../storage/outbox-store.js";
 import { makeDbJidResolver } from "../storage/whatsapp-directory-store.js";
+import { outboxT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Nhắc tên (@) trong tin gửi vào nhóm. Hàng đợi lưu mỗi chỗ nhắc dạng `[{ uid, pos, len }]` (vị trí + độ dài đoạn
@@ -30,24 +32,26 @@ export function resolveOutboxMentions(
   thread: ThreadSummary,
   text: string,
   requests: MentionRequest[] | undefined,
+  lang?: Lang,
 ): OutboxMention[] | { error: string } {
   if (!requests || requests.length === 0) return [];
-  if (thread.threadType !== "group") return { error: "Chỉ nhắc tên (@) được trong nhóm - tin 1-1 không có nhắc tên." };
-  if (requests.length > MAX_MENTIONS) return { error: `Tối đa ${MAX_MENTIONS} người được nhắc tên mỗi tin.` };
+  const t = outboxT(lang);
+  if (thread.threadType !== "group") return { error: t.t("mentionOnlyInGroups") };
+  if (requests.length > MAX_MENTIONS) return { error: t.t("mentionTooMany", { max: MAX_MENTIONS }) };
   const isMember = db.prepare("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ? LIMIT 1");
   const hasPosted = db.prepare("SELECT 1 FROM messages WHERE thread_id = ? AND sender_id = ? LIMIT 1");
   const mentions: OutboxMention[] = [];
   let cursor = 0;
   for (const r of requests) {
     const uid = canonicalMentionId(db, r.userId);
-    if (!uid) return { error: `user_id "${r.userId}" không hợp lệ (phải là số WhatsApp, vd 84901234567@s.whatsapp.net).` };
-    if (!r.text.startsWith("@") || r.text.length < 2) return { error: `Đoạn nhắc tên "${r.text}" phải bắt đầu bằng @ (vd "@Mango").` };
+    if (!uid) return { error: t.t("mentionBadUserId", { userId: r.userId }) };
+    if (!r.text.startsWith("@") || r.text.length < 2) return { error: t.t("mentionNeedsAt", { text: r.text }) };
     if (!isMember.get(thread.threadId, uid) && !hasPosted.get(thread.threadId, uid)) {
-      return { error: `user_id=${r.userId} không phải thành viên nhóm này theo kho - không nhắc tên để tránh tag nhầm người.` };
+      return { error: t.t("mentionNotMember", { userId: r.userId }) };
     }
     const pos = text.indexOf(r.text, cursor);
     if (pos < 0) {
-      return { error: `Không thấy "${r.text}" trong nội dung tin (sau chỗ nhắc trước đó) - liệt kê người được nhắc theo đúng thứ tự xuất hiện.` };
+      return { error: t.t("mentionTextMissing", { text: r.text }) };
     }
     mentions.push({ uid, pos, len: r.text.length });
     cursor = pos + r.text.length;

@@ -8,6 +8,7 @@ import {
 } from "../../storage/seen-sync-setting-store.js";
 import type { SeenSyncResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
+import { apiT } from "../../i18n/server-text.js";
 
 /**
  * Cài đặt > Đồng bộ: nút "Đồng bộ đã đọc sang điện thoại" của số đang dùng, kèm trạng thái "Thông báo đã xem" trong WhatsApp. Route chỉ
@@ -26,7 +27,7 @@ export function seenSyncRoute(ctx: DashboardContext): Hono {
 
   app.put("/seen-sync", async (c) => {
     const body = (await c.req.json().catch(() => null)) as { enabled?: unknown } | null;
-    if (typeof body?.enabled !== "boolean") return c.json({ error: "enabled phải là true/false" }, 400);
+    if (typeof body?.enabled !== "boolean") return c.json({ error: apiT(c).t("enabledMustBeBoolean") }, 400);
     setSeenSyncEnabled(db, body.enabled);
     return c.json(response());
   });

@@ -4,6 +4,7 @@ import { SESSION_COOKIE, SESSION_TTL_MS } from "../dashboard-auth.js";
 import type { AuthStatusResponse, LoginRequest, MeResponse, SetupRequest } from "../dashboard-api-contract.js";
 import type { DashboardAppContext } from "../dashboard-context.js";
 import { LoginAttemptLimiter } from "../login-attempt-limiter.js";
+import { apiT, requestLang } from "../../i18n/server-text.js";
 
 /**
  * Mật khẩu dashboard: tạo lần đầu (khi chưa có), đăng nhập, đăng xuất. Các route
@@ -24,7 +25,7 @@ export function dashboardPasswordRoutes(ctx: DashboardAppContext): Hono {
   if (gateway) {
     app.get("/auth/status", (c) => c.json({ passwordSet: true, loggedIn: true, mode: "gateway" } satisfies AuthStatusResponse));
     app.get("/auth/me", (c) => c.json(me()));
-    app.all("/auth/*", (c) => c.json({ error: "Không dùng mật khẩu ở chế độ gateway" }, 404));
+    app.all("/auth/*", (c) => c.json({ error: apiT(c).t("noPasswordInGatewayMode") }, 404));
     return app;
   }
   const startSession = (c: Context) =>
@@ -46,23 +47,23 @@ export function dashboardPasswordRoutes(ctx: DashboardAppContext): Hono {
   app.post("/auth/setup", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as Partial<SetupRequest>;
     if (typeof body.password !== "string" || typeof body.confirm !== "string") {
-      return c.json({ error: "Thiếu mật khẩu hoặc phần nhập lại" }, 400);
+      return c.json({ error: apiT(c).t("passwordOrConfirmMissing") }, 400);
     }
-    if (body.password !== body.confirm) return c.json({ error: "Hai lần nhập mật khẩu không khớp" }, 400);
-    const result = await ctx.auth.setupPassword(body.password);
+    if (body.password !== body.confirm) return c.json({ error: apiT(c).t("passwordMismatch") }, 400);
+    const result = await ctx.auth.setupPassword(body.password, requestLang(c));
     if (!result.ok) return c.json({ error: result.message }, result.reason === "already_set" ? 409 : 400);
     startSession(c);
     return c.json(me());
   });
 
   app.post("/auth/login", async (c) => {
-    if (!ctx.auth.isPasswordSet()) return c.json({ error: "Chưa tạo mật khẩu dashboard" }, 409);
+    if (!ctx.auth.isPasswordSet()) return c.json({ error: apiT(c).t("passwordNotCreated") }, 409);
     const locked = limiter.secondsLocked();
-    if (locked > 0) return c.json({ error: `Sai mật khẩu quá nhiều lần - thử lại sau ${locked} giây` }, 429);
+    if (locked > 0) return c.json({ error: apiT(c).t("tooManyAttempts", { seconds: locked }) }, 429);
     const body = (await c.req.json().catch(() => ({}))) as Partial<LoginRequest>;
     if (typeof body.password !== "string" || !(await ctx.auth.checkPassword(body.password))) {
       limiter.recordFailure();
-      return c.json({ error: "Sai mật khẩu" }, 401);
+      return c.json({ error: apiT(c).t("wrongPassword") }, 401);
     }
     limiter.recordSuccess();
     startSession(c);
@@ -75,7 +76,7 @@ export function dashboardPasswordRoutes(ctx: DashboardAppContext): Hono {
   });
 
   app.get("/auth/me", (c) =>
-    ctx.auth.verifyToken(getCookie(c, SESSION_COOKIE)) ? c.json(me()) : c.json({ error: "Chưa đăng nhập dashboard" }, 401),
+    ctx.auth.verifyToken(getCookie(c, SESSION_COOKIE)) ? c.json(me()) : c.json({ error: apiT(c).t("notSignedIn") }, 401),
   );
   return app;
 }

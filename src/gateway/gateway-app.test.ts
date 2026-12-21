@@ -250,6 +250,15 @@ describe("gateway: chuyển tới đúng container, tách người dùng", () =>
     assert.equal(rb.instance, `wamcp-${b}`);
   });
 
+  it("chỉ cookie lang sang container (lỗi JSON của dashboard theo ngôn ngữ người dùng), cookie phiên gateway thì không", async () => {
+    const s = setup();
+    await s.addUser("an.tran@pebsteel.com");
+    const vi = (await (await s.call("/api/threads", { email: "an.tran@pebsteel.com", lang: "vi" })).json()) as { cookie: string | null };
+    assert.equal(vi.cookie, "lang=vi");
+    const en = (await (await s.call("/api/threads", { email: "an.tran@pebsteel.com", lang: "en" })).json()) as { cookie: string | null };
+    assert.equal(en.cookie, "lang=en");
+  });
+
   it("/mcp: token chọn container theo mã người dùng, giữ header Authorization; token của mã không tồn tại 401", async () => {
     const s = setup();
     await s.addUser("an.tran@pebsteel.com");

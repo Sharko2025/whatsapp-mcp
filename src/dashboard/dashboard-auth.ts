@@ -7,6 +7,8 @@ import {
   verifyPassword,
   type PasswordRecord,
 } from "./dashboard-password-store.js";
+import { BACKEND_TEXT_LANG, dashboardApiT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Phiên dashboard: cookie mang token tự ký HMAC `<hết hạn>.<chữ ký>`.
@@ -22,8 +24,8 @@ export type SetupResult = { ok: true } | { ok: false; reason: "already_set" | "i
 
 export type DashboardAuth = {
   isPasswordSet: () => boolean;
-  /** Tạo mật khẩu lần đầu; đã có mật khẩu thì từ chối (đổi thì phải đặt lại) */
-  setupPassword: (password: string) => Promise<SetupResult>;
+  /** Tạo mật khẩu lần đầu; đã có mật khẩu thì từ chối (đổi thì phải đặt lại). `lang`: ngôn ngữ câu lỗi */
+  setupPassword: (password: string, lang?: Lang) => Promise<SetupResult>;
   checkPassword: (input: string) => Promise<boolean>;
   createToken: (nowMs?: number) => string;
   verifyToken: (token: string | undefined, nowMs?: number) => boolean;
@@ -40,13 +42,14 @@ export function createDashboardAuth(opts: { passwordFile: string; sessionSecretH
 
   return {
     isPasswordSet: () => readRecord() !== null,
-    setupPassword: async (password) => {
-      if (readRecord()) return { ok: false, reason: "already_set", message: "Đã có mật khẩu - hãy đăng nhập" };
-      const problem = passwordProblem(password);
+    setupPassword: async (password, lang = BACKEND_TEXT_LANG) => {
+      const alreadySet = dashboardApiT(lang).t("passwordAlreadySet");
+      if (readRecord()) return { ok: false, reason: "already_set", message: alreadySet };
+      const problem = passwordProblem(password, lang);
       if (problem) return { ok: false, reason: "invalid", message: problem };
       // Hai tab cùng bấm tạo: chỉ một bên ghi được file, bên kia nhận already_set
       if (!createPasswordFile(opts.passwordFile, await hashPassword(password))) {
-        return { ok: false, reason: "already_set", message: "Đã có mật khẩu - hãy đăng nhập" };
+        return { ok: false, reason: "already_set", message: alreadySet };
       }
       return { ok: true };
     },

@@ -24,8 +24,14 @@ import type { LinkedDevice } from "../whatsapp/whatsapp-port.js";
 import { LoginCooldown } from "./login-cooldown.js";
 import { WhatsAppLinkFlow } from "./whatsapp-link-flow.js";
 import { WhatsAppSessionManager, type SessionIdentity, type SessionIo } from "./whatsapp-session-manager.js";
+import { sessionT } from "../i18n/server-text.js";
 
-export class UnknownAccountError extends Error {}
+/** Số không có trong danh sách; `message` là bản BACKEND_TEXT_LANG, dashboard dịch theo `accountId` */
+export class UnknownAccountError extends Error {
+  constructor(readonly accountId: string) {
+    super(sessionT().t("unknownAccount", { id: accountId }));
+  }
+}
 
 export type ActiveAccountContext = { account: AccountRecord; paths: AccountPaths; db: DatabaseSync };
 
@@ -141,7 +147,7 @@ export class WhatsAppAccountManager {
   /** Đổi sang số khác. Có khóa thì mở luôn (tính là một lần mở phiên). */
   async switchTo(id: string): Promise<void> {
     const target = findAccount(this.registry, id);
-    if (!target) throw new UnknownAccountError(`Không có số ${id}`);
+    if (!target) throw new UnknownAccountError(id);
     if (id === this.registry.activeAccountId) return;
     const canLogin = fs.existsSync(accountPaths(this.d.dataDir, id).credentialsFile);
     if (canLogin) this.guardLogin();
@@ -158,7 +164,7 @@ export class WhatsAppAccountManager {
   }
 
   setReadOnly(id: string, readOnly: boolean): void {
-    if (!findAccount(this.registry, id)) throw new UnknownAccountError(`Không có số ${id}`);
+    if (!findAccount(this.registry, id)) throw new UnknownAccountError(id);
     this.saveRegistry(setAccountReadOnly(this.registry, id, readOnly));
     this.d.log.info({ account: id, readOnly }, readOnly ? "Số chuyển sang Chỉ đọc" : "Số được mở gửi tin");
   }

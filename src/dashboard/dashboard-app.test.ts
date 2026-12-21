@@ -10,6 +10,10 @@ import { saveAccountSeenStatus } from "../storage/seen-sync-setting-store.js";
 import { upsertMessage } from "../storage/message-write-store.js";
 import { getOutboxItem } from "../storage/outbox-store.js";
 import { getKillSwitch } from "../storage/send-control-store.js";
+import { serializeExtras } from "../archive/message-extras.js";
+import { recordSendFailure } from "../outbox/send-failure-kill-switch.js";
+import { upsertContacts } from "../storage/contact-store.js";
+import { setMeta } from "../storage/thread-directory-store.js";
 import { createDashboardHarness } from "./dashboard-test-harness.js";
 
 /** Dashboard có mật khẩu, một nick "test" đang dùng, kho có một tin kèm ảnh */
@@ -307,5 +311,88 @@ describe("dashboard API", () => {
     assert.deepEqual(await get(), { enabled: true, accountShowsSeen: null, checking: true });
     saveAccountSeenStatus(s.db, { shown: true, checkedAt: "2026-12-17T04:00:00.000Z" });
     assert.deepEqual(await get(), { enabled: true, accountShowsSeen: true, checking: false });
+  });
+});
+
+describe("dashboard API: tiếng Anh / tiếng Việt theo yêu cầu", () => {
+  type ErrorBody = { error: string };
+
+  it("lỗi JSON theo Accept-Language; cookie lang thắng trình duyệt", async () => {
+    const s = await setup();
+    const cookie = await login(s);
+    const missing = async (o: { lang?: "en" | "vi"; cookie?: string }) =>
+      ((await (await s.call("/api/threads/khong-co/messages", { cookie: o.cookie ?? cookie, lang: o.lang })).json()) as ErrorBody).error;
+    assert.equal(await missing({ lang: "en" }), "No such conversation");
+    assert.equal(await missing({ lang: "vi" }), "Không có hội thoại này");
+    assert.equal(await missing({ lang: "vi", cookie: `${cookie}; lang=en` }), "No such conversation");
+    // Chưa đăng nhập: lỗi của lớp chặn cũng dịch
+    assert.equal(((await (await s.call("/api/threads", { lang: "en" })).json()) as ErrorBody).error, "Not signed in to the dashboard");
+  });
+
+  it("từ chối gửi theo ngôn ngữ; lỗi gửi + lý do khóa khẩn cấp đã lưu (tiếng Việt) hiện lại bằng tiếng Anh", async () => {
+    const s = await setup();
+    const cookie = await login(s);
+    const send = async (lang: "en" | "vi") =>
+      ((await (await s.call("/api/outbox", { ...s.json({ threadId: "u-lan", text: " ", when: "now" }), cookie, lang })).json()) as ErrorBody).error;
+    assert.equal(await send("en"), "The message is empty.");
+    assert.equal(await send("vi"), "Nội dung tin trống.");
+    const missingThread = await s.call("/api/outbox", { ...s.json({ threadId: "khong-co", text: "Chào", when: "now" }), cookie, lang: "en" });
+    assert.match(((await missingThread.json()) as ErrorBody).error, /^thread_id=khong-co is not in the archive/);
+
+    // Daemon ghi lỗi gửi bằng tiếng Việt (BACKEND_TEXT_LANG); web đọc theo ngôn ngữ người dùng
+    const created = (await (await s.call("/api/outbox", { ...s.json({ threadId: "u-lan", text: "Chào", when: "now" }), cookie })).json()) as { id: number };
+    recordSendFailure(s.db, getOutboxItem(s.db, created.id)!, "WhatsApp không trả mã tin - không rõ tin đã tới chưa");
+    assert.match(getKillSwitch(s.db).reason ?? "", /^Lỗi khi gửi #\d+: WhatsApp không trả mã tin/);
+    const settings = async (lang: "en" | "vi") =>
+      ((await (await s.call("/api/settings", { cookie, lang })).json()) as { killSwitch: { reason: string } }).killSwitch.reason;
+    assert.equal(await settings("en"), `Send #${created.id} failed: WhatsApp returned no message ID; it's unclear whether the message arrived`);
+    assert.equal(await settings("vi"), `Lỗi khi gửi #${created.id}: WhatsApp không trả mã tin - không rõ tin đã tới chưa`);
+    const item = async (lang: "en" | "vi") =>
+      ((await (await s.call(`/api/outbox/${created.id}`, { cookie, lang })).json()) as { error: string }).error;
+    assert.equal(await item("en"), "WhatsApp returned no message ID; it's unclear whether the message arrived");
+    assert.equal(await item("vi"), "WhatsApp không trả mã tin - không rõ tin đã tới chưa");
+  });
+
+  it("thông báo nhóm dựng lại theo ngôn ngữ: khung chat và dòng xem trước của danh sách", async () => {
+    const s = await setup();
+    const cookie = await login(s);
+    setMeta(s.db, "self_uid", "84900000001@s.whatsapp.net");
+    upsertContacts(s.db, [
+      { userId: "84900000002@s.whatsapp.net", displayName: "Lan", avatarUrl: null },
+      { userId: "84900000003@s.whatsapp.net", displayName: "Minh", avatarUrl: null },
+    ]);
+    const notice = { kind: "added" as const, actorId: "84900000001@s.whatsapp.net", targetIds: ["84900000002@s.whatsapp.net", "84900000003@s.whatsapp.net"], value: null };
+    upsertMessage(
+      s.db,
+      sampleMessage({ msgId: "G1", threadId: "120363000000000001@g.us", threadType: "group", senderId: "84900000001@s.whatsapp.net", msgType: "group_event", text: "+84900000001 đã thêm +84900000002", extrasJson: serializeExtras({ notice }) }),
+      { source: "live", receivedAt: "2026-10-28T04:00:00.000Z" },
+    );
+    const chat = async (lang: "en" | "vi") =>
+      ((await (await s.call("/api/threads/120363000000000001@g.us/messages", { cookie, lang })).json()) as { messages: Array<{ text: string }> }).messages[0]!.text;
+    assert.equal(await chat("en"), "You added Lan and Minh");
+    assert.equal(await chat("vi"), "Bạn đã thêm Lan và Minh");
+    const preview = async (lang: "en" | "vi") =>
+      ((await (await s.call("/api/threads", { cookie, lang })).json()) as { threads: Array<{ threadId: string; lastMessage: { text: string } | null }> }).threads.find(
+        (t) => t.threadId === "120363000000000001@g.us",
+      )!.lastMessage!.text;
+    assert.equal(await preview("en"), "You added Lan and Minh");
+    assert.equal(await preview("vi"), "Bạn đã thêm Lan và Minh");
+  });
+
+  it("dòng thông báo nhóm cũ không có dữ liệu dựng lại: câu đã lưu vẫn hiện theo ngôn ngữ, giữ tên", async () => {
+    const s = await setup();
+    const cookie = await login(s);
+    const group = "120363000000000002@g.us";
+    upsertMessage(
+      s.db,
+      sampleMessage({ msgId: "G2", threadId: group, threadType: "group", msgType: "group_event", text: "Quế Văn Minh đã thêm Lư Văn Thoại" }),
+      { source: "live", receivedAt: "2026-10-28T05:00:00.000Z" },
+    );
+    const chat = async (lang: "en" | "vi") =>
+      ((await (await s.call(`/api/threads/${group}/messages`, { cookie, lang })).json()) as { messages: Array<{ text: string }> }).messages[0]!.text;
+    assert.equal(await chat("en"), "Quế Văn Minh added Lư Văn Thoại");
+    assert.equal(await chat("vi"), "Quế Văn Minh đã thêm Lư Văn Thoại");
+    const threads = (await (await s.call("/api/threads", { cookie, lang: "en" })).json()) as { threads: Array<{ threadId: string; lastMessage: { text: string } | null }> };
+    assert.equal(threads.threads.find((t) => t.threadId === group)!.lastMessage!.text, "Quế Văn Minh added Lư Văn Thoại");
   });
 });

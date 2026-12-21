@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
 import { readThread } from "./message-read-queries.js";
-import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type MessageRow } from "./message-row-mapping.js";
+import { MESSAGE_COLUMNS, SENDER_JOIN, toMessageRow, withAttachments, type DisplayLang, type MessageRow } from "./message-row-mapping.js";
 
-type ThreadRef = { threadId: string; threadType: ThreadKind };
+type ThreadRef = { threadId: string; threadType: ThreadKind } & DisplayLang;
 
 /**
  * Tin MỚI hơn một tin (hoặc từ chính tin đó nếu `inclusive`), thứ tự thời gian tăng dần - để cuộn xuống
@@ -32,7 +32,7 @@ export function readThreadAfter(
       cursorId: cursor.id,
       limit: opts.limit,
     }) as Array<Record<string, unknown>>;
-  return withAttachments(db, rows.map(toMessageRow));
+  return withAttachments(db, rows.map(toMessageRow), opts.lang);
 }
 
 /**

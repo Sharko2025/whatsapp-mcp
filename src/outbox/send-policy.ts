@@ -1,6 +1,7 @@
 import type { ThreadKind } from "../archive/archived-message-types.js";
 import type { OutboxMode } from "../storage/outbox-store.js";
 import type { SendSettings } from "../storage/send-settings-store.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Cổng gửi: quyết định một tin ĐÃ DUYỆT có được gửi NGAY BÂY GIỜ không. Kiểm ở
@@ -54,16 +55,17 @@ export function evaluateSendPolicy(i: SendPolicyInput): SendDecision {
   if (!i.recipient.known) {
     return {
       action: "reject",
-      reason: "WhatsApp: chỉ gửi tới hội thoại đã có trong kho hoặc người trong danh bạ điện thoại (nhắn người lạ dễ bị khóa số).",
+      // Lý do "reject" được lưu thành lỗi của mục (dashboard dịch lúc đọc); lý do "wait" chỉ vào nhật ký
+      reason: outboxT().t("policyContactsOnly"),
     };
   }
 
   if (i.mode === "batch") {
     if (i.settings.batchDailyCap === 0) {
-      return { action: "reject", reason: "Gửi theo lô đang tắt (trần ngày = 0). Bật trong Cài đặt gửi nếu thật sự cần, để trần thấp." };
+      return { action: "reject", reason: outboxT().t("policyBatchOff") };
     }
     if (i.recipient.threadType === "group") {
-      return { action: "reject", reason: "Gửi theo lô không gửi vào nhóm (gửi vào nhóm thì dùng tin lẻ)." };
+      return { action: "reject", reason: outboxT().t("policyBatchNoGroups") };
     }
     const s = i.settings;
     if (i.localHour < s.batchWindowStartHour || i.localHour >= s.batchWindowEndHour) {

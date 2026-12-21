@@ -13,6 +13,7 @@ import { groupMosaicIfNoAvatar } from "../../storage/thread-list-extras.js";
 import type { SearchResponse, SearchResult, ThreadSendersResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
 import { toArchivedMessage } from "../dashboard-dto-mappers.js";
+import { apiT, requestLang } from "../../i18n/server-text.js";
 
 const clampInt = (raw: string | undefined, def: number, min: number, max: number) => {
   const n = Number(raw);
@@ -62,17 +63,17 @@ export function messageSearchRoutes(ctx: DashboardContext): Hono {
     if (filter === "mentions" || filter === "reactions") {
       const selfUid = getMeta(db, "self_uid");
       const list = filter === "mentions" ? listMessagesMentioningMe : listMyMessagesWithReactions;
-      return c.json(withThreadInfo(list(db, { selfUid, limit, offset })));
+      return c.json(withThreadInfo(list(db, { selfUid, limit, offset, lang: requestLang(c) })));
     }
-    if (filter) return c.json({ error: "filter phải là mentions hoặc reactions" }, 400);
+    if (filter) return c.json({ error: apiT(c).t("filterValues") }, 400);
 
     const fromDate = c.req.query("fromDate");
     const toDate = c.req.query("toDate");
     const fromIso = fromDate ? startOfLocalDayUtc(fromDate, tz) : undefined;
     const toIso = toDate ? startOfNextLocalDayUtc(toDate, tz) : undefined;
-    if (fromIso === null || toIso === null) return c.json({ error: "Ngày phải dạng YYYY-MM-DD" }, 400);
+    if (fromIso === null || toIso === null) return c.json({ error: apiT(c).t("dateFormat") }, 400);
     const files = c.req.query("files");
-    if (files !== undefined && files !== "only" && files !== "exclude") return c.json({ error: "files phải là only hoặc exclude" }, 400);
+    if (files !== undefined && files !== "only" && files !== "exclude") return c.json({ error: apiT(c).t("filesValues") }, 400);
     const messages = searchMessages(db, {
       query: c.req.query("q"),
       threadId: c.req.query("threadId") || undefined,
@@ -82,13 +83,14 @@ export function messageSearchRoutes(ctx: DashboardContext): Hono {
       files,
       limit,
       offset,
+      lang: requestLang(c),
     });
     return c.json(withThreadInfo(messages));
   });
 
   app.get("/threads/:threadId/senders", (c) => {
     const thread = findThread(db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     return c.json({ senders: threadSenders(db, thread.threadId) } satisfies ThreadSendersResponse);
   });
 

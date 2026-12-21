@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJsonFile, writeJsonFileAtomic } from "../shared/json-file-store.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /**
  * Danh sách số WhatsApp đã từng liên kết + nick đang dùng, ở `data/accounts.json`.
@@ -107,12 +108,12 @@ export function replaceAccount(registry: AccountRegistry, account: AccountRecord
 
 export function setAccountReadOnly(registry: AccountRegistry, id: string, readOnly: boolean): AccountRegistry {
   const account = findAccount(registry, id);
-  if (!account) throw new Error(`Không có số ${id}`);
+  if (!account) throw new Error(sessionT().t("unknownAccount", { id }));
   return replaceAccount(registry, { ...account, readOnly });
 }
 
 export function setActiveAccountId(registry: AccountRegistry, id: string): AccountRegistry {
-  if (!findAccount(registry, id)) throw new Error(`Không có số ${id}`);
+  if (!findAccount(registry, id)) throw new Error(sessionT().t("unknownAccount", { id }));
   return { ...registry, activeAccountId: id };
 }
 

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { MiddlewareHandler } from "hono";
+import { apiT } from "../i18n/server-text.js";
 
 /**
  * Chế độ gateway (DEPLOY_MODE=gateway): container của MỘT người đứng sau wa-gateway. Gateway đã đăng nhập Google, nên
@@ -46,7 +47,7 @@ export function requireGatewayIdentity(opts: { secretHex: string; ownerEmail: st
   return async (c, next) => {
     if (opts.skip(c.req.path)) return next();
     const check = verifyGatewayIdentity(c.req.header(GATEWAY_IDENTITY_HEADER), opts);
-    if (!check.ok) return c.json({ error: "Yêu cầu phải đi qua cổng đăng nhập WhatsApp MCP" }, 401);
+    if (!check.ok) return c.json({ error: apiT(c).t("gatewayRequired") }, 401);
     await next();
   };
 }
