@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { BuildInfo } from "../provisioner/provisioner-core.js";
 import fs from "node:fs";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
@@ -65,6 +66,8 @@ export type GatewayDeps = {
   oauthFetch?: FetchLike;
   webDistDir: string;
   version: string;
+  /** Mã commit + giờ build của bản đang chạy (dấu trong image); null khi chạy ngoài Docker */
+  build?: BuildInfo;
   log?: Logger;
   /** IP kết nối thật (test thay); mặc định đọc socket của node-server */
   socketIp?: (c: Context) => string | null;
@@ -99,7 +102,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
     if (secure) c.header("strict-transport-security", "max-age=31536000");
   });
 
-  app.get("/healthz", (c) => c.json({ ok: true, version: d.version }));
+  app.get("/healthz", (c) => c.json({ ok: true, version: d.version, revision: d.build?.revision ?? null }));
 
   const oauth: OAuthDeps = {
     env,
@@ -272,6 +275,7 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       clientIp,
       instanceCall,
       version: d.version,
+      build: d.build ?? { revision: null, builtAt: null },
     }),
   );
   gw.all("*", (c) => c.json({ error: "Không có route này" }, 404));

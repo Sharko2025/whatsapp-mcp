@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { DockerApi } from "./docker-engine-client.js";
+import { readStats } from "./provisioner-core.js";
 import { provisionerApp } from "./provisioner-server.js";
 
 const SECRET = "ab".repeat(32);
@@ -120,3 +121,31 @@ describe("provisioner: 6 lệnh cố định", () => {
   });
 });
 
+
+describe("readStats: phiên bản của từng container", () => {
+  it("đọc mã commit từ nhãn container; khác image mới nhất = bản cũ (cần Khởi động lại)", async () => {
+    const NEW = { Id: "sha256:new", Config: { Labels: { "wa-mcp.revision": "bbbbbbb2", "wa-mcp.built-at": "2026-12-21T01:00:00Z" } } };
+    const list = [
+      { Labels: { "wa-mcp.instance": "u1", "wa-mcp.revision": "aaaaaaa1" }, State: "exited", Status: "Exited", ImageID: "sha256:old" },
+      { Labels: { "wa-mcp.instance": "u2", "wa-mcp.revision": "bbbbbbb2" }, State: "exited", Status: "Exited", ImageID: "sha256:new" },
+    ];
+    const docker: DockerApi = async (_m, path) => {
+      if (path.startsWith("/containers/json")) return { status: 200, json: list };
+      if (path.startsWith("/system/df")) return { status: 200, json: { Volumes: [] } };
+      if (path === "/info") return { status: 200, json: { MemTotal: 1, NCPU: 1 } };
+      if (path === `/images/${encodeURIComponent("wa-mcp:current")}/json`) return { status: 200, json: NEW };
+      return { status: 404, json: {} };
+    };
+    const s = await readStats(docker, "wa-mcp:current");
+    assert.deepEqual(s.image, { revision: "bbbbbbb2", builtAt: "2026-12-21T01:00:00Z" });
+    assert.deepEqual(
+      s.instances.map((i) => [i.id, i.build.revision, i.current]),
+      [
+        ["u1", "aaaaaaa1", false],
+        ["u2", "bbbbbbb2", true],
+      ],
+    );
+    // Không đọc được image mới nhất: không đoán (null), không báo nhầm "bản cũ"
+    assert.equal((await readStats(docker)).instances[0]!.current, null);
+  });
+});

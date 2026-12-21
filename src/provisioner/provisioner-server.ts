@@ -45,7 +45,7 @@ export function provisionerApp(o: { docker: DockerApi; config: ProvisionerConfig
     const b = await body(c);
     return run(c, () => deleteInstance(o.docker, c.req.param("id"), b.deleteData === true));
   });
-  app.get("/stats", (c) => run(c, () => readStats(o.docker)));
+  app.get("/stats", (c) => run(c, () => readStats(o.docker, o.config.image)));
   app.all("*", (c) => c.json({ error: "Không có lệnh này" }, 404));
   return app;
 }

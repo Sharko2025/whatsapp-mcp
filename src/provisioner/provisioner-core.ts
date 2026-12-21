@@ -143,13 +143,36 @@ export async function deleteInstance(docker: DockerApi, id: string, deleteData: 
   if (deleteData && (await ownsVolume(docker, id))) await call(docker, "DELETE", `/volumes/${volumeName(id)}?force=true`, undefined, [204, 404]);
 }
 
-export type InstanceStats = { id: string; state: string; health: string | null; memoryBytes: number; memoryLimitBytes: number; cpuPercent: number; diskBytes: number };
-export type HostStats = { memTotalBytes: number; cpus: number; instances: InstanceStats[] };
+/** Dấu phiên bản đóng vào image lúc build (Dockerfile: nhãn wa-mcp.revision / wa-mcp.built-at) */
+export const REVISION_LABEL = "wa-mcp.revision";
+export const BUILT_AT_LABEL = "wa-mcp.built-at";
+export type BuildInfo = { revision: string | null; builtAt: string | null };
+/** `build`: bản container đang chạy (lúc tạo); `current`: cùng image với bản mới nhất (`cfg.image`) - false = cần Khởi động lại */
+export type InstanceStats = {
+  id: string;
+  state: string;
+  health: string | null;
+  memoryBytes: number;
+  memoryLimitBytes: number;
+  cpuPercent: number;
+  diskBytes: number;
+  build: BuildInfo;
+  current: boolean | null;
+};
+export type HostStats = { memTotalBytes: number; cpus: number; instances: InstanceStats[]; image: BuildInfo | null };
+
+const buildOf = (labels: Record<string, string> | null | undefined): BuildInfo => ({
+  revision: labels?.[REVISION_LABEL] || null,
+  builtAt: labels?.[BUILT_AT_LABEL] || null,
+});
 
 /** 6. Đọc tài nguyên: RAM, CPU của từng container wamcp-*, dung lượng volume dữ liệu, RAM + CPU của máy */
-export async function readStats(docker: DockerApi): Promise<HostStats> {
+export async function readStats(docker: DockerApi, image?: string): Promise<HostStats> {
   const filters = encodeURIComponent(JSON.stringify({ label: [INSTANCE_LABEL] }));
-  const list = (await call(docker, "GET", `/containers/json?all=true&filters=${filters}`)) as Array<{ Labels: Record<string, string>; State: string; Status: string }>;
+  const list = (await call(docker, "GET", `/containers/json?all=true&filters=${filters}`)) as Array<{ Labels: Record<string, string>; State: string; Status: string; ImageID?: string }>;
+  // Image mới nhất (bản deploy gần nhất): container khác Id là đang chạy bản cũ
+  const img = image ? await docker("GET", `/images/${encodeURIComponent(image)}/json`) : null;
+  const latest = img && img.status === 200 ? (img.json as { Id?: string; Config?: { Labels?: Record<string, string> } }) : null;
   const df = (await call(docker, "GET", "/system/df?type=volume")) as { Volumes?: Array<{ Name: string; UsageData?: { Size?: number } }> };
   const info = (await call(docker, "GET", "/info")) as { MemTotal?: number; NCPU?: number };
   const sizes = new Map((df.Volumes ?? []).map((v) => [v.Name, Math.max(0, v.UsageData?.Size ?? 0)]));
@@ -172,8 +195,9 @@ export async function readStats(docker: DockerApi): Promise<HostStats> {
         cpuPercent = cpuDelta > 0 && sysDelta > 0 ? Math.round((cpuDelta / sysDelta) * (s.cpu_stats?.online_cpus ?? 1) * 1000) / 10 : 0;
       }
       const health = /\((healthy|unhealthy|health: starting)\)/.exec(c.Status)?.[1] ?? null;
-      return { id, state: c.State, health, memoryBytes, memoryLimitBytes, cpuPercent, diskBytes: sizes.get(volumeName(id)) ?? 0 };
+      const current = latest?.Id && c.ImageID ? c.ImageID === latest.Id : null;
+      return { id, state: c.State, health, memoryBytes, memoryLimitBytes, cpuPercent, diskBytes: sizes.get(volumeName(id)) ?? 0, build: buildOf(c.Labels), current };
     }),
   );
-  return { memTotalBytes: info.MemTotal ?? 0, cpus: info.NCPU ?? 0, instances };
+  return { memTotalBytes: info.MemTotal ?? 0, cpus: info.NCPU ?? 0, instances, image: latest ? buildOf(latest.Config?.Labels) : null };
 }

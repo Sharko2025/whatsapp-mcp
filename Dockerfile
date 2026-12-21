@@ -28,6 +28,13 @@ RUN pnpm build:web \
 
 USER node
 VOLUME ["/app/data"]
+
+# Dấu phiên bản (deploy truyền vào: mã commit + giờ build). Đặt cuối để đổi dấu không phải build lại phần trên.
+# Container của từng người thừa hưởng nhãn này lúc tạo -> trang Quản trị biết container nào còn chạy bản cũ.
+ARG APP_REVISION=dev
+ARG APP_BUILT_AT=
+LABEL wa-mcp.revision=$APP_REVISION wa-mcp.built-at=$APP_BUILT_AT
+ENV APP_REVISION=$APP_REVISION APP_BUILT_AT=$APP_BUILT_AT
 EXPOSE 3210
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
