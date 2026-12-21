@@ -1,6 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { parseExtras, type CallInfo } from "../archive/message-extras.js";
 import { parseWhatsAppFormatting } from "../archive/whatsapp-text-format.js";
+import { archiveDisplayT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
+import { kindLabel } from "./message-quote-preview.js";
 import { reactionSummaries } from "./message-reaction-store.js";
 import { myDocumentsThreadId } from "./my-documents-deletion-store.js";
 import { findThread, type ThreadSummary } from "./thread-list-queries.js";
@@ -31,19 +34,11 @@ export const NOT_CONVERSATION_SQL = NOT_CONVERSATION.map((t) => `'${t}'`).join("
 /** 1-1: chỉ xét chừng này tin gần nhất - đủ số này thì số tin chờ có thể còn nhiều hơn */
 export const UNREPLIED_SCAN_LIMIT = 50;
 const SCAN_LIMIT = UNREPLIED_SCAN_LIMIT;
-const MEDIA_LABEL: Record<string, string> = {
-  image: "[ảnh]",
-  sticker: "[nhãn dán]",
-  gif: "[GIF]",
-  video: "[video]",
-  audio: "[âm thanh]",
-  voice: "[tin thoại]",
-  document: "[tài liệu]",
-  contact: "[danh thiếp]",
-  location: "[vị trí]",
-  poll: "[bình chọn]",
-  view_once: "[xem một lần]",
-};
+/** Đầu tin của tin không có chữ: nhãn loại tin như ô trích dẫn ("[Photo]"), theo ngôn ngữ người đọc */
+function mediaLabel(msgType: string, lang: Lang): string {
+  if (msgType === "view_once") return archiveDisplayT(lang).t("previewViewOnce");
+  return kindLabel(msgType, lang) ?? `[${msgType}]`;
+}
 
 const COLS = `m.id, m.msg_id, m.thread_id, m.is_self, m.msg_type, m.text, m.sent_at, m.extras_json,
   COALESCE((SELECT alias FROM contacts c WHERE c.user_id = m.sender_id), m.sender_name,
@@ -55,7 +50,7 @@ function callOf(r: Row): CallInfo | null {
   return r.msg_type === "call" ? (parseExtras(r.extras_json).call ?? null) : null;
 }
 
-function toPending(r: Row, call: CallInfo | null): PendingMessage {
+function toPending(r: Row, call: CallInfo | null, lang: Lang): PendingMessage {
   const text = parseWhatsAppFormatting(String(r.text ?? "")).text.replace(/\s+/g, " ").trim();
   return {
     id: Number(r.id),
@@ -63,13 +58,13 @@ function toPending(r: Row, call: CallInfo | null): PendingMessage {
     senderName: (r.sender_name as string | null) ?? null,
     sentAt: String(r.sent_at),
     // Cắt theo ký tự thật (Array.from), không cắt đôi emoji
-    preview: Array.from(text || MEDIA_LABEL[String(r.msg_type)] || `[${String(r.msg_type)}]`).slice(0, 120).join(""),
+    preview: Array.from(text || mediaLabel(String(r.msg_type), lang)).slice(0, 120).join(""),
     missedCall: call?.missedIncoming ?? false,
   };
 }
 
 /** 1-1: các tin người kia gửi kể từ lần cuối mình phản hồi */
-function directPending(db: DatabaseSync, sinceIso: string): Array<{ threadId: string; pending: PendingMessage[] }> {
+function directPending(db: DatabaseSync, sinceIso: string, lang: Lang): Array<{ threadId: string; pending: PendingMessage[] }> {
   const skip = myDocumentsThreadId(db);
   const threads = db
     .prepare("SELECT thread_id FROM threads WHERE thread_type = 'user' AND last_message_at >= ? ORDER BY last_message_at DESC")
@@ -85,7 +80,7 @@ function directPending(db: DatabaseSync, sinceIso: string): Array<{ threadId: st
     for (const r of recent.all(threadId) as Row[]) {
       const call = callOf(r);
       if (r.is_self === 1 || (call && !call.missedIncoming)) break;
-      pending.push(toPending(r, call));
+      pending.push(toPending(r, call, lang));
     }
     // Tin cũ của họ còn treo nhưng gần đây chỉ có tin hệ thống: ngoài khoảng đang hỏi
     if (pending.length > 0 && pending[0]!.sentAt >= sinceIso) out.push({ threadId, pending });
@@ -94,7 +89,7 @@ function directPending(db: DatabaseSync, sinceIso: string): Array<{ threadId: st
 }
 
 /** Nhóm: tin nhắc tên mình hoặc trả lời tin của mình, sau lần cuối mình nhắn trong nhóm */
-function mentionPending(db: DatabaseSync, sinceIso: string, selfUid: string): Array<{ threadId: string; pending: PendingMessage[] }> {
+function mentionPending(db: DatabaseSync, sinceIso: string, selfUid: string, lang: Lang): Array<{ threadId: string; pending: PendingMessage[] }> {
   // Lọc thô bằng mã của mình trong extras (dùng chỉ mục theo giờ), rồi đọc JSON để chắc là nhắc / trả lời mình
   const rows = db
     .prepare(
@@ -118,22 +113,21 @@ function mentionPending(db: DatabaseSync, sinceIso: string, selfUid: string): Ar
   const out: Array<{ threadId: string; pending: PendingMessage[] }> = [];
   for (const [threadId, list] of byThread) {
     const myLast = (mine.get(threadId, String(list.at(-1)!.sent_at)) as { t: string | null }).t;
-    const pending = list.filter((r) => myLast === null || String(r.sent_at) > myLast).map((r) => toPending(r, null));
+    const pending = list.filter((r) => myLast === null || String(r.sent_at) > myLast).map((r) => toPending(r, null, lang));
     if (pending.length > 0) out.push({ threadId, pending });
   }
   return out;
 }
 
-// i18n: phase 3 (MCP) - nhãn loại tin ở trên chỉ dùng cho công cụ MCP, chưa dịch
-/** Hội thoại chờ mình trả lời có tin từ `sinceIso`, tin chờ mới nhất trước */
-export function listUnrepliedThreads(db: DatabaseSync, opts: { sinceIso: string }): UnrepliedThread[] {
+/** Hội thoại chờ mình trả lời có tin từ `sinceIso`, tin chờ mới nhất trước. `lang`: nhãn đầu tin không chữ (MCP: tiếng Anh) */
+export function listUnrepliedThreads(db: DatabaseSync, opts: { sinceIso: string; lang: Lang }): UnrepliedThread[] {
   const selfUid = getMeta(db, "self_uid");
-  const direct = directPending(db, opts.sinceIso).map((x) => ({ ...x, reason: "direct" as const }));
-  const groups = selfUid ? mentionPending(db, opts.sinceIso, selfUid).map((x) => ({ ...x, reason: "mention" as const })) : [];
+  const direct = directPending(db, opts.sinceIso, opts.lang).map((x) => ({ ...x, reason: "direct" as const }));
+  const groups = selfUid ? mentionPending(db, opts.sinceIso, selfUid, opts.lang).map((x) => ({ ...x, reason: "mention" as const })) : [];
 
   // Đã thả cảm xúc = đã phản hồi: 1-1 xét tin cuối của họ, nhóm xét từng tin nhắc mình
   const ids = [...direct.map((x) => x.pending[0]!.msgId), ...groups.flatMap((x) => x.pending.map((p) => p.msgId))];
-  const reactions = reactionSummaries(db, ids, selfUid);
+  const reactions = reactionSummaries(db, ids, selfUid, opts.lang);
   const reacted = (p: PendingMessage) => (reactions.get(p.msgId) ?? []).some((s) => s.mine);
 
   const out: UnrepliedThread[] = [];

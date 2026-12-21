@@ -1,3 +1,5 @@
+> English version: [user-guide.md](user-guide.md)
+
 # Hướng dẫn sử dụng wa-mcp
 
 wa-mcp lưu **mọi tin nhắn và file** của một tài khoản WhatsApp vào máy của bạn, cho bạn xem lại trên một trang web riêng

@@ -43,7 +43,7 @@ describe("nhắc tên (@) trong tin gửi vào nhóm", () => {
         { uid: "84900000102@s.whatsapp.net", pos: 11, len: 3 },
       ],
     );
-    assert.match((resolveOutboxMentions(db, group, "@Mango", [{ userId: "abc@x", text: "@Mango" }]) as { error: string }).error, /không hợp lệ/);
+    assert.match((resolveOutboxMentions(db, group, "@Mango", [{ userId: "abc@x", text: "@Mango" }]) as { error: string }).error, /is invalid/);
   });
 
   it("tự tìm vị trí + độ dài từng đoạn @Tên theo đúng thứ tự, đơn vị ký tự JS", () => {
@@ -67,10 +67,10 @@ describe("nhắc tên (@) trong tin gửi vào nhóm", () => {
     const db = setup();
     const group = findThread(db, "g-1")!;
     const err = (r: unknown) => (r as { error?: string }).error ?? "";
-    assert.match(err(resolveOutboxMentions(db, findThread(db, "u-lan")!, "@Lan ơi", [{ userId: "u-lan", text: "@Lan" }])), /trong nhóm/);
-    assert.match(err(resolveOutboxMentions(db, group, "@Ai đó", [{ userId: "84900000999@s.whatsapp.net", text: "@Ai đó" }])), /không phải thành viên/);
-    assert.match(err(resolveOutboxMentions(db, group, "chào chị", [{ userId: "84900000101@s.whatsapp.net", text: "@Mango" }])), /Không thấy "@Mango"/);
-    assert.match(err(resolveOutboxMentions(db, group, "Mango ơi", [{ userId: "84900000101@s.whatsapp.net", text: "Mango" }])), /bắt đầu bằng @/);
+    assert.match(err(resolveOutboxMentions(db, findThread(db, "u-lan")!, "@Lan ơi", [{ userId: "u-lan", text: "@Lan" }])), /only work in groups/);
+    assert.match(err(resolveOutboxMentions(db, group, "@Ai đó", [{ userId: "84900000999@s.whatsapp.net", text: "@Ai đó" }])), /is not a member of this group/);
+    assert.match(err(resolveOutboxMentions(db, group, "chào chị", [{ userId: "84900000101@s.whatsapp.net", text: "@Mango" }])), /"@Mango" is not in the message text/);
+    assert.match(err(resolveOutboxMentions(db, group, "Mango ơi", [{ userId: "84900000101@s.whatsapp.net", text: "Mango" }])), /must start with @/);
     assert.deepEqual(resolveOutboxMentions(db, group, "không nhắc ai", undefined), []);
   });
 

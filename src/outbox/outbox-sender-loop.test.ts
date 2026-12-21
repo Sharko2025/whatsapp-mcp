@@ -135,7 +135,7 @@ describe("OutboxSender", () => {
     db.prepare("UPDATE outbox SET approved_at = ? WHERE id = ?").run("2026-10-27T10:00:00.000Z", id);
     await sender.tick();
     assert.equal(sent.length, 0);
-    assert.match(getOutboxItem(db, id)!.error ?? "", /Quá hạn/);
+    assert.match(getOutboxItem(db, id)!.error ?? "", /^Overdue/);
   });
 
   it("lô bị dời (ngoài khung giờ) giữ nguyên giờ dự kiến; treo quá 48 giờ thì bỏ", async () => {
@@ -151,7 +151,7 @@ describe("OutboxSender", () => {
     advance(49 * 3_600_000);
     await sender.tick();
     assert.equal(sent.length, 0);
-    assert.match(getOutboxItem(db, id)!.error ?? "", /Quá hạn/);
+    assert.match(getOutboxItem(db, id)!.error ?? "", /^Overdue/);
   });
 
   it("lỗi gửi đầu tiên: đánh failed, BẬT kill switch, không gửi lại", async () => {

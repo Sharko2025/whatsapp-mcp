@@ -8,7 +8,7 @@
  * Vietnamese: outbox.vi.ts.
  */
 export const en = {
-  // ---------- send refusals (dashboard + MCP; MCP stays Vietnamese until phase 3) ----------
+  // ---------- send refusals (dashboard: request language; MCP: always English) ----------
   readOnly: "This WhatsApp account is Read-only: nothing can be drafted or sent from it.",
   unsafeChars: "The text or note contains control characters (CR, ESC, text-direction marks...), which are not allowed.",
   emptyText: "The message is empty.",
@@ -19,6 +19,43 @@ export const en = {
   schedulePast: "The scheduled time {date} {time} has already passed.",
   scheduleTooFar: "You can schedule at most {days} days ahead.",
   duplicatePending: "An identical message to this person is already waiting to be sent (#{id}).",
+
+  // ---------- batch sends (MCP send_batch) ----------
+  batchEmpty: "The recipient list is empty.",
+  batchTooMany: "At most {max} people per batch.",
+  batchDuplicateRecipient: "Each recipient can appear only once in a batch.",
+  batchSameText: "Each person needs their OWN text (the same text can't go to several people).",
+  batchIsGroup: "is a group; batches don't send to groups (use a single message for a group).",
+  batchItemRejected: "thread_id={threadId}: {problem} No messages were created.",
+  batchOutsideWindow: "the scheduled time {time} is outside the batch window {start}:00-{end}:00, so the batch waits for the window to open",
+
+  // ---------- daemon readiness (MCP send tools) ----------
+  daemonNotReady:
+    'The daemon is not ready to send (state: {state}). The user needs to link WhatsApp on the WhatsApp MCP dashboard (on a personal computer, run "pnpm start" first).',
+  daemonNeverRan: "never started",
+  listenerStale: "The WhatsApp listener is not active (last heartbeat: {heartbeat}). The daemon may be stopped or disconnected.",
+  heartbeatNone: "none",
+
+  // ---------- files sent by path or attachment number (MCP send_file) ----------
+  filesNone: "No files to send.",
+  filesTooMany: "At most {max} files per send.",
+  fileRejected: "Not sent: {reason}. No messages were queued.",
+  fileBlocked: '"{name}" is blocked: {reason}',
+  fileInternalData: '"{name}" is blocked: internal archive data (database, login keys, logs)',
+  fileNotAbsolute: '"{path}" is not an absolute path',
+  fileNoExtension: '"{name}" has no file extension (needed to know the file type)',
+  fileNotFound: 'file not found: "{path}"',
+  fileNotAFile: '"{path}" is not a file',
+  fileEmpty: '"{name}" is empty (0 bytes)',
+  fileTooLarge: '"{name}" is too large ({sizeMb} MB, max {maxMb} MB)',
+  attachmentMissing: "attachment #{id} is not in the archive",
+  attachmentRemoved: "the file of attachment #{id} was deleted from the archive (data cleanup)",
+  attachmentNotDownloaded: "attachment #{id} is not downloaded to the archive yet (status {status})",
+  secretKeyDir: "it is in a folder that holds keys / passwords",
+  secretEnvFile: "environment files (.env) usually hold passwords and API keys",
+  secretCredentials: "the file holds passwords / login details",
+  secretSshKey: "private SSH key",
+  secretKeyFile: "key / certificate / password store",
 
   // ---------- reply with a quote ----------
   replyNotInThread: "Message #{id} is not in conversation thread_id={threadId} (get message numbers from read_thread).",
@@ -107,6 +144,7 @@ export const en = {
   reactionKillSwitch: "Emergency stop is on ({reason}).",
   reactionRefused: "WhatsApp did not accept it: {detail}",
   reactionDaemonTimeout: "Timed out waiting for the daemon",
+  recallDaemonTimeout: "Timed out waiting for the daemon; the recall request was dropped",
   unknownReason: "unknown reason",
 
   // ---------- STORED: Emergency stop (khóa khẩn cấp) reasons ----------

@@ -36,7 +36,9 @@ export function createActiveAccountToolContext(
       cacheKey = key;
     }
     if (!cached) {
-      throw new Error("Chưa có số WhatsApp nào. Người dùng cần mở dashboard WhatsApp MCP, vào Cài đặt › Tài khoản WhatsApp và liên kết thiết bị (chạy trên máy cá nhân: pnpm start trước).");
+      throw new Error(
+        "No WhatsApp number yet. The user needs to open the WhatsApp MCP dashboard, go to Settings › WhatsApp accounts and link a device (on a personal computer, run pnpm start first).",
+      );
     }
     return cached;
   };

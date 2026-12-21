@@ -34,7 +34,7 @@ describe("danh sách nick", () => {
     assert.equal(reg.activeAccountId, "222");
     assert.equal(reg.accounts.length, 2);
     assert.throws(() => upsertAccountByUid(reg, "../x", NOW), /không hợp lệ/);
-    assert.throws(() => setActiveAccountId(reg, "khong-co"), /Không có số/);
+    assert.throws(() => setActiveAccountId(reg, "khong-co"), /No WhatsApp account khong-co/);
   });
 
   it("file bị sửa tay: bỏ id lạ (trỏ ra ngoài thư mục), id trùng, nick đang dùng không tồn tại", () => {

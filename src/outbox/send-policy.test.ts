@@ -33,7 +33,7 @@ describe("evaluateSendPolicy - tin lẻ", () => {
   it("người lạ (không có hội thoại, không trong danh bạ): từ chối - luật WhatsApp", () => {
     const d = evaluateSendPolicy(base({ recipient: { threadType: "user", known: false } }));
     assert.equal(d.action, "reject");
-    assert.match(d.action === "reject" ? d.reason : "", /hội thoại đã có/);
+    assert.match(d.action === "reject" ? d.reason : "", /conversations already in the archive/);
   });
 
   it("chỉ chờ đủ vài giây kể từ tin trước", () => {
@@ -56,7 +56,7 @@ describe("evaluateSendPolicy - lô gửi nhiều người", () => {
   it("mặc định TẮT (trần ngày 0): từ chối ngay, không treo chờ", () => {
     const d = evaluateSendPolicy(base({ mode: "batch" }));
     assert.equal(d.action, "reject");
-    assert.match(d.action === "reject" ? d.reason : "", /đang tắt/);
+    assert.match(d.action === "reject" ? d.reason : "", /Batch sending is off/);
   });
 
   it("bật: tới hội thoại đã có thì gửi; người lạ vẫn bị từ chối", () => {

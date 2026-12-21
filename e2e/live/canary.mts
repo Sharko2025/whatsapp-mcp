@@ -186,8 +186,9 @@ const sent = await check("gửi một tin vào chat của chính mình qua MCP",
     const r = (await mcp!.callTool({ name: "send_message", arguments: { thread_id: selfThread, text } })) as { content: Array<{ text?: string }>; isError?: boolean };
     const out = r.content.map((c) => c.text ?? "").join(" ");
     if (!r.isError) break;
-    if (/Chỉ đọc/i.test(out)) throw new Error("A đang Chỉ đọc - mở gửi tin cho A trên dashboard");
-    if (!/chưa sẵn sàng/i.test(out) || Date.now() > end) throw new Error(out.slice(0, 200));
+    // Câu của MCP là tiếng Anh (từ phase 3)
+    if (/Read-only/i.test(out)) throw new Error("A đang Chỉ đọc - mở gửi tin cho A trên dashboard");
+    if (!/not ready to send|listener is not active/i.test(out) || Date.now() > end) throw new Error(out.slice(0, 200));
     await sleep(5000);
   }
   outboxRow = await waitFor("hàng đợi báo đã gửi", 90_000, () => {

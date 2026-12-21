@@ -47,7 +47,7 @@ describe("mật khẩu dashboard", () => {
     const { file, auth } = setup();
     assert.equal(auth.isPasswordSet(), false);
     assert.equal(auth.verifyToken("123.abc"), false);
-    assert.deepEqual(await auth.setupPassword("ngan"), { ok: false, reason: "invalid", message: "Mật khẩu cần ít nhất 8 ký tự" });
+    assert.deepEqual(await auth.setupPassword("ngan"), { ok: false, reason: "invalid", message: "The password needs at least 8 characters" });
 
     assert.deepEqual(await auth.setupPassword("Mật khẩu dài"), { ok: true });
     assert.equal(auth.isPasswordSet(), true);

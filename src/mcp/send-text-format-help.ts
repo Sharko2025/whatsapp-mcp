@@ -3,6 +3,6 @@
  * Kho đổi markdown thông dụng sang cú pháp WhatsApp: src/archive/whatsapp-text-format.ts (`markdownToWhatsApp`).
  */
 export const FORMAT_HELP =
-  "Định dạng (tùy chọn, cú pháp WhatsApp): *đậm* (hoặc **đậm**), _nghiêng_, ~gạch ngang~ (hoặc ~~gạch~~), `mã`, ```khối mã```; dòng bắt " +
-  "đầu '- ' là gạch đầu dòng, '1. ' là đánh số, '> ' là trích dẫn. WhatsApp KHÔNG có màu, cỡ chữ, gạch chân. Không dùng dấu nào " +
-  "thì gửi chữ thường.";
+  "Formatting (optional, WhatsApp syntax): *bold* (or **bold**), _italic_, ~strikethrough~ (or ~~strike~~), `code`, ```code block```; " +
+  "a line starting with '- ' is a bullet, '1. ' a numbered item, '> ' a quote. WhatsApp has NO colours, font sizes or underline. " +
+  "Without any marks the text is sent as plain text.";

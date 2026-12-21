@@ -10,7 +10,7 @@ import { getSendSettings } from "../storage/send-settings-store.js";
 import { buildReplyQuote } from "./build-reply-quote.js";
 import { checkOutboxStyles } from "./outbox-text-styles.js";
 import { resolveOutboxMentions, type MentionRequest } from "./resolve-outbox-mentions.js";
-import { outboxT, type OutboxT } from "../i18n/server-text.js";
+import { MCP_LANG, outboxT, type OutboxT } from "../i18n/server-text.js";
 import type { Lang } from "../shared/i18n/lang.js";
 
 /**
@@ -19,16 +19,16 @@ import type { Lang } from "../shared/i18n/lang.js";
  */
 export const MAX_TEXT_LENGTH = 2000;
 const MAX_SCHEDULE_DAYS_AHEAD = 60;
-/** Câu từ chối khi số đang Chỉ đọc, cho công cụ MCP (dashboard dùng outboxT(lang).t("readOnly")) */
-// i18n: phase 3 (MCP)
-export const READ_ONLY_ERROR = outboxT().t("readOnly");
+/** Câu từ chối khi số đang Chỉ đọc, cho công cụ MCP (tiếng Anh); dashboard dùng outboxT(requestLang(c)).t("readOnly") */
+export const READ_ONLY_ERROR = outboxT(MCP_LANG).t("readOnly");
 
 export type SendWhen = "now" | "schedule" | "draft";
 /**
  * `readOnly` bắt buộc: mọi đường vào phải nói rõ nick đang dùng có được gửi không.
- * `lang`: ngôn ngữ câu lỗi - dashboard truyền theo yêu cầu; MCP / CLI không truyền (BACKEND_TEXT_LANG)
+ * `lang` bắt buộc: ngôn ngữ câu lỗi - dashboard truyền theo yêu cầu (`requestLang(c)`), MCP truyền MCP_LANG (tiếng Anh).
+ * Bắt buộc để tsc bắt mọi đường vào quên truyền (không lặng lẽ rơi về ngôn ngữ mặc định).
  */
-export type EnqueueContext = { db: DatabaseSync; env: AppEnv; readOnly: boolean; now?: () => Date; lang?: Lang };
+export type EnqueueContext = { db: DatabaseSync; env: AppEnv; readOnly: boolean; now?: () => Date; lang: Lang };
 export type EnqueueResult =
   | { ok: true; ids: number[]; batchId: string | null; notBefore: string | null; warnings: string[] }
   | { ok: false; error: string };
@@ -122,18 +122,17 @@ export function enqueueBatch(
   ctx: EnqueueContext,
   req: Common & { items: Array<{ threadId: string; text: string; styles?: unknown }> },
 ): EnqueueResult {
-  // Lô chỉ có ở MCP / CLI: câu riêng của lô chưa dịch
-  // i18n: phase 3 (MCP)
+  // Lô chỉ có ở MCP: câu riêng của lô vẫn theo ctx.lang (MCP truyền tiếng Anh)
   const t = outboxT(ctx.lang);
   if (ctx.readOnly) return { ok: false, error: t.t("readOnly") };
   const settings = getSendSettings(ctx.db, ctx.env);
-  if (req.items.length === 0) return { ok: false, error: "Danh sách người nhận trống." };
-  if (req.items.length > settings.batchMaxItems) return { ok: false, error: `Tối đa ${settings.batchMaxItems} người mỗi lô.` };
+  if (req.items.length === 0) return { ok: false, error: t.t("batchEmpty") };
+  if (req.items.length > settings.batchMaxItems) return { ok: false, error: t.t("batchTooMany", { max: settings.batchMaxItems }) };
   if (new Set(req.items.map((i) => i.threadId)).size !== req.items.length) {
-    return { ok: false, error: "Mỗi người nhận chỉ xuất hiện một lần trong lô." };
+    return { ok: false, error: t.t("batchDuplicateRecipient") };
   }
   if (req.items.length > 1 && new Set(req.items.map((i) => i.text.trim())).size !== req.items.length) {
-    return { ok: false, error: "Mỗi người phải có nội dung RIÊNG (không gửi một nội dung y hệt cho nhiều người)." };
+    return { ok: false, error: t.t("batchSameText") };
   }
   if (req.note && containsUnsafeControlChars(req.note)) return { ok: false, error: t.t("unsafeChars") };
   const schedule = resolveSchedule(t, ctx, req);
@@ -150,11 +149,11 @@ export function enqueueBatch(
         : "error" in thread
           ? thread.error
           : thread.threadType === "group"
-            ? "là nhóm - lô không gửi vào nhóm (gửi vào nhóm thì dùng tin lẻ)"
+            ? t.t("batchIsGroup")
             : "error" in styles
               ? styles.error
               : null;
-    if (problem) return { ok: false, error: `thread_id=${item.threadId}: ${problem} Không tạo tin nào.` };
+    if (problem) return { ok: false, error: t.t("batchItemRejected", { threadId: item.threadId, problem }) };
     checked.push({ thread: thread as ThreadSummary, text: text as string, styles: "styles" in styles ? styles.styles : [] });
   }
 
@@ -177,7 +176,7 @@ export function enqueueBatch(
   );
   const warnings =
     req.when === "schedule" && req.sendTime && outsideWindow(req.sendTime, settings.batchWindowStartHour, settings.batchWindowEndHour)
-      ? [`giờ hẹn ${req.sendTime} ngoài khung gửi lô ${settings.batchWindowStartHour}h-${settings.batchWindowEndHour}h, lô sẽ đợi khung mở`]
+      ? [t.t("batchOutsideWindow", { time: req.sendTime, start: settings.batchWindowStartHour, end: settings.batchWindowEndHour })]
       : [];
   return { ok: true, ids, batchId, notBefore: schedule.notBefore, warnings };
 }

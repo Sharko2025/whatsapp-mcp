@@ -26,17 +26,17 @@ describe("tải file lên từ dashboard", () => {
 
   it("file rỗng bị từ chối, không để lại thư mục", async () => {
     const dir = staging();
-    await assert.rejects(saveUpload(dir, "rong.txt", body(0), 0), /rỗng/);
+    await assert.rejects(saveUpload(dir, "rong.txt", body(0), 0), /is empty \(0 bytes\)/);
     assert.deepEqual(fs.readdirSync(dir), []);
   });
 
   it("tên file: bỏ phần đường dẫn; thiếu đuôi, ký tự điều khiển, tên trống thì từ chối", () => {
     assert.equal(cleanUploadName("C:\\Users\\x\\anh.png"), "anh.png");
     assert.equal(cleanUploadName("../../ghi-chu.txt"), "ghi-chu.txt");
-    assert.throws(() => cleanUploadName("khong-duoi"), /đuôi/);
-    assert.throws(() => cleanUploadName(".env"), /đuôi/);
-    assert.throws(() => cleanUploadName("a\u202e.txt"), /điều khiển/);
-    assert.throws(() => cleanUploadName(""), /Thiếu tên/);
+    assert.throws(() => cleanUploadName("khong-duoi"), /no file extension/);
+    assert.throws(() => cleanUploadName(".env"), /no file extension/);
+    assert.throws(() => cleanUploadName("a\u202e.txt"), /control characters/);
+    assert.throws(() => cleanUploadName(""), /file name is missing/);
   });
 });
 
@@ -62,15 +62,15 @@ describe("đổi mã tải lên thành mục gửi", () => {
   it("file không phải ảnh thì không vào chùm ảnh; mã lạ, mã trùng, mã đã bị dọn đều báo lỗi", async () => {
     const dir = staging();
     const pdf = await saveUpload(dir, "tai-lieu-mau.pdf", body(20), 20);
-    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "photo" }]), /không phải ảnh/);
-    assert.throws(() => resolveUploads(dir, [{ id: "../x", as: "file" }]), /không hợp lệ/);
-    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "file" }, { id: pdf.uploadId, as: "file" }]), /hai lần/);
+    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "photo" }]), /is not a photo/);
+    assert.throws(() => resolveUploads(dir, [{ id: "../x", as: "file" }]), /Invalid upload ID/);
+    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "file" }, { id: pdf.uploadId, as: "file" }]), /attached twice/);
     fs.rmSync(path.join(dir, pdf.uploadId), { recursive: true });
-    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "file" }]), /chọn lại/);
+    assert.throws(() => resolveUploads(dir, [{ id: pdf.uploadId, as: "file" }]), /Choose the file again/);
   });
 
   it("tối đa 10 file mỗi lần gửi", () => {
     const uses = Array.from({ length: 11 }, () => ({ id: "00000000-0000-4000-8000-000000000000", as: "file" as const }));
-    assert.throws(() => resolveUploads(staging(), uses), /tối đa 10/);
+    assert.throws(() => resolveUploads(staging(), uses), /At most 10 files/);
   });
 });

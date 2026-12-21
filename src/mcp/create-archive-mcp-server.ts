@@ -8,7 +8,7 @@ import { safeToolHandler } from "./tool-result.js";
 import { unrepliedThreadsTool } from "./unreplied-threads-tool.js";
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
-const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Ngày YYYY-MM-DD theo giờ của kho");
+const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Date YYYY-MM-DD in the archive's time zone");
 
 /**
  * MCP server của kho: nhóm ĐỌC (ở đây) + nhóm GỬI (`register-send-tools.ts`).
@@ -22,15 +22,16 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "list_threads",
     {
       description:
-        "Liệt kê hội thoại WhatsApp trong kho (mới nhất trước). Lọc theo tên (không phân biệt dấu) hoặc đúng thread_id. " +
-        "unreplied_only=true: chỉ hội thoại ĐANG CHỜ người dùng trả lời (câu 'có tin nào tôi chưa rep') - 1-1 có tin cuối của " +
-        "người kia, nhóm có tin nhắc tên / trả lời người dùng mà họ chưa đáp; kèm số tin chờ và đầu tin. Xét tin từ from_date " +
-        "(mặc định 14 ngày qua).",
+        "List the WhatsApp conversations in the archive (newest first). Filter by name (accent-insensitive) or an exact thread_id. " +
+        "unreplied_only=true: only conversations WAITING for the user's reply (questions like 'anything I haven't answered?'): " +
+        "1-to-1 chats whose last message is from the other person, and groups with messages that mention or reply to the user " +
+        "and that the user hasn't answered; includes the number of waiting messages and a preview. Looks at messages from " +
+        "from_date (default: the last 14 days).",
       inputSchema: {
         query: z.string().max(200).optional(),
         limit: z.number().int().min(1).max(200).optional(),
         unreplied_only: z.boolean().optional(),
-        from_date: dateField.optional().describe("Chỉ dùng với unreplied_only: xét tin từ ngày này (YYYY-MM-DD, giờ của kho)"),
+        from_date: dateField.optional().describe("Only with unreplied_only: look at messages from this date (YYYY-MM-DD, archive time zone)"),
       },
       annotations: READ_ONLY,
     },
@@ -41,8 +42,9 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "read_thread",
     {
       description:
-        "Đọc tin của một hội thoại theo thời gian (mặc định trang mới nhất). Mỗi tin có số #N (dùng cho reply_to, react_to_message, " +
-        "around_id). Dùng MỘT trong: before_id (tin cũ hơn), after_id (tin mới hơn), around_id (đoạn quanh một tin, vd tin vừa tìm ra).",
+        "Read a conversation's messages in time order (default: the newest page). Each message has a number #N (used by reply_to, " +
+        "react_to_message and around_id). Use at most ONE of: before_id (older messages), after_id (newer messages), around_id " +
+        "(the messages around one message, e.g. a search hit).",
       inputSchema: {
         thread_id: z.string().min(1).max(64),
         before_id: z.number().int().positive().optional(),
@@ -59,9 +61,10 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "search_messages",
     {
       description:
-        "Tìm trong kho (không phân biệt dấu, mọi từ phải có; từ có dấu nối như email, link, số điện thoại, ngày 13/10 thì các " +
-        "phần phải liền nhau). Lọc theo hội thoại, người gửi (sender_id = số trong ngoặc sau tên ở " +
-        "read_thread), khoảng ngày, chỉ tin có file (files_only - tìm theo tên file). Cần ít nhất query, sender_id hoặc ngày.",
+        "Search the archive (accent-insensitive; every word must appear; for joined tokens such as emails, links, phone numbers " +
+        "or dates like 13/10 the parts must be adjacent). Filter by conversation, sender (sender_id = the number in brackets " +
+        "after the name in read_thread), date range, or only messages with files (files_only: matches file names). Needs at " +
+        "least a query, a sender_id or a date.",
       inputSchema: {
         query: z.string().min(1).max(200).optional(),
         thread_id: z.string().max(64).optional(),
@@ -80,7 +83,8 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "list_group_members",
     {
       description:
-        "Thành viên một NHÓM (tên + user_id), lọc theo tên không dấu - để nhắc tên (@) người chưa nhắn trong nhóm, hay xem ai trong nhóm.",
+        "Members of a GROUP (name + user_id), filtered by name (accent-insensitive): to mention (@) someone who hasn't written " +
+        "in the group yet, or to see who is in it.",
       inputSchema: {
         thread_id: z.string().min(1).max(64),
         query: z.string().max(100).optional(),
@@ -94,7 +98,7 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
   server.registerTool(
     "get_attachment",
     {
-      description: "Thông tin một file đính kèm (ảnh/file/video/voice) và đường dẫn file đã tải trên máy.",
+      description: "Details of one attachment (photo / file / video / voice message) and the path of the downloaded file on this computer.",
       inputSchema: { attachment_id: z.number().int().positive() },
       annotations: READ_ONLY,
     },
@@ -105,7 +109,9 @@ export function createArchiveMcpServer(ctx: ReadToolContext & { readonly readOnl
     "sync_status",
     {
       description:
-        "Kho phủ tới đâu: số tin, các khoảng listener KHÔNG nghe, mỗi khoảng ghi điện thoại đã gửi bù đủ hay có thể thiếu tin, media, trạng thái gửi. Gọi trước khi khẳng định 'không có tin'; chỉ báo 'có thể thiếu' cho khoảng được ghi là có thể thiếu hoặc chưa rõ.",
+        "How much the archive covers: message counts, the periods when the listener was NOT listening (each marked as fully " +
+        "backfilled by the phone or possibly missing messages), media, and sending status. Call it before claiming 'there are no " +
+        "messages'; only say 'messages may be missing' for periods marked as possibly missing or unknown.",
       inputSchema: {},
       annotations: READ_ONLY,
     },

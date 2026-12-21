@@ -19,9 +19,9 @@ const MAX_PHONES = 20;
 export function lookupPhonesTool(ctx: SendToolContext, a: LookupPhonesArgs): ToolResult {
   if (ctx.readOnly) return toolError(READ_ONLY_ERROR);
   const now = (ctx.now ?? (() => new Date()))();
-  if (a.cancel) return toolOk(`Đã bỏ ${cancelPendingPhoneLookups(ctx.db)} số còn chờ tra.`);
+  if (a.cancel) return toolOk(`Dropped ${cancelPendingPhoneLookups(ctx.db)} number(s) still waiting for lookup.`);
   const settings = getSendSettings(ctx.db, ctx.env);
-  if (settings.lookupDailyCap === 0) return toolError("Tra số đang tắt (trần ngày = 0) - WhatsApp dễ khóa số khi tra nhiều số. Người dùng bật trong Cài đặt gửi nếu thật sự cần.");
+  if (settings.lookupDailyCap === 0) return toolError("Phone number lookup is off (daily cap = 0): WhatsApp can ban a number that looks up many numbers. The user can turn it on in Settings › Sending and limits only if really needed.");
   const phones: string[] = [];
   const bad: string[] = [];
   for (const p of a.phones) {
@@ -29,25 +29,25 @@ export function lookupPhonesTool(ctx: SendToolContext, a: LookupPhonesArgs): Too
     if (n) phones.push(n);
     else bad.push(p);
   }
-  if (phones.length > MAX_PHONES) return toolError(`Mỗi lần tối đa ${MAX_PHONES} số (daemon chỉ tra ${settings.lookupDailyCap} số mỗi ngày).`);
+  if (phones.length > MAX_PHONES) return toolError(`At most ${MAX_PHONES} numbers per call (the daemon looks up only ${settings.lookupDailyCap} numbers a day).`);
   const queued = queuePhoneLookups(ctx.db, [...new Set(phones)], now.toISOString());
   const rows = getPhoneLookups(ctx.db, [...new Set(phones)]);
   const used = countLookupAttemptsSince(ctx.db, startOfTodayUtc(ctx.env.ARCHIVE_TIMEZONE, now));
   const lines = rows.map((r) =>
     r.status === "found"
-      ? `+${r.phone}: CÓ WhatsApp (${r.userId}) - chỉ gửi được nếu người này có trong danh bạ điện thoại hoặc đã có hội thoại`
+      ? `+${r.phone}: HAS WhatsApp (${r.userId}); you can only send if this person is in the phone's contacts or already has a conversation`
       : r.status === "not_on_whatsapp"
-        ? `+${r.phone}: không dùng WhatsApp`
+        ? `+${r.phone}: not on WhatsApp`
         : r.status === "failed"
-          ? `+${r.phone}: tra lỗi (${r.resultMessage ?? "không rõ"})`
-          : `+${r.phone}: đang chờ tra`,
+          ? `+${r.phone}: lookup failed (${r.resultMessage ?? "unknown"})`
+          : `+${r.phone}: waiting for lookup`,
   );
   return toolOk(
     [
-      `Hôm nay đã tra ${used}/${settings.lookupDailyCap} số. Mới xếp ${queued} số.`,
+      `Looked up ${used}/${settings.lookupDailyCap} numbers today. Newly queued: ${queued}.`,
       ...lines,
-      ...(bad.length ? [`Không hiểu số: ${bad.join(", ")}`] : []),
-      "Gọi lại với cùng danh sách để xem tiến độ.",
+      ...(bad.length ? [`Could not read these numbers: ${bad.join(", ")}`] : []),
+      "Call again with the same list to see progress.",
     ].join("\n"),
   );
 }
@@ -57,11 +57,12 @@ export function registerPhoneLookupTool(server: McpServer, ctx: SendToolContext)
     "lookup_phones",
     {
       description:
-        "Tra số điện thoại có dùng WhatsApp không. Daemon tra TỪNG số với trần ngày RẤT thấp (mặc định 5 số/ngày - WhatsApp dễ khóa " +
-        "số khi tra nhiều số), nên lần đầu số sẽ 'đang chờ tra': gọi lại với cùng danh sách để xem tiến độ. Số có WhatsApp vẫn " +
-        "CHỈ gửi được nếu người đó có trong danh bạ điện thoại hoặc đã có hội thoại. cancel = bỏ các số còn chờ.",
+        "Check whether phone numbers use WhatsApp. The daemon looks up ONE number at a time with a VERY low daily cap (default 5 " +
+        "a day: WhatsApp can ban a number that looks up many numbers), so at first numbers show 'waiting for lookup': call again " +
+        "with the same list to see progress. A number that has WhatsApp can STILL only receive messages if the person is in the " +
+        "phone's contacts or already has a conversation. cancel = drop the numbers still waiting.",
       inputSchema: {
-        phones: z.array(z.string().min(1).max(40)).min(1).max(MAX_PHONES).describe("Số điện thoại, ghi kiểu gì cũng được (0..., +84..., có dấu chấm / cách)"),
+        phones: z.array(z.string().min(1).max(40)).min(1).max(MAX_PHONES).describe("Phone numbers in any format (0..., +84..., with dots or spaces)"),
         cancel: z.boolean().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },

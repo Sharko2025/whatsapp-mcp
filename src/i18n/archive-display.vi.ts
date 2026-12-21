@@ -38,4 +38,6 @@ export const vi = {
   quoteLocation: "[Vị trí]",
   quotePoll: "[Bình chọn]",
   quoteMessage: "[Tin nhắn]",
+  /** Đầu tin chưa trả lời (list_threads unreplied_only) của tin xem một lần */
+  previewViewOnce: "[Xem một lần]",
 } satisfies Record<keyof typeof en, string>;

@@ -9,29 +9,35 @@ const gap = (o: Partial<ListenerGap>): ListenerGap => ({ from: "2026-03-10T07:00
 describe("describeListenerGaps (sync_status)", () => {
   it("khoảng đã lấy bù đủ nói rõ, không còn câu 'có thể thiếu' chung chung", () => {
     const out = describeListenerGaps([gap({ asleep: true, backfill: "filled", backfillItems: 20, messagesInGap: 30 })], t, 7);
-    assert.match(out, /ĐÃ LẤY BÙ ĐỦ/);
-    assert.match(out, /điện thoại gửi lại 20 tin/);
-    assert.match(out, /kho có 30 tin trong khoảng này/);
-    assert.doesNotMatch(out, /thường đã được gửi bù/);
+    assert.match(out, /FULLY BACKFILLED/);
+    assert.match(out, /the phone resent 20 message/);
+    assert.match(out, /the archive has 30 message\(s\) in this period/);
+    assert.doesNotMatch(out, /MESSAGES MAY BE MISSING/);
   });
 
   it("khoảng có thể thiếu nêu lý do và cách lấy lại", () => {
     const out = describeListenerGaps([gap({ backfill: "incomplete", backfillDetail: "Chạm trần trang", messagesInGap: 3 })], t, 7);
-    assert.match(out, /CÓ THỂ THIẾU TIN: Chạm trần trang/);
-    assert.match(out, /đồng bộ từ điện thoại/);
+    assert.match(out, /MESSAGES MAY BE MISSING: Chạm trần trang/);
+    assert.match(out, /sync from the phone/);
+  });
+
+  it("lý do đã lưu (câu của kho, bản tiếng Việt cũ hay tiếng Anh) hiện bằng tiếng Anh", () => {
+    const vi = "Mất kết nối giữa đợt lịch sử";
+    const out = describeListenerGaps([gap({ backfill: "incomplete", backfillDetail: vi, messagesInGap: 0 })], t, 7);
+    assert.match(out, /MESSAGES MAY BE MISSING: Connection lost during a history batch;/);
   });
 
   it("khoảng chưa rõ (kèm cách làm cho chắc) và khoảng chưa nối lại", () => {
     const out = describeListenerGaps([gap({ backfill: "unknown", messagesInGap: 0 }), gap({ to: null })], t, 7);
-    assert.match(out, /chưa rõ đã lấy bù đủ chưa/);
-    assert.match(out, /đồng bộ từ điện thoại ngày đó/);
-    assert.match(out, /HIỆN VẪN CHƯA NỐI LẠI/);
+    assert.match(out, /unknown whether it was fully backfilled/);
+    assert.match(out, /sync that day from the phone/);
+    assert.match(out, /STILL NOT RECONNECTED/);
   });
 
   it("khoảng đã đồng bộ từ điện thoại", () => {
     const out = describeListenerGaps([gap({ backfill: "synced", messagesInGap: 7 })], t, 7);
-    assert.match(out, /ĐÃ ĐỒNG BỘ TỪ ĐIỆN THOẠI \(kho có 7 tin trong khoảng này\)/);
-    assert.match(out, /1 khoảng đã đồng bộ từ điện thoại/);
+    assert.match(out, /SYNCED FROM THE PHONE \(the archive has 7 message\(s\) in this period\)/);
+    assert.match(out, /1 synced from the phone/);
   });
 
   it("dòng tóm tắt đếm theo kết quả", () => {
@@ -40,10 +46,10 @@ describe("describeListenerGaps (sync_status)", () => {
       t,
       7,
     );
-    assert.match(out, /1 khoảng đã lấy bù đủ, 1 khoảng có thể thiếu tin, 1 khoảng chưa rõ/);
+    assert.match(out, /1 fully backfilled, 1 may be missing messages, 1 unknown/);
   });
 
   it("không có khoảng nào", () => {
-    assert.match(describeListenerGaps([], t, 7), /Không có khoảng thủng nào/);
+    assert.match(describeListenerGaps([], t, 7), /No listening gaps recorded/);
   });
 });

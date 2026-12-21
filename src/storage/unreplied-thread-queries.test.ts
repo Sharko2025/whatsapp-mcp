@@ -45,7 +45,7 @@ function freshDb() {
   return db;
 }
 
-const ids = (db: ReturnType<typeof openArchiveDatabase>) => listUnrepliedThreads(db, { sinceIso: SINCE }).map((t) => t.thread.threadId);
+const ids = (db: ReturnType<typeof openArchiveDatabase>) => listUnrepliedThreads(db, { sinceIso: SINCE, lang: "en" }).map((t) => t.thread.threadId);
 
 describe("listUnrepliedThreads - 1-1", () => {
   it("tin cuối của người kia thì chờ trả lời (đếm các tin từ lần cuối mình nhắn); mình nhắn cuối thì không", () => {
@@ -55,7 +55,7 @@ describe("listUnrepliedThreads - 1-1", () => {
     dm(db, "u-lan", "2026-11-05T03:00:00.000Z", false, { text: "mai đi không" });
     dm(db, "u-binh", "2026-11-05T01:00:00.000Z", false);
     dm(db, "u-binh", "2026-11-05T02:00:00.000Z", true);
-    const [lan, ...rest] = listUnrepliedThreads(db, { sinceIso: SINCE });
+    const [lan, ...rest] = listUnrepliedThreads(db, { sinceIso: SINCE, lang: "en" });
     assert.equal(rest.length, 0);
     assert.equal(lan?.thread.threadId, "u-lan");
     assert.deepEqual(lan?.pending.map((p) => p.preview), ["mai đi không", "anh ơi"]);
@@ -75,7 +75,7 @@ describe("listUnrepliedThreads - 1-1", () => {
     dm(db, "u-goi", "2026-11-05T01:00:00.000Z", false, { text: "gọi em nhé" });
     dm(db, "u-goi", "2026-11-05T02:00:00.000Z", false, call(false));
     dm(db, "u-nho", "2026-11-05T01:00:00.000Z", false, call(true));
-    const list = listUnrepliedThreads(db, { sinceIso: SINCE });
+    const list = listUnrepliedThreads(db, { sinceIso: SINCE, lang: "en" });
     assert.deepEqual(list.map((t) => t.thread.threadId), ["u-nho"]);
     assert.equal(list[0]?.pending[0]?.missedCall, true);
   });
@@ -102,7 +102,7 @@ describe("listUnrepliedThreads - nhóm", () => {
     group(db, "2026-11-05T05:00:00.000Z", "u-b", { quote: { msgId: "q", senderId: ME, text: "x" } }, "đồng ý với anh");
     group(db, "2026-11-05T06:00:00.000Z", "u-a", mention(ME), "@Khê xem giúp");
     group(db, "2026-11-05T07:00:00.000Z", "u-d", {}, "tin thường");
-    const list = listUnrepliedThreads(db, { sinceIso: SINCE });
+    const list = listUnrepliedThreads(db, { sinceIso: SINCE, lang: "en" });
     assert.equal(list.length, 1);
     assert.equal(list[0]?.reason, "mention");
     assert.deepEqual(list[0]?.pending.map((p) => p.preview), ["@Khê xem giúp", "đồng ý với anh"]);

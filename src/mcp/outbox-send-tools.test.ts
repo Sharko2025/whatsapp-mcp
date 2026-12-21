@@ -40,14 +40,14 @@ describe("send_message", () => {
     };
     const r = await sendMessageTool({ ...ctx, sleep: fakeDaemon, waitTimeoutMs: 5_000 }, { thread_id: "u-la", text: "Tin thử tới người lạ" });
     assert.ok(r.ok, r.ok ? "" : r.error);
-    assert.match(r.ok ? r.text : "", /Đã gửi/);
+    assert.match(r.ok ? r.text : "", /^Sent to thread_id=u-la/);
     assert.deepEqual(listOutbox(db, { limit: 5 }).map((i) => [i.mode, i.status, i.createdBy]), [["single", "sent", "mcp"]]);
   });
 
   it("daemon chưa gửi kịp: HỦY mục, báo chưa gửi (không để tin đi muộn ngoài ý)", async () => {
     const { db, ctx } = setup();
     const r = await sendMessageTool(ctx, { thread_id: "u-lan", text: "x" });
-    assert.ok(!r.ok && /HỦY/.test(r.error));
+    assert.ok(!r.ok && /CANCELLED/.test(r.error));
     assert.equal(listOutbox(db, { limit: 1 })[0]!.status, "cancelled");
   });
 
@@ -55,7 +55,7 @@ describe("send_message", () => {
     const { db, ctx } = setup();
     setKillSwitch(db, true, "lỗi gửi trước");
     const r = await sendMessageTool(ctx, { thread_id: "u-lan", text: "x" });
-    assert.ok(!r.ok && /KHÓA/.test(r.error));
+    assert.ok(!r.ok && /Emergency stop is ON \(lỗi gửi trước\)/.test(r.error));
     assert.equal(listOutbox(db, { limit: 5 }).length, 0);
   });
 
@@ -134,7 +134,7 @@ describe("nick Chỉ đọc", () => {
     ];
     for (const r of results) {
       assert.equal(r.ok, false);
-      assert.match(r.ok ? "" : r.error, /Chỉ đọc/);
+      assert.match(r.ok ? "" : r.error, /Read-only/);
     }
     assert.deepEqual(listOutbox(db, { limit: 10 }), []);
   });

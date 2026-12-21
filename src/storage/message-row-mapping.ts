@@ -118,7 +118,7 @@ export function toMessageRow(r: Record<string, unknown>): MessageRow {
 
 /**
  * Ngôn ngữ của phần chữ dựng lúc đọc (thông báo nhóm, "Bạn" ở cảm xúc, nhãn trích dẫn): dashboard truyền theo yêu cầu,
- * MCP không truyền (BACKEND_TEXT_LANG)
+ * MCP truyền MCP_LANG (tiếng Anh). Bỏ trống (test, tiện ích nội bộ) thì BACKEND_TEXT_LANG
  */
 export type DisplayLang = { lang?: Lang };
 

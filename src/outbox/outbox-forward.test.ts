@@ -21,7 +21,7 @@ function setup() {
   upsertMessage(db, sampleMessage({ msgId: "T1", text: "Chào anh", sentAt: "2026-03-10T03:00:00.000Z" }), live("2026-03-10T03:00:00.000Z"));
   upsertMessage(db, sampleMessage({ msgId: "G0", threadId: "g-1", threadType: "group", senderId: "u-b", text: "chào nhóm", sentAt: "2026-03-10T03:01:00.000Z" }), live(NOW.toISOString()));
   upsertMessage(db, sampleMessage({ msgId: "L1", threadId: "u-la", senderId: "u-la", senderName: "Người lạ", text: "xin chào", sentAt: "2026-03-10T03:02:00.000Z" }), live(NOW.toISOString()));
-  const ctx = { db, env, readOnly: false, now: () => NOW };
+  const ctx = { db, env, readOnly: false, now: () => NOW, lang: "vi" as const };
   const idOf = (msgId: string) => (db.prepare("SELECT id FROM messages WHERE msg_id = ?").get(msgId) as { id: number }).id;
   return { db, ctx, idOf };
 }

@@ -20,7 +20,7 @@ import { getSendSettings, updateSendSettings, type SendSettings } from "../../st
 import type { OutboxItem, OutboxListResponse, SendRequest, SettingsResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
 import { toOutboxItemDto } from "../dashboard-dto-mappers.js";
-import { apiT, dashboardApiT, outboxT, requestLang } from "../../i18n/server-text.js";
+import { BACKEND_TEXT_LANG, apiT, dashboardApiT, outboxT, requestLang } from "../../i18n/server-text.js";
 import { localizeStoredText } from "../../i18n/stored-text.js";
 
 const STATUSES = new Set<OutboxStatus>(["draft", "approved", "sending", "sent", "failed", "cancelled", "rejected"]);
@@ -152,7 +152,7 @@ export function outboxAndSettingsRoutes(ctx: DashboardContext): Hono {
     const body = (await c.req.json().catch(() => null)) as { killed?: unknown; reason?: unknown } | null;
     if (typeof body?.killed !== "boolean") return c.json({ error: apiT(c).t("killedMustBeBoolean") }, 400);
     // Lý do mặc định lưu bằng ngôn ngữ chung của câu đã lưu, hiện lại theo ngôn ngữ người đọc
-    const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 200) : outboxT().t("killOnDashboard");
+    const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim().slice(0, 200) : outboxT(BACKEND_TEXT_LANG).t("killOnDashboard"); // câu lưu vào DB, đọc lại theo ngôn ngữ người đọc
     setKillSwitch(db, body.killed, body.killed ? reason : null);
     return c.json(settingsResponse(c));
   });

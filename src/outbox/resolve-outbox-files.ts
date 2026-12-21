@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { outboxT, type OutboxT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 import type { OutboxFile } from "../storage/outbox-item-mapping.js";
 import { secretFileReason } from "./blocked-secret-files.js";
 
@@ -29,51 +31,53 @@ const inside = (dir: string, p: string) => {
 export type ArchiveFileDirs = { mediaRoot: string; dataDir: string };
 
 /** Một file trên máy -> mục gửi, hoặc lý do không gửi được */
-function fromPath(filePath: string, name: string, dirs: ArchiveFileDirs): OutboxFile | string {
+function fromPath(t: OutboxT, filePath: string, name: string, dirs: ArchiveFileDirs): OutboxFile | string {
   // File bí mật chặn TRƯỚC mọi bước khác: lý do luôn là "bị chặn", kể cả đường dẫn sai kiểu (vd đường dẫn Windows trên macOS)
-  const secret = secretFileReason(filePath);
-  if (secret) return `"${name}" bị chặn: ${secret}`;
-  if (!path.isAbsolute(filePath)) return `"${filePath}" không phải đường dẫn tuyệt đối`;
-  if (inside(dirs.dataDir, filePath) && !inside(dirs.mediaRoot, filePath)) return `"${name}" bị chặn: dữ liệu nội bộ của kho (DB, đăng nhập, nhật ký)`;
-  if (!path.extname(name)) return `"${name}" không có đuôi file - cần đuôi để biết loại file`;
+  const secret = secretFileReason(filePath, t.lang);
+  if (secret) return t.t("fileBlocked", { name, reason: secret });
+  if (!path.isAbsolute(filePath)) return t.t("fileNotAbsolute", { path: filePath });
+  if (inside(dirs.dataDir, filePath) && !inside(dirs.mediaRoot, filePath)) return t.t("fileInternalData", { name });
+  if (!path.extname(name)) return t.t("fileNoExtension", { name });
   let stat: fs.Stats;
   try {
     stat = fs.statSync(filePath);
   } catch {
-    return `không thấy file "${filePath}"`;
+    return t.t("fileNotFound", { path: filePath });
   }
-  if (!stat.isFile()) return `"${filePath}" không phải file`;
-  if (stat.size === 0) return `"${name}" rỗng (0 byte)`;
-  if (stat.size > MAX_FILE_BYTES) return `"${name}" quá lớn (${Math.round(stat.size / 1048576)} MB, tối đa ${MAX_FILE_BYTES / 1048576} MB)`;
+  if (!stat.isFile()) return t.t("fileNotAFile", { path: filePath });
+  if (stat.size === 0) return t.t("fileEmpty", { name });
+  if (stat.size > MAX_FILE_BYTES) return t.t("fileTooLarge", { name, sizeMb: Math.round(stat.size / 1048576), maxMb: MAX_FILE_BYTES / 1048576 });
   return { path: filePath, name, size: stat.size, kind: fileKind(name) };
 }
 
 /** File đã có trong kho theo số đính kèm: tên gốc của file (ảnh không có tên thì đặt theo số đính kèm) */
-function fromArchive(db: DatabaseSync, dirs: ArchiveFileDirs, id: number): OutboxFile | string {
+function fromArchive(t: OutboxT, db: DatabaseSync, dirs: ArchiveFileDirs, id: number): OutboxFile | string {
   const a = db.prepare("SELECT kind, file_name, local_path, status FROM attachments WHERE id = ?").get(id) as
     | { kind: string; file_name: string | null; local_path: string | null; status: string }
     | undefined;
-  if (!a) return `không có đính kèm #${id} trong kho`;
-  if (a.status === "removed") return `đính kèm #${id} đã bị xóa file khỏi kho (dọn dữ liệu)`;
-  if (a.status !== "done" || !a.local_path) return `đính kèm #${id} chưa tải về kho (trạng thái ${a.status})`;
+  if (!a) return t.t("attachmentMissing", { id });
+  if (a.status === "removed") return t.t("attachmentRemoved", { id });
+  if (a.status !== "done" || !a.local_path) return t.t("attachmentNotDownloaded", { id, status: a.status });
   const ext = path.extname(a.local_path);
   const name = a.file_name && path.extname(a.file_name) ? path.basename(a.file_name) : `${a.kind}-${id}${ext}`;
-  return fromPath(path.resolve(dirs.mediaRoot, a.local_path), name, dirs);
+  return fromPath(t, path.resolve(dirs.mediaRoot, a.local_path), name, dirs);
 }
 
-// i18n: phase 3 (MCP) - chỉ công cụ gửi file của MCP dùng; câu lỗi chưa dịch
+/** `lang`: ngôn ngữ câu lỗi (chỉ công cụ MCP `send_file` dùng: truyền tiếng Anh) */
 export function resolveOutboxFiles(
   db: DatabaseSync,
   dirs: ArchiveFileDirs,
   req: { paths?: string[]; attachmentIds?: number[] },
+  lang: Lang,
 ): { files: OutboxFile[] } | { error: string } {
+  const t = outboxT(lang);
   const paths = req.paths ?? [];
   const ids = req.attachmentIds ?? [];
-  if (paths.length + ids.length === 0) return { error: "Chưa có file nào để gửi." };
-  if (paths.length + ids.length > MAX_FILES) return { error: `Mỗi lần gửi tối đa ${MAX_FILES} file.` };
+  if (paths.length + ids.length === 0) return { error: t.t("filesNone") };
+  if (paths.length + ids.length > MAX_FILES) return { error: t.t("filesTooMany", { max: MAX_FILES }) };
   const out: OutboxFile[] = [];
-  for (const r of [...paths.map((p) => fromPath(p, path.basename(p), dirs)), ...ids.map((id) => fromArchive(db, dirs, id))]) {
-    if (typeof r === "string") return { error: `Không gửi: ${r}. Không xếp tin nào.` };
+  for (const r of [...paths.map((p) => fromPath(t, p, path.basename(p), dirs)), ...ids.map((id) => fromArchive(t, db, dirs, id))]) {
+    if (typeof r === "string") return { error: t.t("fileRejected", { reason: r }) };
     out.push(r);
   }
   return { files: out };

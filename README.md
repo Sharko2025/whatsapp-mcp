@@ -6,6 +6,30 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 > ⚠️ wa-mcp nói chuyện với WhatsApp qua [Baileys](https://github.com/WhiskeySockets/Baileys) (giao thức WhatsApp Web, không
 > chính thức). WhatsApp có thể khóa số dùng công cụ không chính thức. Dùng **số phụ** trước, và giữ các giới hạn gửi mặc định.
 
+## English
+
+wa-mcp archives every message and file of **one personal WhatsApp account**, with a web dashboard and MCP tools so Claude
+(or another AI app) can read, search and send messages for you. It is **not** a chatbot that replies to people on its own.
+The dashboard is bilingual (English by default, Vietnamese as an option); the MCP tools answer in English.
+
+> ⚠️ wa-mcp talks to WhatsApp through [Baileys](https://github.com/WhiskeySockets/Baileys) (the unofficial WhatsApp Web
+> protocol). WhatsApp may ban numbers that use unofficial tools. Start with a **spare number** and keep the default sending
+> limits.
+
+Quick start (Node.js 22.13+, pnpm 11):
+
+```bash
+pnpm install
+pnpm build:web
+pnpm start            # daemon + dashboard at http://127.0.0.1:3210
+```
+
+Open the dashboard, create a password, then link your number with a QR code or a pairing code. New numbers start
+**Read-only**; turn sending on in **Settings › WhatsApp accounts** when you are ready.
+
+**User guide: [docs/user-guide.md](docs/user-guide.md)** (Vietnamese: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)).
+Server mode for many users: [deploy/RUNBOOK.md](deploy/RUNBOOK.md). The rest of this README is in Vietnamese.
+
 ## Trạng thái
 
 | Mốc | Nội dung | Trạng thái |
@@ -18,7 +42,7 @@ tìm và gửi tin. Đây là bản WhatsApp của zalo-mcp, **không phải** c
 | P6 | Nhập file "Xuất đoạn chat" (iPhone, Android) | xong (`pnpm import:chat`) |
 | P7 | Hướng dẫn, phát hành v0.1.0, canary hằng ngày (L6), Claude làm tester (L7) | xong ([v0.1.0](https://github.com/Sharko2025/whatsapp-mcp/releases/tag/v0.1.0); L6, L7 trên nhánh sau) |
 
-**Hướng dẫn sử dụng: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).** Kiểm tra điện thoại trước mỗi bản phát hành:
+**Hướng dẫn sử dụng: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)** (tiếng Anh: [docs/user-guide.md](docs/user-guide.md)). Kiểm tra điện thoại trước mỗi bản phát hành:
 [docs/kiem-tra-dien-thoai.md](docs/kiem-tra-dien-thoai.md). Thay đổi: [CHANGELOG.md](CHANGELOG.md).
 
 Kế hoạch đầy đủ: [docs/plan.md](docs/plan.md). Nghiên cứu: [docs/research-whatsapp-options.md](docs/research-whatsapp-options.md).

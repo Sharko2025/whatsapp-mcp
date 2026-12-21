@@ -43,4 +43,6 @@ export const en = {
   quoteLocation: "[Location]",
   quotePoll: "[Poll]",
   quoteMessage: "[Message]",
+  /** Preview of a view-once message in the unreplied list (MCP list_threads unreplied_only) */
+  previewViewOnce: "[View once]",
 } as const;

@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+- **Song ngữ, giai đoạn 3 (công cụ MCP)**: mọi chữ công cụ MCP trả cho model (mô tả tool + tham số, kết quả, lỗi, từ chối,
+  sync_status, lời dặn chống prompt injection) nay là **tiếng Anh**; tên tool giữ nguyên. Lời dặn vẫn đủ ba ý và giữ nguyên
+  thẻ bọc có nonce. Câu daemon ghi vào DB (lỗi gửi, lý do khóa khẩn cấp, sự kiện kết nối...) nay lưu bằng tiếng Anh
+  (`BACKEND_TEXT_LANG = "en"`); giao diện tiếng Việt vẫn đọc ra tiếng Việt, dòng cũ tiếng Việt vẫn hiện đúng ở cả hai.
+  Hướng dẫn tiếng Anh: `docs/user-guide.md`; README có phần tiếng Anh.
 - **Song ngữ Anh / Việt, giai đoạn 1 (gateway)**: trang đăng nhập, không có quyền, chưa có tài khoản / chờ duyệt / tạm dừng,
   trang đồng ý OAuth, trang Quản trị (kể cả Nhật ký), trang 403 mạng văn phòng và lỗi JSON của gateway. Mặc định tiếng Anh;
   chọn "English | Tiếng Việt" ở góc trên phải (lưu `localStorage['kho.lang']` + cookie `lang`), chưa chọn thì theo ngôn ngữ

@@ -145,14 +145,14 @@ describe("daemon trên WhatsApp giả (L2)", () => {
   });
 
   it("Chỉ đọc: tin không bao giờ tới WhatsApp", async () => {
-    const r = enqueueSingle({ db: db(), env, readOnly: true }, { threadId: LAN, text: "không được gửi", when: "now", createdBy: "dashboard" });
+    const r = enqueueSingle({ db: db(), env, readOnly: true, lang: "en" }, { threadId: LAN, text: "không được gửi", when: "now", createdBy: "dashboard" });
     assert.equal(r.ok, false);
     assert.equal(fake.sent.filter((s) => s.op === "text").length, 0);
   });
 
   it("mở gửi: tin lẻ tới hội thoại đã có đi qua hàng đợi, tin mình gửi vào kho", async () => {
     manager.setReadOnly(ctx().account.id, false);
-    const r = enqueueSingle({ db: db(), env, readOnly: false }, { threadId: LAN, text: "Em nhận rồi ạ", when: "now", createdBy: "dashboard" });
+    const r = enqueueSingle({ db: db(), env, readOnly: false, lang: "en" }, { threadId: LAN, text: "Em nhận rồi ạ", when: "now", createdBy: "dashboard" });
     assert.ok(r.ok);
     const item = await waitFor(() => {
       const i = getOutboxItem(db(), r.ids[0]!);
@@ -169,24 +169,24 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     fake.receiveText({ from: STRANGER, text: "chào" });
     db().prepare("DELETE FROM messages WHERE thread_id = ?").run(STRANGER);
     const before = fake.sent.length;
-    const r = enqueueSingle({ db: db(), env, readOnly: false }, { threadId: STRANGER, text: "Xin chào", when: "now", createdBy: "dashboard" });
+    const r = enqueueSingle({ db: db(), env, readOnly: false, lang: "en" }, { threadId: STRANGER, text: "Xin chào", when: "now", createdBy: "dashboard" });
     assert.ok(r.ok);
     const item = await waitFor(() => {
       const i = getOutboxItem(db(), r.ids[0]!);
       return i?.status === "failed" ? i : null;
     }, "tin bị từ chối");
-    assert.match(item.error ?? "", /chỉ gửi tới hội thoại đã có/);
+    assert.match(item.error ?? "", /only send to conversations already in the archive/);
     assert.equal(fake.sent.length, before);
     assert.equal(getKillSwitch(db()).killed, false);
   });
 
   it("lỗi gửi đầu tiên bật kill switch; kill switch giữ mọi tin lại", async () => {
     fake.failNextSend(new Error("rate-overlimit"));
-    const r = enqueueSingle({ db: db(), env, readOnly: false }, { threadId: LAN, text: "tin sẽ hỏng", when: "now", createdBy: "dashboard" });
+    const r = enqueueSingle({ db: db(), env, readOnly: false, lang: "en" }, { threadId: LAN, text: "tin sẽ hỏng", when: "now", createdBy: "dashboard" });
     assert.ok(r.ok);
     await waitFor(() => getOutboxItem(db(), r.ids[0]!)?.status === "failed", "tin hỏng");
     assert.equal(getKillSwitch(db()).killed, true);
-    const held = enqueueSingle({ db: db(), env, readOnly: false }, { threadId: LAN, text: "tin bị giữ", when: "now", createdBy: "dashboard" });
+    const held = enqueueSingle({ db: db(), env, readOnly: false, lang: "en" }, { threadId: LAN, text: "tin bị giữ", when: "now", createdBy: "dashboard" });
     assert.ok(held.ok);
     await new Promise((res) => setTimeout(res, 1500));
     assert.equal(getOutboxItem(db(), held.ids[0]!)?.status, "approved");
@@ -203,7 +203,7 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     });
     fake.receiveText({ from: LAN, group: GROUP, text: `@${SELF.split("@")[0]} xem giúp`, mentions: [SELF] });
     const msgs = await waitFor(() => {
-      const m = readThread(db(), { threadId: GROUP, threadType: "group", limit: 10 });
+      const m = readThread(db(), { threadId: GROUP, threadType: "group", limit: 10, lang: "vi" });
       return m.length >= 2 ? m : null;
     }, "tin nhóm");
     const notice = msgs.find((m) => m.msgType === "group_event")!;
@@ -241,6 +241,6 @@ describe("daemon trên WhatsApp giả (L2)", () => {
     fake.disconnect({ code: 401, reason: "logged out", loggedOut: true });
     await waitFor(() => manager.status().state === "logged_out", "trạng thái logged_out");
     assert.equal(fs.existsSync(ctx().paths.credentialsFile), false);
-    assert.match(manager.status().lastError ?? "", /hủy liên kết/);
+    assert.match(manager.status().lastError ?? "", /unlinked this device/);
   });
 });
