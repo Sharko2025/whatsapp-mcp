@@ -37,20 +37,20 @@ export function KillSwitchBanner() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 sm:flex-row sm:items-center dark:border-red-800 dark:bg-red-950/50">
-      <IconWarning size={22} className="shrink-0 text-red-600 dark:text-red-400" />
-      <div className="min-w-0 flex-1 text-[13px] text-red-800 dark:text-red-200">
-        <div className="font-semibold">Khóa khẩn cấp đang BẬT - không tin nào được gửi đi</div>
+    <div className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-100 px-4 py-3 sm:flex-row sm:items-center">
+      <IconWarning size={22} className="shrink-0 text-ink" />
+      <div className="min-w-0 flex-1 text-[13px] text-ink">
+        <div className="font-bold">▲ Khóa khẩn cấp đang BẬT - không tin nào được gửi đi</div>
         <div className="mt-0.5 break-words">
           {killSwitch.reason ? `Lý do: ${killSwitch.reason} · ` : ""}Từ {formatDateTime(killSwitch.changedAt, me.timeZone)}
         </div>
-        {error && <div className="mt-1 font-medium">{error}</div>}
+        {error && <div className="mt-1 font-bold">✕ {error}</div>}
       </div>
       <button
         type="button"
         onClick={unlock}
         disabled={busy}
-        className="shrink-0 rounded-lg bg-red-600 px-4 py-2 text-[14px] font-medium text-white hover:bg-red-700 disabled:opacity-50"
+        className="shrink-0 rounded-lg bg-ink px-4 py-2 text-[14px] font-bold text-surface hover:bg-ink/85 disabled:opacity-50"
       >
         {busy ? "Đang mở..." : "Mở khóa"}
       </button>

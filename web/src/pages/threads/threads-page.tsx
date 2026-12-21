@@ -55,7 +55,7 @@ export function ThreadsPage() {
       <div className={`${threadId ? "flex" : "hidden lg:flex"} min-w-0 flex-1 flex-col`}>
         {threadId && !presentation.isShown(threadId) ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 bg-chat p-6 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-ink">
               <IconPresentation size={26} />
             </span>
             <p className="text-[14px] text-ink-soft">Hội thoại này đang ẩn vì đang trình chiếu.</p>

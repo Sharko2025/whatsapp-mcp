@@ -70,7 +70,7 @@ function AlbumPhoto({
     height: cell.height * k,
     borderRadius: cell.radius.map((r) => `${r}px`).join(" "),
   };
-  const frameClass = `absolute overflow-hidden bg-black/[0.04] dark:bg-white/5 ${msg.recalledAt !== null ? "opacity-60" : ""}`;
+  const frameClass = `absolute overflow-hidden bg-[#2D2926]/[0.04] dark:bg-white/5 ${msg.recalledAt !== null ? "opacity-60" : ""}`;
 
   if (!att || !url) {
     return (
@@ -94,7 +94,7 @@ function AlbumPhoto({
         onClick={() => viewer?.open(item)}
         title={isVideo ? "Xem video" : "Xem ảnh"}
         style={frame}
-        className={`${frameClass} block ${isVideo ? "bg-black" : "cursor-zoom-in"}`}
+        className={`${frameClass} block ${isVideo ? "bg-[#2D2926]" : "cursor-zoom-in"}`}
       >
         {img}
       </button>

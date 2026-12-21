@@ -53,7 +53,7 @@ export function useRemoveStoredFiles(onRemoved: () => void) {
       {confirmDialog}
       {notice && (
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-[70] flex justify-center px-4 lg:bottom-8">
-          <span className="rounded-full bg-ink/85 px-4 py-2 text-[13px] text-surface shadow-lg">{notice}</span>
+          <span className="rounded-full bg-ink/85 px-4 py-2 text-[13px] text-surface">{notice}</span>
         </div>
       )}
     </>

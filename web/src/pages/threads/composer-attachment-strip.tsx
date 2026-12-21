@@ -24,12 +24,12 @@ export function ComposerAttachmentStrip({
   const allPhotos = items.every((a) => a.as === "photo");
   return (
     <div className="px-3 pb-2.5" aria-label="File chờ gửi">
-      <div className="mb-2 text-[14px] font-semibold text-ink">
+      <div className="mb-2 text-[14px] font-bold text-ink">
         {items.length} {allPhotos ? "ảnh" : "file"}
       </div>
       <div className="flex flex-wrap gap-2">
         {items.map((a) => (
-          <div key={a.key} className="group relative h-[72px] w-[72px] overflow-hidden rounded-md bg-[#eaedf0] dark:bg-tile" title={`${a.file.name} (${formatFileSize(a.file.size)})`}>
+          <div key={a.key} className="group relative h-[72px] w-[72px] overflow-hidden rounded-md bg-tile" title={`${a.file.name} (${formatFileSize(a.file.size)})`}>
             {a.previewUrl ? (
               <img src={a.previewUrl} alt={a.file.name} className="h-full w-full object-cover" />
             ) : (
@@ -57,7 +57,7 @@ export function ComposerAttachmentStrip({
             onClick={onAddMore}
             title={allPhotos ? "Thêm ảnh" : "Thêm file"}
             aria-label={allPhotos ? "Thêm ảnh" : "Thêm file"}
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-md border-2 border-dashed border-[#c7cdd6] text-ink-soft hover:bg-[#f3f5f7] disabled:opacity-40 dark:border-line dark:hover:bg-tile"
+            className="flex h-[72px] w-[72px] items-center justify-center rounded-md border-2 border-dashed border-brand-200 text-ink-soft hover:bg-tile disabled:opacity-40 dark:border-line"
           >
             <IconPlus size={28} />
           </button>

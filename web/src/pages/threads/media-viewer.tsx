@@ -7,7 +7,7 @@ import { MAX_SCALE, MediaViewerStage, MIN_SCALE } from "./media-viewer-stage";
 import { MediaViewerStrip } from "./media-viewer-strip";
 import { useMediaViewerItems } from "./use-media-viewer-items";
 
-const NAV_BTN = "flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60 disabled:opacity-30";
+const NAV_BTN = "flex h-9 w-9 items-center justify-center rounded-full bg-[#2D2926]/40 text-white hover:bg-[#2D2926]/60 disabled:opacity-30";
 
 /**
  * Cửa sổ xem ảnh / video (bấm ảnh, video, ô trong album hay trong bảng thông tin): nền tối
@@ -73,9 +73,9 @@ export function MediaViewer({
   }, [go, onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Xem ảnh, video - ${threadName}`} className="fixed inset-0 z-[60] flex flex-col bg-[#1f1f1f] text-white">
+    <div role="dialog" aria-modal="true" aria-label={`Xem ảnh, video - ${threadName}`} className="fixed inset-0 z-[60] flex flex-col bg-[#2D2926] text-white">
       <div className="relative flex h-11 shrink-0 items-center justify-center px-12">
-        <h2 className="truncate text-[15px] font-medium">{threadName}</h2>
+        <h2 className="truncate text-[15px] font-bold">{threadName}</h2>
         <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)" className="absolute right-2 flex h-9 w-9 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white">
           <IconClose size={18} />
         </button>
@@ -93,7 +93,7 @@ export function MediaViewer({
             </button>
           </div>
           {notice && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-4 py-1.5 text-[13px]" role="status">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-[#2D2926]/70 px-4 py-1.5 text-[13px]" role="status">
               {notice}
             </div>
           )}

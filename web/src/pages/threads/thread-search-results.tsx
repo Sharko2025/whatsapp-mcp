@@ -51,7 +51,7 @@ export function ThreadSearchResults({
   const count = (n: number, more: boolean) => `${n}${more ? "+" : ""}`;
   const section = (title: string, n: string, rows: ReactNode, footer: ReactNode) => (
     <section className="border-b border-line">
-      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-semibold text-ink">
+      <h4 className="px-4 pb-1 pt-3 text-[14.5px] font-bold text-ink">
         {title} ({n})
       </h4>
       <ul>{rows}</ul>

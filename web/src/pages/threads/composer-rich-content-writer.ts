@@ -9,7 +9,7 @@ import { stylesToSpans } from "./composer-text-format";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Khối nhắc tên trong ô soạn: không sửa chữ bên trong được, Xóa là xóa cả khối */
-export const MENTION_CLASS = "rounded px-0.5 font-medium text-brand-600 dark:text-brand-500";
+export const MENTION_CLASS = "rounded px-0.5 font-bold text-brand-600 dark:text-brand-500";
 export const mentionHtml = (userId: string, label: string) =>
   `<span ${MENTION_ATTR}="${esc(userId)}" contenteditable="false" class="${MENTION_CLASS}">${esc(label)}</span>`;
 

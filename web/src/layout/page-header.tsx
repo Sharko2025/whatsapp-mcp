@@ -20,7 +20,7 @@ export function PageHeader({
           <Icon size={22} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-ink">{title}</h1>
+          <h1 className="text-2xl font-bold text-ink">{title}</h1>
           <p className="mt-0.5 text-[14px] text-ink-soft">{subtitle}</p>
         </div>
       </div>

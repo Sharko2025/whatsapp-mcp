@@ -160,6 +160,12 @@ export function ThreadListPanel({
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface">
       {/* Tiêu đề kèm tổng số hội thoại (người dùng muốn luôn thấy), ô tìm kiếm nền xám liền */}
       <div className="border-b border-line px-4 pt-3">
+        {/* Logo Pebsteel bản gốc (không cắt, không đổi màu): viewBox đã gồm vùng trống quanh logo nên chỉ đặt chiều cao,
+            lùi trái 13px để phần chữ thẳng hàng với lề 16px. Chế độ tối dùng bản trắng. */}
+        <div className="-mt-1 mb-1">
+          <img src="/brand/pebsteel-logo-fullcolor.svg" alt="Pebsteel" className="block dark:hidden" style={{ height: 64, width: "auto", marginLeft: -13 }} />
+          <img src="/brand/pebsteel-logo-white.svg" alt="Pebsteel" className="hidden dark:block" style={{ height: 64, width: "auto", marginLeft: -13 }} />
+        </div>
         {!searching && (
           <div className="mb-2.5 flex items-center gap-2">
             {showArchived && (
@@ -173,8 +179,8 @@ export function ThreadListPanel({
                 <IconArrowLeft size={18} />
               </button>
             )}
-            <h1 className="min-w-0 flex-1 text-[16px] font-semibold text-ink">
-              {showArchived ? "Đã lưu trữ" : "Hội thoại"} <span className="text-[13px] font-medium text-ink-soft">({formatNumber(total)})</span>
+            <h1 className="min-w-0 flex-1 text-[16px] font-bold text-ink">
+              {showArchived ? "Đã lưu trữ" : "Hội thoại"} <span className="text-[13px] text-ink-soft">({formatNumber(total)})</span>
             </h1>
             {!showArchived && unreadThreads > 0 && (
               <button
@@ -203,7 +209,7 @@ export function ThreadListPanel({
             />
           </div>
           {searching && (
-            <button type="button" onClick={closeSearch} className="shrink-0 rounded-md px-2 py-1.5 text-[14px] font-semibold text-ink hover:bg-tile">
+            <button type="button" onClick={closeSearch} className="shrink-0 rounded-md px-2 py-1.5 text-[14px] font-bold text-ink hover:bg-tile">
               Đóng
             </button>
           )}
@@ -215,8 +221,8 @@ export function ThreadListPanel({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`border-b-2 pb-2 text-[14px] font-medium ${
-                  tab === t.id ? "border-brand-500 text-brand-500" : "border-transparent text-ink-soft hover:text-ink"
+                className={`border-b-2 pb-2 text-[14px] ${
+                  tab === t.id ? "border-brand-500 font-bold text-brand-500" : "border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
                 {t.label}
@@ -256,8 +262,8 @@ export function ThreadListPanel({
             <span className="flex h-12 w-12 shrink-0 items-center justify-center text-brand-500">
               <IconInbox size={22} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">Đã lưu trữ</span>
-            <span className="text-[13px] font-medium text-ink-soft">{formatNumber(archivedCount)}</span>
+            <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">Đã lưu trữ</span>
+            <span className="text-[13px] text-ink-soft">{formatNumber(archivedCount)}</span>
           </button>
         )}
         <ul>

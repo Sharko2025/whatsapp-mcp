@@ -60,7 +60,7 @@ export function ThreadChatHeader({
       </button>
       {thread && <ThreadAvatar thread={thread} />}
       <div className="min-w-0 flex-1" title={threadId}>
-        <h2 className="truncate text-[18px] font-semibold leading-tight text-ink">{threadDisplayName(thread?.name)}</h2>
+        <h2 className="truncate text-[18px] font-bold leading-tight text-ink">{threadDisplayName(thread?.name)}</h2>
         {thread && <ChatSubtitleLine thread={thread} />}
       </div>
       <button

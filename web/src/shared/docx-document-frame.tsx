@@ -53,7 +53,7 @@ export function DocxDocumentFrame({ url, onEscape }: { url: string; onEscape?: (
   }, [frameReady, url]);
 
   return (
-    <div className="relative h-full w-full bg-[#e9eaed]">
+    <div className="relative h-full w-full bg-[#E6EAF6]">
       <iframe
         ref={frame}
         title="Nội dung file Word"
@@ -63,7 +63,7 @@ export function DocxDocumentFrame({ url, onEscape }: { url: string; onEscape?: (
         className={`block h-full w-full border-0 ${state === "ready" ? "" : "invisible"}`}
       />
       {state !== "ready" && (
-        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-[14px] text-[#4a5361]">
+        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-[14px] text-[#6B6662]">
           {state === "loading" ? "Đang mở file Word..." : "Không đọc được file này trong kho (file hỏng hoặc không phải Word đời mới). Hãy tải về để mở bằng Word."}
         </div>
       )}
@@ -89,8 +89,8 @@ function neutralizeLinks(doc: Document) {
 
 // Nền xám nhạt như Word, trang trắng bóng nhẹ; `safe center`: trang rộng hơn khung thì cuộn ngang được cả mép trái
 const FRAME_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;background:#e9eaed}
-.docx-wrapper{background:#e9eaed !important;padding:24px 16px 1px !important;align-items:safe center !important}
-.docx-wrapper>section.docx{box-shadow:0 1px 4px rgba(0,0,0,.18) !important;margin-bottom:24px !important}
+html,body{margin:0;background:#E6EAF6}
+.docx-wrapper{background:#E6EAF6 !important;padding:24px 16px 1px !important;align-items:safe center !important}
+.docx-wrapper>section.docx{box-shadow:none !important;border:1px solid #CCD6ED !important;margin-bottom:24px !important}
 a[href]{cursor:pointer}
 </style></head><body><div id="docx-styles" hidden></div><div id="docx-body"></div></body></html>`;

@@ -11,7 +11,7 @@ export function MessageSystemNotice({ msg, title }: { msg: ArchivedMessage; titl
   const members = (msg.noticeAvatars ?? []).map((a, i) => ({ userId: a.userId ?? `${msg.msgId}-${i}`, name: a.name, avatarUrl: a.url }));
   return (
     <div className="my-3 flex justify-center" title={title}>
-      <div className="flex max-w-[85%] items-center gap-1.5 rounded-full bg-bubble px-3 py-1 text-[12.5px] text-chat-time shadow-sm [&_.font-semibold]:text-chat-ink">
+      <div className="flex max-w-[85%] items-center gap-1.5 rounded-full border border-line bg-bubble px-3 py-1 text-[12.5px] text-chat-time [&_.font-bold]:text-chat-ink">
         {members.length > 0 && <MemberAvatarStack members={members} memberCount={msg.noticePeople ?? null} seed={msg.msgId} size="tiny" />}
         <div className="min-w-0 text-center">
           <RichMessageText text={msg.text} styles={msg.textStyles} />

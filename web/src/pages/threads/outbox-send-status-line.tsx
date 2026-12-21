@@ -29,16 +29,16 @@ export function OutboxSendStatusLine({
       break;
     case "sending":
       text = timedOut ? "Tin vẫn đang gửi sau 60 giây - xem kết quả ở Hàng đợi." : "Đang gửi...";
-      tone = "text-amber-600 dark:text-amber-400";
+      tone = "text-ink";
       break;
     case "sent":
       text = `Đã gửi lúc ${formatDateTime(item.finishedAt, timeZone)}.`;
-      tone = "text-emerald-600 dark:text-emerald-400";
+      tone = "text-ink";
       break;
     case "failed":
     case "rejected":
       text = `${item.status === "failed" ? "Gửi lỗi" : "Bị từ chối"}: ${item.error ?? "không rõ lý do"}`;
-      tone = "text-red-600 dark:text-red-400";
+      tone = "text-ink";
       break;
     case "cancelled":
       text = "Tin đã bị hủy.";
@@ -52,7 +52,7 @@ export function OutboxSendStatusLine({
       <p className={`min-w-0 break-words ${tone}`}>
         {text}{" "}
         {(item.status === "draft" || timedOut || item.status === "approved") && (
-          <Link to="/outbox" className="font-medium text-brand-600 underline-offset-2 hover:underline">
+          <Link to="/outbox" className="font-bold text-brand-600 underline-offset-2 hover:underline">
             Mở Hàng đợi
           </Link>
         )}

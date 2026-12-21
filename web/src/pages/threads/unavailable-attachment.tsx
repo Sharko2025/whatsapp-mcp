@@ -77,7 +77,7 @@ export function UnavailableAttachment({
       disabled={r.busy}
       onClick={r.retry}
       title="Tải lại file (xin điện thoại gửi lại nếu đã hết hạn)"
-      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-brand-500 hover:bg-black/5 disabled:opacity-50 dark:hover:bg-white/10"
+      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold text-brand-500 hover:bg-[#2D2926]/5 disabled:opacity-50 dark:hover:bg-white/10"
     >
       <IconRefresh size={13} /> {r.busy ? "Đang gửi..." : "Thử lại"}
     </button>
@@ -97,7 +97,7 @@ export function UnavailableAttachment({
   const label = deleted ? (att.kind === "file" ? `${name} · Đã hết hạn` : EXPIRED_LABEL[att.kind]) : null;
   return (
     <div
-      className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-black/15 bg-bubble px-3 py-2 text-[13px] text-chat-time dark:border-white/15"
+      className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#2D2926]/15 bg-bubble px-3 py-2 text-[13px] text-chat-time dark:border-white/15"
       title={hint}
     >
       <Icon size={16} />
@@ -110,7 +110,7 @@ export function UnavailableAttachment({
         </>
       )}
       {retryButton}
-      {r.error && <span className="w-full text-[12px] text-red-600 dark:text-red-400">{r.error}</span>}
+      {r.error && <span className="w-full text-[12px] text-ink">✕ {r.error}</span>}
     </div>
   );
 }

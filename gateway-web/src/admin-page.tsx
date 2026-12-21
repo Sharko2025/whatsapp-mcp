@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { api, fmtBytes, fmtTime, type BuildInfo, type EmailSettingsView, type LogEntry, type Overview, type UserRow } from "./api";
+import { LOGO_FULL_COLOR } from "./ui";
 
 const REPO_COMMIT_URL = "https://github.com/Sharko2025/whatsapp-mcp/commit/";
 /** "30e6e6a · build 08:30 21-12"; null = không có dấu (chạy ngoài Docker / image cũ chưa đóng dấu) */
@@ -43,7 +44,7 @@ function FloatingMenu({ at, onClose, children }: { at: MenuAt; onClose: () => vo
     };
   }, [onClose]);
   return createPortal(
-    <div ref={ref} role="menu" className="card fixed z-50 flex w-56 flex-col p-1.5 text-left shadow-lg" style={{ right: at.right, top: at.top, bottom: at.bottom }}>
+    <div ref={ref} role="menu" className="card fixed z-50 flex w-56 flex-col p-1.5 text-left" style={{ right: at.right, top: at.top, bottom: at.bottom }}>
       {children}
     </div>,
     document.body,
@@ -92,26 +93,29 @@ export function AdminPage({ me }: { me: string }) {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center gap-4 border-b border-line bg-surface px-5 py-3">
-        <img src="/gw/app-logo.png" alt="" className="h-8 w-8" />
-        <span className="text-[16px] font-bold">WhatsApp MCP · Quản trị</span>
-        <nav aria-label="Quản trị" className="flex gap-1">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line bg-surface px-5">
+        <div className="flex items-center gap-2">
+          {/* Logo gốc cao 64px (nhỏ hơn mức tối thiểu 100px của bộ nhận diện: ngoại lệ cho thanh tiêu đề); lề âm bù khoảng trống trong viewBox */}
+          <img src={LOGO_FULL_COLOR} alt="Pebsteel" style={{ height: 64, width: "auto", marginLeft: -13 }} />
+          <span className="text-[16px] font-bold text-brand-500">WhatsApp MCP · Quản trị</span>
+        </div>
+        <nav aria-label="Quản trị" className="flex gap-1 self-stretch">
           {TABS.map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
               aria-current={tab === id ? "page" : undefined}
-              className={`flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-[14px] ${tab === id ? "bg-brand-50 font-semibold text-brand-600" : "text-ink-soft hover:bg-tile"}`}
+              className={`flex min-h-12 items-center gap-1.5 border-b-[3px] px-3.5 pt-[3px] text-[14px] ${tab === id ? "border-brand-500 font-bold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
             >
               {label}
               {id === "users" && (ov?.requests.length ?? 0) > 0 && (
-                <span className="rounded-full bg-[#e5252a] px-1.5 text-[11px] font-bold text-white">{ov!.requests.length}</span>
+                <span className="rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-white">{ov!.requests.length}</span>
               )}
             </button>
           ))}
         </nav>
-        <span className="ml-auto text-[13px] text-ink-soft">{me}</span>
+        <span className="ml-auto py-2 text-[13px] text-ink-soft">{me}</span>
         <a href="/" className="text-[13px] text-brand-600 hover:underline">
           Về WhatsApp MCP của tôi
         </a>
@@ -120,11 +124,21 @@ export function AdminPage({ me }: { me: string }) {
         </a>
       </header>
       <main className="mx-auto flex max-w-[1280px] flex-col gap-4 p-5">
-        {error && <p className="m-0 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-[13.5px] text-red-800">{error}</p>}
-        {notice && !error && <p className="m-0 rounded-lg border border-brand-100 bg-brand-50 px-4 py-2.5 text-[13.5px] text-brand-700">{notice}</p>}
+        {error && (
+          <p className="m-0 rounded-lg bg-brand-100 px-4 py-2.5 text-[13.5px] text-ink" role="alert">
+            <span aria-hidden="true">✕ </span>
+            {error}
+          </p>
+        )}
+        {notice && !error && (
+          <p className="m-0 rounded-lg bg-brand-50 px-4 py-2.5 text-[13.5px] text-ink">
+            <span aria-hidden="true">✓ </span>
+            {notice}
+          </p>
+        )}
         {ov && !ov.provisionerOk && (
-          <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-[13.5px] text-amber-900">
-            Không đọc được provisioner: số đo tài nguyên trống, tạo / dừng / xóa container sẽ lỗi.
+          <p className="m-0 rounded-lg bg-brand-100 px-4 py-2.5 text-[13.5px] text-ink">
+            <span aria-hidden="true">▲ </span>Không đọc được provisioner: số đo tài nguyên trống, tạo / dừng / xóa container sẽ lỗi.
           </p>
         )}
         {!ov ? (
@@ -150,7 +164,7 @@ function Tile({ k, v, sub }: { k: string; v: string; sub?: string }) {
     <div className="card px-4 py-3.5">
       <p className="m-0 text-[12.5px] text-ink-soft">{k}</p>
       <p className="m-0 mt-1 text-[22px] font-bold">
-        {v} {sub && <span className="text-[13px] font-medium text-ink-soft">{sub}</span>}
+        {v} {sub && <span className="text-[13px] font-normal text-ink-soft">{sub}</span>}
       </p>
     </div>
   );
@@ -197,7 +211,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
       </div>
 
       {ov.requests.length > 0 && (
-        <section className="card border-amber-200 px-4 py-3">
+        <section className="card px-4 py-3">
           <h2 className="m-0 mb-1 text-[15px] font-bold">Yêu cầu chờ duyệt ({ov.requests.length})</h2>
           {ov.requests.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center gap-3 border-t border-tile py-2.5 text-[13.5px]">
@@ -245,7 +259,8 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
       )}
 
       {outdated.length > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900">
+        <div className="rounded-lg bg-brand-100 px-4 py-3 text-[13.5px] text-ink">
+          <span aria-hidden="true">▲ </span>
           {outdated.length} container còn chạy bản cũ ({outdated.map((u) => u.email).join(", ")}). Bấm ⋯ › <b>Khởi động lại</b> để lên bản{" "}
           {buildLabel(ov.latestImage) ?? "mới"}; dữ liệu giữ nguyên.
         </div>
@@ -279,7 +294,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
               {ov.users.map((u) => (
                 <tr key={u.email}>
                   <td className="td">
-                    <b>{u.email}</b> {u.isAdmin && <span className="ml-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">admin</span>}
+                    <b>{u.email}</b> {u.isAdmin && <span className="ml-1 rounded-full bg-[#2D2926] px-2 py-0.5 text-[11px] font-bold text-white">admin</span>}
                   </td>
                   <td className="td">{u.nick ?? <span className="text-ink-soft">{u.status === "active" ? "chưa đăng nhập" : "—"}</span>}</td>
                   <td className="td">
@@ -302,8 +317,8 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
                   <td className="td">
                     {u.stats ? <Revision b={u.stats.build} /> : "—"}
                     {u.stats?.current === false && (
-                      <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800" title="Container còn chạy bản trước - ⋯ › Khởi động lại để lên bản mới">
-                        bản cũ
+                      <span className="ml-1.5 whitespace-nowrap rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-ink" title="Container còn chạy bản trước - ⋯ › Khởi động lại để lên bản mới">
+                        ▲ bản cũ
                       </span>
                     )}
                   </td>
@@ -346,7 +361,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
                         <button
                           type="button"
                           role="menuitem"
-                          className="h-9 rounded-md px-3 text-left text-[13.5px] text-red-700 hover:bg-tile"
+                          className="h-9 rounded-md px-3 text-left text-[13.5px] font-bold text-ink hover:bg-tile"
                           onClick={() => {
                             setMenu(null);
                             setDeleting(u);
@@ -378,19 +393,20 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
 function StatusTag({ u }: { u: UserRow }) {
   const [label, cls] =
     u.status === "paused"
-      ? ["❚❚ Tạm dừng", "bg-tile text-ink-soft"]
+      ? ["‖ Tạm dừng", "bg-tile"]
       : u.stats?.state !== "running"
-        ? ["! Không chạy", "bg-red-50 text-red-800"]
+        ? ["✕ Không chạy", "bg-brand-100"]
         : u.nick
-          ? ["● Đang chạy", "bg-brand-50 text-brand-700"]
-          : ["! Chờ liên kết", "bg-amber-50 text-amber-900"];
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${cls}`}>{label}</span>;
+          ? ["✓ Đang chạy", "bg-brand-50"]
+          : ["▲ Chờ liên kết", "bg-brand-100"];
+  // Bộ màu Pebsteel không có xanh lá / vàng / đỏ: trạng thái = chữ đen trên tông xanh nhạt + ký hiệu, không chỉ dựa vào màu
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold text-ink ${cls}`}>{label}</span>;
 }
 
 function Dialog({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="card flex w-full max-w-[440px] flex-col gap-3 p-5 shadow-2xl">
+      <div className="card flex w-full max-w-[440px] flex-col gap-3 p-5">
         <h2 className="m-0 text-[16px] font-bold">{title}</h2>
         {children}
       </div>
@@ -403,7 +419,7 @@ function AddUserDialog({ onClose, act }: { onClose: () => void; act: Act }) {
   const [admin, setAdmin] = useState(false);
   return (
     <Dialog title="Thêm người dùng">
-      <label htmlFor="em" className="text-[13px] font-medium">
+      <label htmlFor="em" className="text-[13px] font-bold">
         Email Google công ty
       </label>
       <input id="em" className="input h-10" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ten@pebsteel.com.vn" autoFocus />
@@ -435,11 +451,11 @@ function DeleteUserDialog({ u, onClose, act }: { u: UserRow; onClose: () => void
       <label className="flex items-start gap-2 text-[13.5px]">
         <input type="checkbox" className="mt-1" checked={deleteData} onChange={(e) => setDeleteData(e.target.checked)} />
         <span>
-          Xóa luôn dữ liệu (tin nhắn, file, khóa WhatsApp{u.stats ? `: ${fmtBytes(u.stats.diskBytes)}` : ""}). <b className="text-red-700">Không khôi phục được.</b> Không chọn thì giữ
+          Xóa luôn dữ liệu (tin nhắn, file, khóa WhatsApp{u.stats ? `: ${fmtBytes(u.stats.diskBytes)}` : ""}). <b className="text-ink">▲ Không khôi phục được.</b> Không chọn thì giữ
           dữ liệu, thêm lại email là dùng tiếp.
         </span>
       </label>
-      <label htmlFor="cf" className="text-[13px] font-medium">
+      <label htmlFor="cf" className="text-[13px] font-bold">
         Gõ lại email để xác nhận
       </label>
       <input id="cf" className="input h-10" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
@@ -490,7 +506,7 @@ function AccessTab({ ov, act }: { ov: Overview; act: Act }) {
           </button>
         </div>
         <p className="m-0 text-[13px] text-ink-soft">Admin không cần có WhatsApp MCP riêng. Không tự bỏ quyền của mình; admin ban đầu chỉ đổi được trong cấu hình server.</p>
-        <p className="m-0 mt-2 text-[12.5px] font-semibold text-ink-soft">Tên miền email được đăng nhập</p>
+        <p className="m-0 mt-2 text-[12.5px] font-bold text-ink-soft">Tên miền email được đăng nhập</p>
         <div className="flex flex-wrap gap-2">
           {ov.domains.map((d) => (
             <span key={d} className="rounded-full bg-tile px-3 py-1 text-[13px]">
@@ -545,7 +561,7 @@ function SystemTab({ ov, act }: { ov: Overview; act: Act }) {
         <Row k="Phiên bản" v={`${ov.version} · ${buildLabel(ov.build) ?? "không có dấu build"}`} />
         <Row k="Máy" v={ov.host ? `${ov.host.cpus} CPU · ${fmtBytes(ov.host.memTotalBytes)} RAM` : "không đọc được"} />
         <Row k="Sao lưu" v="chưa cài (backlog: AWS S3)" />
-        <h3 className="m-0 mt-3 text-[13px] font-semibold text-ink-soft">Theo người dùng</h3>
+        <h3 className="m-0 mt-3 text-[13px] font-bold text-ink-soft">Theo người dùng</h3>
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -584,8 +600,8 @@ function OAuthBox({ ov, act }: { ov: Overview; act: Act }) {
     <section className="card flex flex-col gap-2 p-5 text-[13.5px] lg:col-span-2">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="m-0 mr-auto text-[16px] font-bold">Kết nối OAuth (ChatGPT web)</h2>
-        <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${on ? "bg-green-50 text-green-700" : "bg-tile text-ink-soft"}`}>
-          {on ? "Đang bật" : "Đang tắt"}
+        <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-bold text-ink ${on ? "bg-brand-100" : "bg-tile"}`}>
+          {on ? "✓ Đang bật" : "‖ Đang tắt"}
         </span>
         <button
           type="button"
@@ -645,15 +661,15 @@ function EmailBox() {
     <section className="card flex flex-col gap-3 p-5 text-[13.5px]">
       <h2 className="m-0 text-[16px] font-bold">Email thông báo</h2>
       <p className="m-0 text-[13px] text-ink-soft">Gửi qua Gmail bằng app password. App password được mã hóa trên server, chỉ nhập được, không xem lại được.</p>
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
+      <label className="flex flex-col gap-1 text-[12.5px] font-bold text-ink-soft">
         Gửi từ (tài khoản Gmail)
         <input className="input font-normal text-ink" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} placeholder="helpdesk@pebsteel.com.vn" />
       </label>
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
+      <label className="flex flex-col gap-1 text-[12.5px] font-bold text-ink-soft">
         Tên người gửi hiển thị
         <input className="input font-normal text-ink" value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />
       </label>
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
+      <label className="flex flex-col gap-1 text-[12.5px] font-bold text-ink-soft">
         App password
         <input
           className="input font-normal text-ink"
@@ -664,7 +680,7 @@ function EmailBox() {
           placeholder={s?.hasPassword ? `Đã lưu ${s.savedAt ? fmtTime(s.savedAt) : ""} · nhập để đổi` : "Chưa cài"}
         />
       </label>
-      <label className="flex flex-col gap-1 text-[12.5px] font-semibold text-ink-soft">
+      <label className="flex flex-col gap-1 text-[12.5px] font-bold text-ink-soft">
         Gửi thêm tới (ngoài mọi admin, cách nhau dấu phẩy)
         <input className="input font-normal text-ink" value={form.recipients} onChange={(e) => setForm({ ...form, recipients: e.target.value })} placeholder="it@pebsteel.com.vn" />
       </label>
@@ -675,7 +691,7 @@ function EmailBox() {
       {s?.lastTest && <p className="m-0 text-[12.5px] text-ink-soft">Lần gửi thử cuối: {s.lastTest}</p>}
       {msg && <p className="m-0 text-[13px]">{msg}</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn text-red-700" onClick={() => void run(api.clearEmail, "Đã xóa cấu hình email")}>
+        <button type="button" className="btn btn-danger" onClick={() => void run(api.clearEmail, "Đã xóa cấu hình email")}>
           Xóa cấu hình
         </button>
         <button type="button" className="btn" disabled={!s?.hasPassword} onClick={() => void run(api.testEmail, "Đã gửi thử tới email của bạn")}>

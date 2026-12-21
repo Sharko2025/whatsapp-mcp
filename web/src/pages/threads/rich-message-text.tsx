@@ -8,7 +8,7 @@ const INDENT_PX = 30;
 
 function segmentClass(s: SegmentStyle): string {
   return [
-    s.bold ? "font-semibold" : "",
+    s.bold ? "font-bold" : "",
     // Nhắc tên (@Tên) tô xanh
     s.mention ? "text-brand-600 dark:text-brand-600" : "",
     s.italic ? "italic" : "",

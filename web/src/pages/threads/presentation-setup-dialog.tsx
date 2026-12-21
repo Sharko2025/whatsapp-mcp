@@ -50,9 +50,9 @@ function PresentationSetupDialog() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-2 backdrop-blur-[2px] sm:p-4" {...nen} role="dialog" aria-modal="true" aria-label="Chế độ trình chiếu">
-      <div className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-surface shadow-xl">
+      <div className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex items-center border-b border-line px-5 py-3">
-          <h2 className="text-[17px] font-semibold text-ink">Chế độ trình chiếu</h2>
+          <h2 className="text-[17px] font-bold text-ink">Chế độ trình chiếu</h2>
           <button type="button" onClick={p.closeSetup} aria-label="Đóng" className="ml-auto rounded-full p-1.5 text-ink-soft hover:bg-tile">
             <IconClose size={20} />
           </button>
@@ -75,7 +75,7 @@ function PresentationSetupDialog() {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-brand-500 font-medium text-brand-600 dark:text-brand-500" : "border-transparent text-ink-soft hover:text-ink"}`}
+                className={`-mb-px border-b-2 py-2 ${tab === key ? "border-brand-500 font-bold text-brand-600 dark:text-brand-500" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
                 {label}
               </button>
@@ -89,20 +89,20 @@ function PresentationSetupDialog() {
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">
           <span className="mr-auto text-[13px] text-ink-soft">
-            {error ? <span className="text-red-600 dark:text-red-400">Chọn ít nhất một hội thoại</span> : `Đã chọn ${chosen.length} hội thoại`}
+            {error ? <span className="font-bold text-ink">✕ Chọn ít nhất một hội thoại</span> : `Đã chọn ${chosen.length} hội thoại`}
             {chosen.length > 0 && (
               <button type="button" onClick={() => update(() => [])} className="ml-2 text-brand-600 hover:underline dark:text-brand-500">
                 Bỏ chọn hết
               </button>
             )}
           </span>
-          <button type="button" onClick={p.closeSetup} className="rounded-lg bg-tile px-5 py-2 text-[15px] font-medium text-ink hover:bg-line">
+          <button type="button" onClick={p.closeSetup} className="rounded-lg bg-tile px-5 py-2 text-[15px] font-bold text-ink hover:bg-line">
             Hủy
           </button>
           <button
             type="button"
             onClick={() => (chosen.length > 0 ? p.start(chosen) : setError(true))}
-            className="rounded-lg bg-brand-500 px-5 py-2 text-[15px] font-semibold text-white hover:bg-brand-600"
+            className="rounded-lg bg-brand-500 px-5 py-2 text-[15px] font-bold text-white dark:text-[#2D2926] hover:bg-brand-600"
           >
             Bắt đầu trình chiếu
           </button>

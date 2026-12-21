@@ -159,7 +159,7 @@ export function MessageBubble({
         ) : (
           <div
             className={`min-w-0 max-w-full rounded-lg px-3.5 py-2.5 text-[15px] leading-[1.5] text-chat-ink ${!hidden && hasLinkCard(msg.link) ? LINK_BUBBLE_WIDTH_CLASS : ""} ${
-              self ? "border border-bubble-self-line bg-bubble-self" : "border border-black/5 bg-bubble shadow-[0_1px_1px_rgba(0,0,0,0.05)] dark:border-white/5"
+              self ? "border border-bubble-self-line bg-bubble-self" : "border border-[#2D2926]/5 bg-bubble dark:border-white/5"
             } ${recalled && revealed ? "opacity-75" : ""}`}
           >
             {showName && <div className="mb-1 text-[12px] text-chat-time">{name}</div>}

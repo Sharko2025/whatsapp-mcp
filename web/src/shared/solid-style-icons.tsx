@@ -65,7 +65,7 @@ export function IconChatSolid({ active = false, ...p }: IconProps & { active?: b
   return (
     <svg {...iconBase(p)}>
       <path d={bubble} fill="currentColor" />
-      <path d="M8.3 10h6.6M8.3 13.1h4" className="text-[#0544a8] dark:text-[#071c3d]" stroke="currentColor" strokeWidth={1.9} />
+      <path d="M8.3 10h6.6M8.3 13.1h4" className="text-white" stroke="currentColor" strokeWidth={1.9} />
     </svg>
   );
 }

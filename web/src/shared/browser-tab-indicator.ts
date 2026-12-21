@@ -71,10 +71,11 @@ function drawFavicon(label: string): void {
     const cy = r;
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
-    g.fillStyle = "#e5252a";
+    // Favicon nền Pebsteel Blue: chấm đếm dùng Pantone Black để còn nổi
+    g.fillStyle = "#2D2926";
     g.fill();
     g.fillStyle = "#ffffff";
-    g.font = `bold ${label.length > 1 ? 12 : 15}px system-ui, sans-serif`;
+    g.font = `bold ${label.length > 1 ? 12 : 15}px Arial, "Liberation Sans", Helvetica, sans-serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(label, cx, cy + 1);

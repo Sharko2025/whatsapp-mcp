@@ -41,7 +41,7 @@ function FileCard({ file, note, children }: { file: StorageFile; note?: string; 
   return (
     <div className="flex max-w-md flex-col items-center rounded-2xl bg-white/10 px-8 py-7 text-center">
       <FileTypeBadge name={file.fileName ?? (file.kind === "voice" ? "tin-thoai.aac" : "file")} size={72} />
-      <p className="mt-3 break-all text-[15px] font-medium">{name}</p>
+      <p className="mt-3 break-all text-[15px] font-bold">{name}</p>
       <p className="mt-0.5 text-[13px] text-white/70">{formatFileSize(file.sizeBytes)}</p>
       {note && <p className="mt-2 text-[13px] text-white/70">{note}</p>}
       {children}

@@ -27,9 +27,9 @@ export function SharedFileRow({ a, timeZone }: { a: SharedAttachment; timeZone: 
         <FileTypeBadge name={a.fileName} size={40} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block truncate text-[14px] font-medium ${url ? "text-ink" : "text-ink-soft"}`}>{a.fileName ?? "File"}</span>
+        <span className={`block truncate text-[14px] font-bold ${url ? "text-ink" : "text-ink-soft"}`}>{a.fileName ?? "File"}</span>
         <span className="flex justify-between gap-2 text-[12px] text-ink-soft">
-          {url ? <span>{formatFileSize(a.sizeBytes)}</span> : <span className="font-medium text-red-500 dark:text-red-400">{unavailableFileLabel(a)}</span>}
+          {url ? <span>{formatFileSize(a.sizeBytes)}</span> : <span className="font-bold text-ink">{unavailableFileLabel(a)}</span>}
           <span>{formatDateTime(a.sentAt, timeZone)}</span>
         </span>
       </span>

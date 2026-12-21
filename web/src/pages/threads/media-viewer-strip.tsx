@@ -63,7 +63,7 @@ export function MediaViewerStrip({
               {it.kind === "video" ? (
                 <>
                   <video src={`${it.url}#t=0.1`} preload="metadata" muted className="h-full w-full object-cover" />
-                  <span className="absolute inset-0 m-auto flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white">
+                  <span className="absolute inset-0 m-auto flex h-7 w-7 items-center justify-center rounded-full bg-[#2D2926]/50 text-white">
                     <IconPlay size={13} />
                   </span>
                 </>

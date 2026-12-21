@@ -14,10 +14,11 @@ import { attention, canSendNow, modeLabel, statusLine, type StatusIcon, type Sta
 import { OutboxMessageBubble } from "./outbox-message-bubble";
 
 const TONE_TEXT: Record<StatusTone, string> = {
-  amber: "text-amber-700 dark:text-amber-400",
-  blue: "text-brand-600 dark:text-brand-500",
-  green: "text-emerald-600 dark:text-emerald-400",
-  red: "text-red-600 dark:text-red-400",
+  // Bảng màu Pebsteel không có vàng/xanh lá/đỏ: trạng thái phân biệt bằng icon đi kèm (STATUS_ICON) + chữ
+  amber: "text-ink",
+  blue: "text-brand-600",
+  green: "text-ink",
+  red: "font-bold text-ink",
   gray: "text-ink-soft",
 };
 const STATUS_ICON: Record<StatusIcon, ReactNode> = {
@@ -28,7 +29,7 @@ const STATUS_ICON: Record<StatusIcon, ReactNode> = {
   recall: <IconUndo size={14} />,
   cancel: <IconClose size={14} />,
 };
-const ROW_BG = { warning: "bg-amber-50 dark:bg-amber-950/30", danger: "bg-red-50 dark:bg-red-950/30" };
+const ROW_BG = { warning: "bg-brand-50", danger: "bg-brand-100" };
 const CHIP = "shrink-0 rounded-full bg-tile px-2 py-px text-[11.5px] text-ink-soft";
 const QUIET_BTN = "inline-flex items-center gap-1 rounded px-1 text-[12.5px] text-ink-soft hover:text-ink disabled:opacity-50";
 
@@ -79,12 +80,12 @@ export function OutboxItemRow(props: {
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <Link to={threadPath} className="min-w-0 truncate text-[14.5px] font-semibold text-ink hover:text-brand-600" title="Mở hội thoại">
+          <Link to={threadPath} className="min-w-0 truncate text-[14.5px] font-bold text-ink hover:text-brand-600" title="Mở hội thoại">
             {threadDisplayName(item.threadName)}
           </Link>
           {item.threadType === "group" && <span className={CHIP}>Nhóm</span>}
           {modeLabel(item) !== "Tin lẻ" && <span className={CHIP}>{modeLabel(item)}</span>}
-          <span className={`ml-auto inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium ${TONE_TEXT[status.tone]}`}>
+          <span className={`ml-auto inline-flex shrink-0 items-center gap-1 text-[12.5px] font-bold ${TONE_TEXT[status.tone]}`}>
             {STATUS_ICON[status.icon]}
             {status.text}
           </span>
@@ -102,9 +103,9 @@ export function OutboxItemRow(props: {
             ))}
           </ul>
         )}
-        {item.error && <p className="mt-1.5 text-[12.5px] text-red-700 [overflow-wrap:anywhere] dark:text-red-300">Không gửi được: {item.error}</p>}
+        {item.error && <p className="mt-1.5 text-[12.5px] text-ink [overflow-wrap:anywhere]">✕ Không gửi được: {item.error}</p>}
         {item.recallError && !item.recalledAt && (
-          <p className="mt-1.5 text-[12.5px] text-amber-800 [overflow-wrap:anywhere] dark:text-amber-300">Chưa thu hồi được: {item.recallError}</p>
+          <p className="mt-1.5 text-[12.5px] text-ink [overflow-wrap:anywhere]">▲ Chưa thu hồi được: {item.recallError}</p>
         )}
         {item.note && <p className="mt-1 text-[12.5px] text-ink-soft [overflow-wrap:anywhere]">Ghi chú: {item.note}</p>}
 

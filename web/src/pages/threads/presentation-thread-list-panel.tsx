@@ -87,10 +87,10 @@ export function PresentationThreadListPanel({ selectedId, onSelect }: { selected
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface">
-      <div className="flex items-center gap-2 bg-amber-100 px-4 py-2.5 text-[13.5px] text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+      <div className="flex items-center gap-2 bg-brand-100 px-4 py-2.5 text-[13.5px] text-ink">
         <IconPresentation size={18} />
-        <span className="min-w-0 flex-1 font-medium">Đang trình chiếu - {p.threadIds.length} hội thoại</span>
-        <button type="button" onClick={p.requestStop} className="shrink-0 rounded-md bg-white/70 px-2.5 py-1 text-[13px] font-semibold text-amber-900 hover:bg-white dark:bg-white/10 dark:text-amber-200 dark:hover:bg-white/20">
+        <span className="min-w-0 flex-1 font-bold">Đang trình chiếu - {p.threadIds.length} hội thoại</span>
+        <button type="button" onClick={p.requestStop} className="shrink-0 rounded-md bg-white/70 px-2.5 py-1 text-[13px] font-bold text-ink hover:bg-white dark:bg-white/10 dark:hover:bg-white/20">
           Thoát
         </button>
       </div>

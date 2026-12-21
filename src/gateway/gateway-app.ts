@@ -384,9 +384,9 @@ export type InstanceCall = <T>(user: GatewayUser, pathAndQuery: string, init?: {
 function oauthBlockedPage(ip: string | null): string {
   const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f6f9;color:#081c36;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
-.c{max-width:420px;background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:28px}.n{font-size:40px;font-weight:700;color:#c9d2e0;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:600;color:#5a6478;margin:0 0 12px}
-.s{font-size:14px;color:#33405a;line-height:1.5;margin:0}.se{font-size:13px;color:#5a6478;line-height:1.5;margin:6px 0 0}.ip{font-size:12.5px;color:#5a6478;margin:14px 0 0}</style></head>
+<style>body{margin:0;font-family:Arial,"Liberation Sans",Arimo,Helvetica,sans-serif;background:#fff;color:#2D2926;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
+.c{max-width:420px;background:#fff;border:1px solid #CCD6ED;border-radius:16px;padding:28px}.n{font-size:40px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:400;color:#6B6662;margin:0 0 12px}
+.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}.se{font-size:13px;color:#6B6662;line-height:1.5;margin:6px 0 0}.ip{font-size:12.5px;color:#6B6662;margin:14px 0 0}</style></head>
 <body><div class="c"><p class="n">403</p><p class="t">Chỉ kết nối được từ mạng văn phòng</p><p class="te" lang="en">Connecting is only available on the office network</p>
 <p class="s">Việc liên kết ChatGPT với kho WhatsApp cần làm một lần ở văn phòng Pebsteel. Sau khi liên kết, ChatGPT dùng được ở mọi nơi.</p>
 <p class="se" lang="en">Link ChatGPT once from a Pebsteel office; afterwards it works anywhere.</p>
@@ -395,9 +395,9 @@ function oauthBlockedPage(ip: string | null): string {
 
 function blockedPage(): string {
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp MCP</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#081c36;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
-.c{max-width:380px}.n{font-size:44px;font-weight:700;color:#c9d2e0;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:600;color:#5a6478;margin:0 0 12px}
-.s{font-size:14px;color:#33405a;line-height:1.5;margin:0}.se{font-size:13px;color:#5a6478;line-height:1.5;margin:6px 0 0}</style></head>
+<style>body{margin:0;font-family:Arial,"Liberation Sans",Arimo,Helvetica,sans-serif;background:#fff;color:#2D2926;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
+.c{max-width:380px}.n{font-size:44px;font-weight:700;color:#0031A7;margin:0}.t{font-size:18px;font-weight:700;margin:8px 0 2px}.te{font-size:14px;font-weight:400;color:#6B6662;margin:0 0 12px}
+.s{font-size:14px;color:#2D2926;line-height:1.5;margin:0}.se{font-size:13px;color:#6B6662;line-height:1.5;margin:6px 0 0}</style></head>
 <body><div class="c"><p class="n">403</p><p class="t">Chỉ mở trong mạng văn phòng</p><p class="te" lang="en">Office network only</p>
 <p class="s">Trang WhatsApp MCP chỉ truy cập được từ IP văn phòng Pebsteel. Kết nối AI qua MCP không bị giới hạn này.</p>
 <p class="se" lang="en">WhatsApp MCP can only be opened from Pebsteel office IPs. AI connections via MCP are not restricted.</p></div></body></html>`;

@@ -13,7 +13,7 @@ import { IconChatSolid } from "../shared/solid-style-icons";
  * WhatsApp, chấm màu = trạng thái nghe tin), rồi Hội thoại, Hàng đợi gửi. Dưới cùng: Tổng quan ngay trên nút bánh răng (menu
  * Thông tin tài khoản, Cài đặt, Dữ liệu, Giao diện, Đăng xuất). Dưới lg: thanh icon ở đáy màn hình, kèm nhãn nhỏ.
  *
- * Nút Trình chiếu (dưới Hàng đợi): mở hộp chọn hội thoại; đang trình chiếu thì nút đỏ, bấm là hỏi lại rồi mới thoát. Lúc trình chiếu ẩn Hàng
+ * Nút Trình chiếu (dưới Hàng đợi): mở hộp chọn hội thoại; đang trình chiếu thì nút đen, bấm là hỏi lại rồi mới thoát. Lúc trình chiếu ẩn Hàng
  * đợi và Tổng quan (lộ tin gửi tới người khác, hội thoại nhiều tin nhất) để lỡ tay bấm cũng không lộ lên màn hình chia sẻ.
  */
 
@@ -27,8 +27,11 @@ const OVERVIEW: NavItem = { to: "/overview", label: "Tổng quan", short: "Tổn
 /** Bấm icon Hội thoại (kể cả khi đang ở đó): đóng hội thoại đang mở, về danh sách đầu trang, thoát chế độ tìm */
 const navState = (to: string) => (to === "/threads" ? { resetThreadList: true } : undefined);
 
-// Ô 48px bo góc, biểu tượng trắng; rê chuột tối nhẹ, đang chọn tối hẳn (đen 25% chồng lên nền xanh)
-const RAIL_BTN = "relative flex h-12 w-12 items-center justify-center rounded-lg text-white transition-colors hover:bg-black/10";
+// Ô 48px bo góc, biểu tượng trắng trên nền Pebsteel Blue; rê chuột sáng nhẹ, đang chọn nền trắng + biểu tượng xanh
+// Màu chữ đặt riêng cho từng trạng thái (không chồng text-white với text-[#0031A7]: Tailwind tự xếp thứ tự, lớp nào thắng không chắc)
+const RAIL_BTN = "relative flex h-12 w-12 items-center justify-center rounded-lg transition-colors";
+const RAIL_IDLE = "text-white hover:bg-white/15";
+const RAIL_ACTIVE = "bg-white text-[#0031A7]";
 
 function RailLink({ item }: { item: NavItem }) {
   return (
@@ -37,7 +40,7 @@ function RailLink({ item }: { item: NavItem }) {
       state={navState(item.to)}
       title={item.label}
       aria-label={item.label}
-      className={({ isActive }) => `${RAIL_BTN} ${isActive ? "bg-black/25 hover:bg-black/25" : ""}`}
+      className={({ isActive }) => `${RAIL_BTN} ${isActive ? RAIL_ACTIVE : RAIL_IDLE}`}
     >
       {({ isActive }) =>
         item.to === "/threads" ? <IconChatSolid size={28} strokeWidth={1.9} active={isActive} /> : <item.icon size={26} strokeWidth={1.9} />
@@ -69,7 +72,7 @@ function PresentationRailButton() {
       title={title}
       aria-label={title}
       aria-pressed={p.active}
-      className={`${RAIL_BTN} ${p.active ? "bg-red-500 hover:bg-red-600" : ""}`}
+      className={`${RAIL_BTN} ${p.active ? "bg-[#2D2926] text-white" : RAIL_IDLE}`}
     >
       <IconPresentation size={26} strokeWidth={1.9} />
     </button>
@@ -94,11 +97,11 @@ export function SidebarNav({
 
   return (
     <>
-      {/* Từ lg: cột icon xanh lá */}
-      <aside className="hidden h-screen w-16 shrink-0 flex-col items-center bg-[#0b7a55] py-3 dark:bg-[#0d3326] lg:flex">
+      {/* Từ lg: cột icon Pebsteel Blue (cả chế độ tối: chữ trắng chỉ đặt trên xanh 70-100%) */}
+      <aside className="hidden h-screen w-16 shrink-0 flex-col items-center bg-[#0031A7] py-3 lg:flex">
         <button type="button" onClick={() => openSettings("account")} title={statusText} aria-label={`Tài khoản WhatsApp: ${statusText}`} className="relative mb-3 rounded-full ring-2 ring-white/60">
           <ContactAvatar name={nickName} seed={session?.account?.id ?? "số"} url={session?.account?.avatarUrl} size="md" />
-          <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-brand-500 ${TONE_DOT_CLASS[tone]}`} />
+          <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${TONE_DOT_CLASS[tone]}`} />
         </button>
         <nav className="flex flex-1 flex-col items-center gap-2">
           {topItems.map((item) => (
@@ -108,7 +111,7 @@ export function SidebarNav({
         </nav>
         {/* Khóa khẩn cấp đang bật thì mọi tin đều đứng: phải thấy được ở MỌI trang */}
         {killSwitch?.killed && (
-          <button type="button" onClick={() => openSettings("kill-switch")} title="Khóa khẩn cấp đang BẬT - không tin nào được gửi" className={`${RAIL_BTN} mb-1 bg-red-500 text-white hover:bg-red-600`}>
+          <button type="button" onClick={() => openSettings("kill-switch")} title="Khóa khẩn cấp đang BẬT - không tin nào được gửi" className={`${RAIL_BTN} mb-1 bg-[#2D2926] text-white`}>
             <IconWarning size={20} />
           </button>
         )}
@@ -130,8 +133,8 @@ export function SidebarNav({
         <SidebarSettingsMenu variant="tab" onLogout={onLogout}>
           <IconGear size={20} />
           <span className="truncate">Cài đặt</span>
-          {/* Màn hẹp không có avatar: chấm trạng thái nghe tin nằm ở đây; khóa khẩn cấp bật thì chấm đỏ */}
-          <span className={`absolute right-[30%] top-2 h-2 w-2 rounded-full ${killSwitch?.killed ? "bg-red-500" : TONE_DOT_CLASS[tone]}`} />
+          {/* Màn hẹp không có avatar: chấm trạng thái nghe tin nằm ở đây; khóa khẩn cấp bật thì chấm đen */}
+          <span className={`absolute right-[30%] top-2 h-2 w-2 rounded-full ${killSwitch?.killed ? "bg-ink" : TONE_DOT_CLASS[tone]}`} />
         </SidebarSettingsMenu>
       </nav>
     </>

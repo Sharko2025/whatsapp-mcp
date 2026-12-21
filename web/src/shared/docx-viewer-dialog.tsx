@@ -36,19 +36,19 @@ export function DocxViewerDialog({
       role="dialog"
       aria-modal="true"
       aria-label={`Xem file ${name}`}
-      className="fixed inset-0 z-[60] flex flex-col bg-[#1f1f1f] text-white"
+      className="fixed inset-0 z-[60] flex flex-col bg-[#2D2926] text-white"
       {...STOP_BUBBLE}
     >
       <header className="flex items-center gap-3 px-4 py-2.5">
         <FileTypeBadge name={fileName ?? "file.docx"} size={34} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-medium">{name}</p>
+          <p className="truncate text-[15px] font-bold">{name}</p>
           <p className="text-[12.5px] text-white/70">{formatFileSize(sizeBytes)}</p>
         </div>
         <a
           href={downloadUrlOf(url)}
           download={fileName ?? true}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-medium hover:bg-white/15"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] font-bold hover:bg-white/15"
         >
           <IconDownload size={16} />
           Lưu về máy

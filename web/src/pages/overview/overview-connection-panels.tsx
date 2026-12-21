@@ -11,7 +11,7 @@ import { gapBackfillBadge, gapReason, isQuickGap, QUICK_GAP_MS, shortEventDetail
 /** Nút chữ nhỏ cuối mục: "Xem tất cả" / "Thu gọn" */
 function ToggleMore({ expanded, total, onToggle }: { expanded: boolean; total: number; onToggle: () => void }) {
   return (
-    <button type="button" onClick={onToggle} className="text-[13px] font-medium text-brand-600 hover:underline">
+    <button type="button" onClick={onToggle} className="text-[13px] font-bold text-brand-600 hover:underline">
       {expanded ? "Thu gọn" : `Xem tất cả (${total})`}
     </button>
   );
@@ -67,9 +67,9 @@ export function ListenerGapsPanel({ gaps }: { gaps: ListenerGap[] }) {
             return (
               <li
                 key={`${g.from}-${i}`}
-                className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-[13px] ${g.suspected ? "text-red-700 dark:text-red-300" : "text-ink"}`}
+                className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-[13px] ${g.suspected ? "font-bold text-ink" : "text-ink"}`}
               >
-                <span className="whitespace-nowrap font-medium tabular-nums">{gapRange(g, tz)}</span>
+                <span className="whitespace-nowrap font-bold tabular-nums">{gapRange(g, tz)}</span>
                 <Badge tone={reason.tone}>{reason.label}</Badge>
                 {backfill && (
                   <span title={backfill.title}>

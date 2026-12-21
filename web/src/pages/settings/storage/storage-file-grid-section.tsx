@@ -67,7 +67,7 @@ export function StorageFileGridSection() {
           <IconArrowLeft size={20} />
         </button>
         <div className="min-w-0">
-          <h2 className="truncate text-[18px] font-semibold text-ink">{title}</h2>
+          <h2 className="truncate text-[18px] font-bold text-ink">{title}</h2>
           <p className="text-[13px] text-ink-soft">
             Đã chọn: {selected.size} mục{selected.size > 0 ? ` (${formatFileSize(selectedBytes)})` : ""}
             {list.last ? ` - tổng ${list.last.total.toLocaleString("vi-VN")} file, ${formatFileSize(list.last.totalBytes)}` : ""}
@@ -87,7 +87,7 @@ export function StorageFileGridSection() {
             role="tab"
             aria-selected={tab === key}
             onClick={() => (setTab(key), setSelected(new Map()))}
-            className={`-mb-px shrink-0 border-b-2 py-2 ${tab === key ? "border-ink font-semibold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+            className={`-mb-px shrink-0 border-b-2 py-2 ${tab === key ? "border-ink font-bold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
           >
             {label}
           </button>
@@ -107,11 +107,11 @@ export function StorageFileGridSection() {
         {!list.loading && !list.error && list.items.length === 0 && <p className="py-8 text-center text-[14px] text-ink-soft">Không có file nào ở mục này.</p>}
       </div>
 
-      <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-surface p-1.5 shadow-sm">
+      <div className="mt-2 grid grid-cols-4 gap-1 rounded-xl border border-line bg-surface p-1.5">
         <ActionButton label="Mở" disabled={!one} onClick={() => one && open(one)} />
         <ActionButton label="Xem tin gốc" disabled={!one} onClick={() => one && openOriginal(one)} />
         {one ? (
-          <a href={downloadUrlOf(sameOriginUrl(one.url) ?? one.url)} download={one.fileName ?? true} className="rounded-lg py-2 text-center text-[14px] font-medium text-ink hover:bg-tile">
+          <a href={downloadUrlOf(sameOriginUrl(one.url) ?? one.url)} download={one.fileName ?? true} className="rounded-lg py-2 text-center text-[14px] font-bold text-ink hover:bg-tile">
             Lưu về máy
           </a>
         ) : (
@@ -121,7 +121,7 @@ export function StorageFileGridSection() {
           type="button"
           onClick={() => void removal.remove({ attachmentIds: [...selected.keys()] })}
           disabled={selected.size === 0 || removal.busy}
-          className="rounded-lg py-2 text-[14px] font-medium text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:hover:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40"
+          className="rounded-lg py-2 text-[14px] font-bold text-ink hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent"
         >
           Xóa{selected.size > 0 ? ` (${selected.size})` : ""}
         </button>
@@ -147,7 +147,7 @@ export function StorageFileGridSection() {
 
 function ActionButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg py-2 text-[14px] font-medium text-ink hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent">
+    <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg py-2 text-[14px] font-bold text-ink hover:bg-tile disabled:opacity-40 disabled:hover:bg-transparent">
       {label}
     </button>
   );

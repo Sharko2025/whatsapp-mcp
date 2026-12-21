@@ -71,7 +71,7 @@ export function KillSwitchPanel({
 
       {!killed && (
         <div className="mt-4">
-          <label htmlFor="kill-reason" className="block text-[13px] font-medium text-ink">
+          <label htmlFor="kill-reason" className="block text-[13px] font-bold text-ink">
             Lý do (không bắt buộc)
           </label>
           <input
@@ -90,15 +90,15 @@ export function KillSwitchPanel({
         onClick={toggle}
         disabled={busy}
         className={`mt-4 flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left disabled:opacity-60 ${
-          killed ? "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40" : "border-line bg-tile/40 hover:bg-tile"
+          killed ? "border-brand-200 bg-brand-50" : "border-line bg-tile/40 hover:bg-tile"
         }`}
       >
-        <span className="text-[14px] font-medium text-ink">
+        <span className="text-[14px] font-bold text-ink">
           {busy ? "Đang đổi..." : killed ? "Bấm để mở khóa, cho gửi tiếp" : "Bấm để bật khóa, dừng mọi tin"}
         </span>
         <ToggleKnob on={killed} tone="red" />
       </button>
-      {error && <p className="mt-2 break-words text-[13px] text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mt-2 break-words text-[13px] text-ink">✕ {error}</p>}
       {confirmDialog}
     </SectionCard>
   );

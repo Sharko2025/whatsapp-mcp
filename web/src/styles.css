@@ -5,37 +5,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens - trích từ GoClaw dashboard thật (card trắng border 0.67px
- * radius 12, nền off-white, không shadow) nhưng đổi hệ màu: neutral warm ->
- * cool, primary = xanh lá của wa-mcp (brand-*).
+ * Design tokens theo Pebsteel Brand Guidelines v2.0: chỉ dùng Pebsteel Blue #0031A7,
+ * Pantone Black #2D2926 (thay cho đen), trắng và các tông nhạt của xanh (90 -> 10).
+ * Không gradient, không bóng đổ. Card trắng viền mảnh màu tint 20%.
+ * Ngoại lệ đã thống nhất: một màu xám chữ phụ #6B6662 (dẫn xuất từ Pantone Black).
  *
- * Font: bộ font hệ thống - Windows ra Segoe UI, Mac ra
- * San Francisco. Chữ hẹp, đậm vừa nên nhìn gọn; không phải tải font ngoài, đủ dấu tiếng Việt.
+ * Font: chỉ Arial (Regular 400 / Bold 700), có bản thay thế tương đương trên Linux.
  */
 @theme {
-  --font-sans: "Segoe UI", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --font-sans: Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
 
-  --color-brand-50: #e7f6f0;
-  --color-brand-100: #cdeee1;
-  --color-brand-200: #9bdcc3;
-  --color-brand-500: #0f9d6e;
-  --color-brand-600: #0c845c;
-  --color-brand-700: #09694a;
+  --color-brand-50: #E6EAF6;    /* tint 10% */
+  --color-brand-100: #CCD6ED;   /* tint 20% */
+  --color-brand-200: #B2C1E5;   /* tint 30% */
+  --color-brand-500: #0031A7;   /* Pebsteel Blue */
+  --color-brand-600: #1A46B0;   /* tint 90% (hover) */
+  --color-brand-700: #0031A7;   /* chữ xanh trên nền tint */
 
-  --color-canvas: #f6f8fb;      /* nền trang */
-  --color-surface: #ffffff;     /* nền card/panel - KHÔNG dùng bg-white trực tiếp */
-  --color-ink: #081c36;         /* chữ chính */
-  --color-ink-soft: #5a6478;    /* chữ phụ (dòng xem trước, giờ): đậm hơn xám xanh cũ */
-  --color-line: #e4e8ef;        /* border card */
-  --color-tile: #eef1f6;        /* nền tile/hover */
+  --color-canvas: #FFFFFF;      /* nền trang */
+  --color-surface: #FFFFFF;     /* nền card/panel - KHÔNG dùng bg-white trực tiếp */
+  --color-ink: #2D2926;         /* chữ chính: Pantone Black */
+  --color-ink-soft: #6B6662;    /* chữ phụ (dòng xem trước, giờ): xám dẫn xuất từ Pantone Black */
+  --color-line: #CCD6ED;        /* border card: tint 20% */
+  --color-tile: #E6EAF6;        /* nền tile/hover: tint 10% */
 
-  /* Khung chat: nền xám nhạt, tin người khác nền trắng, tin của mình xanh nhạt */
-  --color-chat: #ebecf0;
-  --color-bubble: #ffffff;
-  --color-bubble-self: #e5efff;
-  --color-bubble-self-line: #c7dcfa;
-  --color-chat-ink: #081c36;    /* chữ trong bong bóng */
-  --color-chat-time: #7589a3;   /* giờ trong bong bóng */
+  /* Khung chat: nền tint 10%, tin người khác nền trắng, tin của mình tint 20% */
+  --color-chat: #E6EAF6;
+  --color-bubble: #FFFFFF;
+  --color-bubble-self: #CCD6ED;
+  --color-bubble-self-line: #B2C1E5;
+  --color-chat-ink: #2D2926;    /* chữ trong bong bóng */
+  --color-chat-time: #6B6662;   /* giờ trong bong bóng */
 }
 
 /*
@@ -44,15 +44,16 @@
  * theo, không phải rắc `dark:` khắp nơi rồi sót chỗ này chỗ kia.
  *
  * Tông xanh đêm (không phải xám trung tính). Nền card sáng hơn nền trang một bậc - đó là thứ tạo ra chiều sâu
- * khi không có bóng đổ.
+ * khi không có bóng đổ. Ngoại lệ thương hiệu (làm sau): chỉ brand-500/600/700 đổi sang tint xanh nhạt
+ * của Pebsteel để đọc được trên nền tối; brand-50/100/200 và các màu trung tính tối giữ như cũ.
  */
 .dark {
   --color-brand-50: #12261f;     /* nền nhạt cho mục đang chọn */
   --color-brand-100: #173a2e;
   --color-brand-200: #1f5241;
-  --color-brand-500: #25c08a;    /* sáng hơn bản light để nổi trên nền tối */
-  --color-brand-600: #4fd3a3;
-  --color-brand-700: #86e3c0;    /* chữ trên nền brand-50 tối */
+  --color-brand-500: #99ADDC;    /* tint 40%: đọc được trên nền tối */
+  --color-brand-600: #B2C1E5;    /* tint 30% */
+  --color-brand-700: #CCD6ED;    /* tint 20%: chữ trên nền brand-50 tối */
 
   --color-canvas: #0a1020;
   --color-surface: #111a2e;
@@ -72,7 +73,7 @@
 body {
   @apply bg-canvas font-sans text-ink antialiased;
   font-size: 15px;
-  /* Chữ thường đậm 400; tiêu đề / tên đặt font-medium, font-semibold tường minh */
+  /* Arial chỉ 400 và 700: chữ thường 400; tiêu đề / tên đặt font-bold tường minh */
   font-weight: 400;
 }
 
@@ -93,8 +94,8 @@ body {
  * thấy hai thuộc tính đó là bỏ luôn kiểu ::-webkit-scrollbar bên dưới.
  */
 :root {
-  --scrollbar-thumb: rgba(8, 28, 54, 0.22);
-  --scrollbar-thumb-hover: rgba(8, 28, 54, 0.4);
+  --scrollbar-thumb: rgba(45, 41, 38, 0.22);
+  --scrollbar-thumb-hover: rgba(45, 41, 38, 0.4);
 }
 .dark {
   --scrollbar-thumb: rgba(232, 237, 245, 0.18);
@@ -162,7 +163,7 @@ summary,
 }
 .composer-rich-editor b,
 .composer-rich-editor strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .composer-rich-editor ul,
 .composer-rich-editor ol {

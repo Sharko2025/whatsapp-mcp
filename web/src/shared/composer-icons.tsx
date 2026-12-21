@@ -117,8 +117,8 @@ export const IconFolderOutline = (p: IconProps) => (
 /** Ô file trong khay chờ gửi: tờ giấy xanh có kẹp giấy trắng */
 export const IconFileTile = ({ size = 28 }: { size?: number }) => (
   <svg width={size} height={(size * 32) / 26} viewBox="0 0 26 32" aria-hidden="true">
-    <path d="M3 0h13l10 10v19a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3Z" fill="#4db2f2" />
-    <path d="M16 0l10 10h-7a3 3 0 0 1-3-3Z" fill="#a6dbfb" />
+    <path d="M3 0h13l10 10v19a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3Z" fill="#0031A7" />
+    <path d="M16 0l10 10h-7a3 3 0 0 1-3-3Z" fill="#99ADDC" />
     <path d="m15.6 14.6-5 5a1.4 1.4 0 0 0 2 2l5.4-5.4a2.6 2.6 0 0 0-3.7-3.7l-5.5 5.5a3.9 3.9 0 0 0 5.5 5.5l4.6-4.6" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );

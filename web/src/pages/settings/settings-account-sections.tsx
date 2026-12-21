@@ -32,7 +32,7 @@ export function SyncSection() {
 function SectionTitle({ title, hint }: { title: string; hint: string }) {
   return (
     <div>
-      <h2 className="text-[18px] font-semibold text-ink">{title}</h2>
+      <h2 className="text-[18px] font-bold text-ink">{title}</h2>
       <p className="text-[13.5px] text-ink-soft">{hint}</p>
     </div>
   );

@@ -12,7 +12,7 @@ export function MessageReactionPill({ reactions }: { reactions: ArchivedMessage[
   return (
     <div
       title={title}
-      className="flex items-center gap-0.5 rounded-full border border-black/10 bg-bubble px-1.5 py-px text-[12px] leading-5 shadow-sm dark:border-white/10"
+      className="flex items-center gap-0.5 rounded-full border border-[#2D2926]/10 bg-bubble px-1.5 py-px text-[12px] leading-5 dark:border-white/10"
     >
       {top.map((r) => (
         <span key={r.icon} className={r.emoji ? "" : "text-[10px] text-chat-time"}>

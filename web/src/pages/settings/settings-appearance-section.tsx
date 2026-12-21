@@ -13,8 +13,8 @@ export function AppearanceSection() {
   const { choice, choose } = useTheme();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h2 className="text-[18px] font-semibold text-ink">Giao diện</h2>
-      <div role="radiogroup" aria-label="Chế độ giao diện" className="divide-y divide-line rounded-xl bg-surface shadow-sm">
+      <h2 className="text-[18px] font-bold text-ink">Giao diện</h2>
+      <div role="radiogroup" aria-label="Chế độ giao diện" className="divide-y divide-line rounded-xl border border-line bg-surface">
         {CHOICES.map(([value, label, hint]) => (
           <Choice key={value} on={choice === value} onClick={() => choose(value)} icon={value === "dark" ? <IconMoon size={20} /> : <IconSun size={20} />}>
             <span className="block text-[15px] text-ink">{label}</span>

@@ -187,9 +187,9 @@ export function ThreadMessagePane({ threadId, focus, onBack }: { threadId: strin
         <div ref={olderRef} aria-hidden="true" className="h-px" />
         {t.loadingOlder && <p className="pb-1 text-center text-[12px] text-chat-time">Đang tải tin cũ hơn...</p>}
         {t.olderError && (
-          <p className="text-center text-[12px] text-red-600 dark:text-red-400">
-            {t.olderError}{" "}
-            <button type="button" onClick={loadOlder} className="font-medium underline">
+          <p className="text-center text-[12px] text-ink">
+            ✕ {t.olderError}{" "}
+            <button type="button" onClick={loadOlder} className="font-bold underline">
               Thử lại
             </button>
           </p>

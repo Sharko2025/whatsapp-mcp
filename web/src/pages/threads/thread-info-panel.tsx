@@ -30,9 +30,9 @@ export function ThreadInfoPanel({
   };
 
   return (
-    <aside className="absolute inset-y-0 right-0 z-20 flex w-[340px] max-w-full flex-col border-l border-line bg-surface shadow-xl xl:static xl:shadow-none">
+    <aside className="absolute inset-y-0 right-0 z-20 flex w-[340px] max-w-full flex-col border-l border-line bg-surface xl:static">
       <div className="flex h-[68px] shrink-0 items-center border-b border-line px-4">
-        <h3 className="flex-1 text-center text-[17px] font-semibold text-ink">
+        <h3 className="flex-1 text-center text-[17px] font-bold text-ink">
           {thread.threadType === "group" ? "Thông tin nhóm" : "Thông tin hội thoại"}
         </h3>
         <button type="button" onClick={onClose} aria-label="Đóng thông tin hội thoại" className={BTN_ICON}>
@@ -42,7 +42,7 @@ export function ThreadInfoPanel({
       <div className="scrollbar-stable min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col items-center gap-2 border-b-8 border-tile px-4 pb-5 pt-5 text-center">
           <ThreadAvatar thread={thread} size="xl" />
-          <div className="mt-1 text-[17px] font-semibold text-ink">{threadDisplayName(thread.name)}</div>
+          <div className="mt-1 text-[17px] font-bold text-ink">{threadDisplayName(thread.name)}</div>
           <div className="text-[13px] text-ink-soft">{chatSubtitle(thread)}</div>
           <div className="font-mono text-[11px] text-ink-soft/70">{thread.threadId}</div>
           <button
@@ -56,7 +56,7 @@ export function ThreadInfoPanel({
             </span>
             {pinned ? "Bỏ ghim hội thoại" : "Ghim hội thoại"}
           </button>
-          {pinError && <p className="text-[12px] text-red-600 dark:text-red-400">{pinError}</p>}
+          {pinError && <p className="text-[12px] text-ink">✕ {pinError}</p>}
         </div>
         {thread.threadType === "group" && <ThreadMembersSection threadId={thread.threadId} />}
         <ThreadSharedMediaSection threadId={thread.threadId} kind="visual" timeZone={timeZone} />

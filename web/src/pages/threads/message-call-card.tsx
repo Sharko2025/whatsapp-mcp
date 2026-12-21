@@ -1,7 +1,5 @@
 import { iconBase, type IconProps } from "../../shared/dashboard-icons";
 
-/** Màu đỏ của tiêu đề cuộc gọi bị nhỡ */
-const MISSED_CALL_COLOR = "#e5484d";
 
 const IconPhone = (p: IconProps) => (
   <svg {...iconBase(p)}>
@@ -17,7 +15,7 @@ const IconVideoCall = (p: IconProps) => (
 );
 
 /**
- * Thẻ cuộc gọi: dòng đầu tiêu đề ("Bạn bị nhỡ" tô đỏ, "Cuộc gọi đi"...), dòng hai biểu
+ * Thẻ cuộc gọi: dòng đầu tiêu đề ("Bạn bị nhỡ" có dấu ▲ - bảng màu Pebsteel không có đỏ, "Cuộc gọi đi"...), dòng hai biểu
  * tượng điện thoại / máy quay + loại cuộc gọi hoặc thời lượng. Kho chỉ lưu nên không có nút "Gọi lại".
  * `text` là câu máy chủ đã dựng sẵn: "tiêu đề\nchi tiết".
  */
@@ -27,12 +25,13 @@ export function MessageCallCard({ text, missed }: { text: string; missed: boolea
   const Icon = video ? IconVideoCall : IconPhone;
   return (
     <div className="min-w-[190px]">
-      <div className="text-[15px] font-semibold" style={missed ? { color: MISSED_CALL_COLOR } : undefined}>
+      <div className="text-[15px] font-bold">
+        {missed && <span aria-hidden="true">▲ </span>}
         {title}
       </div>
       {detail && (
         <div className="mt-1 flex items-center gap-2 text-[14px] text-chat-time">
-          <Icon size={16} className="shrink-0" style={missed ? { color: MISSED_CALL_COLOR } : undefined} />
+          <Icon size={16} className="shrink-0" />
           {detail}
         </div>
       )}

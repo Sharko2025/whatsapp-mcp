@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { IconFn } from "./dashboard-icons";
 
-/** Mảnh UI dùng chung theo mẫu dự án zalo-agent: badge chấm màu, stat card, panel, tile, nút */
+/** Mảnh UI dùng chung theo mẫu dự án zalo-agent: badge trạng thái (tint + ký hiệu), stat card, panel, tile, nút */
 
 export type BadgeTone = "blue" | "gray" | "green" | "red" | "amber";
 
@@ -12,13 +12,14 @@ export type BadgeTone = "blue" | "gray" | "green" | "red" | "amber";
  * trong className), nên đổi cỡ phải qua tham số chứ không nối chuỗi.
  */
 const BTN_BASE =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg text-[14px] font-medium disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg text-[14px] font-bold disabled:cursor-not-allowed disabled:opacity-50";
 const BTN_KIND = {
-  primary: "bg-brand-500 text-white hover:bg-brand-600",
+  primary: "bg-brand-500 text-white dark:text-[#2D2926] hover:bg-brand-600",
   secondary: "border border-line bg-surface text-ink hover:bg-tile",
   /** Nút bật/tắt đang ở trạng thái bật (vd "Hẹn giờ" khi khung hẹn giờ đang mở) */
   selected: "border border-brand-500 bg-brand-50 text-brand-700",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+  /** Bảng màu Pebsteel không có đỏ: nút xóa nền Pantone Black, nhãn luôn ghi rõ "Xóa..." */
+  danger: "bg-ink text-surface hover:bg-ink/85",
 };
 const BTN_SIZE = { sm: "px-3 py-1.5", md: "px-4 py-2", lg: "px-4 py-2.5" };
 
@@ -37,40 +38,38 @@ export const BTN_ICON =
  * width/height KHÔNG áp dụng cho inline element - đặt trong nút thường là co về 0.
  */
 export function ToggleKnob({ on, tone = "blue" }: { on: boolean; tone?: "blue" | "red" }) {
-  const onColor = tone === "red" ? "bg-red-600" : "bg-brand-500";
+  const onColor = tone === "red" ? "bg-ink" : "bg-brand-500";
   return (
     <span
-      className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${on ? onColor : "bg-slate-300 dark:bg-slate-600"}`}
+      className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${on ? onColor : "bg-brand-200 dark:bg-slate-600"}`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${on ? "left-[18px]" : "left-0.5"}`}
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${on ? "left-[18px]" : "left-0.5"}`}
       />
     </span>
   );
 }
 
 export function Badge({ tone, dot = true, children }: { tone: BadgeTone; dot?: boolean; children: ReactNode }) {
-  const tones = {
+  // Bảng màu Pebsteel không có xanh lá/vàng/đỏ: trạng thái = chữ đen trên tint xanh + ký hiệu (✓ ▲ ✕), không dựa vào màu
+  const tones: Record<BadgeTone, { chip: string; dot?: string; mark?: string }> = {
     blue: { chip: "bg-brand-50 text-brand-700 border-brand-100", dot: "bg-brand-500" },
-    gray: { chip: "bg-tile text-ink-soft border-line", dot: "bg-slate-400 dark:bg-slate-500" },
-    green: {
-      chip: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-900/50",
-      dot: "bg-emerald-500",
-    },
-    red: {
-      chip: "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-100 dark:border-red-900/50",
-      dot: "bg-red-500",
-    },
-    amber: {
-      chip: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900/50",
-      dot: "bg-amber-500",
-    },
-  }[tone];
+    gray: { chip: "bg-tile text-ink-soft border-line", dot: "bg-ink-soft" },
+    green: { chip: "bg-brand-50 text-ink border-brand-100", mark: "✓" },
+    amber: { chip: "bg-brand-100 text-ink border-brand-200", mark: "▲" },
+    red: { chip: "bg-brand-100 text-ink border-brand-200", mark: "✕" },
+  };
+  const t = tones[tone];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${tones.chip}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-bold ${t.chip}`}
     >
-      {dot && <span className={`h-1.5 w-1.5 rounded-full ${tones.dot}`} />}
+      {dot && t.dot && <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />}
+      {dot && t.mark && (
+        <span aria-hidden="true" className="text-[10px] leading-none">
+          {t.mark}
+        </span>
+      )}
       {children}
     </span>
   );
@@ -86,7 +85,7 @@ export function StatCard({ icon: Icon, label, value, sub }: { icon: IconFn; labe
         </span>
         <div className="min-w-0">
           <div className="text-[13px] leading-tight text-ink-soft">{label}</div>
-          <div className="mt-1 text-[26px] font-semibold leading-none text-ink">{value}</div>
+          <div className="mt-1 text-[26px] font-bold leading-none text-ink">{value}</div>
           {sub && <div className="mt-1.5 text-[12px] text-ink-soft">{sub}</div>}
         </div>
       </div>
@@ -102,7 +101,7 @@ export function InfoTile({ label, value, hint }: { label: string; value: ReactNo
   return (
     <div className="gc-tile min-w-0">
       <div className="text-[12px] text-ink-soft">{label}</div>
-      <div className="mt-0.5 break-words text-[15px] font-semibold text-ink">{value}</div>
+      <div className="mt-0.5 break-words text-[15px] font-bold text-ink">{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-ink-soft/80">{hint}</div>}
     </div>
   );
@@ -136,20 +135,23 @@ function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** Avatar tròn chữ cái đầu, nền chuyển màu - màu sinh từ chuỗi để ổn định giữa các lần render */
+/**
+ * Avatar tròn chữ cái đầu, nền đặc theo các tông xanh Pebsteel (không gradient) - màu sinh từ chuỗi để ổn định
+ * giữa các lần render. Chữ trắng chỉ trên xanh 70-100%, chữ đen trên tint 50% trở xuống.
+ */
 export function InitialAvatar({ name, seed, size = "md" }: { name: string; seed: string; size?: AvatarSize }) {
   const palette = [
-    "from-indigo-500 to-violet-500",
-    "from-sky-500 to-blue-600",
-    "from-teal-400 to-emerald-600",
-    "from-rose-400 to-pink-600",
-    "from-amber-400 to-orange-500",
-    "from-fuchsia-500 to-purple-600",
+    "bg-[#0031A7] text-white",
+    "bg-[#99ADDC] text-[#2D2926]",
+    "bg-[#335AB9] text-white",
+    "bg-[#CCD6ED] text-[#2D2926]",
+    "bg-[#4C6FC1] text-white",
+    "bg-[#B2C1E5] text-[#2D2926]",
   ];
   const hash = [...seed].reduce((a, ch) => a + ch.charCodeAt(0), 0);
   return (
     <span
-      className={`flex ${AVATAR_SIZE_CLASS[size]} shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold text-white ${palette[hash % palette.length]}`}
+      className={`flex ${AVATAR_SIZE_CLASS[size]} shrink-0 items-center justify-center rounded-full font-bold ${palette[hash % palette.length]}`}
     >
       {initialsOf(name)}
     </span>
@@ -160,13 +162,16 @@ export function LoadingText({ text = "Đang tải..." }: { text?: string }) {
   return <p className="animate-pulse py-6 text-center text-[14px] text-ink-soft">{text}</p>;
 }
 
-/** Khung lỗi đỏ nhạt, có nút thử lại tùy chọn */
+/** Khung lỗi: chữ đen trên tint xanh kèm ký hiệu ✕ (bảng màu Pebsteel không có đỏ), có nút thử lại tùy chọn */
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-      <span className="min-w-0 break-words">{message}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] text-ink">
+      <span className="min-w-0 break-words">
+        <span aria-hidden="true" className="mr-1.5 font-bold">✕</span>
+        {message}
+      </span>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="font-medium underline underline-offset-2">
+        <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2">
           Thử lại
         </button>
       )}

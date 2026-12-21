@@ -41,21 +41,21 @@ export function FirstPasswordSetupForm({ onDone }: { onDone: () => void }) {
         Lần đầu sử dụng: tạo mật khẩu để mở kho tin nhắn. Mật khẩu chỉ lưu trên máy này, ở dạng đã mã hóa.
       </p>
 
-      <label htmlFor="new-password" className="mb-1.5 block text-[13px] font-medium text-ink">
+      <label htmlFor="new-password" className="mb-1.5 block text-[13px] font-bold text-ink">
         Mật khẩu mới
       </label>
       <SecretInput id="new-password" value={password} onChange={setPassword} autoFocus className="mb-1" />
-      <p className={`mb-3 text-[12px] ${tooShort ? "text-red-600 dark:text-red-400" : "text-ink-soft"}`}>
+      <p className={`mb-3 text-[12px] ${tooShort ? "font-bold text-ink" : "text-ink-soft"}`}>
         Ít nhất {MIN_LENGTH} ký tự{tooShort ? ` (đang có ${length})` : ""}
       </p>
 
-      <label htmlFor="confirm-password" className="mb-1.5 block text-[13px] font-medium text-ink">
+      <label htmlFor="confirm-password" className="mb-1.5 block text-[13px] font-bold text-ink">
         Nhập lại mật khẩu
       </label>
       <SecretInput id="confirm-password" value={confirm} onChange={setConfirm} className="mb-1" />
-      <p className="mb-3 min-h-[18px] text-[12px] text-red-600 dark:text-red-400">{mismatch ? "Hai lần nhập chưa khớp" : ""}</p>
+      <p className="mb-3 min-h-[18px] text-[12px] text-ink">{mismatch ? "✕ Hai lần nhập chưa khớp" : ""}</p>
 
-      {error && <p className="mb-3 text-[13px] text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="mb-3 text-[13px] text-ink">✕ {error}</p>}
       <button type="submit" disabled={!canSubmit} className={`${btnClass("primary", "lg")} w-full`}>
         {busy ? "Đang tạo..." : "Tạo mật khẩu"}
       </button>

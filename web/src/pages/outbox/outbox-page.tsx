@@ -86,11 +86,11 @@ export function OutboxPage() {
   return (
     <div className="mx-auto max-w-[760px] space-y-4">
       <KillSwitchBanner />
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface">
         <header className="flex items-center gap-2.5 px-4 pt-4">
           <IconInbox size={22} className="text-brand-500" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-[17px] font-semibold text-ink">Hàng đợi gửi</h1>
+            <h1 className="text-[17px] font-bold text-ink">Hàng đợi gửi</h1>
             <p className="text-[12.5px] text-ink-soft">Tin chờ duyệt, chờ gửi và lịch sử gửi - tự cập nhật</p>
           </div>
           <button type="button" onClick={() => void load()} title="Làm mới" aria-label="Làm mới" className="rounded-full p-2 text-ink-soft hover:bg-tile hover:text-ink">
@@ -109,11 +109,11 @@ export function OutboxPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setParams(t.key === OUTBOX_TABS[0]!.key ? {} : { tab: t.key })}
-                className={`flex shrink-0 items-center gap-1.5 border-b-2 py-2 ${active ? "border-brand-500 font-semibold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+                className={`flex shrink-0 items-center gap-1.5 border-b-2 py-2 ${active ? "border-brand-500 font-bold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
                 {t.label}
                 {n > 0 && (
-                  <span className={`rounded-full px-1.5 text-[11.5px] font-semibold ${t.key === "failed" ? "bg-red-500 text-white" : "bg-amber-400 text-amber-950"}`}>{n}</span>
+                  <span className={`rounded-full px-1.5 text-[11.5px] font-bold ${t.key === "failed" ? "bg-ink text-surface" : "bg-brand-100 text-ink"}`}>{n}</span>
                 )}
               </button>
             );
@@ -138,7 +138,7 @@ export function OutboxPage() {
         {items &&
           groupByDay(items, tz, now).map((g) => (
             <div key={g.key}>
-              <h2 className="border-t border-line bg-tile/40 px-4 py-1.5 text-[12.5px] font-medium text-ink-soft">{g.label}</h2>
+              <h2 className="border-t border-line bg-tile/40 px-4 py-1.5 text-[12.5px] text-ink-soft">{g.label}</h2>
               <ul>
                 {g.items.map((it) => (
                   <OutboxItemRow

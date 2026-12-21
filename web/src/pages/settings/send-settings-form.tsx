@@ -35,7 +35,7 @@ function FieldRow({
   const id = `setting-${field.key}`;
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="block text-[13px] font-bold text-ink">
         {field.label}
       </label>
       <div className="mt-1.5 flex items-center gap-2">
@@ -54,13 +54,13 @@ function FieldRow({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             aria-invalid={error ? true : undefined}
-            className={`gc-input w-32 ${error ? "border-red-400" : ""}`}
+            className={`gc-input w-32 ${error ? "border-ink" : ""}`}
           />
         )}
         {field.unit && <span className="text-[13px] text-ink-soft">{field.unit}</span>}
       </div>
       {error ? (
-        <p className="mt-1 text-[12px] text-red-600 dark:text-red-400">{error}</p>
+        <p className="mt-1 text-[12px] text-ink">✕ {error}</p>
       ) : (
         <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">{field.help}</p>
       )}
@@ -105,14 +105,14 @@ export function SendSettingsForm({ saved, onSaved }: { saved: SendSettings; onSa
   return (
     <form onSubmit={submit}>
       <SectionCard icon={IconSend} title="Cài đặt gửi" subtitle="Nhịp gửi và giới hạn - áp dụng cho mọi đường gửi (dashboard, Claude, dòng lệnh)">
-        <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-ink-soft/70">Tin lẻ</h3>
+        <h3 className="mb-3 text-[12px] font-bold uppercase tracking-wider text-ink-soft/70">Tin lẻ</h3>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {SINGLE_FIELDS.map((f) => (
             <FieldRow key={f.key} field={f} value={draft[f.key]} error={errors[f.key]} onChange={set(f.key)} />
           ))}
         </div>
 
-        <h3 className="mb-3 mt-6 text-[12px] font-semibold uppercase tracking-wider text-ink-soft/70">
+        <h3 className="mb-3 mt-6 text-[12px] font-bold uppercase tracking-wider text-ink-soft/70">
           Gửi nhiều người (lô) - từng tin một, mỗi người một nội dung
         </h3>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -121,15 +121,15 @@ export function SendSettingsForm({ saved, onSaved }: { saved: SendSettings; onSa
           ))}
         </div>
 
-        <h3 className="mb-3 mt-6 text-[12px] font-semibold uppercase tracking-wider text-ink-soft/70">Tra số điện thoại</h3>
+        <h3 className="mb-3 mt-6 text-[12px] font-bold uppercase tracking-wider text-ink-soft/70">Tra số điện thoại</h3>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {LOOKUP_FIELDS.map((f) => (
             <FieldRow key={f.key} field={f} value={draft[f.key]} error={errors[f.key]} onChange={set(f.key)} />
           ))}
         </div>
 
-        {serverError && <p className="mt-4 break-words text-[13px] text-red-600 dark:text-red-400">{serverError}</p>}
-        {notice && <p className="mt-4 text-[13px] text-emerald-600 dark:text-emerald-400">{notice}</p>}
+        {serverError && <p className="mt-4 break-words text-[13px] text-ink">✕ {serverError}</p>}
+        {notice && <p className="mt-4 text-[13px] text-ink">✓ {notice}</p>}
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button type="button" className={BTN_SECONDARY} disabled={!dirty || busy} onClick={() => setDraft(toDraft(saved))}>

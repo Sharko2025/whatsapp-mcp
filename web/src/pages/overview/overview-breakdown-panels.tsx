@@ -23,7 +23,7 @@ export function TopThreadsPanel({ threads, days }: { threads: TopThread[]; days:
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-tile"
               >
                 <span className="w-5 shrink-0 text-right text-[12px] tabular-nums text-ink-soft">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{threadDisplayName(t.name)}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-bold text-ink">{threadDisplayName(t.name)}</span>
                 <ThreadKindBadge threadType={t.threadType} />
                 <span className="w-16 shrink-0 text-right text-[13px] tabular-nums text-ink-soft">
                   {formatNumber(t.messages)}
@@ -46,7 +46,7 @@ function CountRows({ counts, label }: { counts: Record<string, number>; label: (
       {entries.map(([key, n]) => (
         <li key={key} className="flex items-center justify-between gap-3 text-[13px]">
           <span className="text-ink-soft">{label(key)}</span>
-          <span className="font-semibold tabular-nums text-ink">{formatNumber(n)}</span>
+          <span className="font-bold tabular-nums text-ink">{formatNumber(n)}</span>
         </li>
       ))}
     </ul>
@@ -58,11 +58,11 @@ export function StorageBreakdownPanel({ data }: { data: OverviewResponse }) {
     <SectionCard icon={IconDatabase} title="Kho lưu trữ" subtitle="Tin theo nguồn và file đính kèm">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-soft/70">Tin theo nguồn</div>
+          <div className="mb-2 text-[12px] font-bold uppercase tracking-wider text-ink-soft/70">Tin theo nguồn</div>
           <CountRows counts={data.bySource} label={sourceLabel} />
         </div>
         <div>
-          <div className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-soft/70">
+          <div className="mb-2 text-[12px] font-bold uppercase tracking-wider text-ink-soft/70">
             {/* Đếm theo trạng thái, gồm cả sticker - thẻ "File đã tải về máy" ở trên thì không tính sticker (như Quản lý dữ liệu) */}
             File đính kèm (cả sticker) · {formatFileSize(data.mediaBytes)}
           </div>
@@ -80,7 +80,7 @@ export function OutboxCountsPanel({ counts }: { counts: Record<string, number> }
       title="Hàng đợi gửi"
       subtitle="Số tin theo trạng thái"
       aside={
-        <Link to="/outbox" className="text-[13px] font-medium text-brand-600 hover:underline">
+        <Link to="/outbox" className="text-[13px] font-bold text-brand-600 hover:underline">
           Mở hàng đợi
         </Link>
       }

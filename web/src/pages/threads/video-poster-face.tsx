@@ -35,12 +35,12 @@ export function VideoPosterFace({
       />
       {ms !== null && (
         <span
-          className={`absolute rounded bg-black/55 font-semibold tabular-nums text-white ${compact ? "left-1.5 top-1.5 px-1 text-[11px]" : "left-2 top-2 px-1.5 py-0.5 text-[12px]"}`}
+          className={`absolute rounded bg-[#2D2926]/55 font-bold tabular-nums text-white ${compact ? "left-1.5 top-1.5 px-1 text-[11px]" : "left-2 top-2 px-1.5 py-0.5 text-[12px]"}`}
         >
           {formatVideoDuration(ms)}
         </span>
       )}
-      <span className={`absolute inset-0 m-auto flex items-center justify-center rounded-full bg-black/45 text-white ${compact ? "h-8 w-8" : "h-11 w-11"}`}>
+      <span className={`absolute inset-0 m-auto flex items-center justify-center rounded-full bg-[#2D2926]/45 text-white ${compact ? "h-8 w-8" : "h-11 w-11"}`}>
         <IconPlay size={compact ? 15 : 20} />
       </span>
     </>

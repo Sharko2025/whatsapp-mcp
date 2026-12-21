@@ -6,7 +6,7 @@ import { DocxViewerDialog } from "../../shared/docx-viewer-dialog";
 import { formatFileSize } from "../../shared/format-file-size";
 import { downloadUrlOf, opensInBrowser } from "../../shared/same-origin-media-url";
 
-const CARD = "flex items-center gap-2.5 rounded-md border border-black/10 bg-surface/80 text-chat-ink hover:bg-surface dark:border-white/10";
+const CARD = "flex items-center gap-2.5 rounded-md border border-[#2D2926]/10 bg-surface/80 text-chat-ink hover:bg-surface dark:border-white/10";
 const OPEN = "flex min-w-0 flex-1 items-center gap-2.5 py-2 pl-3 text-left";
 
 /**
@@ -20,7 +20,7 @@ export function MessageFileCard({ att, url, name, hasPlayer }: { att: Attachment
     <>
       <IconFileText size={20} className="shrink-0 text-brand-500" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium">{name}</span>
+        <span className="block truncate text-[13px] font-bold">{name}</span>
         <span className="block text-[11px] text-ink-soft">{formatFileSize(att.sizeBytes)}</span>
       </span>
     </>

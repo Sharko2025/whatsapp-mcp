@@ -41,11 +41,12 @@ export function sessionShortText(s: SessionStatus | null): string {
 }
 
 export const TONE_DOT_CLASS: Record<BadgeTone, string> = {
-  green: "bg-emerald-500",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
+  // Bảng màu Pebsteel không có xanh lá/vàng/đỏ: chấm chỉ là gợi ý phụ, chữ trạng thái luôn đi kèm (title / Badge có ký hiệu)
+  green: "bg-brand-500",
+  amber: "bg-brand-200",
+  red: "bg-ink",
   blue: "bg-brand-500",
-  gray: "bg-slate-300 dark:bg-slate-600",
+  gray: "bg-line",
 };
 
 /**
