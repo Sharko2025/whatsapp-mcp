@@ -107,13 +107,23 @@ for (let i = 0; i < 360; i++) {
 messages.push({ key: { remoteJid: GROUPS[1][0], fromMe: false, id: newId(), participant: FRIENDS[1][0] }, messageTimestamp: now - 7200, messageStubType: 27, messageStubParameters: [FRIENDS[3][0]] });
 messages.push({ key: { remoteJid: GROUPS[2][0], fromMe: false, id: newId(), participant: FRIENDS[0][0] }, messageTimestamp: now - 3600, messageStubType: 21, messageStubParameters: ["Hội bạn cấp 3 (2026)"] });
 messages.push({ key: { remoteJid: FRIENDS[2][0], fromMe: false, id: newId() }, messageTimestamp: now - 1800, messageStubType: 40 });
+// Cuộc gọi đã nghe (có thời lượng), sticker và tin trả lời sticker - chữ tự sinh hiện theo ngôn ngữ người đọc
+messages.push({ key: { remoteJid: FRIENDS[2][0], fromMe: false, id: newId() }, messageTimestamp: now - 2400, message: { callLogMesssage: { isVideo: false, callOutcome: "CONNECTED", durationSecs: 125 } } });
+const stickerKey = { remoteJid: FRIENDS[2][0], fromMe: false, id: newId() };
+messages.push({ key: stickerKey, messageTimestamp: now - 1700, pushName: FRIENDS[2][1], message: { stickerMessage: { mimetype: "image/webp", directPath: "/demo/sticker-1" } } });
+messages.push({
+  key: { remoteJid: FRIENDS[2][0], fromMe: true, id: newId() },
+  messageTimestamp: now - 1650,
+  message: { extendedTextMessage: { text: "Dễ thương quá 😄", contextInfo: { stanzaId: stickerKey.id, participant: FRIENDS[2][0], quotedMessage: { stickerMessage: {} } } } },
+});
 
 ingestArchiveEvent(db, { kind: "messages", messages: history, source: "history_sync" }, receivedAt, log);
 ingestArchiveEvent(db, { kind: "messages", messages: messages.sort((a, b) => Number(a.messageTimestamp) - Number(b.messageTimestamp)), source: "live" }, receivedAt, log);
 
 // "Tải" media giả: ảnh SVG có chữ, file chữ thường
 for (let a = claimNextAttachment(db, new Date().toISOString()); a; a = claimNextAttachment(db, new Date().toISOString())) {
-  const isPhoto = a.kind === "photo";
+  // Sticker demo cũng là ảnh (SVG) để khung chat hiện được
+  const isPhoto = a.kind === "photo" || a.kind === "sticker";
   const body = isPhoto
     ? `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="100%" height="100%" fill="#${crypto.randomBytes(3).toString("hex")}"/><text x="24" y="170" font-size="36" fill="#fff">Ảnh demo #${a.id}</text></svg>`
     : `Báo cáo demo #${a.id}\nDữ liệu giả để xem giao diện.\n`;

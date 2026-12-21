@@ -68,7 +68,7 @@ describe("câu đã lưu → ngôn ngữ người đọc", () => {
     assert.equal(localizeGroupNoticeText("+84900000002, +84900000003 đã rời nhóm", "en"), "+84900000002, +84900000003 left");
     assert.equal(localizeGroupNoticeText("Lan và Minh giờ là quản trị viên", "en"), "Lan and Minh are now admins");
     assert.equal(localizeGroupNoticeText("Lan giờ là quản trị viên", "en"), "Lan is now an admin");
-    assert.equal(localizeGroupNoticeText('Ai đó đã đổi tên nhóm thành "Mới"', "en"), 'Ai đó changed the group name to "Mới"');
+    assert.equal(localizeGroupNoticeText('Ai đó đã đổi tên nhóm thành "Mới"', "en"), 'Someone changed the group name to "Mới"');
     assert.equal(localizeGroupNoticeText("Thông báo nhóm", "en"), "Group notice");
     assert.equal(localizeGroupNoticeText("câu lạ", "en"), "câu lạ");
   });

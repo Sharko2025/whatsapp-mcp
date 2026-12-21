@@ -13,7 +13,7 @@ const THEMES: Array<[ThemeChoice, "themeLight" | "themeDark" | "themeSystem"]> =
 ];
 
 /**
- * Nút bánh răng ở đáy thanh bên + menu: Thông tin tài khoản, Cài đặt, Dữ liệu (Đồng bộ và sao lưu, Quản lý dữ
+ * Nút bánh răng ở đáy thanh bên + menu: Tài khoản WhatsApp, Cài đặt, Dữ liệu (Đồng bộ và sao lưu, Quản lý dữ
  * liệu) - đều mở cửa sổ Cài đặt đúng mục -, Giao diện (Sáng / Tối / Theo hệ thống), Ngôn ngữ (English | Tiếng Việt, đổi ngay
  * tại chỗ, menu không đóng), Đăng xuất (khỏi dashboard).
  * `variant`: "rail" = cột xanh màn rộng (menu mở lên trên, sang phải); "tab" = thanh đáy màn hẹp (menu mở lên trên, canh phải).

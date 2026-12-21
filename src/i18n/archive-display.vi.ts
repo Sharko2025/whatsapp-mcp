@@ -40,4 +40,19 @@ export const vi = {
   quoteMessage: "[Tin nhắn]",
   /** Đầu tin chưa trả lời (list_threads unreplied_only) của tin xem một lần */
   previewViewOnce: "[Xem một lần]",
+
+  // Chữ kho tự sinh lúc lưu tin: phải GIỐNG HỆT chữ normalize-whatsapp-message.ts ghi (lưu tiếng Việt, dịch lúc đọc)
+  callMissedVoice: "Cuộc gọi thoại nhỡ",
+  callMissedVideo: "Cuộc gọi video nhỡ",
+  callUnansweredVoice: "Cuộc gọi thoại không trả lời",
+  callUnansweredVideo: "Cuộc gọi video không trả lời",
+  callOutgoingVoice: "Cuộc gọi thoại đi",
+  callOutgoingVideo: "Cuộc gọi video đi",
+  callIncomingVoice: "Cuộc gọi thoại đến",
+  callIncomingVideo: "Cuộc gọi video đến",
+  bodyLocation: "Vị trí",
+  bodyLiveLocation: "Vị trí trực tiếp",
+  bodyViewOnce: "[Tin xem một lần - chỉ xem được trên điện thoại]",
+  bodyContactCard: "Danh thiếp",
+  bodyEvent: "Sự kiện",
 } satisfies Record<keyof typeof en, string>;

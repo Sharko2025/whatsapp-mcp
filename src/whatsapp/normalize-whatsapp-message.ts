@@ -1,6 +1,7 @@
 import type { AttachmentDescriptor, NormalizedEdit, NormalizedMessage, NormalizedRecall, ThreadKind } from "../archive/archived-message-types.js";
 import { serializeExtras, type GroupNotice, type GroupNoticeKind, type MessageExtras } from "../archive/message-extras.js";
 import type { ReactionInput } from "../storage/message-reaction-store.js";
+import { storedBodyText as V } from "../i18n/generated-message-text.js";
 import { bareJid, isGroupJid, isIgnoredJid, isLidJid, jidUser, type JidResolver } from "./jid.js";
 
 /**
@@ -10,6 +11,10 @@ import { bareJid, isGroupJid, isIgnoredJid, isLidJid, jidUser, type JidResolver 
  * Một WAMessage có thể là: tin thường, lệnh xóa với mọi người (protocolMessage REVOKE), bản sửa (MESSAGE_EDIT), cảm xúc
  * (reactionMessage), thông báo hệ thống (messageStubType: thông báo nhóm, cuộc gọi nhỡ) - hoặc thứ không phải tin (khóa
  * mã hóa, đồng bộ trạng thái) thì bỏ.
+ *
+ * Chữ kho tự sinh (cuộc gọi, "📍 Vị trí", tin xem một lần, nhãn trích dẫn "[Nhãn dán]", câu dự phòng của thông báo
+ * nhóm...) được LƯU bằng tiếng Việt, lấy từ catalog archiveDisplay qua `V(key)`, rồi dựng lại bằng ngôn ngữ người đọc
+ * lúc đọc - xem src/i18n/generated-message-text.ts. Đừng viết cứng chữ mới ở đây: thêm khóa vào catalog trước.
  */
 export type NormalizeContext = {
   /** Mã của mình dạng số điện thoại */
@@ -153,10 +158,10 @@ export function plainTextOf(content: Obj | null): string {
   }
   const poll = obj(c.pollCreationMessage) ?? obj(c.pollCreationMessageV2) ?? obj(c.pollCreationMessageV3);
   if (poll) return `📊 ${str(poll.name) ?? ""}`;
-  if (obj(c.stickerMessage)) return "[Nhãn dán]";
-  if (obj(c.audioMessage)) return obj(c.audioMessage)!.ptt ? "[Tin nhắn thoại]" : "[Âm thanh]";
+  if (obj(c.stickerMessage)) return V("quoteSticker");
+  if (obj(c.audioMessage)) return V(obj(c.audioMessage)!.ptt ? "quoteVoice" : "quoteAudio");
   if (obj(c.contactMessage)) return `👤 ${str(obj(c.contactMessage)!.displayName) ?? ""}`;
-  if (obj(c.locationMessage) || obj(c.liveLocationMessage)) return "[Vị trí]";
+  if (obj(c.locationMessage) || obj(c.liveLocationMessage)) return V("quoteLocation");
   return "";
 }
 
@@ -218,7 +223,7 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
     if (stub === STUB.CALL_MISSED_VOICE || stub === STUB.CALL_MISSED_VIDEO || stub === STUB.CALL_MISSED_GROUP_VOICE || stub === STUB.CALL_MISSED_GROUP_VIDEO) {
       const video = stub === STUB.CALL_MISSED_VIDEO || stub === STUB.CALL_MISSED_GROUP_VIDEO;
       const extras: MessageExtras = { call: { missedIncoming: !fromMe, video } };
-      return { kind: "message", message: { ...base, msgType: "call", text: fromMe ? `Cuộc gọi ${video ? "video" : "thoại"} không trả lời` : `Cuộc gọi ${video ? "video" : "thoại"} nhỡ`, extrasJson: serializeExtras(extras) } };
+      return { kind: "message", message: { ...base, msgType: "call", text: V(fromMe ? (video ? "callUnansweredVideo" : "callUnansweredVoice") : video ? "callMissedVideo" : "callMissedVoice"), extrasJson: serializeExtras(extras) } };
     }
     const noticeKind = STUB_NOTICE[stub];
     if (noticeKind && group) {
@@ -297,7 +302,7 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
   if (viewOnce) {
     // WhatsApp không cho thiết bị liên kết mở tin xem một lần: chỉ ghi là có
     extras.viewOnce = true;
-    return msg("view_once", "[Tin xem một lần - chỉ xem được trên điện thoại]");
+    return msg("view_once", V("bodyViewOnce"));
   }
 
   switch (type) {
@@ -340,22 +345,22 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
     case "contactMessage": {
       const card = parseVcard(str(body.vcard), str(body.displayName));
       if (card) extras.contactCard = card;
-      return msg("contact", `👤 ${card?.name ?? str(body.displayName) ?? "Danh thiếp"}${card?.phone ? ` (${card.phone})` : ""}`, { searchExtra: card?.phone ?? undefined });
+      return msg("contact", `👤 ${card?.name ?? str(body.displayName) ?? V("bodyContactCard")}${card?.phone ? ` (${card.phone})` : ""}`, { searchExtra: card?.phone ?? undefined });
     }
     case "contactsArrayMessage": {
       const list = Array.isArray(body.contacts) ? body.contacts.map((c) => obj(c)).filter((c): c is Obj => !!c) : [];
       const cards = list.map((c) => parseVcard(str(c.vcard), str(c.displayName))).filter((c): c is NonNullable<typeof c> => !!c);
       if (cards[0]) extras.contactCard = cards[0];
-      return msg("contact", cards.map((c) => `👤 ${c.name}${c.phone ? ` (${c.phone})` : ""}`).join("\n") || "👤 Danh thiếp");
+      return msg("contact", cards.map((c) => `👤 ${c.name}${c.phone ? ` (${c.phone})` : ""}`).join("\n") || `👤 ${V("bodyContactCard")}`);
     }
     case "locationMessage":
     case "liveLocationMessage": {
       const lat = Number(body.degreesLatitude);
       const lng = Number(body.degreesLongitude);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return msg("location", "📍 Vị trí");
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return msg("location", `📍 ${V("bodyLocation")}`);
       extras.location = { lat, lng, name: str(body.name), address: str(body.address) };
       const label = [str(body.name), str(body.address)].filter(Boolean).join(" - ");
-      return msg("location", `📍 ${type === "liveLocationMessage" ? "Vị trí trực tiếp" : label || "Vị trí"}\n${mapsUrl(lat, lng)}${str(body.caption) ? `\n${str(body.caption)}` : ""}`);
+      return msg("location", `📍 ${type === "liveLocationMessage" ? V("bodyLiveLocation") : label || V("bodyLocation")}\n${mapsUrl(lat, lng)}${str(body.caption) ? `\n${str(body.caption)}` : ""}`);
     }
     case "pollCreationMessage":
     case "pollCreationMessageV2":
@@ -367,13 +372,14 @@ export function normalizeWhatsAppMessage(raw: unknown, ctx: NormalizeContext): N
       return msg("poll", `📊 ${question}${options.map((o) => `\n• ${o}`).join("")}`);
     }
     case "eventMessage":
-      return msg("text", `📅 ${str(body.name) ?? "Sự kiện"}${str(body.description) ? `\n${str(body.description)}` : ""}`);
+      return msg("text", `📅 ${str(body.name) ?? V("bodyEvent")}${str(body.description) ? `\n${str(body.description)}` : ""}`);
     case "callLogMesssage": {
       const video = body.isVideo === true;
       const missed = !fromMe && (body.callOutcome === 1 || body.callOutcome === "MISSED");
       extras.call = { missedIncoming: missed, video };
       const secs = asNumber(body.durationSecs) ?? 0;
-      return msg("call", missed ? `Cuộc gọi ${video ? "video" : "thoại"} nhỡ` : `Cuộc gọi ${video ? "video" : "thoại"} ${fromMe ? "đi" : "đến"}${secs ? ` (${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")})` : ""}`);
+      const kind = missed ? (video ? "callMissedVideo" : "callMissedVoice") : fromMe ? (video ? "callOutgoingVideo" : "callOutgoingVoice") : video ? "callIncomingVideo" : "callIncomingVoice";
+      return msg("call", missed ? V(kind) : `${V(kind)}${secs ? ` (${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")})` : ""}`);
     }
     case "buttonsResponseMessage":
     case "listResponseMessage":
@@ -401,19 +407,19 @@ function participantIdFromParam(p: string): string {
 
 /** Chữ lưu kèm thông báo nhóm (để tìm kiếm / khi không dựng lại được) - dùng mã số, câu thật dựng lúc đọc */
 function noticeFallbackText(n: GroupNotice): string {
-  const who = (id: string | null) => (id ? `+${jidUser(id)}` : "Ai đó");
+  const who = (id: string | null) => (id ? `+${jidUser(id)}` : V("someone"));
   switch (n.kind) {
     case "subject":
-      return `${who(n.actorId)} đã đổi tên nhóm thành "${n.value ?? ""}"`;
+      return V("noticeSubject", { actor: who(n.actorId), name: `"${n.value ?? ""}"` });
     case "created":
-      return `${who(n.actorId)} đã tạo nhóm "${n.value ?? ""}"`;
+      return V("noticeCreatedNamed", { actor: who(n.actorId), name: `"${n.value ?? ""}"` });
     case "added":
-      return `${who(n.actorId)} đã thêm ${n.targetIds.map(who).join(", ")}`;
+      return V("noticeAdded", { actor: who(n.actorId), targets: n.targetIds.map(who).join(", ") });
     case "removed":
-      return `${who(n.actorId)} đã xóa ${n.targetIds.map(who).join(", ")}`;
+      return V("noticeRemoved", { actor: who(n.actorId), targets: n.targetIds.map(who).join(", ") });
     case "left":
-      return `${n.targetIds.map(who).join(", ")} đã rời nhóm`;
+      return V("noticeLeft", { targets: n.targetIds.map(who).join(", ") });
     default:
-      return "Thông báo nhóm";
+      return V("noticeGeneric");
   }
 }

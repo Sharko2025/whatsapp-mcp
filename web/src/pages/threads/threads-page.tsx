@@ -24,7 +24,9 @@ import { ThreadMessagePane } from "./thread-message-pane";
  */
 export function ThreadsPage() {
   const { threadId } = useParams();
-  const { t } = useThreadsT();
+  // lang: khung tin khóa theo cả ngôn ngữ - đổi English / Tiếng Việt thì tải lại tin, để chữ server dựng (cuộc gọi, thông
+  // báo nhóm) đổi theo
+  const { t, lang } = useThreadsT();
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -63,7 +65,7 @@ export function ThreadsPage() {
             <p className="text-[14px] text-ink-soft">{t("hiddenWhilePresenting")}</p>
           </div>
         ) : threadId ? (
-          <ThreadMessagePane key={threadId} threadId={threadId} focus={focus} onBack={() => navigate("/threads")} />
+          <ThreadMessagePane key={`${threadId}:${lang}`} threadId={threadId} focus={focus} onBack={() => navigate("/threads")} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 bg-chat p-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">

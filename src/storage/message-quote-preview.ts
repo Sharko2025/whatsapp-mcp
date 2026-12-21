@@ -3,6 +3,7 @@ import type { QuoteRef } from "../archive/message-extras.js";
 import { archiveDisplayT, BACKEND_TEXT_LANG } from "../i18n/server-text.js";
 import type { en as archiveEn } from "../i18n/archive-display.en.js";
 import type { Lang } from "../shared/i18n/lang.js";
+import { localizeGeneratedText } from "../i18n/generated-message-text.js";
 
 /**
  * Tin được trả lời, hiện trong ô trích dẫn như WhatsApp: tên người gửi + nội dung. `id` = số tin gốc trong kho
@@ -60,7 +61,7 @@ export function resolveQuotePreviews(
     if (!m.quoteMsgId) continue;
     const o = stmt.get(m.quoteMsgId, m.threadId) as Record<string, unknown> | undefined;
     if (!o) continue;
-    const own = String(o.text ?? "").trim();
+    const own = localizeGeneratedText(String(o.msg_type), String(o.text ?? ""), lang).trim();
     m.quote = {
       id: Number(o.id),
       senderName: (o.sender_name as string | null) ?? m.quote?.senderName ?? null,

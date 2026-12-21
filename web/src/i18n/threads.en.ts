@@ -12,7 +12,7 @@ export const en = {
   markAllReadTitle_one: "Mark {count} conversation as read?",
   markAllReadTitle_other: "Mark {count} conversations as read?",
   markAllReadReadOnly: "Read-only number: this only changes the archive. WhatsApp on the phone stays the same.",
-  markAllReadSynced: 'WhatsApp on the phone also clears its unread count, unless you turned off "Sync read status to phone" in Settings.',
+  markAllReadSynced: 'WhatsApp on the phone also clears its unread count, unless you turned off "Sync read status to the phone" in Settings.',
   markReadConfirm: "Mark as read",
   search: "Search",
   closeSearch: "Close",

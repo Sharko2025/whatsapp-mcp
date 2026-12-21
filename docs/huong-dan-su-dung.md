@@ -6,7 +6,11 @@ wa-mcp lưu **mọi tin nhắn và file** của một tài khoản WhatsApp vào
 (dashboard), và cho **Claude** đọc, tìm, soạn và gửi tin thay bạn khi bạn nhờ. Nó **không** tự trả lời ai: mọi tin gửi đi
 đều do bạn hoặc Claude (theo lời bạn) yêu cầu.
 
-Áp dụng cho bản 0.1.0, chạy trên một máy macOS. Chạy trên server cho nhiều người: xem [deploy/RUNBOOK.md](../deploy/RUNBOOK.md).
+Áp dụng cho bản 0.1.0, chạy trên một máy macOS. Chạy trên server cho nhiều người: xem
+[deploy/RUNBOOK.md](../deploy/RUNBOOK.md); nếu công ty bạn đã chạy sẵn một server, xem mục 13.
+
+Dashboard mặc định bằng tiếng Anh. Muốn chuyển sang tiếng Việt: bấm **English | Tiếng Việt** ở trang đăng nhập, hoặc trong
+menu bánh răng ở cuối thanh bên. Các công cụ MCP luôn trả lời Claude bằng tiếng Anh.
 
 ---
 
@@ -48,11 +52,14 @@ pnpm start
 
 Mở **http://127.0.0.1:3210** trên trình duyệt.
 
-1. **Tạo mật khẩu dashboard** (chỉ để mở trang này trên máy bạn).
-2. Mở **Cài đặt > Tài khoản WhatsApp**:
-   - **Liên kết bằng mã QR**: trên điện thoại mở WhatsApp > **Cài đặt > Thiết bị liên kết > Liên kết thiết bị**, quét mã trên màn hình.
-   - **Liên kết bằng mã ghép** (không cần quét): nhập số điện thoại có mã nước (vd `84901234567`). Trên điện thoại chọn **Liên kết bằng
-     số điện thoại**, gõ mã 8 ký tự hiện trên dashboard.
+1. **Tạo mật khẩu dashboard** (chỉ để mở trang này trên máy bạn): điền **Mật khẩu mới** và **Nhập lại mật khẩu**, rồi bấm
+   **Tạo mật khẩu**.
+2. Liên kết số ở trang **Liên kết WhatsApp** (lần đầu dashboard tự mở trang này; về sau nó nằm ở
+   **Cài đặt › Tài khoản WhatsApp**):
+   - **Liên kết bằng mã QR**: trên điện thoại mở WhatsApp › **Cài đặt › Thiết bị đã liên kết › Liên kết thiết bị**, rồi quét
+     mã trên màn hình.
+   - **Mã ghép** (không cần quét): nhập số điện thoại có mã nước (vd `84901234567`) rồi bấm **Lấy mã ghép**. Trên điện
+     thoại chọn **Liên kết thiết bị › Liên kết bằng số điện thoại**, rồi nhập mã 8 ký tự hiện trên dashboard.
 3. **Để `pnpm start` chạy tiếp vài phút.** WhatsApp chỉ gửi lịch sử tin cũ **một lần**, ngay sau khi liên kết. Tắt sớm là
    thiếu lịch sử.
 
@@ -74,24 +81,29 @@ liên kết lại như trên (khoảng 1 phút, tin cũ trong kho vẫn còn).
 
 ## 4. Dùng dashboard
 
-Thanh bên trái:
+Thanh bên trái (trên màn hình hẹp là thanh ở đáy):
 
 | Mục | Dùng để |
 |---|---|
-| **Hội thoại** | Đọc mọi cuộc trò chuyện, tìm tin, xem ảnh / file, trả lời, thả cảm xúc, chuyển tiếp, xóa với mọi người |
-| **Hàng đợi gửi** | Mọi tin chờ gửi / đã gửi / lỗi, kể cả tin Claude soạn; duyệt nháp, hủy, hẹn giờ |
-| **Tổng quan** | Số tin theo nguồn, hội thoại nhiều tin nhất, kho có đang nhận tin mới không |
-| Ảnh đại diện (góc dưới) | Trạng thái WhatsApp; bấm vào để mở **Cài đặt** |
+| Ảnh đại diện của số (trên cùng) | Trạng thái WhatsApp (chấm màu); bấm vào để mở **Cài đặt › Tài khoản WhatsApp** |
+| **Hội thoại** | Đọc mọi cuộc trò chuyện, tìm tin, xem ảnh / file, trả lời, thả cảm xúc, chuyển tiếp |
+| **Hàng đợi gửi** | Mọi tin chờ gửi, đã gửi hoặc lỗi, kể cả tin Claude soạn; duyệt nháp, hủy, **Gửi ngay**, **Thu hồi** (xóa với mọi người) |
+| **Chế độ trình chiếu** (dưới Hàng đợi gửi) | Chỉ hiện các hội thoại bạn chọn khi chia sẻ màn hình |
+| **Tổng quan** | Số tin theo nguồn, hội thoại nhiều tin nhất, các lần mất kết nối, kho có đang nhận tin mới không |
+| Bánh răng (dưới cùng) | Menu: **Tài khoản WhatsApp**, **Cài đặt**, **Dữ liệu** (**Đồng bộ và sao lưu**, **Quản lý dữ liệu**), **Giao diện** (Sáng / Tối / Theo hệ thống), **Ngôn ngữ**, **Đăng xuất** |
 
 **Cài đặt** có các mục:
 
-- **Tài khoản WhatsApp**: liên kết, liên kết số khác, chuyển số, **Mở gửi tin** / **Chuyển sang Chỉ đọc**.
-- **Gửi tin và giới hạn**: trần tin lẻ, gửi hàng loạt (tắt sẵn), số lần tra số điện thoại.
+- **Tài khoản WhatsApp**: liên kết, **Liên kết số khác**, **Chuyển sang** số khác, **Mở gửi tin** /
+  **Chuyển sang Chỉ đọc**.
+- **Gửi tin và giới hạn**: nhịp gửi tin lẻ, gửi hàng loạt (tắt sẵn: **Trần tin lô mỗi ngày** là 0), **Tra số mỗi ngày tối
+  đa** khi tra số điện thoại.
 - **Khóa khẩn cấp**: dừng hoặc mở lại hàng đợi gửi.
-- **Kết nối AI (MCP)**: token cho Claude / ứng dụng khác, nhật ký Claude đã gọi gì (không ghi nội dung tin).
-- **Đồng bộ và sao lưu**: đồng bộ "đã đọc" giữa dashboard và điện thoại (xem mục 7).
-- **Quản lý dữ liệu**: dung lượng, xóa file cũ theo hội thoại.
-- **Giao diện**: sáng / tối.
+- **Kết nối AI (MCP)**: token cho Claude và ứng dụng khác, và **Nhật ký gọi MCP** ghi Claude đã gọi gì (không ghi nội dung
+  tin).
+- **Đồng bộ và sao lưu**: **Đồng bộ đã đọc sang điện thoại** giữa dashboard và điện thoại (xem mục 7).
+- **Quản lý dữ liệu**: dung lượng đĩa, xóa ảnh, video và file đã lưu theo từng hội thoại (tin nhắn vẫn giữ).
+- **Giao diện**: Sáng / Tối / Theo hệ thống.
 
 ---
 
@@ -99,14 +111,17 @@ Thanh bên trái:
 
 Số mới ở chế độ **Chỉ đọc**. Khi đã sẵn sàng cho Claude hoặc chính bạn gửi tin từ dashboard:
 
-**Cài đặt > Tài khoản WhatsApp > Mở gửi tin.** Muốn khóa lại: **Chuyển sang Chỉ đọc**.
+**Cài đặt › Tài khoản WhatsApp › Mở gửi tin.** Muốn khóa lại: **Chuyển sang Chỉ đọc**.
 
-Muốn dừng ngay mọi thứ đang chờ gửi: **Cài đặt > Khóa khẩn cấp**. Tin trong hàng đợi được giữ lại, không mất; mở khóa thì
-gửi tiếp. Nếu WhatsApp từ chối một tin, khóa này tự bật: xem lỗi ở **Hàng đợi gửi** trước khi mở lại.
+Muốn dừng ngay mọi thứ đang chờ gửi: **Cài đặt › Khóa khẩn cấp**, rồi **Bật khóa**. Tin trong hàng đợi được giữ lại, không
+mất; mở khóa thì gửi tiếp. Nếu WhatsApp từ chối một tin, khóa này tự bật: xem lỗi ở **Hàng đợi gửi** (thẻ **Lỗi**) trước khi
+mở lại.
 
 ---
 
 ## 6. Nối với Claude
+
+Các công cụ MCP trả lời bằng tiếng Anh (tên công cụ như `read_thread` hay `send_message` giữ nguyên).
 
 ### Claude Code
 
@@ -140,8 +155,9 @@ Gọi thẳng `node` như trên, **không** qua `pnpm`: dòng chào của pnpm l
 
 ### Ứng dụng khác (qua HTTP)
 
-**Cài đặt > Kết nối AI (MCP) > Tạo token mới**, rồi chép đoạn cấu hình trang đó đưa ra. Token không tự hết hạn: thu hồi khi
-không dùng nữa.
+**Cài đặt › Kết nối AI (MCP) › Tạo token mới**: đặt tên (vd "Claude Desktop - laptop"), chọn **Hạn dùng** (30, 90 hoặc
+180 ngày, 1 năm, hoặc **Không hết hạn**; mặc định 90 ngày), rồi bấm **Tạo token**. Token **chỉ hiện một lần**: chép lại,
+chọn ứng dụng ở **Dán vào app nào?** và làm theo các bước hiện ra. Không dùng token nữa thì bấm **Thu hồi**.
 
 ### Nhờ Claude làm gì
 
@@ -154,12 +170,12 @@ Ví dụ:
 - "Gửi file báo giá ~/Documents/bao-gia.pdf cho chị Lan."
 - "Hẹn 8 giờ sáng mai nhắn nhóm Kho: nhớ kiểm hàng."
 
-Claude **không bao giờ tự gửi** khi bạn không nhờ. Claude Code / Claude Desktop hiện hộp hỏi bạn trước khi chạy lệnh gửi
-hay xóa với mọi người (trừ khi bạn đã chọn cho phép luôn).
+Claude **không bao giờ tự gửi** khi bạn không nhờ. Claude Code / Claude Desktop hỏi bạn trước khi chạy lệnh gửi hay xóa với
+mọi người (trừ khi bạn đã chọn cho phép luôn).
 
 Giới hạn của WhatsApp cần biết:
 
-- **Xóa với mọi người** chỉ được trong khoảng **2 ngày** sau khi gửi.
+- **Xóa với mọi người** (nút **Thu hồi**) chỉ được trong khoảng **2 ngày** sau khi gửi.
 - Mỗi người chỉ **một cảm xúc** trên một tin; thả cái mới là thay cái cũ.
 - Định dạng chữ kiểu WhatsApp: `*đậm*`, `_nghiêng_`, `~gạch~`. Claude viết `**đậm**` cũng tự đổi đúng.
 
@@ -168,12 +184,13 @@ Giới hạn của WhatsApp cần biết:
 ## 7. Đồng bộ "đã đọc"
 
 Đọc một hội thoại trên dashboard thì wa-mcp báo "đã xem" về WhatsApp, nên điện thoại cũng hết số tin chưa đọc. Việc này
-**theo đúng cài đặt "Thông báo đã xem" của bạn trong WhatsApp** (Cài đặt > Quyền riêng tư):
+**theo đúng cài đặt "Thông báo đã xem" của bạn trong WhatsApp** (Cài đặt › Quyền riêng tư):
 
-- Bạn **bật** Thông báo đã xem: người gửi thấy hai dấu tick xanh, như khi đọc trên điện thoại.
+- Bạn **bật** Thông báo đã xem: người gửi thấy hai dấu tích xanh, như khi đọc trên điện thoại.
 - Bạn **tắt**: người gửi không thấy gì.
 
-Đã kiểm trên WhatsApp thật (tháng 12/2026). Không muốn đồng bộ: **Cài đặt > Đồng bộ và sao lưu**, tắt đồng bộ đã đọc.
+Đã kiểm trên WhatsApp thật (tháng 12/2026). Không muốn đồng bộ: **Cài đặt › Đồng bộ và sao lưu**, tắt
+**Đồng bộ đã đọc sang điện thoại** (hiện **Đang tắt**). Số đang Chỉ đọc thì không báo gì về WhatsApp.
 
 ---
 
@@ -181,7 +198,7 @@ Giới hạn của WhatsApp cần biết:
 
 Lịch sử WhatsApp gửi lúc liên kết có thể không đủ xa. Với từng cuộc trò chuyện cần thêm:
 
-1. Trên điện thoại mở cuộc trò chuyện > **Xuất đoạn chat > Kèm phương tiện**, gửi file về máy.
+1. Trên điện thoại mở cuộc trò chuyện › **Xuất đoạn chat › Kèm phương tiện**, gửi file về máy.
 2. Chạy:
 
 ```bash
@@ -206,8 +223,9 @@ pnpm autostart uninstall   # gỡ
 
 ## 10. Nhiều số WhatsApp
 
-**Cài đặt > Tài khoản WhatsApp > Liên kết số khác.** Mỗi số có kho riêng. Mỗi lúc chỉ **một số** được nghe tin; bấm
-**Chuyển** trên trang đó để đổi số đang nghe. Số đang không nghe thì không lưu tin mới.
+**Cài đặt › Tài khoản WhatsApp › Liên kết số khác.** Mỗi số có kho riêng. Mỗi lúc chỉ **một số** được nghe tin; bấm
+**Chuyển sang** cạnh một số để đổi số đang nghe. Số đang không nghe thì không lưu tin mới (khi chuyển lại, điện thoại gửi bù
+tin đến trong lúc đó, miễn là số đó đã mở WhatsApp trong 14 ngày gần nhất).
 
 ---
 
@@ -217,8 +235,8 @@ pnpm autostart uninstall   # gỡ
   khóa giải mã (`app-secrets.json`).
 - **Sao lưu**: `pnpm stop`, rồi chép cả thư mục `data/` sang nơi an toàn (ổ ngoài, có mã hóa). Thiếu `app-secrets.json` thì
   không mở được khóa đăng nhập, phải liên kết lại (tin trong kho vẫn đọc được).
-- **Gỡ liên kết**: trên điện thoại, **Thiết bị liên kết** > chọn thiết bị > **Đăng xuất**. Rồi `pnpm autostart uninstall`
-  (nếu đã cài) và xóa thư mục wa-mcp.
+- **Gỡ liên kết**: trên điện thoại, **Thiết bị đã liên kết** › chọn thiết bị › **Đăng xuất**. Rồi `pnpm autostart uninstall`
+  (nếu đã cài) và xóa thư mục wa-mcp. Cũng có thể bấm **Hủy liên kết** trong **Cài đặt › Tài khoản WhatsApp**.
 
 ---
 
@@ -227,14 +245,30 @@ pnpm autostart uninstall   # gỡ
 | Hiện tượng | Cách xử lý |
 |---|---|
 | `pnpm login` mở trang npmjs.com | Sai lệnh. Đóng trang đó, **không** đăng nhập npm. Dùng `pnpm wa:login`. |
-| Điện thoại báo "không tìm thấy mã QR hợp lệ" | Phóng to cửa sổ Terminal, hoặc quét trang QR vừa mở trên trình duyệt, hoặc dùng mã ghép `pnpm wa:login -- <số>`. |
-| "Daemon đang chạy" khi `pnpm wa:login` | Liên kết trên dashboard, hoặc `pnpm stop` rồi chạy lại. |
-| Dashboard báo mất kết nối / thiết bị bị gỡ | Điện thoại tắt mạng quá lâu hoặc bạn đã đăng xuất thiết bị. Liên kết lại (mục 3). |
-| Claude nói không gửi được, "Chỉ đọc" | Bấm **Mở gửi tin** (mục 5). |
-| Claude nói không gửi được, "chưa sẵn sàng" | `pnpm start` chưa chạy, hoặc chưa kết nối xong WhatsApp. |
-| Tin nằm ở Hàng đợi gửi không đi | Xem **Khóa khẩn cấp** có đang bật không, và lỗi của tin đó. |
-| Ảnh / file cũ báo "hết hạn" | WhatsApp đã xóa file trên máy chủ trước khi kho kịp tải (thường với lịch sử rất cũ). Không lấy lại được qua WhatsApp; dùng "Xuất đoạn chat kèm phương tiện" (mục 8). |
-| Claude Desktop không thấy tool WhatsApp | Kiểm đường dẫn trong cấu hình, và cấu hình gọi `node`, không gọi `pnpm`. Khởi động lại Claude Desktop. |
+| Điện thoại báo không tìm thấy mã QR hợp lệ | Phóng to cửa sổ Terminal, hoặc quét trang QR vừa mở trên trình duyệt, hoặc dùng mã ghép: `pnpm wa:login -- <số>`. |
+| `pnpm wa:login` dừng với "Daemon đang chạy" | Liên kết trên dashboard, hoặc chạy `pnpm stop` rồi thử lại. |
+| Dashboard báo số không kết nối hoặc thiết bị đã bị gỡ | Điện thoại tắt mạng quá lâu, hoặc bạn đã đăng xuất thiết bị. Bấm **Liên kết lại** trong **Cài đặt › Tài khoản WhatsApp** (mục 3). |
+| Claude báo số đang Chỉ đọc ("This WhatsApp account is Read-only: nothing can be drafted or sent from it.") | Bấm **Mở gửi tin** (mục 5). |
+| Claude báo daemon chưa sẵn sàng ("The daemon is not ready to send") hoặc listener không hoạt động ("The WhatsApp listener is not active") | `pnpm start` chưa chạy, hoặc WhatsApp chưa kết nối xong. |
+| Tin nằm ở Hàng đợi gửi không đi (Claude có thể báo "Emergency stop is ON") | Xem **Khóa khẩn cấp** có đang bật không, và lỗi của tin đó. |
+| Ảnh / file cũ báo hết hạn | WhatsApp đã xóa file trên máy chủ trước khi kho kịp tải (thường với lịch sử rất cũ). Không lấy lại được qua WhatsApp; dùng **Xuất đoạn chat › Kèm phương tiện** (mục 8). |
+| Claude Desktop không thấy công cụ WhatsApp | Kiểm đường dẫn trong cấu hình, và cấu hình gọi `node`, không gọi `pnpm`. Khởi động lại Claude Desktop. |
 | Quên mật khẩu dashboard | `pnpm reset-password` |
 
 Gặp lỗi khác: xem log ở `data/logs/`, rồi báo kèm đoạn log (xóa số điện thoại và nội dung tin trước khi gửi cho ai).
+
+---
+
+## 13. Trên server của công ty (đăng nhập bằng Google)
+
+Nếu công ty bạn chạy wa-mcp trên server cho nhiều người (ví dụ WhatsApp MCP của Pebsteel), bạn không cần cài gì:
+
+1. Mở địa chỉ IT đưa (trong mạng văn phòng Pebsteel) và bấm **Tiếp tục với Google**, dùng email công ty.
+2. Lần đầu, bấm **Gửi yêu cầu tạo tài khoản** (có thể thêm **Ghi chú cho IT**). Trang hiện **Đã gửi yêu cầu**; IT duyệt xong
+   thì bấm **Tải lại**.
+3. Liên kết số trong **Cài đặt › Tài khoản WhatsApp** như mục 3; mọi phần khác trong hướng dẫn này dùng y như vậy, trừ các
+   lệnh Terminal, do IT chạy giúp bạn.
+4. Muốn nối một ứng dụng: vào **Cài đặt › Kết nối AI (MCP)**. ChatGPT trong trình duyệt nối bằng cách đăng nhập (OAuth),
+   không cần token; ứng dụng khác dùng token (mục 6).
+
+**Đăng xuất** trong menu bánh răng sẽ đăng xuất khỏi Google.

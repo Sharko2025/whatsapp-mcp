@@ -77,7 +77,7 @@ export const vi = {
   expiredFile: "File đã hết hạn",
   expiredHint:
     "WhatsApp chỉ giữ file trên máy chủ một thời gian. File này hết hạn trước khi kho kịp tải; bấm Thử lại để xin điện thoại gửi lại (điện thoại phải còn file).",
-  removedHint: "Bạn đã xóa file này khỏi kho (Cài đặt > Quản lý dữ liệu) để giải phóng dung lượng. Tin nhắn vẫn giữ, WhatsApp vẫn còn file.",
+  removedHint: "Bạn đã xóa file này khỏi kho (Cài đặt › Quản lý dữ liệu) để giải phóng dung lượng. Tin nhắn vẫn giữ, WhatsApp vẫn còn file.",
   relinking: "Đang xin lại link",
   expiredOnServer: "File đã hết hạn trên máy chủ WhatsApp",
   retryTitle: "Tải lại file (xin điện thoại gửi lại nếu đã hết hạn)",

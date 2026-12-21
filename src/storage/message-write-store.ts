@@ -3,6 +3,7 @@ import type { MessageSource, NormalizedMessage, NormalizedRecall } from "../arch
 import { inTransaction } from "../shared/db-transaction.js";
 import { noteContactSeen } from "./contact-store.js";
 import { isDeletedMessage } from "./deleted-message-store.js";
+import { generatedSearchText } from "../i18n/generated-message-text.js";
 import { foldVietnameseForSearch } from "../shared/fold-vietnamese-for-search.js";
 
 /** `id` = 0 khi tin đã bị xóa hẳn (hội thoại với chính mình) - không ghi lại */
@@ -148,10 +149,14 @@ function messageParams(msg: NormalizedMessage) {
   };
 }
 
-/** Chữ để tìm: chữ của tin (bản đã sửa nếu có) + tên file + tiêu đề thẻ link */
+/**
+ * Chữ để tìm: chữ của tin (bản đã sửa nếu có) + tên file + tiêu đề thẻ link + bản tiếng Anh của chữ kho tự sinh
+ * ("Cuộc gọi thoại nhỡ" lưu tiếng Việt, chỉ mục thêm "Missed voice call": tìm được bằng cả hai ngôn ngữ)
+ */
 function searchBody(text: string, msg: NormalizedMessage): string {
   const fileNames = msg.attachments.map((a) => a.fileName ?? "").join(" ");
-  return foldVietnameseForSearch(`${text} ${fileNames} ${msg.searchExtra ?? ""}`.trim());
+  const generated = generatedSearchText(msg.msgType, text) ?? "";
+  return foldVietnameseForSearch(`${text} ${fileNames} ${msg.searchExtra ?? ""} ${generated}`.trim());
 }
 
 /**

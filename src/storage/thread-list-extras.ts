@@ -5,7 +5,7 @@ import { GROUP_MOSAIC_MEMBERS } from "./contact-store.js";
 import { parseExtras } from "../archive/message-extras.js";
 import { createNoticeRenderer } from "./system-notice-display.js";
 import type { Lang } from "../shared/i18n/lang.js";
-import { localizeGroupNoticeText } from "../i18n/stored-text.js";
+import { localizeGeneratedText } from "../i18n/generated-message-text.js";
 
 /**
  * Phần thêm cho danh sách hội thoại trên dashboard: tin cuối (để hiện
@@ -47,7 +47,7 @@ export function lastMessagePreview(db: DatabaseSync, threadId: string, threadTyp
     // Chữ dài chỉ cần đoạn đầu cho dòng xem trước; bỏ dấu định dạng (*đậm*...), thông báo nhóm dựng lại câu theo
     // danh bạ hiện tại - như khung chat
     text: parseWhatsAppFormatting(
-      (notice?.text ?? (row.msg_type === "group_event" && lang ? localizeGroupNoticeText(String(row.text), lang) : String(row.text))).slice(0, 200),
+      (notice?.text ?? (lang ? localizeGeneratedText(String(row.msg_type), String(row.text), lang) : String(row.text))).slice(0, 200),
     ).text,
     attachmentKind: (row.att_kind as string | null) ?? null,
     attachmentName: (row.att_name as string | null) ?? null,

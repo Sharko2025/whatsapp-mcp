@@ -3,6 +3,7 @@ import { parseExtras, type CallInfo } from "../archive/message-extras.js";
 import { parseWhatsAppFormatting } from "../archive/whatsapp-text-format.js";
 import { archiveDisplayT } from "../i18n/server-text.js";
 import type { Lang } from "../shared/i18n/lang.js";
+import { localizeGeneratedText } from "../i18n/generated-message-text.js";
 import { kindLabel } from "./message-quote-preview.js";
 import { reactionSummaries } from "./message-reaction-store.js";
 import { myDocumentsThreadId } from "./my-documents-deletion-store.js";
@@ -51,7 +52,7 @@ function callOf(r: Row): CallInfo | null {
 }
 
 function toPending(r: Row, call: CallInfo | null, lang: Lang): PendingMessage {
-  const text = parseWhatsAppFormatting(String(r.text ?? "")).text.replace(/\s+/g, " ").trim();
+  const text = parseWhatsAppFormatting(localizeGeneratedText(String(r.msg_type), String(r.text ?? ""), lang)).text.replace(/\s+/g, " ").trim();
   return {
     id: Number(r.id),
     msgId: String(r.msg_id),
