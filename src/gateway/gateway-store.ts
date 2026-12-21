@@ -1,4 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
+import { isLogKey, logTextVi, type LogEvent } from "./i18n/log-catalog.js";
+import type { ServerKey } from "./i18n/server-catalog.js";
 import { ipInRanges, parseIpRange } from "./office-ip-allowlist.js";
 
 /**
@@ -13,9 +15,11 @@ export type AccountRequest = { id: number; email: string; note: string; status: 
 export type OfficeIp = { text: string; label: string; addedAt: string };
 export type LogKind = "admin" | "signin" | "blocked" | "request" | "oauth";
 export const LOG_KINDS: readonly LogKind[] = ["admin", "signin", "blocked", "request", "oauth"];
-export type LogEntry = { at: string; kind: LogKind; actor: string | null; text: string };
+/** text: chữ tiếng Việt (dòng cũ chỉ có text); msg: khóa + biến để trang Quản trị hiện theo ngôn ngữ người xem */
+export type LogEntry = { at: string; kind: LogKind; actor: string | null; text: string; msg: LogEvent | null };
 
-export type Result = { ok: true } | { ok: false; error: string };
+/** error: khóa thông báo (src/gateway/i18n/server.en.ts), route dịch theo ngôn ngữ của yêu cầu */
+export type Result = { ok: true } | { ok: false; error: ServerKey };
 
 export function openGatewayDb(file: string): DatabaseSync {
   const db = new DatabaseSync(file);
@@ -43,6 +47,9 @@ export function openGatewayDb(file: string): DatabaseSync {
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
   `);
+  // Thêm 2026-12: nhật ký lưu khóa + biến (JSON) để hiện song ngữ; dòng cũ để NULL
+  const cols = db.prepare("PRAGMA table_info(audit_log)").all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "msg")) db.exec("ALTER TABLE audit_log ADD COLUMN msg TEXT");
   return db;
 }
 
@@ -101,16 +108,16 @@ export function listAdmins(db: DatabaseSync, bootstrap: string[]): Array<{ email
 }
 export function addAdmin(db: DatabaseSync, email: string, domains: string[]): Result {
   const e = email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+$/.test(e) || !domains.includes(e.split("@")[1]!)) return { ok: false, error: "Chỉ thêm admin là email công ty" };
+  if (!/^[^@\s]+@[^@\s]+$/.test(e) || !domains.includes(e.split("@")[1]!)) return { ok: false, error: "adminCompanyEmailOnly" };
   db.prepare("INSERT INTO admins (email, added_at) VALUES (?, ?) ON CONFLICT DO NOTHING").run(e, now());
   return { ok: true };
 }
 export function removeAdmin(db: DatabaseSync, email: string, actor: string, bootstrap: string[]): Result {
   const e = email.toLowerCase();
-  if (bootstrap.includes(e)) return { ok: false, error: "Admin ban đầu (BOOTSTRAP_ADMINS) không bỏ quyền được trên trang" };
-  if (e === actor.toLowerCase()) return { ok: false, error: "Không tự bỏ quyền admin của mình" };
-  if (listAdmins(db, bootstrap).length <= 1) return { ok: false, error: "Phải còn ít nhất 1 admin" };
-  return Number(db.prepare("DELETE FROM admins WHERE email = ?").run(e).changes) > 0 ? { ok: true } : { ok: false, error: "Người này không phải admin" };
+  if (bootstrap.includes(e)) return { ok: false, error: "bootstrapAdminLocked" };
+  if (e === actor.toLowerCase()) return { ok: false, error: "cannotRemoveSelf" };
+  if (listAdmins(db, bootstrap).length <= 1) return { ok: false, error: "lastAdmin" };
+  return Number(db.prepare("DELETE FROM admins WHERE email = ?").run(e).changes) > 0 ? { ok: true } : { ok: false, error: "notAnAdmin" };
 }
 
 // ---------- Yêu cầu tạo tài khoản ----------
@@ -129,8 +136,8 @@ export function latestRequest(db: DatabaseSync, email: string): AccountRequest |
 }
 export function createRequest(db: DatabaseSync, email: string, note: string): Result {
   const e = email.toLowerCase();
-  if (getUser(db, e)) return { ok: false, error: "Bạn đã có tài khoản WhatsApp MCP" };
-  if (latestRequest(db, e)?.status === "pending") return { ok: false, error: "Đã gửi yêu cầu, đang chờ IT duyệt" };
+  if (getUser(db, e)) return { ok: false, error: "alreadyHasAccount" };
+  if (latestRequest(db, e)?.status === "pending") return { ok: false, error: "requestAlreadyPending" };
   db.prepare("INSERT INTO account_requests (email, note, status, created_at) VALUES (?, ?, 'pending', ?)").run(e, note.trim().slice(0, 300), now());
   return { ok: true };
 }
@@ -159,33 +166,45 @@ export function seedOfficeIps(db: DatabaseSync, ips: string[]): void {
 }
 export function addOfficeIp(db: DatabaseSync, text: string, label: string): Result {
   const r = parseIpRange(text);
-  if (!r) return { ok: false, error: "IP hoặc dải IP sai cú pháp (vd 115.78.237.244 hoặc 115.78.237.0/24)" };
+  if (!r) return { ok: false, error: "ipInvalid" };
   db.prepare("INSERT INTO office_ips (text, label, added_at) VALUES (?, ?, ?) ON CONFLICT(text) DO UPDATE SET label = excluded.label").run(r.text, label.trim().slice(0, 60), now());
   return { ok: true };
 }
 export function removeOfficeIp(db: DatabaseSync, text: string, actorIp: string | null): Result {
   const all = listOfficeIps(db);
-  if (!all.some((x) => x.text === text)) return { ok: false, error: "Không có IP này" };
-  if (all.length <= 1) return { ok: false, error: "Không xóa IP văn phòng cuối cùng - sẽ không ai vào được trang" };
+  if (!all.some((x) => x.text === text)) return { ok: false, error: "ipNotFound" };
+  if (all.length <= 1) return { ok: false, error: "lastOfficeIp" };
   const target = parseIpRange(text);
   if (target && ipInRanges(actorIp, [target])) {
     const rest = all.filter((x) => x.text !== text).map((x) => parseIpRange(x.text)!);
-    if (!ipInRanges(actorIp, rest)) return { ok: false, error: "Không xóa dải chứa IP bạn đang dùng - bạn sẽ tự khóa mình ở ngoài" };
+    if (!ipInRanges(actorIp, rest)) return { ok: false, error: "ownIpRange" };
   }
   db.prepare("DELETE FROM office_ips WHERE text = ?").run(text);
   return { ok: true };
 }
 
 // ---------- Nhật ký + cài đặt ----------
-export function log(db: DatabaseSync, kind: LogKind, actor: string | null, text: string): void {
-  db.prepare("INSERT INTO audit_log (at, kind, actor, text) VALUES (?, ?, ?, ?)").run(now(), kind, actor, text.slice(0, 300));
+/** Ghi nhật ký: một sự kiện có khóa (logEvent(...), hiện theo ngôn ngữ người xem) hoặc chữ tự do */
+export function log(db: DatabaseSync, kind: LogKind, actor: string | null, event: LogEvent | string): void {
+  const text = typeof event === "string" ? event : logTextVi(event);
+  const msg = typeof event === "string" ? null : JSON.stringify(event);
+  db.prepare("INSERT INTO audit_log (at, kind, actor, text, msg) VALUES (?, ?, ?, ?, ?)").run(now(), kind, actor, text.slice(0, 300), msg);
   db.prepare(`DELETE FROM audit_log WHERE id <= (SELECT MAX(id) FROM audit_log) - ${MAX_LOG}`).run();
 }
 export function listLog(db: DatabaseSync, kind: LogKind | null, limit: number): LogEntry[] {
   const rows = (kind
-    ? db.prepare("SELECT at, kind, actor, text FROM audit_log WHERE kind = ? ORDER BY id DESC LIMIT ?").all(kind, limit)
-    : db.prepare("SELECT at, kind, actor, text FROM audit_log ORDER BY id DESC LIMIT ?").all(limit)) as Array<Record<string, unknown>>;
-  return rows.map((r) => ({ at: String(r.at), kind: r.kind as LogKind, actor: (r.actor as string | null) ?? null, text: String(r.text) }));
+    ? db.prepare("SELECT at, kind, actor, text, msg FROM audit_log WHERE kind = ? ORDER BY id DESC LIMIT ?").all(kind, limit)
+    : db.prepare("SELECT at, kind, actor, text, msg FROM audit_log ORDER BY id DESC LIMIT ?").all(limit)) as Array<Record<string, unknown>>;
+  return rows.map((r) => ({ at: String(r.at), kind: r.kind as LogKind, actor: (r.actor as string | null) ?? null, text: String(r.text), msg: parseLogMsg(r.msg) }));
+}
+function parseLogMsg(raw: unknown): LogEvent | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const m = JSON.parse(raw) as { key?: unknown; vars?: unknown };
+    return isLogKey(m.key) && m.vars && typeof m.vars === "object" ? { key: m.key, vars: m.vars as Record<string, string> } : null;
+  } catch {
+    return null;
+  }
 }
 export function getSetting(db: DatabaseSync, key: string): string | null {
   return ((db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined)?.value) ?? null;

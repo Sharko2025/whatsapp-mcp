@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+- **Song ngữ Anh / Việt, giai đoạn 1 (gateway)**: trang đăng nhập, không có quyền, chưa có tài khoản / chờ duyệt / tạm dừng,
+  trang đồng ý OAuth, trang Quản trị (kể cả Nhật ký), trang 403 mạng văn phòng và lỗi JSON của gateway. Mặc định tiếng Anh;
+  chọn "English | Tiếng Việt" ở góc trên phải (lưu `localStorage['kho.lang']` + cookie `lang`), chưa chọn thì theo ngôn ngữ
+  trình duyệt. Email thông báo gửi cả hai thứ tiếng (tiếng Anh trước). Nhật ký gateway lưu thêm khóa + biến (cột `msg`) để
+  hiện theo người xem; dòng cũ vẫn tiếng Việt. Lõi i18n: `src/shared/i18n/`. Dashboard và công cụ MCP: giai đoạn 2-3.
 - **Baileys 7.2.3 -> 7.2.4** (chỉ thêm tính năng: tên người dùng WhatsApp, tin hẹn giờ của WhatsApp, gói sticker; khóa liên
   kết cũ dùng tiếp, không phải quét lại). Đã chạy: test L1-L4, canary thật trên số A (L6), Claude tester (L7), `e2e:server`.
 - **Lấy lại ảnh / video / file cũ**: máy chủ WhatsApp chỉ giữ file khoảng 2 tuần; file cũ hơn (đợt lịch sử lúc liên kết)

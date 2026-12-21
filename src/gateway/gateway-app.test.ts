@@ -115,17 +115,20 @@ function setup(extraEnv: Record<string, string> = {}) {
     socketIp: () => "127.0.0.1", // như nginx trên máy chuyển tới
   });
   const cookieOf = (email: string) => `${SESSION_COOKIE}=${signValue(SESSION_SECRET, { e: email, n: email, exp: Math.floor(Date.now() / 1000) + 3600 })}`;
-  const call = (path: string, o: { ip?: string; email?: string; method?: string; body?: unknown; headers?: Record<string, string> } = {}) =>
-    app.request(path, {
+  /** lang: gửi cookie lang=<en|vi> như trình duyệt đã chọn ngôn ngữ (không gửi: mặc định tiếng Anh) */
+  const call = (path: string, o: { ip?: string; email?: string; lang?: "en" | "vi"; method?: string; body?: unknown; headers?: Record<string, string> } = {}) => {
+    const cookie = [o.email ? cookieOf(o.email) : null, o.lang ? `lang=${o.lang}` : null].filter(Boolean).join("; ");
+    return app.request(path, {
       method: o.method ?? (o.body !== undefined ? "POST" : "GET"),
       headers: {
         "x-real-ip": o.ip ?? OFFICE,
-        ...(o.email ? { cookie: cookieOf(o.email) } : {}),
+        ...(cookie ? { cookie } : {}),
         ...(o.body !== undefined ? { "content-type": "application/json" } : {}),
         ...o.headers,
       },
       body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
     });
+  };
   const ADMIN = "loi@pebsteel.com.vn";
   const addUser = async (email: string) => {
     const r = await call("/gw/api/admin/users", { email: ADMIN, body: { email } });
@@ -141,8 +144,21 @@ describe("gateway: IP văn phòng", () => {
     const page = await s.call("/", { ip: OUTSIDE, headers: { accept: "text/html" } });
     assert.equal(page.status, 403);
     const html = await page.text();
-    assert.match(html, /Chỉ mở trong mạng văn phòng/);
-    assert.match(html, /Office network only/, "song ngữ Việt / Anh");
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /Office network only/, "mặc định tiếng Anh");
+    assert.doesNotMatch(html, /Chỉ mở trong mạng văn phòng/, "một ngôn ngữ mỗi trang");
+    // Đã chọn tiếng Việt (cookie lang) hoặc trình duyệt tiếng Việt: trang tiếng Việt
+    for (const o of [{ lang: "vi" as const }, { headers: { accept: "text/html", "accept-language": "vi-VN,vi;q=0.9,en;q=0.8" } }]) {
+      const vi = await (await s.call("/", { ip: OUTSIDE, headers: { accept: "text/html" }, ...o })).text();
+      assert.match(vi, /<html lang="vi">/);
+      assert.match(vi, /Chỉ mở trong mạng văn phòng/);
+      assert.doesNotMatch(vi, /Office network only/);
+    }
+    // cookie thắng Accept-Language
+    const en = await (await s.call("/", { ip: OUTSIDE, lang: "en", headers: { accept: "text/html", "accept-language": "vi" } })).text();
+    assert.match(en, /Office network only/);
+    assert.deepEqual(await (await s.call("/gw/api/me", { ip: OUTSIDE })).json(), { error: "Only available on the Pebsteel office network" });
+    assert.deepEqual(await (await s.call("/gw/api/me", { ip: OUTSIDE, lang: "vi" })).json(), { error: "Chỉ truy cập được từ mạng văn phòng Pebsteel" });
     assert.equal((await s.call("/gw/api/me", { ip: OUTSIDE })).status, 403);
     assert.equal((await s.call("/auth/login", { ip: OUTSIDE })).status, 403, "chặn trước cả bước Google");
     assert.equal((await s.call("/gw/api/me", { ip: OFFICE })).status, 200);
@@ -157,7 +173,9 @@ describe("gateway: IP văn phòng", () => {
     const s = setup();
     const r = await s.call("/mcp", { ip: OUTSIDE, method: "POST" });
     assert.equal(r.status, 401);
-    assert.match(await r.text(), /Token MCP/);
+    assert.match(await r.text(), /Invalid MCP token/);
+    const vi = await s.call("/mcp", { ip: OUTSIDE, method: "POST", headers: { "accept-language": "vi" } });
+    assert.match(await vi.text(), /Token MCP không hợp lệ/);
   });
 });
 
@@ -269,6 +287,18 @@ describe("gateway: yêu cầu tài khoản + trang Quản trị", () => {
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(s.sent.length, 1);
     assert.deepEqual(s.sent[0]!.to, [s.ADMIN]);
+    // Email song ngữ: tiêu đề "English / Tiếng Việt"; thân thư tiếng Anh trước, tiếng Việt dưới đường kẻ
+    const mail = s.sent[0]!;
+    assert.equal(mail.subject, "WhatsApp MCP account request: an.tran@pebsteel.com / Yêu cầu tạo tài khoản WhatsApp MCP: an.tran@pebsteel.com");
+    const [mailEn, mailVi] = mail.text.split(/\n\n—+\n\n/);
+    assert.match(mailEn!, /^an\.tran@pebsteel\.com has requested a WhatsApp MCP account\.[\s\S]*Review it at https:\/\/whatsapp-mcp\.dev\.pebsteel\.com\/admin$/);
+    assert.match(mailVi!, /^an\.tran@pebsteel\.com vừa gửi yêu cầu tạo tài khoản WhatsApp MCP\.[\s\S]*Duyệt tại https:\/\/whatsapp-mcp\.dev\.pebsteel\.com\/admin$/);
+    // Nhật ký: khóa + biến (trang Quản trị dịch theo người xem), cột text vẫn là tiếng Việt
+    const reqLog = listLog(s.db, "request", 1)[0]!;
+    assert.deepEqual(reqLog.msg, { key: "accountRequested", vars: {} });
+    assert.equal(reqLog.text, "Gửi yêu cầu tạo tài khoản");
+    const dup = await s.call("/gw/api/request", { email: "an.tran@pebsteel.com", lang: "vi", body: {} });
+    assert.deepEqual(await dup.json(), { error: "Đã gửi yêu cầu, đang chờ IT duyệt" });
 
     const ov = (await (await s.call("/gw/api/admin/overview", { email: s.ADMIN })).json()) as { requests: Array<{ id: number }> };
     assert.equal((await s.call(`/gw/api/admin/requests/${ov.requests[0]!.id}/approve`, { email: s.ADMIN, body: { admin: false } })).status, 200);
@@ -298,7 +328,10 @@ describe("gateway: yêu cầu tài khoản + trang Quản trị", () => {
     assert.equal((await s.call("/gw/api/admin/office-ips", { email: s.ADMIN, body: { text: "192.0.2.0/24", label: "Nhà máy" } })).status, 200);
     const r = await s.call("/gw/api/admin/office-ips/remove", { email: s.ADMIN, body: { text: "203.0.113.0/24" } });
     assert.equal(r.status, 400);
-    assert.match(await r.text(), /tự khóa/);
+    assert.match(await r.text(), /lock yourself out/);
+    const vi = await s.call("/gw/api/admin/office-ips/remove", { email: s.ADMIN, lang: "vi", body: { text: "203.0.113.0/24" } });
+    assert.equal(vi.status, 400, "cùng mã HTTP ở mọi ngôn ngữ");
+    assert.match(await vi.text(), /tự khóa/);
   });
 
   it("POST không phải JSON bị chặn (chống CSRF bằng form)", async () => {
@@ -396,7 +429,9 @@ describe("gateway: OAuth cho ChatGPT web (/mcp-oauth)", () => {
     const { body } = await register(s);
     const out = await s.call(authorizeUrl(body.client_id!), { ip: OUTSIDE, headers: { accept: "text/html" } });
     assert.equal(out.status, 403);
-    assert.match(await out.text(), /Chỉ kết nối được từ mạng văn phòng[\s\S]*198\.51\.100\.9/);
+    assert.match(await out.text(), /only available on the office network[\s\S]*Your IP: 198\.51\.100\.9/);
+    const outVi = await s.call(authorizeUrl(body.client_id!), { ip: OUTSIDE, lang: "vi", headers: { accept: "text/html" } });
+    assert.match(await outVi.text(), /Chỉ kết nối được từ mạng văn phòng[\s\S]*198\.51\.100\.9/);
     const anon = await s.call(authorizeUrl(body.client_id!), { headers: { accept: "text/html" } });
     assert.match(anon.headers.get("location")!, /^\/gw\/login\?next=%2Foauth%2Fauthorize%3F/);
     const fake = await s.call(authorizeUrl("zc_gia-mao.abc"), { email: USER });

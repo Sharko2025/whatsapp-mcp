@@ -1,0 +1,40 @@
+/**
+ * Gateway audit log events (Admin › Log). Stored as key + variables, so the admin page shows each entry in the reader's
+ * language; the Vietnamese rendering is also kept in the `text` column for older rows and the CLI. Vietnamese: log.vi.ts.
+ * Glossary: see server.en.ts.
+ */
+export const en = {
+  blockedIp: "Blocked an IP outside the office network: {ip} opened {path}",
+  signinDomainDenied: "Sign-in refused: not a company email domain",
+  signin: "Signed in with Google from {ip}",
+  accountRequested: "Requested an account",
+  oauthRevoked: 'Revoked connection "{name}" ({client})',
+  oauthOn: "Turned on OAuth connections (ChatGPT web)",
+  oauthOff: "Turned off OAuth connections (ChatGPT web): existing OAuth tokens stop working",
+  accountCreated: "Created account {email} ({instance})",
+  accountCreatedAdmin: "Created account {email} ({instance}) with admin rights",
+  accountCreatedCli: "Created account {email} ({instance}) from the command line",
+  requestRejected: "Declined the request from {email}",
+  userPaused: "Paused {email}",
+  userResumed: "Resumed {email}",
+  userRestarted: "Restarted {email}",
+  tokensRevoked: "Revoked all MCP tokens of {email}",
+  userDeletedKeepData: "Deleted user {email} (data kept)",
+  userDeletedWithData: "Deleted user {email} and DELETED THEIR DATA",
+  userDeletedKeepDataCli: "Deleted user {email} (data kept) from the command line",
+  userDeletedWithDataCli: "Deleted user {email} and DELETED THEIR DATA from the command line",
+  adminAdded: "Gave admin rights to {email}",
+  adminRemoved: "Removed admin rights from {email}",
+  officeIpAdded: "Added office IP {ip}",
+  officeIpAddedLabel: "Added office IP {ip} ({label})",
+  officeIpRemoved: "Removed office IP {ip}",
+  emailSaved: "Saved email settings",
+  emailSavedPassword: "Saved email settings (new app password)",
+  emailCleared: "Cleared email settings",
+  oauthRegisterBlocked: "Blocked an app registration: return address not allowed ({host})",
+  oauthAuthorizeBadClient: "Blocked an access request: invalid app",
+  oauthAuthorizeBadRedirect: "Blocked an access request: return address does not match ({host})",
+  oauthLinkedDays: "Linked {name} ({host}), expires in {days} days",
+  oauthLinkedNoExpiry: "Linked {name} ({host}), never expires",
+  oauthDenied: "Declined connection {name} ({host})",
+} as const;

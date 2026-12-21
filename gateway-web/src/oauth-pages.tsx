@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ConsentInfo, type ConsentResult, type OAuthErrorReason } from "./api";
-import { BtnLabel, Card, Center, ErrorText, LOGO_FULL_COLOR, Logo, Soft, Title } from "./ui";
+import { useAccessT, useCommonT } from "./i18n";
+import { Card, Center, ErrorText, LangSwitch, LOGO_FULL_COLOR, Logo, Soft, Title } from "./ui";
 
 /**
  * Trang OAuth cho ChatGPT web (theo mockup đã duyệt): Trang đồng ý (/gw/oauth/consent) -> Đã kết nối / Đã từ chối (tự
@@ -28,21 +29,20 @@ export function oauthAppFromNext(next: string): { name: string; host: string } |
   }
 }
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-const daysLabel = (d: number) => (d === 0 ? "Không hết hạn / Never" : `${d} ngày / days${d === 90 ? " (mặc định)" : ""}`);
-
 function Shell({ email, children }: { email?: string; children: ReactNode }) {
+  const common = useCommonT();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-1">
         {/* Logo gốc cao 64px (nhỏ hơn mức tối thiểu 100px của bộ nhận diện: ngoại lệ cho thanh tiêu đề); lề âm bù khoảng trống trong viewBox */}
         <img src={LOGO_FULL_COLOR} alt="Pebsteel" style={{ height: 64, width: "auto", marginLeft: -13 }} />
         <span className="mr-auto text-[15px] font-bold text-brand-500">WhatsApp MCP</span>
+        <LangSwitch />
         {email && (
           <span className="text-[12.5px] text-ink-soft">
             {email} ·{" "}
             <a className="text-brand-600 hover:underline" href="/auth/logout">
-              Đăng xuất / <span lang="en">Sign out</span>
+              {common.t("signOut")}
             </a>
           </span>
         )}
@@ -62,6 +62,8 @@ function Field({ k, children }: { k: ReactNode; children: ReactNode }) {
 }
 
 export function OAuthConsentPage({ email }: { email: string }) {
+  const { t, fmt } = useAccessT();
+  const common = useCommonT();
   const r = new URLSearchParams(window.location.search).get("r") ?? "";
   const [info, setInfo] = useState<ConsentInfo | null>(null);
   const [failed, setFailed] = useState(false);
@@ -83,8 +85,8 @@ export function OAuthConsentPage({ email }: { email: string }) {
   // Đã trả lời: tự chuyển về ứng dụng sau chốc lát (mã cấp quyền chỉ sống 60 giây)
   useEffect(() => {
     if (!result) return;
-    const t = setTimeout(() => window.location.assign(result.redirect), 1500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => window.location.assign(result.redirect), 1500);
+    return () => clearTimeout(timer);
   }, [result]);
 
   const answer = async (allow: boolean) => {
@@ -93,35 +95,32 @@ export function OAuthConsentPage({ email }: { email: string }) {
     try {
       setResult({ ...(await api.answerConsent(r, allow, days)), allowed: allow, days });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Lỗi");
+      setErr(e instanceof Error ? e.message : common.t("error"));
       setBusy(false);
     }
   };
 
   if (failed) return <OAuthErrorPage reason="expired" />;
-  if (!info) return <Shell email={email}><p className="text-[14px] text-ink-soft">Đang tải... · <span lang="en">Loading...</span></p></Shell>;
+  if (!info) return <Shell email={email}><p className="text-[14px] text-ink-soft">{common.t("loading")}</p></Shell>;
   const app = info.app.name;
+  const lifetimeLabel = (d: number) => (d === 0 ? t("lifetimeNever") : d === info.defaultDays ? t("lifetimeDaysDefault", { days: d }) : t("lifetimeDays", { days: d }));
 
   if (result) {
     return (
       <Shell email={email}>
         <Card>
-          {result.allowed ? (
-            <Title vi={`Đã kết nối ${app}`} en={`${app} is connected`} />
-          ) : (
-            <Title vi={`Đã từ chối kết nối ${app}`} en={`You declined ${app}`} />
-          )}
-          <Soft vi={`Đang chuyển về ${app}… Nếu không tự chuyển, bấm nút dưới.`} en={`Returning to ${app}… If nothing happens, use the button below.`} />
+          <Title>{result.allowed ? t("connectedTitle", { app }) : t("declinedTitle", { app })}</Title>
+          <Soft>{t("returning", { app })}</Soft>
           {result.allowed && result.tokenName && (
             <div className="text-left">
-              <Field k="Tên kết nối">{result.tokenName}</Field>
-              <Field k="Hết hạn">{result.expiresAt ? `${fmtDate(result.expiresAt)} (${result.days} ngày)` : "Không hết hạn"}</Field>
+              <Field k={t("connectionName")}>{result.tokenName}</Field>
+              <Field k={t("expires")}>{result.expiresAt ? t("expiresOn", { date: fmt.date(result.expiresAt), days: result.days }) : t("lifetimeNever")}</Field>
             </div>
           )}
           <a className="btn btn-primary h-auto min-h-11 py-1.5" href={result.redirect}>
-            <BtnLabel vi={`Quay lại ${app}`} en={`Back to ${app}`} />
+            {t("backTo", { app })}
           </a>
-          {result.allowed && <p className="m-0 text-[12.5px] text-ink-soft">Thu hồi bất cứ lúc nào trong Cài đặt › Kết nối AI (MCP).</p>}
+          {result.allowed && <p className="m-0 text-[12.5px] text-ink-soft">{t("revokeAnytime")}</p>}
         </Card>
       </Shell>
     );
@@ -132,106 +131,82 @@ export function OAuthConsentPage({ email }: { email: string }) {
     <Shell email={email}>
       <div className="flex w-full max-w-[460px] flex-col gap-3">
         <div className="card flex flex-col gap-3.5 p-7">
-          <Title vi={`${app} muốn kết nối kho WhatsApp của bạn`} en={`${app} wants to connect to your WhatsApp archive`} />
+          <Title>{t("consentTitle", { app })}</Title>
           <div>
-            <Field k="Ứng dụng / App">
-              <b>{app}</b> <span className="text-ink-soft">· trả về {info.app.host}</span>
+            <Field k={t("fieldApp")}>
+              <b>{app}</b> <span className="text-ink-soft">· {t("returnsTo", { host: info.app.host })}</span>
             </Field>
-            <Field k="Tài khoản / Account">{info.email}</Field>
-            <Field k="Số WhatsApp">
+            <Field k={t("fieldAccount")}>{info.email}</Field>
+            <Field k={t("fieldNumber")}>
               {info.nick ? (
                 <>
                   {info.nick.name ?? "—"}{" "}
                   <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] font-bold text-ink ${canSend ? "bg-brand-50" : "bg-brand-100"}`}>
-                    {canSend ? "✓ Mở gửi tin" : "▲ Chỉ đọc"}
+                    {canSend ? t("sendingOn") : t("readOnly")}
                   </span>
                 </>
               ) : (
-                <span className="text-ink-soft">Chưa có số (đăng nhập số trong WhatsApp MCP)</span>
+                <span className="text-ink-soft">{t("noNumber")}</span>
               )}
             </Field>
           </div>
           <div className="rounded-xl bg-tile px-4 py-3 text-left text-[13.5px]">
-            <p className="m-0 mb-1.5 font-bold">
-              {app} sẽ được / <span lang="en">{app} will be able to</span>
-            </p>
-            <p className="m-0">✓ Đọc, tìm tin nhắn và hội thoại · <span lang="en" className="text-ink-soft">Read and search messages</span></p>
-            {canSend ? (
-              <p className="m-0">✓ Gửi tin thay bạn (số đang Mở gửi tin) · <span lang="en" className="text-ink-soft">Send messages</span></p>
-            ) : (
-              <p className="m-0 text-ink-soft">✕ Không gửi tin được: số đang Chỉ đọc · <span lang="en">Cannot send (read-only)</span></p>
-            )}
-            <p className="m-0 mt-1.5 text-[12.5px] text-ink-soft">
-              {canSend ? "Muốn chỉ cho đọc: chuyển số sang Chỉ đọc trong Cài đặt › Tài khoản WhatsApp." : "Muốn cho gửi tin: Cài đặt › Tài khoản WhatsApp › Mở gửi tin."}
-            </p>
+            <p className="m-0 mb-1.5 font-bold">{t("willBeAbleTo", { app })}</p>
+            <p className="m-0">{t("canRead")}</p>
+            {canSend ? <p className="m-0">{t("canSend")}</p> : <p className="m-0 text-ink-soft">{t("cannotSend")}</p>}
+            <p className="m-0 mt-1.5 text-[12.5px] text-ink-soft">{canSend ? t("hintReadOnly") : t("hintSend")}</p>
           </div>
           <label className="flex flex-col gap-1 text-left text-[12.5px] font-bold text-ink-soft">
-            <span>
-              Hạn dùng / <span lang="en">Expires</span>
-            </span>
+            <span>{t("expires")}</span>
             <select className="input font-normal text-ink" value={days} onChange={(e) => setDays(Number(e.target.value))}>
               {info.lifetimesDays.map((d) => (
                 <option key={d} value={d}>
-                  {daysLabel(d)}
+                  {lifetimeLabel(d)}
                 </option>
               ))}
             </select>
-            <span className="font-normal">Kết nối hiện trong Cài đặt › Kết nối AI (MCP); thu hồi bất cứ lúc nào. · <span lang="en">Revoke anytime in Settings.</span></span>
+            <span className="font-normal">{t("expiresHelp")}</span>
           </label>
-          {days === 0 && <p className="m-0 rounded-lg bg-brand-100 px-3 py-2 text-left text-[12.5px] text-ink">▲ Không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
+          {days === 0 && <p className="m-0 rounded-lg bg-brand-100 px-3 py-2 text-left text-[12.5px] text-ink">{t("neverWarning")}</p>}
           {err && <ErrorText>{err}</ErrorText>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn h-auto min-h-11 py-1.5" disabled={busy} onClick={() => void answer(false)}>
-              <BtnLabel vi="Từ chối" en="Deny" />
+              {t("deny")}
             </button>
             <button type="button" className="btn btn-primary h-auto min-h-11 py-1.5" disabled={busy} onClick={() => void answer(true)}>
-              <BtnLabel vi="Cho phép" en="Allow" />
+              {t("allow")}
             </button>
           </div>
         </div>
-        <p className="m-0 text-center text-[12px] text-ink-soft">
-          Trang này chỉ mở được từ mạng văn phòng Pebsteel · <span lang="en">Office network only</span>
-        </p>
+        <p className="m-0 text-center text-[12px] text-ink-soft">{t("officeOnlyFooter")}</p>
       </div>
     </Shell>
   );
 }
 
-const ERRORS: Record<OAuthErrorReason, { vi: (host: string | null) => ReactNode; en: string }> = {
-  client: {
-    vi: () => "Ứng dụng này không được phép kết nối. Chỉ ChatGPT (chatgpt.com) và Claude (claude.ai) được phép.",
-    en: "This app is not allowed to connect.",
-  },
-  redirect: {
-    vi: (host) => (
-      <>
-        Địa chỉ trả về không được phép{host ? <>: <b className="text-ink">{host}</b></> : null}. Chỉ ChatGPT (chatgpt.com) và Claude (claude.ai) được phép kết nối.
-      </>
-    ),
-    en: "The app's return address is not allowed.",
-  },
-  expired: {
-    vi: () => "Liên kết quá 10 phút hoặc không phải của bạn. Hãy bấm Connect lại trong ChatGPT.",
-    en: "The link has expired. Please click Connect again in ChatGPT.",
-  },
-  disabled: {
-    vi: () => "IT đang tắt kết nối OAuth. Liên hệ IT, hoặc dùng địa chỉ /mcp với token (Cài đặt › Kết nối AI).",
-    en: "OAuth connections are turned off by IT.",
-  },
-};
-
 export function OAuthErrorPage({ reason }: { reason?: OAuthErrorReason }) {
+  const { t, tr } = useAccessT();
   const q = new URLSearchParams(window.location.search);
   const key = reason ?? (q.get("reason") as OAuthErrorReason | null);
-  const e = (key && ERRORS[key]) || ERRORS.expired;
+  const host = q.get("host");
+  const body =
+    key === "client"
+      ? t("oauthErrorClient")
+      : key === "redirect"
+        ? host
+          ? tr("oauthErrorRedirectHost", { host: <b className="text-ink">{host}</b> })
+          : t("oauthErrorRedirect")
+        : key === "disabled"
+          ? t("oauthErrorDisabled")
+          : t("oauthErrorExpired");
   return (
     <Center>
       <Card>
         <Logo />
-        <Title vi="Không thể kết nối" en="This connection request can’t be completed" />
-        <Soft vi={e.vi(q.get("host"))} en={e.en} />
+        <Title>{t("oauthErrorTitle")}</Title>
+        <Soft>{body}</Soft>
         <a className="btn h-auto min-h-11 py-1.5" href="/">
-          <BtnLabel vi="Về trang WhatsApp MCP" en="Back to WhatsApp MCP" />
+          {t("backToApp")}
         </a>
       </Card>
     </Center>
