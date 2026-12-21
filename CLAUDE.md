@@ -5,6 +5,7 @@ An archive of every message and file of a personal WhatsApp account, with a web 
 Status (2026-12-21): deployed at https://whatsapp-mcp.dev.pebsteel.com (n8n-staging, see deploy/RUNBOOK.md). UI is bilingual English (default) / Vietnamese, MCP output is English, the Pebsteel brand is applied. Open work: docs/backlog.md. History: v0.1.0 (2026-12-19); real-account fixes, Baileys 7.2.4, admin versions, branding and i18n PRs #6–#23 (2026-12-20/21). Test layers L1–L7 in docs/plan.md; P0 runs on the fake WhatsApp (`WHATSAPP_FAKE=true`).
 
 ## Layout notes (WhatsApp-specific, not obvious from zalo-mcp)
+- Current architecture (processes, server mode, i18n, brand): docs/architecture.md. Update it when the design changes.
 - `src/whatsapp/whatsapp-port.ts` is the only seam to WhatsApp: `BaileysConnector` (real) and `FakeWhatsAppConnector` (tests, demo). Sessions buffer events until the listener subscribes; `link()` returns identity only, so the first connection after linking (the one that receives history sync) is opened from the account folder.
 - Auth keys: `data/accounts/<number>/whatsapp-auth.db`, each value AES-256-GCM encrypted with the key in `data/app-secrets.json`.
 - Canonical thread/contact id is the PN JID; LID ids are merged via `wa_lid_map` (`src/storage/whatsapp-directory-store.ts`).
