@@ -39,3 +39,8 @@ Comparison page: https://claude.ai/artifact/AZ8K5XMs8ksrUsGfdMcqVK
 - Never commit `data/`, auth state or `.env`.
 - Language (user, 2026-12-21: users are foreigners): every UI string goes through the i18n catalogs (`src/shared/i18n`, `src/i18n`, `web/src/i18n`, `gateway-web/src/i18n`), English first, Vietnamese second; type-checked parity. MCP tool output is English only. Code comments, operator logs and CLI output stay Vietnamese. Guides: docs/user-guide.md (EN) and docs/huong-dan-su-dung.md (VI).
 - Brand: Pebsteel Brand Guidelines (blue #0031A7, black #2D2926, white, blue tints; Arial; official logo SVGs in web/public/brand, never redrawn). Guideline folder: OneDrive "Company Info/Brand Guideline/02. AI Agent Standard".
+
+## Pull requests (IT Portfolio dashboard)
+Every merged PR becomes a line on the company Delivered page (app P41). Follow DELIVERY-RULES.md, section
+"Repositories still on GitHub": fill `## Summary` (one plain business-English sentence for staff) and `## Affects`
+from .github/pull_request_template.md, and pick one `type::` label; `type::internal` for docs, CI and refactors.
