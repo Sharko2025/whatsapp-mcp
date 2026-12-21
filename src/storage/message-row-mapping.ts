@@ -12,6 +12,7 @@ import { getMeta } from "./thread-directory-store.js";
 import { BACKEND_TEXT_LANG } from "../i18n/server-text.js";
 import type { Lang } from "../shared/i18n/lang.js";
 import { localizeGroupNoticeText } from "../i18n/stored-text.js";
+import { localizeGeneratedText, localizeQuoteText } from "../i18n/generated-message-text.js";
 
 /**
  * Dựng một dòng tin để hiện (dùng chung cho đọc hội thoại, tìm kiếm, lọc): cột cần đọc, chuyển dòng SQL thành
@@ -77,11 +78,23 @@ export const SENDER_JOIN = "LEFT JOIN contacts c ON c.user_id = m.sender_id";
 // `withAttachments` - không đưa vào MessageRow để khỏi lộ ra API
 const extrasOf = new WeakMap<MessageRow, MessageExtras>();
 const mentionSourceOf = new WeakMap<MessageRow, MentionSource>();
+/** Chữ đã lưu (chưa bỏ dấu định dạng) - để dịch chữ kho tự sinh lúc đọc rồi dựng lại định dạng */
+const storedTextOf = new WeakMap<MessageRow, string>();
+
+/** Đặt chữ hiển thị từ chữ thô: bỏ dấu định dạng WhatsApp, cập nhật thẻ link và chỗ nhắc tên */
+function setShownText(row: MessageRow, raw: string, extras: MessageExtras): void {
+  const shown = parseWhatsAppFormatting(raw);
+  row.text = shown.text;
+  row.textStyles = shown.spans;
+  if (row.link) row.link = { ...row.link, text: shown.text, textStyles: shown.spans };
+  const mentions = locateMentions(shown.text, extras.mentions ?? []);
+  if (mentions.length > 0) mentionSourceOf.set(row, { text: shown.text, spans: shown.spans, mentions });
+  else mentionSourceOf.delete(row);
+}
 
 export function toMessageRow(r: Record<string, unknown>): MessageRow {
   const extras = parseExtras(r.extras_json);
   const raw = String(r.text ?? "");
-  const shown = parseWhatsAppFormatting(raw);
   const row: MessageRow = {
     id: Number(r.id),
     msgId: String(r.msg_id),
@@ -92,16 +105,16 @@ export function toMessageRow(r: Record<string, unknown>): MessageRow {
     senderAvatarUrl: (r.sender_avatar_url as string | null) ?? null,
     isSelf: r.is_self === 1,
     msgType: String(r.msg_type),
-    text: shown.text,
+    text: "",
     quoteMsgId: (r.quote_msg_id as string | null) ?? null,
     sentAt: String(r.sent_at),
     recalledAt: (r.recalled_at as string | null) ?? null,
     editedAt: (r.edited_at as string | null) ?? null,
     source: String(r.source),
-    textStyles: shown.spans,
+    textStyles: [],
     call: extras.call ? { missedIncoming: extras.call.missedIncoming } : null,
     album: extras.album ?? null,
-    link: extras.link ? { ...extras.link, text: shown.text, textStyles: shown.spans } : null,
+    link: extras.link ? { ...extras.link, text: "", textStyles: [] } : null,
     contactCard: extras.contactCard ? { ...extras.contactCard, threadId: null } : null,
     quote: null,
     video: extras.video ?? null,
@@ -111,8 +124,8 @@ export function toMessageRow(r: Record<string, unknown>): MessageRow {
     attachments: [],
   };
   extrasOf.set(row, extras);
-  const mentions = locateMentions(shown.text, extras.mentions ?? []);
-  if (mentions.length > 0) mentionSourceOf.set(row, { text: shown.text, spans: shown.spans, mentions });
+  storedTextOf.set(row, raw);
+  setShownText(row, raw, extras);
   return row;
 }
 
@@ -137,7 +150,13 @@ export function withAttachments(db: DatabaseSync, messages: MessageRow[], lang: 
     if (notice) Object.assign(m, { text: notice.text, textStyles: notice.textStyles, noticeAvatars: notice.avatars, noticePeople: notice.people });
     // Dòng thông báo cũ không có dữ liệu để dựng lại: đổi câu đã lưu sang ngôn ngữ người đọc
     else if (m.msgType === "group_event") m.text = localizeGroupNoticeText(m.text, lang);
-    m.quote = quotePreviewFromExtras(extras.quote, selfUid, lang);
+    else {
+      // Chữ kho tự sinh lúc lưu (cuộc gọi, vị trí, xem một lần...) lưu tiếng Việt: dựng lại theo ngôn ngữ người đọc
+      const stored = storedTextOf.get(m);
+      const localized = stored === undefined ? stored : localizeGeneratedText(m.msgType, stored, lang);
+      if (localized !== undefined && localized !== stored) setShownText(m, localized, extras);
+    }
+    m.quote = quotePreviewFromExtras(extras.quote ? { ...extras.quote, text: localizeQuoteText(extras.quote.text, lang) } : undefined, selfUid, lang);
     if (m.contactCard?.userId && userThread.get(m.contactCard.userId)) m.contactCard.threadId = m.contactCard.userId;
   }
   resolveQuotePreviews(db, messages, lang);

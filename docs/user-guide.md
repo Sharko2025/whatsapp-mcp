@@ -92,7 +92,7 @@ The sidebar on the left (a bar at the bottom on narrow screens):
 | **Outbox** | Every message waiting to send, sent or failed, including the ones Claude wrote; approve drafts, cancel, **Send now**, **Delete for everyone** |
 | **Presentation mode** (below Outbox) | Show only the conversations you choose while sharing your screen |
 | **Overview** | Messages by source, most active conversations, disconnections, and whether the archive is receiving new messages |
-| Gear (bottom) | Menu: **Account info**, **Settings**, **Data**, **Appearance** (Light / Dark / System default), **Language**, **Sign out** |
+| Gear (bottom) | Menu: **WhatsApp accounts**, **Settings**, **Data** (**Sync and backup**, **Data management**), **Appearance** (Light / Dark / System), **Language**, **Sign out** |
 
 **Settings** has these sections:
 
@@ -158,7 +158,7 @@ Call `node` directly as shown, **not** through `pnpm`: pnpm's banner line breaks
 ### Other apps (over HTTP)
 
 **Settings › AI connections (MCP) › New token**: give it a name (e.g. "Claude Desktop - laptop"), choose an **Expiry**
-(30, 90 or 180 days, 1 year, or **Never expires**), then click **Create token**. The token is shown **only once**: copy it,
+(30, 90 or 180 days, 1 year, or **Never expires**; the default is 90 days), then click **Create token**. The token is shown **only once**: copy it,
 pick the app under **Which app will you paste it into?**, and follow the steps shown. **Revoke** a token when you no longer
 use it.
 

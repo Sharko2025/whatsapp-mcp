@@ -13,7 +13,7 @@ import { IconChatSolid } from "../shared/solid-style-icons";
 /**
  * Thanh icon: cột xanh hẹp sát mép trái (từ lg). Trên cùng avatar số đang dùng (bấm mở Cài đặt > Tài khoản
  * WhatsApp, chấm màu = trạng thái nghe tin), rồi Hội thoại, Hàng đợi gửi. Dưới cùng: Tổng quan ngay trên nút bánh răng (menu
- * Thông tin tài khoản, Cài đặt, Dữ liệu, Giao diện, Đăng xuất). Dưới lg: thanh icon ở đáy màn hình, kèm nhãn nhỏ.
+ * Tài khoản WhatsApp, Cài đặt, Dữ liệu, Giao diện, Đăng xuất). Dưới lg: thanh icon ở đáy màn hình, kèm nhãn nhỏ.
  *
  * Nút Trình chiếu (dưới Hàng đợi): mở hộp chọn hội thoại; đang trình chiếu thì nút đen, bấm là hỏi lại rồi mới thoát. Lúc trình chiếu ẩn Hàng
  * đợi và Tổng quan (lộ tin gửi tới người khác, hội thoại nhiều tin nhất) để lỡ tay bấm cũng không lộ lên màn hình chia sẻ.

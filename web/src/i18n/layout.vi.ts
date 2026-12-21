@@ -16,7 +16,7 @@ export const vi = {
   settings: "Cài đặt",
   backToMessages: "Về trang tin nhắn",
 
-  accountInfo: "Thông tin tài khoản",
+  accountInfo: "Tài khoản WhatsApp",
   data: "Dữ liệu",
   syncBackup: "Đồng bộ và sao lưu",
   manageData: "Quản lý dữ liệu",

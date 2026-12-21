@@ -39,7 +39,7 @@ export function ThreadListPanel({
   onOpenMessage: (threadId: string, messageId: number) => void;
 }) {
   const tz = useArchiveTimeZone();
-  const { t: tt, tp, fmt } = useThreadsT();
+  const { t: tt, tp, fmt, lang } = useThreadsT();
   const searchTabs = useSearchTabs();
   const { session } = useDashboardShell();
   const drafts = useDraftTexts(session?.account?.id ?? "");
@@ -76,7 +76,8 @@ export function ThreadListPanel({
         if (my === seq.current) setLoading(false);
       }
     },
-    [debounced, archived],
+    // lang: đổi ngôn ngữ thì tải lại, để dòng xem trước do server dựng (cuộc gọi, thông báo nhóm) đổi theo
+    [debounced, archived, lang],
   );
 
   useEffect(() => {

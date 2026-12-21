@@ -87,7 +87,7 @@ export const en = {
   expiredHint:
     "WhatsApp only keeps files on its servers for a while. This file expired before the archive could download it; click Try again to ask the phone to resend it (the phone must still have the file).",
   removedHint:
-    "You deleted this file from the archive (Settings > Manage data) to free up space. The message is kept, and WhatsApp still has the file.",
+    "You deleted this file from the archive (Settings › Data management) to free up space. The message is kept, and WhatsApp still has the file.",
   relinking: "Requesting a new link",
   expiredOnServer: "File expired on the WhatsApp server",
   retryTitle: "Download the file again (ask the phone to resend it if it expired)",

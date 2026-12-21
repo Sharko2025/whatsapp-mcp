@@ -146,6 +146,12 @@ await shot("22-en-info-panel");
 await evalJs(`document.querySelector('[aria-label="Search in conversation"]')?.click()`);
 await sleep(800);
 await shot("23-en-search-in-chat");
+// Chữ kho tự sinh (cuộc gọi, nhãn trích dẫn sticker) phải hiện tiếng Anh
+await evalJs(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+await check(await click("Trác Thị Khuê"), "không thấy hội thoại Trác Thị Khuê");
+await sleep(1500);
+await shot("21b-en-call-sticker-chat");
+await check(!(await evalJs<boolean>(`/Cuộc gọi|Nhãn dán/.test(document.querySelector("main")?.innerText ?? document.body.innerText)`)), "khung chat tiếng Anh còn chữ cuộc gọi / sticker tiếng Việt");
 await evalJs(`(localStorage.setItem("kho.lang", "vi"), true)`);
 
 // 4. Tổng quan

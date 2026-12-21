@@ -72,11 +72,11 @@ export const vi = {
   backfillFilled: "Đã lấy bù đủ · {count} tin",
   backfillFilledTitle: "Điện thoại đã gửi lại hết tin lỡ ({items} tin). Kho có {count} tin trong khoảng này.",
   backfillIncomplete: "Có thể thiếu tin",
-  backfillIncompleteTitle: "{detail}. Kho có {count} tin trong khoảng này. Lấy lại bằng đồng bộ từ điện thoại (Cài đặt > Đồng bộ và sao lưu).",
+  backfillIncompleteTitle: "{detail}. Kho có {count} tin trong khoảng này. Lấy lại bằng đồng bộ từ điện thoại (Cài đặt › Đồng bộ và sao lưu).",
   backfillStopped: "Lấy bù dừng dở",
   backfillUnknown: "Chưa rõ đã lấy bù · {count} tin",
   backfillUnknownTitle:
-    "Khoảng này chưa có kết quả lấy bù được ghi. Kho có {count} tin trong khoảng này. Muốn chắc chắn: đồng bộ từ điện thoại ngày đó (Cài đặt > Đồng bộ và sao lưu).",
+    "Khoảng này chưa có kết quả lấy bù được ghi. Kho có {count} tin trong khoảng này. Muốn chắc chắn: đồng bộ từ điện thoại ngày đó (Cài đặt › Đồng bộ và sao lưu).",
   backfillSynced: "Đã đồng bộ từ điện thoại · {count} tin",
   backfillSyncedTitle: "Một lượt đồng bộ từ điện thoại đã phủ trọn khoảng này. Kho có {count} tin trong khoảng này.",
   detailDaemonStopped: "Daemon tắt (tắt máy / khởi động lại)",

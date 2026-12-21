@@ -56,7 +56,10 @@ const as = <E extends Dict>(catalog: Catalog<E>, t: (lang: Lang) => { td: (key: 
 });
 
 const storedPatterns = lazy(() => [as(outboxCatalog, outboxT), as(sessionCatalog, sessionT)]);
-/** Câu thông báo nhóm (namespace archiveDisplay, các khóa notice*) - chỉ dùng cho tin group_event */
+/**
+ * Câu thông báo nhóm (namespace archiveDisplay, các khóa notice*) - chỉ dùng cho tin group_event. Chữ tự sinh khác của
+ * tin (cuộc gọi, vị trí, xem một lần...): generated-message-text.ts
+ */
 const noticePatterns = lazy(() => [as(archiveDisplayCatalog, archiveDisplayT, (k) => k.startsWith("notice"))]);
 
 function localize(text: string, lang: Lang, depth: number): string {
@@ -80,7 +83,9 @@ export function localizeGroupNoticeText(text: string, lang: Lang): string {
     const m = p.re.exec(text);
     if (!m) continue;
     const and = archiveDisplayT(lang).t("listAnd");
-    const vars = Object.fromEntries(p.vars.map((name, i) => [name, m[i + 1]!.replace(/ (và|and) (?=[^,]*$)/, and)]));
+    // Người không rõ: câu dự phòng lưu "Ai đó"
+    const someone = (v: string) => (LANGS.some((l) => archiveDisplayT(l).t("someone") === v) ? archiveDisplayT(lang).t("someone") : v);
+    const vars = Object.fromEntries(p.vars.map((name, i) => [name, someone(m[i + 1]!.replace(/ (và|and) (?=[^,]*$)/, and))]));
     // Bản tiếng Việt một người / nhiều người cùng câu: nhiều tên thì dùng câu số nhiều
     const many = p.key.endsWith("One") && /, | (và|and) /.test(vars.targets ?? "");
     return many ? archiveDisplayT(lang).td(p.key.replace(/One$/, "Many") as keyof typeof archiveEn, vars) : p.render(lang, vars);

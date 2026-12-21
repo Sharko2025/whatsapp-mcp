@@ -45,4 +45,20 @@ export const en = {
   quoteMessage: "[Message]",
   /** Preview of a view-once message in the unreplied list (MCP list_threads unreplied_only) */
   previewViewOnce: "[View once]",
+
+  // Bodies the archive generates when a message is saved (stored in Vietnamese, rebuilt at read time:
+  // src/i18n/generated-message-text.ts). The Vietnamese values must stay exactly what the normalizer stores.
+  callMissedVoice: "Missed voice call",
+  callMissedVideo: "Missed video call",
+  callUnansweredVoice: "Voice call, no answer",
+  callUnansweredVideo: "Video call, no answer",
+  callOutgoingVoice: "Outgoing voice call",
+  callOutgoingVideo: "Outgoing video call",
+  callIncomingVoice: "Incoming voice call",
+  callIncomingVideo: "Incoming video call",
+  bodyLocation: "Location",
+  bodyLiveLocation: "Live location",
+  bodyViewOnce: "[View-once message - can only be viewed on the phone]",
+  bodyContactCard: "Contact card",
+  bodyEvent: "Event",
 } as const;

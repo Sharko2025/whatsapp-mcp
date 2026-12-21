@@ -19,14 +19,14 @@ export const en = {
   backToMessages: "Back to messages",
 
   // ---------- menu bánh răng ----------
-  accountInfo: "Account info",
+  accountInfo: "WhatsApp accounts",
   data: "Data",
   syncBackup: "Sync and backup",
-  manageData: "Manage data",
+  manageData: "Data management",
   appearance: "Appearance",
   themeLight: "Light",
   themeDark: "Dark",
-  themeSystem: "System default",
+  themeSystem: "System",
   language: "Language",
   signOut: "Sign out",
 
