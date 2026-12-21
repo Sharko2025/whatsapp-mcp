@@ -101,7 +101,13 @@ if (dockerOk("ps", "-a", "--format", "{{.Names}}") && docker("ps", "-a", "--form
   process.exit(1);
 }
 console.log("• build image wa-mcp:current (vài phút lần đầu)…");
-const build = spawnSync("docker", ["build", "-q", "-t", "wa-mcp:current", "."], { cwd: ROOT, env, encoding: "utf-8" });
+// Dấu phiên bản như khi deploy (RUNBOOK bước 2): trang Quản trị hiện mã commit của từng container
+const REVISION = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf-8" }).stdout.trim() || "dev";
+const build = spawnSync(
+  "docker",
+  ["build", "-q", "-t", "wa-mcp:current", "--build-arg", `APP_REVISION=${REVISION}`, "--build-arg", `APP_BUILT_AT=${new Date().toISOString()}`, "."],
+  { cwd: ROOT, env, encoding: "utf-8" },
+);
 if (build.status !== 0) {
   console.error(build.stderr.slice(-2000));
   process.exit(1);
@@ -135,6 +141,20 @@ await step("admin tạo người dùng -> provisioner tạo container + volume �
   assert.equal(label, instanceId, "container phải có nhãn wa-mcp.instance");
   assert.ok(dockerOk("volume", "inspect", `wamcp-data-${instanceId}`), `thiếu volume wamcp-data-${instanceId}`);
   return `wamcp-${instanceId}`;
+});
+
+await step("Quản trị thấy phiên bản container (mã commit, cùng bản mới nhất)", async () => {
+  const ov = await admin.json<{
+    build: { revision: string | null };
+    latestImage: { revision: string | null } | null;
+    users: Array<{ email: string; stats: { build: { revision: string | null }; current: boolean | null } | null }>;
+  }>("/gw/api/admin/overview");
+  const u = ov.users.find((x) => x.email === USER);
+  assert.equal(ov.build.revision, REVISION, "gateway có dấu build");
+  assert.equal(ov.latestImage?.revision, REVISION, "provisioner đọc được bản mới nhất");
+  assert.equal(u?.stats?.build.revision, REVISION, "container người dùng mang dấu build");
+  assert.equal(u?.stats?.current, true);
+  return REVISION.slice(0, 7);
 });
 
 await step("người dùng vào dashboard của mình qua gateway", async () => {

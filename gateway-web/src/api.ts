@@ -1,11 +1,12 @@
 import type { UserRow } from "../../src/gateway/gateway-admin-routes";
+import type { BuildInfo } from "../../src/provisioner/provisioner-core";
 import type { EmailSettingsView } from "../../src/gateway/gateway-mailer";
 import type { AccountRequest, LogEntry, OfficeIp } from "../../src/gateway/gateway-store";
 
 import type { DeniedReason } from "../../src/gateway/gateway-app";
 import type { ConsentInfo, OAuthErrorReason } from "../../src/gateway/oauth-routes";
 
-export type { UserRow, EmailSettingsView, AccountRequest, LogEntry, OfficeIp, DeniedReason, ConsentInfo, OAuthErrorReason };
+export type { BuildInfo, UserRow, EmailSettingsView, AccountRequest, LogEntry, OfficeIp, DeniedReason, ConsentInfo, OAuthErrorReason };
 
 export type Me =
   | { signedIn: false; flash: { reason: DeniedReason; email: string | null } | null }
@@ -22,6 +23,8 @@ export type Overview = {
   me: string;
   myIp: string | null;
   version: string;
+  build: BuildInfo;
+  latestImage: BuildInfo | null;
   users: UserRow[];
   requests: AccountRequest[];
   admins: Array<{ email: string; bootstrap: boolean }>;

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { Hono, type Context } from "hono";
-import type { HostStats, InstanceStats } from "../provisioner/provisioner-core.js";
+import type { BuildInfo, HostStats, InstanceStats } from "../provisioner/provisioner-core.js";
 import type { InstanceCall } from "./gateway-app.js";
 import type { GatewayEnv } from "./gateway-env.js";
 import { clearEmailSettings, emailSettingsView, markTested, saveEmailSettings, type SendMail } from "./gateway-mailer.js";
@@ -60,6 +60,7 @@ export function adminRoutes(o: {
   clientIp: (c: Context) => string | null;
   instanceCall: InstanceCall;
   version: string;
+  build: BuildInfo;
 }): Hono {
   const { db, env } = o;
   const app = new Hono();
@@ -116,6 +117,9 @@ export function adminRoutes(o: {
       me: me(c),
       myIp: o.clientIp(c),
       version: o.version,
+      // Bản gateway đang chạy + bản mới nhất của image (container người dùng so với bản này)
+      build: o.build,
+      latestImage: host?.image ?? null,
       users: rows,
       requests: pendingRequests(db),
       admins: listAdmins(db, env.BOOTSTRAP_ADMINS),

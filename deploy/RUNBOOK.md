@@ -38,7 +38,7 @@ Hoàn tác: `rm -rf ~/wa-mcp` (chỉ khi chưa chạy dịch vụ).
 ## 2. Build image
 
 ```bash
-cd ~/wa-mcp && docker build -t wa-mcp:current .
+cd ~/wa-mcp && docker build -t wa-mcp:current --build-arg APP_REVISION=$(cat REVISION) --build-arg APP_BUILT_AT=$(date -u +%FT%TZ) .
 ```
 
 ## 3. `.env.gateway` (chỉ làm lần đầu)
@@ -112,7 +112,8 @@ Hoàn tác: xóa link trong `sites-enabled`, `nginx -t`, `reload`.
 ## Cập nhật phiên bản
 
 Bước 1 và 2, rồi `docker compose ... up -d` (tạo lại gateway + provisioner). Container của từng người lên bản mới khi
-admin bấm **Khởi động lại** trên trang Quản trị (tạo lại từ image hiện tại, giữ dữ liệu và khóa ký).
+admin bấm **Khởi động lại** trên trang Quản trị (tạo lại từ image hiện tại, giữ dữ liệu và khóa ký). Trang Quản trị hiện
+mã commit của từng container (cột Phiên bản) và báo "bản cũ" cho container chưa khởi động lại; mục Hệ thống hiện bản gateway.
 
 ## Sự cố
 

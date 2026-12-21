@@ -20,5 +20,7 @@ export function openGatewayRuntime() {
   if (!/^[0-9a-f]{64}$/.test(keyHex)) throw new Error(`${keyFile} hỏng - khôi phục từ bản sao lưu, KHÔNG xóa`);
   const provisioner = provisionerClient(env.PROVISIONER_URL, env.PROVISIONER_SECRET);
   const version = (JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "package.json"), "utf8")) as { version: string }).version;
-  return { env, db, keyHex, provisioner, version };
+  // Dấu build trong image (Dockerfile): mã commit + giờ build của bản gateway đang chạy
+  const build = { revision: process.env.APP_REVISION && process.env.APP_REVISION !== "dev" ? process.env.APP_REVISION : null, builtAt: process.env.APP_BUILT_AT || null };
+  return { env, db, keyHex, provisioner, version, build };
 }

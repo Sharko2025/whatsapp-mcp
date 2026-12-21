@@ -1,5 +1,54 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { api, fmtBytes, fmtTime, type EmailSettingsView, type LogEntry, type Overview, type UserRow } from "./api";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { api, fmtBytes, fmtTime, type BuildInfo, type EmailSettingsView, type LogEntry, type Overview, type UserRow } from "./api";
+
+const REPO_COMMIT_URL = "https://github.com/Sharko2025/whatsapp-mcp/commit/";
+/** "30e6e6a · build 08:30 21-12"; null = không có dấu (chạy ngoài Docker / image cũ chưa đóng dấu) */
+const buildLabel = (b: BuildInfo | null | undefined) =>
+  b?.revision ? `${b.revision.slice(0, 7)}${b.builtAt ? ` · build ${fmtTime(b.builtAt)}` : ""}` : null;
+
+/** Mã commit có link sang GitHub */
+function Revision({ b }: { b: BuildInfo | null | undefined }) {
+  if (!b?.revision) return <span className="text-ink-soft">không rõ</span>;
+  return (
+    <a href={`${REPO_COMMIT_URL}${b.revision}`} target="_blank" rel="noreferrer" className="font-mono text-[12.5px] text-brand-600 hover:underline" title={buildLabel(b) ?? undefined}>
+      {b.revision.slice(0, 7)}
+    </a>
+  );
+}
+
+type MenuAt = { email: string; right: number; top?: number; bottom?: number };
+const MENU_HEIGHT = 260;
+
+/**
+ * Menu ⋯ của một dòng: vẽ nổi trên cả trang (portal, position fixed) - nằm trong bảng có thanh cuộn ngang thì bị cắt mất.
+ * Gần đáy màn hình thì mở lên trên. Bấm ra ngoài, Esc, cuộn hay đổi cỡ cửa sổ thì đóng.
+ */
+function FloatingMenu({ at, onClose, children }: { at: MenuAt; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const down = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node) && !(e.target as HTMLElement).closest?.("[data-row-menu-button]")) onClose();
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    window.addEventListener("resize", onClose);
+    window.addEventListener("scroll", onClose, true);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("resize", onClose);
+      window.removeEventListener("scroll", onClose, true);
+    };
+  }, [onClose]);
+  return createPortal(
+    <div ref={ref} role="menu" className="card fixed z-50 flex w-56 flex-col p-1.5 text-left shadow-lg" style={{ right: at.right, top: at.top, bottom: at.bottom }}>
+      {children}
+    </div>,
+    document.body,
+  );
+}
 
 type Tab = "users" | "access" | "system" | "log";
 const TABS: Array<[Tab, string]> = [
@@ -121,7 +170,15 @@ const DISK_QUOTA = 12.5e9;
 function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<UserRow | null>(null);
-  const [menu, setMenu] = useState<string | null>(null);
+  const [menu, setMenu] = useState<MenuAt | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const openMenu = (email: string, el: HTMLElement) => {
+    if (menu?.email === email) return setMenu(null);
+    const r = el.getBoundingClientRect();
+    const up = window.innerHeight - r.bottom < MENU_HEIGHT && r.top > MENU_HEIGHT;
+    setMenu({ email, right: window.innerWidth - r.right, ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) });
+  };
+  const outdated = ov.users.filter((u) => u.stats?.current === false);
   const [rejecting, setRejecting] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [approveAdmin, setApproveAdmin] = useState<Record<number, boolean>>({});
@@ -187,6 +244,12 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
         </section>
       )}
 
+      {outdated.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900">
+          {outdated.length} container còn chạy bản cũ ({outdated.map((u) => u.email).join(", ")}). Bấm ⋯ › <b>Khởi động lại</b> để lên bản{" "}
+          {buildLabel(ov.latestImage) ?? "mới"}; dữ liệu giữ nguyên.
+        </div>
+      )}
       <section className="card px-2 pb-2 pt-1">
         <div className="flex items-center px-2 py-2.5">
           <h2 className="m-0 mr-auto text-[15px] font-bold">Người dùng</h2>
@@ -198,7 +261,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
           <table className="w-full min-w-[980px] border-collapse">
             <thead>
               <tr>
-                {["Email Google", "Số WhatsApp", "Trạng thái", "Gửi tin", "Token", "RAM", "CPU", "Ổ đĩa", "Tạo lúc", ""].map((h) => (
+                {["Email Google", "Số WhatsApp", "Trạng thái", "Gửi tin", "Token", "RAM", "CPU", "Ổ đĩa", "Phiên bản", "Tạo lúc", ""].map((h) => (
                   <th key={h} className="th">
                     {h}
                   </th>
@@ -208,7 +271,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
             <tbody>
               {ov.users.length === 0 && (
                 <tr>
-                  <td className="td text-ink-soft" colSpan={10}>
+                  <td className="td text-ink-soft" colSpan={11}>
                     Chưa có người dùng nào.
                   </td>
                 </tr>
@@ -236,13 +299,29 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
                     {u.stats ? fmtBytes(u.stats.diskBytes) : "—"}
                     <Bar value={u.stats?.diskBytes ?? 0} max={DISK_QUOTA} />
                   </td>
+                  <td className="td">
+                    {u.stats ? <Revision b={u.stats.build} /> : "—"}
+                    {u.stats?.current === false && (
+                      <span className="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800" title="Container còn chạy bản trước - ⋯ › Khởi động lại để lên bản mới">
+                        bản cũ
+                      </span>
+                    )}
+                  </td>
                   <td className="td text-ink-soft">{fmtTime(u.createdAt)}</td>
-                  <td className="td relative text-right">
-                    <button type="button" className="btn" aria-label={`Thao tác với ${u.email}`} onClick={() => setMenu(menu === u.email ? null : u.email)}>
+                  <td className="td text-right">
+                    <button
+                      type="button"
+                      className="btn"
+                      data-row-menu-button
+                      aria-haspopup="menu"
+                      aria-expanded={menu?.email === u.email}
+                      aria-label={`Thao tác với ${u.email}`}
+                      onClick={(e) => openMenu(u.email, e.currentTarget)}
+                    >
                       ⋯
                     </button>
-                    {menu === u.email && (
-                      <div role="menu" className="card absolute right-2 top-12 z-10 flex w-56 flex-col p-1.5 text-left shadow-lg">
+                    {menu?.email === u.email && (
+                      <FloatingMenu at={menu} onClose={closeMenu}>
                         {(
                           [
                             [isAdminEmail(u.email) ? "Bỏ quyền admin" : "Cấp quyền admin", () => (isAdminEmail(u.email) ? api.removeAdmin(u.email) : api.addAdmin(u.email))],
@@ -275,7 +354,7 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
                         >
                           Xóa người dùng…
                         </button>
-                      </div>
+                      </FloatingMenu>
                     )}
                   </td>
                 </tr>
@@ -284,7 +363,8 @@ function UsersTab({ ov, act }: { ov: Overview; act: Act }) {
           </table>
         </div>
         <p className="m-0 px-2 pb-1 pt-2 text-[12px] text-ink-soft">
-          Thanh RAM so với trần mỗi container; thanh ổ đĩa so với hạn mức tạm {fmtBytes(DISK_QUOTA)} mỗi người. Số đo từ Docker.
+          Thanh RAM so với trần mỗi container; thanh ổ đĩa so với hạn mức tạm {fmtBytes(DISK_QUOTA)} mỗi người. Số đo từ Docker. Bản mới
+          nhất: {buildLabel(ov.latestImage) ?? "không rõ"}.
         </p>
       </section>
 
@@ -462,7 +542,7 @@ function SystemTab({ ov, act }: { ov: Overview; act: Act }) {
       <OAuthBox ov={ov} act={act} />
       <section className="card flex flex-col gap-2 p-5 text-[13.5px]">
         <h2 className="m-0 mb-1 text-[16px] font-bold">Hệ thống</h2>
-        <Row k="Phiên bản" v={ov.version} />
+        <Row k="Phiên bản" v={`${ov.version} · ${buildLabel(ov.build) ?? "không có dấu build"}`} />
         <Row k="Máy" v={ov.host ? `${ov.host.cpus} CPU · ${fmtBytes(ov.host.memTotalBytes)} RAM` : "không đọc được"} />
         <Row k="Sao lưu" v="chưa cài (backlog: AWS S3)" />
         <h3 className="m-0 mt-3 text-[13px] font-semibold text-ink-soft">Theo người dùng</h3>
