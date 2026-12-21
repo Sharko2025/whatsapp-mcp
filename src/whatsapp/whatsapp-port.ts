@@ -1,3 +1,4 @@
+import { sessionT } from "../i18n/server-text.js";
 /**
  * Cổng WhatsApp: mọi thứ daemon cần từ WhatsApp, không phụ thuộc Baileys. Bản thật (`baileys-connection.ts`) nối
  * Baileys; bản giả (`fake-whatsapp.ts`) chạy trong bộ nhớ cho test - cả daemon (listener -> kho -> hàng đợi gửi ->
@@ -126,7 +127,7 @@ export type LinkEvent =
   | { type: "linked" };
 
 export class WhatsAppLoggedOutError extends Error {
-  constructor(message = "WhatsApp đã hủy liên kết thiết bị này - cần liên kết lại") {
+  constructor(message = sessionT().t("loggedOut")) {
     super(message);
     this.name = "WhatsAppLoggedOutError";
   }

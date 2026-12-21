@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { Hono } from "hono";
 import { createMcpToken, listMcpCalls, listMcpTokens, NEVER_EXPIRES, revokeMcpToken, TOKEN_LIFETIMES_DAYS, type McpTokenRecord } from "../../mcp/http/mcp-token-store.js";
 import type { McpCallsResponse, McpCreateTokenRequest, McpCreateTokenResponse, McpInfoResponse, McpRevokeTokenResponse, McpTokenItem, McpTokensResponse } from "../dashboard-api-contract.js";
+import { apiT, requestLang } from "../../i18n/server-text.js";
 
 const toItem = (r: McpTokenRecord): McpTokenItem => ({
   id: r.id,
@@ -34,16 +35,16 @@ export function mcpTokenRoutes(o: {
   app.get("/mcp/tokens", (c) => c.json({ tokens: listMcpTokens(o.instanceDb, now()).map(toItem) } satisfies McpTokensResponse));
   app.post("/mcp/tokens", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as Partial<McpCreateTokenRequest>;
-    if (typeof body.name !== "string" || typeof body.days !== "number") return c.json({ error: "Cần tên và hạn dùng" }, 400);
-    if (body.client !== undefined && body.client !== null && typeof body.client !== "string") return c.json({ error: "client phải là tên miền" }, 400);
-    const r = createMcpToken(o.instanceDb, { instanceId: o.instanceId, name: body.name, days: body.days, now: now(), client: body.client ?? null });
+    if (typeof body.name !== "string" || typeof body.days !== "number") return c.json({ error: apiT(c).t("tokenNeedsNameAndLifetime") }, 400);
+    if (body.client !== undefined && body.client !== null && typeof body.client !== "string") return c.json({ error: apiT(c).t("tokenClientMustBeDomain") }, 400);
+    const r = createMcpToken(o.instanceDb, { instanceId: o.instanceId, name: body.name, days: body.days, now: now(), client: body.client ?? null, lang: requestLang(c) });
     if (!r.ok) return c.json({ error: r.error }, 400);
     return c.json({ token: r.token, item: toItem(r.record) } satisfies McpCreateTokenResponse);
   });
   app.post("/mcp/tokens/:id/revoke", (c) => {
     const id = Number(c.req.param("id"));
     const revoked = Number.isSafeInteger(id) ? revokeMcpToken(o.instanceDb, id, now()) : null;
-    if (!revoked) return c.json({ error: "Không có token này" }, 404);
+    if (!revoked) return c.json({ error: apiT(c).t("tokenNotFound") }, 404);
     return c.json({ ok: true, name: revoked.name, client: revoked.client } satisfies McpRevokeTokenResponse);
   });
   app.get("/mcp/calls", (c) => c.json({ calls: listMcpCalls(o.instanceDb, 50) } satisfies McpCallsResponse));

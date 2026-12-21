@@ -2,6 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Logger } from "pino";
 import type { OutboxItem } from "../storage/outbox-item-mapping.js";
 import { markRecalled, markRecallFailed, nextRecallRequest, sentMessageRecord } from "../storage/outbox-recall-store.js";
+import { outboxT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Thu hồi tin kho đã gửi, CHỈ khi người dùng yêu cầu (người dùng chốt 2026-11-08): lệnh MCP `recall_message` (Claude Code /
@@ -14,12 +16,13 @@ export type RecallFn = (m: SentMessageRef) => Promise<void>;
 
 const INTERVAL_MS = 2_000;
 
-/** Lý do không thu hồi được mục này (null = thu hồi được) */
-export function recallProblem(db: DatabaseSync, item: OutboxItem): string | null {
-  if (item.status !== "sent" || !item.sentMsgId) return "Chỉ thu hồi được tin đã gửi.";
-  if (item.recalledAt) return "Tin này đã thu hồi rồi.";
+/** Lý do không thu hồi được mục này (null = thu hồi được). `lang`: dashboard theo yêu cầu; MCP / daemon không truyền */
+export function recallProblem(db: DatabaseSync, item: OutboxItem, lang?: Lang): string | null {
+  const t = outboxT(lang);
+  if (item.status !== "sent" || !item.sentMsgId) return t.t("recallOnlySent");
+  if (item.recalledAt) return t.t("recallAlreadyDone");
   const record = sentMessageRecord(db, item.sentMsgId);
-  if (record?.recalledAt) return "Tin này đã thu hồi rồi.";
+  if (record?.recalledAt) return t.t("recallAlreadyDone");
   return null;
 }
 
@@ -46,7 +49,7 @@ export class OutboxRecaller {
       const { db, log } = this.d;
       const item = nextRecallRequest(db);
       if (!item) return;
-      if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, "Số đang ở chế độ Chỉ đọc - không thu hồi.");
+      if (this.d.isReadOnly()) return void markRecallFailed(db, item.id, outboxT().t("recallReadOnly"));
       const problem = recallProblem(db, item);
       if (problem) return void markRecallFailed(db, item.id, problem);
       try {
@@ -55,7 +58,7 @@ export class OutboxRecaller {
         log.info({ id: item.id, msgId: item.sentMsgId }, "Đã thu hồi tin theo yêu cầu");
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        markRecallFailed(db, item.id, `WhatsApp không cho xóa: ${message}`);
+        markRecallFailed(db, item.id, outboxT().t("recallRefused", { detail: message }));
         log.warn({ id: item.id, err }, "Thu hồi tin hỏng");
       }
     } finally {

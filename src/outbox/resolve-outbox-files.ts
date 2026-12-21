@@ -61,6 +61,7 @@ function fromArchive(db: DatabaseSync, dirs: ArchiveFileDirs, id: number): Outbo
   return fromPath(path.resolve(dirs.mediaRoot, a.local_path), name, dirs);
 }
 
+// i18n: phase 3 (MCP) - chỉ công cụ gửi file của MCP dùng; câu lỗi chưa dịch
 export function resolveOutboxFiles(
   db: DatabaseSync,
   dirs: ArchiveFileDirs,

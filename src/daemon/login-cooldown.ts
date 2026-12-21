@@ -1,7 +1,8 @@
+import { sessionT } from "../i18n/server-text.js";
 /** Vừa mở phiên xong mà lại đòi mở: chặn, WhatsApp dễ nghi là máy khi mở phiên dồn dập */
 export class LoginCooldownError extends Error {
   constructor(readonly secondsLeft: number) {
-    super(`Vừa liên kết / mở phiên WhatsApp - đợi ${secondsLeft} giây nữa rồi thử lại (mở phiên dồn dập dễ bị WhatsApp nghi là máy)`);
+    super(sessionT().t("loginCooldown", { seconds: secondsLeft }));
   }
 }
 

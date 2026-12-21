@@ -2,6 +2,9 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import type { AppEnv } from "../config/env-schema.js";
 import { getMeta, setMeta } from "./thread-directory-store.js";
+import { outboxT } from "../i18n/server-text.js";
+import { en as outboxEn } from "../i18n/outbox.en.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Cài đặt cổng gửi. Mặc định lấy từ `.env`; người dùng sửa trên dashboard thì
@@ -25,18 +28,22 @@ export const sendSettingsSchema = z
     lookupMinGapSeconds: z.number().int().min(1).max(3600),
     lookupMaxGapSeconds: z.number().int().min(1).max(3600),
   })
+  // `message` là khóa trong namespace outbox: updateSendSettings dịch theo ngôn ngữ người dùng
   .refine((s) => s.batchMinGapSeconds <= s.batchMaxGapSeconds, {
-    message: "Nhịp tối thiểu của lô phải <= nhịp tối đa",
+    message: "settingsBatchGapOrder" satisfies OutboxKey,
     path: ["batchMinGapSeconds"],
   })
   .refine((s) => s.lookupMinGapSeconds <= s.lookupMaxGapSeconds, {
-    message: "Nhịp tra số ngắn nhất phải <= dài nhất",
+    message: "settingsLookupGapOrder" satisfies OutboxKey,
     path: ["lookupMinGapSeconds"],
   })
   .refine((s) => s.batchWindowStartHour < s.batchWindowEndHour, {
-    message: "Giờ bắt đầu khung gửi lô phải nhỏ hơn giờ kết thúc",
+    message: "settingsBatchWindowOrder" satisfies OutboxKey,
     path: ["batchWindowStartHour"],
   });
+
+type OutboxKey = keyof typeof outboxEn;
+const isOutboxKey = (k: string): k is OutboxKey => Object.hasOwn(outboxEn, k);
 
 export type SendSettings = z.infer<typeof sendSettingsSchema>;
 
@@ -72,15 +79,18 @@ export function getSendSettings(db: DatabaseSync, env: AppEnv): SendSettings {
   }
 }
 
-/** Ghi phần sửa. Sai thì trả câu lỗi tiếng Việt, không ghi gì. */
+/** Ghi phần sửa. Sai thì trả câu lỗi theo `lang` (lỗi kiểu / khoảng của zod giữ nguyên tiếng Anh), không ghi gì. */
 export function updateSendSettings(
   db: DatabaseSync,
   env: AppEnv,
   patch: Partial<SendSettings>,
+  lang?: Lang,
 ): { ok: true; settings: SendSettings } | { ok: false; error: string } {
   const parsed = sendSettingsSchema.safeParse({ ...getSendSettings(db, env), ...patch });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
+    const t = outboxT(lang);
+    const text = (m: string) => (isOutboxKey(m) ? t.td(m) : m);
+    return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${text(i.message)}`).join("; ") };
   }
   setMeta(db, META_KEY, JSON.stringify(parsed.data));
   return { ok: true, settings: parsed.data };

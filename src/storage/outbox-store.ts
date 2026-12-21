@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { ThreadKind } from "../archive/archived-message-types.js";
 import { toItem, type OutboxCreator, type OutboxFile, type OutboxItem, type OutboxMention, type OutboxMode, type OutboxReplyQuote, type OutboxStatus, type OutboxTextStyle } from "./outbox-item-mapping.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Hàng đợi gửi. Vòng đời:
@@ -190,10 +191,9 @@ export const markSendFailed = (db: DatabaseSync, id: number, error: string) =>
 export function failStuckSending(db: DatabaseSync): number {
   const r = db
     .prepare(
-      `UPDATE outbox SET status = 'failed', finished_at = ?,
-         error = 'Tiến trình dừng giữa lúc gửi, không rõ tin đã đi chưa. Không tự gửi lại; kiểm tra trên điện thoại.'
+      `UPDATE outbox SET status = 'failed', finished_at = ?, error = ?
        WHERE status = 'sending'`,
     )
-    .run(new Date().toISOString());
+    .run(new Date().toISOString(), outboxT().t("storedInterruptedSend"));
   return Number(r.changes);
 }

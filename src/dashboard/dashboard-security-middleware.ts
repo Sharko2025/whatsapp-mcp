@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import { SESSION_COOKIE, type DashboardAuth } from "./dashboard-auth.js";
+import { apiT } from "../i18n/server-text.js";
 
 /**
  * Chặn yêu cầu có Host lạ: chống DNS rebinding (một trang web độc trỏ tên miền
@@ -10,7 +11,7 @@ export function hostGuard(allowedHosts: string[]): MiddlewareHandler {
   const allowed = new Set(allowedHosts.map((h) => h.toLowerCase()));
   return async (c, next) => {
     const host = (c.req.header("host") ?? "").toLowerCase();
-    if (!allowed.has(host)) return c.json({ error: "Host không được phép" }, 403);
+    if (!allowed.has(host)) return c.json({ error: apiT(c).t("hostNotAllowed") }, 403);
     await next();
   };
 }
@@ -29,7 +30,7 @@ export const requireJsonBody: MiddlewareHandler = async (c, next) => {
     const type = c.req.header("content-type") ?? "";
     if (c.req.path === UPLOAD_PATH && type.toLowerCase().startsWith("application/octet-stream")) return next();
     if (!type.toLowerCase().startsWith("application/json")) {
-      return c.json({ error: "Cần Content-Type: application/json" }, 415);
+      return c.json({ error: apiT(c).t("needJson") }, 415);
     }
   }
   await next();
@@ -39,7 +40,7 @@ export const requireJsonBody: MiddlewareHandler = async (c, next) => {
 export function requireSession(auth: DashboardAuth): MiddlewareHandler {
   return async (c, next) => {
     if (c.req.path.startsWith("/api/auth/")) return next();
-    if (!auth.verifyToken(getCookie(c, SESSION_COOKIE))) return c.json({ error: "Chưa đăng nhập dashboard" }, 401);
+    if (!auth.verifyToken(getCookie(c, SESSION_COOKIE))) return c.json({ error: apiT(c).t("notSignedIn") }, 401);
     await next();
   };
 }

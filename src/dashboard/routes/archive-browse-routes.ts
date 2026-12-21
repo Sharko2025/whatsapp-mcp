@@ -16,6 +16,8 @@ import { getMeta } from "../../storage/thread-directory-store.js";
 import type { MarkAllReadResponse, OverviewResponse, ThreadListResponse, ThreadMessagesResponse, UnreadSummaryResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
 import { toArchivedMessage } from "../dashboard-dto-mappers.js";
+import { apiT, requestLang } from "../../i18n/server-text.js";
+import { localizeStoredText } from "../../i18n/stored-text.js";
 
 const clampInt = (raw: string | undefined, def: number, min: number, max: number) => {
   const n = Number(raw);
@@ -40,6 +42,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
     const media = countBy(db, "attachments", "status");
     // Cùng phép đếm + bản đo ổ với Cài đặt > Quản lý dữ liệu (trước cộng thẳng dung lượng từng tin: file dùng chung bị cộng lặp)
     const stored = storedMediaTotals(db);
+    const lang = requestLang(c);
     const body: OverviewResponse = {
       totals,
       bySource: countBy(db, "messages", "source"),
@@ -50,7 +53,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
       daily: dailyMessageCounts(db, tz, days, now),
       // Cùng cửa sổ với biểu đồ ngày: từ 00:00 của ngày đầu tiên theo giờ kho
       topThreads: topThreadsSince(db, startOfLocalDayDaysAgoUtc(tz, days - 1, now), 10),
-      // Mỗi khoảng kèm đã lấy bù đủ chưa + số tin kho có trong khoảng
+      // Mỗi khoảng kèm đã lấy bù đủ chưa + số tin kho có trong khoảng; lý do đã lưu đổi sang ngôn ngữ người đọc
       gaps: annotateGapsWithBackfill(
         db,
         listenerGaps(db, new Date(now.getTime() - 7 * 86_400_000).toISOString(), {
@@ -58,14 +61,15 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
           nowIso: now.toISOString(),
           staleAfterMs: HEARTBEAT_STALE_MS,
         }),
-      ),
+      ).map((g) => (g.backfillDetail ? { ...g, backfillDetail: localizeStoredText(g.backfillDetail, lang) } : g)),
       // Dư ra để còn đủ dòng sau khi dashboard bỏ "Đăng nhập" (mỗi lần khởi động lại ghi 3 sự kiện)
-      recentEvents: recentConnectionEvents(db, 40),
+      recentEvents: recentConnectionEvents(db, 40).map((e) => ({ ...e, detail: localizeStoredText(e.detail, lang) })),
     };
     return c.json(body);
   });
 
   app.get("/threads", (c) => {
+    const lang = requestLang(c);
     const page = listThreadsPage(db, {
       query: c.req.query("query"),
       limit: clampInt(c.req.query("limit"), 50, 1, 200),
@@ -80,7 +84,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
     });
     const threads = page.threads.map((t) => ({
       ...t,
-      lastMessage: lastMessagePreview(db, t.threadId, t.threadType) as ThreadListResponse["threads"][number]["lastMessage"],
+      lastMessage: lastMessagePreview(db, t.threadId, t.threadType, lang) as ThreadListResponse["threads"][number]["lastMessage"],
       ...groupAvatarParts(t.threadType, t.threadId, t.avatarUrl),
       ...threadReadState(db, t.threadId, t.threadType),
     }));
@@ -92,16 +96,16 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
 
   app.get("/threads/:threadId/messages", (c) => {
     const thread = findThread(db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     const id = (name: string) => clampInt(c.req.query(name), 0, 0, Number.MAX_SAFE_INTEGER);
-    const ref = { threadId: thread.threadId, threadType: thread.threadType, limit: clampInt(c.req.query("limit"), 50, 1, 200) };
+    const ref = { threadId: thread.threadId, threadType: thread.threadType, limit: clampInt(c.req.query("limit"), 50, 1, 200), lang: requestLang(c) };
     // Nhảy tới một tin (kết quả tìm kiếm): một trang quanh tin đó; cuộn xuống: các tin mới hơn
     const messages = id("aroundId")
       ? readThreadAround(db, { ...ref, messageId: id("aroundId") })
       : id("afterId")
         ? readThreadAfter(db, { ...ref, afterId: id("afterId") })
         : readThread(db, { ...ref, beforeId: id("beforeId") || undefined });
-    if (!messages) return c.json({ error: "Tin này không thuộc hội thoại" }, 404);
+    if (!messages) return c.json({ error: apiT(c).t("messageNotInThread") }, 404);
     const parts = groupAvatarParts(thread.threadType, thread.threadId, thread.avatarUrl);
     // Đầu khung chat ghi "Nhóm · N thành viên" cho mọi nhóm, kể cả nhóm có ảnh riêng
     const memberCount =
@@ -119,9 +123,9 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
 
   app.post("/threads/:threadId/pin", async (c) => {
     const body = (await c.req.json().catch(() => null)) as { pinned?: unknown } | null;
-    if (typeof body?.pinned !== "boolean") return c.json({ error: "pinned phải là true/false" }, 400);
+    if (typeof body?.pinned !== "boolean") return c.json({ error: apiT(c).t("pinnedMustBeBoolean") }, 400);
     if (!setThreadPinned(db, c.req.param("threadId"), body.pinned, new Date().toISOString())) {
-      return c.json({ error: "Không có hội thoại này" }, 404);
+      return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     }
     return c.json({ pinned: body.pinned });
   });
@@ -133,7 +137,7 @@ export function archiveBrowseRoutes(ctx: DashboardContext): Hono {
     ["unread", markThreadUnread],
   ] as const) {
     app.post(`/threads/:threadId/${action}`, (c) => {
-      if (!mark(db, c.req.param("threadId"), new Date().toISOString())) return c.json({ error: "Không có hội thoại này" }, 404);
+      if (!mark(db, c.req.param("threadId"), new Date().toISOString())) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
       return c.json({ unreadThreads: unreadThreadCount(db) } satisfies UnreadSummaryResponse);
     });
   }

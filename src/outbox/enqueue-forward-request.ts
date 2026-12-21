@@ -3,7 +3,8 @@ import { inTransaction } from "../shared/db-transaction.js";
 import { containsUnsafeControlChars } from "../shared/terminal-safe-text.js";
 import { findThread, type ThreadSummary } from "../storage/message-read-queries.js";
 import { enqueueOutboxItem, type OutboxCreator } from "../storage/outbox-store.js";
-import { MAX_TEXT_LENGTH, READ_ONLY_ERROR, type EnqueueContext, type EnqueueResult } from "./enqueue-outbox-request.js";
+import { MAX_TEXT_LENGTH, type EnqueueContext, type EnqueueResult } from "./enqueue-outbox-request.js";
+import { outboxT } from "../i18n/server-text.js";
 import type { ArchiveFileDirs } from "./resolve-outbox-files.js";
 
 /**
@@ -18,7 +19,6 @@ export const MAX_FORWARD_TARGETS = 20;
 /** Tổng số tin chuyển tiếp một lần (số tin x số nơi, chưa kể lời nhắn) - WhatsApp nghi ngờ chuyển tiếp hàng loạt */
 export const MAX_FORWARD_ITEMS = 50;
 const NOT_FORWARDABLE_TYPES = new Set(["group_event", "system", "view_once", "call"]);
-const NOT_FORWARDABLE = "Không chuyển tiếp được thông báo nhóm, cuộc gọi, tin xem một lần hay tin nhập từ máy.";
 
 type SourceRow = { id: number; msg_type: string; recalled_at: string | null; source: string; sent_at: string };
 
@@ -26,10 +26,11 @@ export type ForwardRequest = { messageIds: number[]; threadIds: string[]; note?:
 export type ForwardEnqueueResult = (EnqueueResult & { ok: false }) | (EnqueueResult & { ok: true; messages: number; skipped: number });
 
 export function enqueueForward(ctx: EnqueueContext, req: ForwardRequest): ForwardEnqueueResult {
-  if (ctx.readOnly) return { ok: false, error: READ_ONLY_ERROR };
+  const t = outboxT(ctx.lang);
+  if (ctx.readOnly) return { ok: false, error: t.t("readOnly") };
   const messageIds = [...new Set(req.messageIds)];
-  if (messageIds.length === 0) return { ok: false, error: "Chưa chọn tin nào để chuyển tiếp." };
-  if (messageIds.length > MAX_FORWARD_ITEMS) return { ok: false, error: `Mỗi lần chuyển tiếp tối đa ${MAX_FORWARD_ITEMS} tin.` };
+  if (messageIds.length === 0) return { ok: false, error: t.t("forwardNoneSelected") };
+  if (messageIds.length > MAX_FORWARD_ITEMS) return { ok: false, error: t.t("forwardTooMany", { max: MAX_FORWARD_ITEMS }) };
   const rows = ctx.db
     .prepare(`SELECT id, msg_type, recalled_at, source, sent_at FROM messages WHERE id IN (${messageIds.map(() => "?").join(",")})`)
     .all(...messageIds) as SourceRow[];
@@ -38,31 +39,33 @@ export function enqueueForward(ctx: EnqueueContext, req: ForwardRequest): Forwar
   const sources = rows.filter((r) => !r.recalled_at && r.source !== "import" && !NOT_FORWARDABLE_TYPES.has(r.msg_type));
   const messages = sources.length;
   if (sources.length === 0) {
-    if (messageIds.length > 1) return { ok: false, error: `Không tin nào trong ${messageIds.length} tin đã chọn chuyển tiếp được. ${NOT_FORWARDABLE}` };
+    if (messageIds.length > 1) {
+      return { ok: false, error: t.t("forwardNoneForwardable", { count: messageIds.length, reason: t.t("forwardNotForwardable") }) };
+    }
     const only = rows[0];
-    if (!only) return { ok: false, error: `Không thấy tin #${messageIds[0]} trong kho.` };
-    if (only.recalled_at) return { ok: false, error: "Tin đã bị xóa với mọi người - không chuyển tiếp được." };
-    return { ok: false, error: NOT_FORWARDABLE };
+    if (!only) return { ok: false, error: t.t("forwardMessageMissing", { id: messageIds[0]! }) };
+    if (only.recalled_at) return { ok: false, error: t.t("forwardRecalled") };
+    return { ok: false, error: t.t("forwardNotForwardable") };
   }
 
   const threadIds = [...new Set(req.threadIds)];
-  if (threadIds.length === 0) return { ok: false, error: "Chưa chọn hội thoại nào." };
-  if (threadIds.length > MAX_FORWARD_TARGETS) return { ok: false, error: `Mỗi lần chuyển tiếp tối đa ${MAX_FORWARD_TARGETS} hội thoại.` };
+  if (threadIds.length === 0) return { ok: false, error: t.t("forwardNoTargets") };
+  if (threadIds.length > MAX_FORWARD_TARGETS) return { ok: false, error: t.t("forwardTooManyTargets", { max: MAX_FORWARD_TARGETS }) };
   const total = messages * threadIds.length;
   if (total > MAX_FORWARD_ITEMS) {
     return {
       ok: false,
-      error: `${messages} tin x ${threadIds.length} nơi = ${total} tin, quá mức ${MAX_FORWARD_ITEMS} tin mỗi lần. Bớt tin hoặc bớt nơi nhận.`,
+      error: t.t("forwardTotalTooMany", { messages, targets: threadIds.length, total, max: MAX_FORWARD_ITEMS }),
     };
   }
   const note = req.note?.trim() ?? "";
-  if (note.length > MAX_TEXT_LENGTH) return { ok: false, error: `Lời nhắn dài ${note.length} ký tự, tối đa ${MAX_TEXT_LENGTH}.` };
-  if (containsUnsafeControlChars(note)) return { ok: false, error: "Lời nhắn chứa ký tự điều khiển - không được phép." };
+  if (note.length > MAX_TEXT_LENGTH) return { ok: false, error: t.t("forwardNoteTooLong", { length: note.length, max: MAX_TEXT_LENGTH }) };
+  if (containsUnsafeControlChars(note)) return { ok: false, error: t.t("forwardNoteUnsafe") };
 
   const targets: ThreadSummary[] = [];
   for (const id of threadIds) {
     const thread = findThread(ctx.db, id);
-    if (!thread) return { ok: false, error: `Không thấy hội thoại thread_id=${id} trong kho. Không tạo tin nào.` };
+    if (!thread) return { ok: false, error: t.t("forwardThreadMissing", { threadId: id }) };
     targets.push(thread);
   }
 

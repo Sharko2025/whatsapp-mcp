@@ -58,7 +58,7 @@ export async function createDashboardHarness(
     accounts: () => [...nicks.keys()].map((id) => ({ ...status().account!, id, active: id === state.activeId, readOnly: state.readOnly.has(id) })),
     isReadOnly: (id) => state.readOnly.has(id),
     setReadOnly: (id, readOnly) => {
-      if (!nicks.has(id)) throw new UnknownAccountError(`Không có số ${id}`);
+      if (!nicks.has(id)) throw new UnknownAccountError(id);
       if (readOnly) state.readOnly.add(id);
       else state.readOnly.delete(id);
     },
@@ -73,7 +73,7 @@ export async function createDashboardHarness(
     reconnectActive: () => false,
     logoutActive: () => {},
     switchTo: async (id) => {
-      if (!nicks.has(id)) throw new UnknownAccountError(`Không có số ${id}`);
+      if (!nicks.has(id)) throw new UnknownAccountError(id);
       state.activeId = id;
     },
   };
@@ -97,10 +97,16 @@ export async function createDashboardHarness(
     { env, auth, accounts, version: "0.0.0", mcp: { instanceDb, toolContext } },
     { webDistDir: path.join(dataDir, "no-dist"), allowedHosts: [TEST_HOST] },
   );
-  const call = (url: string, init: RequestInit & { cookie?: string; host?: string } = {}) =>
+  /** `lang`: ngôn ngữ trình duyệt (Accept-Language) - mặc định tiếng Việt cho các kiểm tra cũ; "en" để kiểm bản tiếng Anh */
+  const call = (url: string, init: RequestInit & { cookie?: string; host?: string; lang?: "en" | "vi" } = {}) =>
     app.request(url, {
       ...init,
-      headers: { host: init.host ?? TEST_HOST, ...(init.cookie ? { cookie: init.cookie } : {}), ...(init.headers as Record<string, string>) },
+      headers: {
+        host: init.host ?? TEST_HOST,
+        "accept-language": init.lang ?? "vi",
+        ...(init.cookie ? { cookie: init.cookie } : {}),
+        ...(init.headers as Record<string, string>),
+      },
     });
   const json = (body: unknown) => ({ method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
   const login = async (): Promise<string> => {

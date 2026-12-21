@@ -6,6 +6,7 @@ import { mimeForSending } from "../shared/safe-mime-from-file-name.js";
 import type { OutboxItem } from "../storage/outbox-store.js";
 import { mentionTextForWhatsApp, rawMessageOf, stylesToWhatsAppMarkup } from "../whatsapp/outbox-whatsapp-content.js";
 import type { WhatsAppConnection } from "../whatsapp/whatsapp-port.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Vòng gửi của daemon nối với WhatsApp: tin chữ (nhắc tên, trả lời, định dạng), tin kèm file, chuyển tiếp nguyên tin,
@@ -57,7 +58,7 @@ export function startOutboxSender(d: {
     forward: async (item) => {
       const row = db.prepare("SELECT msg_id FROM messages WHERE id = ?").get(item.forwardOf) as { msg_id: string } | undefined;
       const raw = row ? rawMessageOf(db, row.msg_id) : null;
-      if (!raw) throw new Error(`Không còn tin #${item.forwardOf} trong kho để chuyển tiếp`);
+      if (!raw) throw new Error(outboxT().t("forwardSourceGone", { id: item.forwardOf ?? "?" }));
       return { msgId: (await conn.forward(item.threadId, raw)).msgId };
     },
     sendTyping: async (threadId) => {

@@ -13,6 +13,7 @@ import { jidUser } from "../whatsapp/jid.js";
 import { rawMessageOf } from "../whatsapp/outbox-whatsapp-content.js";
 import { WhatsAppLoggedOutError, type WhatsAppConnection, type WhatsAppConnector } from "../whatsapp/whatsapp-port.js";
 import { startArchiveDaemon, type ArchiveHandle, type DaemonDeps } from "./start-archive-daemon.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /** Phần chạm WhatsApp thật - tiêm được để test vòng đời phiên không cần mạng */
 export type SessionIo = {
@@ -122,7 +123,8 @@ export class WhatsAppSessionManager {
       const { RECONNECT_BASE_DELAY_SECONDS: base, RECONNECT_MAX_DELAY_SECONDS: max } = this.d.env;
       const delayMs = Math.min(base * 2 ** this.retries++, max) * 1000;
       const message = err instanceof Error ? err.message : String(err);
-      this.lastError = `Chưa kết nối được WhatsApp - tự thử lại sau ${Math.round(delayMs / 1000)} giây: ${message}`;
+      // Câu giữ trong bộ nhớ (BACKEND_TEXT_LANG); route /api/session dịch sang ngôn ngữ người đọc (stored-text.ts)
+      this.lastError = sessionT().t("connectRetry", { seconds: Math.round(delayMs / 1000), detail: message });
       this.d.log.warn({ err, delayMs }, "Mở phiên WhatsApp lỗi - tự thử lại");
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
@@ -142,7 +144,7 @@ export class WhatsAppSessionManager {
     try {
       await this.onConnected(conn, my);
     } catch (err) {
-      this.fail(err, "Đã liên kết nhưng không khởi động được khối lưu trữ", my);
+      this.fail(err, "Đã liên kết nhưng không khởi động được khối lưu trữ", (detail) => sessionT().t("archiveStartFailed", { detail }), my);
     }
   }
 
@@ -181,7 +183,7 @@ export class WhatsAppSessionManager {
     this.conn = null;
     removeAuthFile(this.d.paths.credentialsFile);
     recordConnectionEvent(this.d.db, "logged_out", { detail: reason });
-    this.lastError = "WhatsApp đã hủy liên kết thiết bị này (gỡ trên điện thoại, hoặc điện thoại không mở WhatsApp ~14 ngày). Liên kết lại.";
+    this.lastError = sessionT().t("unlinkedByWhatsApp");
     this.d.log.warn(reason);
     this.setState("logged_out");
   }
@@ -207,7 +209,7 @@ export class WhatsAppSessionManager {
       log: this.d.log,
       isReadOnly: this.d.isReadOnly,
       onLoggedOut: () => {
-        if (this.archive === handle) this.loggedOutByWhatsApp("WhatsApp báo thiết bị đã bị hủy liên kết (401)");
+        if (this.archive === handle) this.loggedOutByWhatsApp(sessionT().t("unlinked401"));
       },
     });
     this.archive = handle;
@@ -215,9 +217,10 @@ export class WhatsAppSessionManager {
     this.setState("running");
   }
 
-  private fail(err: unknown, context: string, my: number): void {
+  /** `context`: dòng nhật ký (tiếng Việt, cho người vận hành); `text`: câu lỗi hiện trên dashboard, nhận chi tiết lỗi */
+  private fail(err: unknown, context: string, text: (detail: string) => string, my: number): void {
     if (my !== this.gen) return;
-    this.lastError = `${context}: ${err instanceof Error ? err.message : String(err)}`;
+    this.lastError = text(err instanceof Error ? err.message : String(err));
     this.d.log.error({ err }, context);
     this.setState("error");
   }

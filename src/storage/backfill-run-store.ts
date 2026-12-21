@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { sessionT } from "../i18n/server-text.js";
 
 /**
  * Kết quả mỗi đợt lịch sử điện thoại gửi (lúc liên kết, và khi nối lại sau một quãng rớt - WhatsApp gửi tin lỡ trong
@@ -25,7 +26,7 @@ const MESSAGE_QUEUES = ["history_sync"] as const;
 /** Lượt lấy bù của một khoảng là lượt chạy quanh lúc nối lại: hơi sớm hơn (mốc sự kiện lệch vài giây) tới nửa tiếng sau */
 const WINDOW_BEFORE_MS = 2 * 60_000;
 const WINDOW_AFTER_MS = 30 * 60_000;
-const NEW_SESSION_DETAIL = "Vừa liên kết lại thiết bị - lịch sử chỉ gồm những gì điện thoại chọn gửi; tin cũ hơn nhập từ WhatsApp Desktop hoặc file Xuất đoạn chat";
+const NEW_SESSION_DETAIL = sessionT().t("backfillNewSession");
 
 export function recordBackfillRun(db: DatabaseSync, r: BackfillRun): void {
   db.prepare(

@@ -14,7 +14,7 @@ import type { GatewayEnv } from "./gateway-env.js";
 import { emailSettingsView, type SendMail } from "./gateway-mailer.js";
 import { logEvent } from "./i18n/log-catalog.js";
 import { bilingualBody, bilingualSubject, reqT, requestLang, serverT } from "./i18n/server-catalog.js";
-import type { Lang } from "../shared/i18n/lang.js";
+import { isLang, LANG_COOKIE, type Lang } from "../shared/i18n/lang.js";
 import {
   createRequest,
   getUser,
@@ -344,6 +344,9 @@ export function createGatewayApp(d: GatewayDeps): Hono {
       headers.set(k, v);
     });
     if (!o.keepAuthorization) headers.set(GATEWAY_IDENTITY_HEADER, signGatewayIdentity(decryptSecret(d.keyHex, user.secretBox), user.email));
+    // Cookie của gateway không sang container, trừ lựa chọn ngôn ngữ: lỗi JSON của dashboard theo đúng ngôn ngữ người dùng
+    const lang = getCookie(c, LANG_COOKIE);
+    if (isLang(lang)) headers.set("cookie", `${LANG_COOKIE}=${lang}`);
     const ip = clientIp(c);
     if (ip) headers.set("x-real-ip", ip);
     const hasBody = !["GET", "HEAD"].includes(c.req.method);

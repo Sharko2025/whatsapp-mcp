@@ -10,6 +10,8 @@ import { getSendSettings } from "../storage/send-settings-store.js";
 import { buildReplyQuote } from "./build-reply-quote.js";
 import { checkOutboxStyles } from "./outbox-text-styles.js";
 import { resolveOutboxMentions, type MentionRequest } from "./resolve-outbox-mentions.js";
+import { outboxT, type OutboxT } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * Kiểm tra + đưa yêu cầu gửi vào hàng đợi. Dùng CHUNG cho MCP (Claude), dashboard
@@ -17,12 +19,16 @@ import { resolveOutboxMentions, type MentionRequest } from "./resolve-outbox-men
  */
 export const MAX_TEXT_LENGTH = 2000;
 const MAX_SCHEDULE_DAYS_AHEAD = 60;
-export const READ_ONLY_ERROR = "Số WhatsApp đang dùng ở chế độ Chỉ đọc - không soạn, không gửi tin qua số này.";
-const UNSAFE_CHARS_ERROR = "Nội dung/ghi chú chứa ký tự điều khiển (CR, ESC, đảo chiều chữ...) - không được phép.";
+/** Câu từ chối khi số đang Chỉ đọc, cho công cụ MCP (dashboard dùng outboxT(lang).t("readOnly")) */
+// i18n: phase 3 (MCP)
+export const READ_ONLY_ERROR = outboxT().t("readOnly");
 
 export type SendWhen = "now" | "schedule" | "draft";
-/** `readOnly` bắt buộc: mọi đường vào phải nói rõ nick đang dùng có được gửi không */
-export type EnqueueContext = { db: DatabaseSync; env: AppEnv; readOnly: boolean; now?: () => Date };
+/**
+ * `readOnly` bắt buộc: mọi đường vào phải nói rõ nick đang dùng có được gửi không.
+ * `lang`: ngôn ngữ câu lỗi - dashboard truyền theo yêu cầu; MCP / CLI không truyền (BACKEND_TEXT_LANG)
+ */
+export type EnqueueContext = { db: DatabaseSync; env: AppEnv; readOnly: boolean; now?: () => Date; lang?: Lang };
 export type EnqueueResult =
   | { ok: true; ids: number[]; batchId: string | null; notBefore: string | null; warnings: string[] }
   | { ok: false; error: string };
@@ -30,31 +36,27 @@ export type EnqueueResult =
 type Common = { when: SendWhen; sendDate?: string; sendTime?: string; note?: string; createdBy: OutboxCreator };
 
 /** `allowEmpty`: tin gửi file thì chữ (chú thích) không bắt buộc */
-function checkText(rawText: string, allowEmpty = false): string | { error: string } {
+function checkText(t: OutboxT, rawText: string, allowEmpty = false): string | { error: string } {
   const text = rawText.trim();
-  if (!text) return allowEmpty ? "" : { error: "Nội dung tin trống." };
-  if (text.length > MAX_TEXT_LENGTH) return { error: `Nội dung dài ${text.length} ký tự, tối đa ${MAX_TEXT_LENGTH}.` };
-  if (containsUnsafeControlChars(text)) return { error: UNSAFE_CHARS_ERROR };
+  if (!text) return allowEmpty ? "" : { error: t.t("emptyText") };
+  if (text.length > MAX_TEXT_LENGTH) return { error: t.t("textTooLong", { length: text.length, max: MAX_TEXT_LENGTH }) };
+  if (containsUnsafeControlChars(text)) return { error: t.t("unsafeChars") };
   return text;
 }
 
-function checkThread(db: DatabaseSync, threadId: string): ThreadSummary | { error: string } {
-  return (
-    findThread(db, threadId) ?? {
-      error: `Không thấy thread_id=${threadId} trong kho. Chỉ gửi được tới hội thoại đã có; tìm bằng list_threads.`,
-    }
-  );
+function checkThread(t: OutboxT, db: DatabaseSync, threadId: string): ThreadSummary | { error: string } {
+  return findThread(db, threadId) ?? { error: t.t("threadNotInArchive", { threadId }) };
 }
 
-function resolveSchedule(ctx: EnqueueContext, c: Common): { notBefore: string | null } | { error: string } {
+function resolveSchedule(t: OutboxT, ctx: EnqueueContext, c: Common): { notBefore: string | null } | { error: string } {
   if (c.when !== "schedule") return { notBefore: null };
-  if (!c.sendDate || !c.sendTime) return { error: "Hẹn giờ cần đủ ngày (YYYY-MM-DD) và giờ (HH:mm)." };
+  if (!c.sendDate || !c.sendTime) return { error: t.t("scheduleIncomplete") };
   const iso = localWallClockToUtc(c.sendDate, c.sendTime, ctx.env.ARCHIVE_TIMEZONE);
-  if (!iso) return { error: `Ngày/giờ hẹn không hợp lệ: ${c.sendDate} ${c.sendTime}.` };
+  if (!iso) return { error: t.t("scheduleInvalid", { date: c.sendDate, time: c.sendTime }) };
   const now = (ctx.now ?? (() => new Date()))().getTime();
   const at = Date.parse(iso);
-  if (at <= now) return { error: `Giờ hẹn ${c.sendDate} ${c.sendTime} đã qua.` };
-  if (at - now > MAX_SCHEDULE_DAYS_AHEAD * 86_400_000) return { error: `Chỉ hẹn tối đa ${MAX_SCHEDULE_DAYS_AHEAD} ngày tới.` };
+  if (at <= now) return { error: t.t("schedulePast", { date: c.sendDate, time: c.sendTime }) };
+  if (at - now > MAX_SCHEDULE_DAYS_AHEAD * 86_400_000) return { error: t.t("scheduleTooFar", { days: MAX_SCHEDULE_DAYS_AHEAD }) };
   return { notBefore: iso };
 }
 
@@ -74,24 +76,25 @@ export function enqueueSingle(
   ctx: EnqueueContext,
   req: Common & { threadId: string; text: string; mentions?: MentionRequest[]; replyToMessageId?: number; files?: OutboxFile[]; styles?: unknown },
 ): EnqueueResult {
-  if (ctx.readOnly) return { ok: false, error: READ_ONLY_ERROR };
-  if (req.note && containsUnsafeControlChars(req.note)) return { ok: false, error: UNSAFE_CHARS_ERROR };
+  const t = outboxT(ctx.lang);
+  if (ctx.readOnly) return { ok: false, error: t.t("readOnly") };
+  if (req.note && containsUnsafeControlChars(req.note)) return { ok: false, error: t.t("unsafeChars") };
   const files = req.files ?? [];
-  const text = checkText(req.text, files.length > 0);
+  const text = checkText(t, req.text, files.length > 0);
   if (typeof text !== "string") return { ok: false, ...text };
-  const styles = checkOutboxStyles(req.styles, req.text);
+  const styles = checkOutboxStyles(req.styles, req.text, ctx.lang);
   if ("error" in styles) return { ok: false, ...styles };
-  const thread = checkThread(ctx.db, req.threadId);
+  const thread = checkThread(t, ctx.db, req.threadId);
   if ("error" in thread) return { ok: false, ...thread };
-  const mentions = resolveOutboxMentions(ctx.db, thread, text, req.mentions);
+  const mentions = resolveOutboxMentions(ctx.db, thread, text, req.mentions, ctx.lang);
   if ("error" in mentions) return { ok: false, ...mentions };
-  const reply = req.replyToMessageId === undefined ? { quote: null } : buildReplyQuote(ctx.db, thread, req.replyToMessageId);
+  const reply = req.replyToMessageId === undefined ? { quote: null } : buildReplyQuote(ctx.db, thread, req.replyToMessageId, ctx.lang);
   if ("error" in reply) return { ok: false, ...reply };
-  const schedule = resolveSchedule(ctx, req);
+  const schedule = resolveSchedule(t, ctx, req);
   if ("error" in schedule) return { ok: false, ...schedule };
   // Tin kèm file: cùng chú thích mà khác file là chuyện thường, không coi là trùng
   const dup = files.length === 0 ? isDuplicatePending(ctx.db, thread.threadId, text) : null;
-  if (dup) return { ok: false, error: `Tin y hệt cho người này đang chờ gửi (#${dup}).` };
+  if (dup) return { ok: false, error: t.t("duplicatePending", { id: dup }) };
 
   const id = enqueueOutboxItem(ctx.db, {
     threadId: thread.threadId,
@@ -119,7 +122,10 @@ export function enqueueBatch(
   ctx: EnqueueContext,
   req: Common & { items: Array<{ threadId: string; text: string; styles?: unknown }> },
 ): EnqueueResult {
-  if (ctx.readOnly) return { ok: false, error: READ_ONLY_ERROR };
+  // Lô chỉ có ở MCP / CLI: câu riêng của lô chưa dịch
+  // i18n: phase 3 (MCP)
+  const t = outboxT(ctx.lang);
+  if (ctx.readOnly) return { ok: false, error: t.t("readOnly") };
   const settings = getSendSettings(ctx.db, ctx.env);
   if (req.items.length === 0) return { ok: false, error: "Danh sách người nhận trống." };
   if (req.items.length > settings.batchMaxItems) return { ok: false, error: `Tối đa ${settings.batchMaxItems} người mỗi lô.` };
@@ -129,15 +135,15 @@ export function enqueueBatch(
   if (req.items.length > 1 && new Set(req.items.map((i) => i.text.trim())).size !== req.items.length) {
     return { ok: false, error: "Mỗi người phải có nội dung RIÊNG (không gửi một nội dung y hệt cho nhiều người)." };
   }
-  if (req.note && containsUnsafeControlChars(req.note)) return { ok: false, error: UNSAFE_CHARS_ERROR };
-  const schedule = resolveSchedule(ctx, req);
+  if (req.note && containsUnsafeControlChars(req.note)) return { ok: false, error: t.t("unsafeChars") };
+  const schedule = resolveSchedule(t, ctx, req);
   if ("error" in schedule) return { ok: false, ...schedule };
 
   const checked: Array<{ thread: ThreadSummary; text: string; styles: OutboxTextStyle[] }> = [];
   for (const item of req.items) {
-    const text = checkText(item.text);
-    const thread = checkThread(ctx.db, item.threadId);
-    const styles = checkOutboxStyles(item.styles, item.text);
+    const text = checkText(t, item.text);
+    const thread = checkThread(t, ctx.db, item.threadId);
+    const styles = checkOutboxStyles(item.styles, item.text, ctx.lang);
     const problem =
       typeof text !== "string"
         ? text.error

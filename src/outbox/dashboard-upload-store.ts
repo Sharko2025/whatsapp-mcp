@@ -7,6 +7,9 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { containsUnsafeControlChars } from "../shared/terminal-safe-text.js";
 import type { OutboxFile } from "../storage/outbox-item-mapping.js";
 import { MAX_FILE_BYTES, MAX_FILES } from "./resolve-outbox-files.js";
+import { outboxT } from "../i18n/server-text.js";
+import type { en as outboxEn } from "../i18n/outbox.en.js";
+import type { Lang } from "../shared/i18n/lang.js";
 
 /**
  * File người dùng chọn / dán trên dashboard để gửi qua WhatsApp. Trình duyệt tải TỪNG file lên (thân yêu cầu là dữ liệu thô),
@@ -23,22 +26,29 @@ const PHOTO_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
 const META_FILE = "meta.json";
 const MAX_NAME_LENGTH = 200;
 
+/** Lỗi tải lên có khóa + biến (namespace outbox): route dịch theo ngôn ngữ người dùng; `message` là bản BACKEND_TEXT_LANG */
 export class UploadRejected extends Error {
   constructor(
-    message: string,
+    readonly key: keyof typeof outboxEn,
+    readonly vars: Record<string, string | number> = {},
     readonly status: 400 | 413 = 400,
   ) {
-    super(message);
+    super(outboxT().td(key, vars));
+  }
+
+  /** Câu lỗi theo ngôn ngữ người dùng */
+  localized(lang: Lang): string {
+    return outboxT(lang).td(this.key, this.vars);
   }
 }
 
 /** Tên file gửi đi: chỉ phần tên file, bỏ khoảng trắng hai đầu; phải có đuôi vì kho đoán loại file (ảnh / video / tài liệu) theo đuôi */
 export function cleanUploadName(raw: string | undefined): string {
   const name = path.basename(String(raw ?? "").replace(/\\/g, "/")).trim();
-  if (!name || name === "." || name === "..") throw new UploadRejected("Thiếu tên file.");
-  if (name.length > MAX_NAME_LENGTH) throw new UploadRejected(`Tên file dài quá ${MAX_NAME_LENGTH} ký tự.`);
-  if (containsUnsafeControlChars(name)) throw new UploadRejected("Tên file chứa ký tự điều khiển.");
-  if (!path.extname(name) || path.extname(name) === name) throw new UploadRejected(`"${name}" không có đuôi file - cần đuôi để biết loại file.`);
+  if (!name || name === "." || name === "..") throw new UploadRejected("uploadNameMissing");
+  if (name.length > MAX_NAME_LENGTH) throw new UploadRejected("uploadNameTooLong", { max: MAX_NAME_LENGTH });
+  if (containsUnsafeControlChars(name)) throw new UploadRejected("uploadNameControlChars");
+  if (!path.extname(name) || path.extname(name) === name) throw new UploadRejected("uploadNoExtension", { name });
   return name;
 }
 
@@ -51,9 +61,9 @@ export async function saveUpload(
   maxBytes: number = MAX_FILE_BYTES,
 ): Promise<UploadedFile> {
   const name = cleanUploadName(rawName);
-  const tooBig = () => new UploadRejected(`"${name}" quá lớn (tối đa ${Math.round(maxBytes / 1048576)} MB).`, 413);
+  const tooBig = () => new UploadRejected("uploadTooBig", { name, maxMb: Math.round(maxBytes / 1048576) }, 413);
   if (declaredBytes !== null && declaredBytes > maxBytes) throw tooBig();
-  if (!body) throw new UploadRejected(`"${name}" rỗng (0 byte).`);
+  if (!body) throw new UploadRejected("uploadEmpty", { name });
 
   const uploadId = randomUUID();
   const dir = path.join(stagingDir, uploadId);
@@ -67,7 +77,7 @@ export async function saveUpload(
       },
     });
     await pipeline(Readable.fromWeb(body as WebReadableStream<Uint8Array>), counter, fs.createWriteStream(path.join(dir, fileOf(name))));
-    if (size === 0) throw new UploadRejected(`"${name}" rỗng (0 byte).`);
+    if (size === 0) throw new UploadRejected("uploadEmpty", { name });
     fs.writeFileSync(path.join(dir, META_FILE), JSON.stringify({ name, size }));
     return { uploadId, name, size };
   } catch (err) {
@@ -81,23 +91,23 @@ const fileOf = (name: string) => `upload${path.extname(name).toLowerCase()}`;
 
 /** Mã tải lên -> mục gửi; mã lạ / đã bị dọn / ảnh không phải ảnh thì báo lỗi, không mục nào được tạo */
 export function resolveUploads(stagingDir: string, uses: UploadUse[]): OutboxFile[] {
-  if (uses.length > MAX_FILES) throw new UploadRejected(`Mỗi lần gửi tối đa ${MAX_FILES} file.`);
-  if (new Set(uses.map((u) => u.id)).size !== uses.length) throw new UploadRejected("Một file được gửi hai lần trong cùng tin.");
+  if (uses.length > MAX_FILES) throw new UploadRejected("uploadTooManyFiles", { max: MAX_FILES });
+  if (new Set(uses.map((u) => u.id)).size !== uses.length) throw new UploadRejected("uploadDuplicate");
   return uses.map((u) => {
-    if (!UPLOAD_ID.test(u.id) || (u.as !== "photo" && u.as !== "file")) throw new UploadRejected("Mã file tải lên không hợp lệ.");
+    if (!UPLOAD_ID.test(u.id) || (u.as !== "photo" && u.as !== "file")) throw new UploadRejected("uploadBadId");
     const dir = path.join(stagingDir, u.id);
     let meta: { name?: unknown; size?: unknown };
     try {
       meta = JSON.parse(fs.readFileSync(path.join(dir, META_FILE), "utf8")) as typeof meta;
     } catch {
-      throw new UploadRejected("Không thấy file đã tải lên (đã quá lâu chưa gửi?) - chọn lại file.");
+      throw new UploadRejected("uploadExpired");
     }
     const name = cleanUploadName(String(meta.name ?? ""));
     const filePath = path.join(dir, fileOf(name));
     const size = fs.existsSync(filePath) ? fs.statSync(filePath).size : 0;
-    if (size === 0) throw new UploadRejected(`Không thấy file "${name}" đã tải lên - chọn lại file.`);
+    if (size === 0) throw new UploadRejected("uploadFileMissing", { name });
     if (u.as === "photo" && !PHOTO_EXT.has(path.extname(name).toLowerCase())) {
-      throw new UploadRejected(`"${name}" không phải ảnh - gửi bằng nút Đính kèm File.`);
+      throw new UploadRejected("uploadNotPhoto", { name });
     }
     return { path: filePath, name, size, kind: u.as === "photo" ? "image" : "file" };
   });

@@ -22,6 +22,7 @@ import { storageManagementRoutes } from "./routes/storage-management-routes.js";
 import { outboxAndSettingsRoutes } from "./routes/outbox-and-settings-routes.js";
 import { outboxUploadRoute } from "./routes/outbox-upload-route.js";
 import type { Logger } from "pino";
+import { apiT } from "../i18n/server-text.js";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -52,7 +53,7 @@ function accountScopedApi(ctx: DashboardContext): Hono {
   api.route("/", attachmentRetryRoute(ctx));
   api.route("/", seenSyncRoute(ctx));
   // Route /api lạ phải 404 JSON, không rơi xuống trang SPA bên dưới
-  api.all("*", (c) => c.json({ error: "Không có route này" }, 404));
+  api.all("*", (c) => c.json({ error: apiT(c).t("routeNotFound") }, 404));
   return api;
 }
 
@@ -132,7 +133,7 @@ export function createDashboardApp(
   api.all("*", (c) => {
     const active = ctx.accounts.active();
     if (!active) {
-      return c.json({ error: "Chưa có tài khoản WhatsApp nào - vào trang Tài khoản WhatsApp để liên kết thiết bị" }, 409);
+      return c.json({ error: apiT(c).t("noAccountYet") }, 409);
     }
     let scoped = perAccount.get(active.account.id);
     if (!scoped) {
@@ -156,13 +157,13 @@ export function createDashboardApp(
     try {
       pathname = decodeURIComponent(new URL(c.req.url).pathname);
     } catch {
-      return c.text("Đường dẫn không hợp lệ", 400);
+      return c.text(apiT(c).t("invalidPath"), 400);
     }
     const requested = path.resolve(distRoot, `.${pathname}`);
     const insideDist = requested === distRoot || requested.startsWith(distRoot + path.sep);
     const file = insideDist && fs.existsSync(requested) && fs.statSync(requested).isFile() ? requested : path.join(distRoot, "index.html");
     if (!fs.existsSync(file)) {
-      return c.text("Chưa build giao diện web. Chạy: pnpm build:web", 503);
+      return c.text(apiT(c).t("webNotBuilt"), 503);
     }
     const isAsset = file.includes(`${path.sep}assets${path.sep}`);
     return c.body(fs.readFileSync(file), 200, {

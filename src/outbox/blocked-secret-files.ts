@@ -23,6 +23,7 @@ const SECRET_DIRS = new Set([".ssh", ".aws", ".gnupg", ".azure", ".kube", ".dock
 /** File mẫu cấu hình (.env.example...) không chứa bí mật thật */
 const TEMPLATE_SUFFIX = /\.(example|sample|template|dist)$/i;
 
+// i18n: phase 3 (MCP) - chỉ công cụ gửi file của MCP dùng; câu lỗi chưa dịch
 /**
  * Lý do chặn (null = gửi được). `filePath` là đường dẫn trên máy. Tách theo cả `\` lẫn `/` bất kể máy chạy Windows hay
  * macOS: chặn giống nhau mọi nơi (trên macOS `path.basename("C:\\x\\.env")` trả cả chuỗi, file .env lọt qua).

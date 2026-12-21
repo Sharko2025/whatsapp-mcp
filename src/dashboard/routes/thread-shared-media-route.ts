@@ -8,6 +8,7 @@ import { threadSharedMedia } from "../../storage/thread-shared-media-queries.js"
 import type { MentionCandidatesResponse, ThreadLinksResponse, ThreadMembersResponse, ThreadSharedMediaResponse } from "../dashboard-api-contract.js";
 import type { DashboardContext } from "../dashboard-context.js";
 import { toAttachmentInfo } from "../dashboard-dto-mappers.js";
+import { apiT, requestLang } from "../../i18n/server-text.js";
 
 const clampInt = (raw: string | undefined, def: number, min: number, max: number) => {
   const n = Number(raw);
@@ -19,7 +20,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
   const app = new Hono();
   app.get("/threads/:threadId/shared", (c) => {
     const thread = findThread(ctx.db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     const kind = c.req.query("kind") === "file" ? "file" : "visual";
     const page = threadSharedMedia(ctx.db, {
       threadId: thread.threadId,
@@ -29,7 +30,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
       offset: clampInt(c.req.query("offset"), 0, 0, 1_000_000),
     });
     // Cảm xúc của tin chứa ảnh / video - cửa sổ xem ảnh hiện ở góc dưới
-    const reactions = reactionSummaries(ctx.db, page.items.map((a) => a.msgId), getMeta(ctx.db, "self_uid"));
+    const reactions = reactionSummaries(ctx.db, page.items.map((a) => a.msgId), getMeta(ctx.db, "self_uid"), requestLang(c));
     const items = page.items.map((a) => ({
       ...toAttachmentInfo(a),
       sentAt: a.sentAt,
@@ -45,7 +46,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
 
   app.get("/threads/:threadId/links", (c) => {
     const thread = findThread(ctx.db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     const page = threadSharedLinks(ctx.db, {
       threadId: thread.threadId,
       threadType: thread.threadType,
@@ -57,7 +58,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
 
   app.get("/threads/:threadId/members", (c) => {
     const thread = findThread(ctx.db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     if (thread.threadType !== "group") return c.json({ members: [], total: 0 } satisfies ThreadMembersResponse);
     const page = threadMembers(ctx.db, {
       groupId: thread.threadId,
@@ -69,7 +70,7 @@ export function threadSharedMediaRoute(ctx: DashboardContext): Hono {
 
   app.get("/threads/:threadId/mention-candidates", (c) => {
     const thread = findThread(ctx.db, c.req.param("threadId"));
-    if (!thread) return c.json({ error: "Không có hội thoại này" }, 404);
+    if (!thread) return c.json({ error: apiT(c).t("threadNotFound") }, 404);
     if (thread.threadType !== "group") return c.json({ candidates: [] } satisfies MentionCandidatesResponse);
     const query = (c.req.query("q") ?? "").slice(0, 60);
     return c.json({ candidates: mentionCandidates(ctx.db, { groupId: thread.threadId, query }) } satisfies MentionCandidatesResponse);

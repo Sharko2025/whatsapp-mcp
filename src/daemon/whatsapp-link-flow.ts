@@ -1,6 +1,7 @@
 import { removeAuthFile } from "../whatsapp/encrypted-auth-store.js";
 import type { QrStatus } from "../dashboard/dashboard-api-contract.js";
 import type { LinkedDevice, WhatsAppConnector } from "../whatsapp/whatsapp-port.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /** Mã QR của WhatsApp đổi khoảng 20 giây một lần; sau chừng này mã mà chưa quét thì dừng (người dùng bấm lại) */
 const MAX_QR_CODES = 6;
@@ -69,12 +70,12 @@ export class WhatsAppLinkFlow {
       .then(async (device) => {
         if (my !== this.gen) return void (device && removeAuthFile(o.authFile));
         this.finish(my, null);
-        if (!device) return void (this.error = this.status === "expired" ? "Mã QR đã hết hạn - bấm tạo mã mới" : "Liên kết không hoàn tất");
+        if (!device) return void (this.error = sessionT().t(this.status === "expired" ? "qrExpired" : "linkIncomplete"));
         await onLinked(device, o.authFile);
       })
       .catch((err: unknown) => {
         if (my !== this.gen) return;
-        this.finish(my, `Liên kết không thành công: ${err instanceof Error ? err.message : String(err)}`);
+        this.finish(my, sessionT().t("linkFailed", { detail: err instanceof Error ? err.message : String(err) }));
       });
   }
 

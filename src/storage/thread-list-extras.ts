@@ -4,6 +4,8 @@ import { parseWhatsAppFormatting } from "../archive/whatsapp-text-format.js";
 import { GROUP_MOSAIC_MEMBERS } from "./contact-store.js";
 import { parseExtras } from "../archive/message-extras.js";
 import { createNoticeRenderer } from "./system-notice-display.js";
+import type { Lang } from "../shared/i18n/lang.js";
+import { localizeGroupNoticeText } from "../i18n/stored-text.js";
 
 /**
  * Phần thêm cho danh sách hội thoại trên dashboard: tin cuối (để hiện
@@ -22,7 +24,7 @@ export type LastMessagePreview = {
 
 export type MemberAvatar = { userId: string; name: string | null; avatarUrl: string | null };
 
-export function lastMessagePreview(db: DatabaseSync, threadId: string, threadType: ThreadKind): LastMessagePreview | null {
+export function lastMessagePreview(db: DatabaseSync, threadId: string, threadType: ThreadKind, lang?: Lang): LastMessagePreview | null {
   const row = db
     .prepare(
       `SELECT m.msg_id, m.is_self, m.msg_type, m.text, m.recalled_at,
@@ -37,14 +39,16 @@ export function lastMessagePreview(db: DatabaseSync, threadId: string, threadTyp
     .get(threadId, threadType) as Record<string, unknown> | undefined;
   if (!row) return null;
   const extras = row.notice_extras ? parseExtras(row.notice_extras) : {};
-  const notice = extras.notice ? createNoticeRenderer(db)(extras.notice) : null;
+  const notice = extras.notice ? createNoticeRenderer(db, lang)(extras.notice) : null;
   return {
     isSelf: row.is_self === 1,
     senderName: (row.sender_name as string | null) ?? null,
     msgType: String(row.msg_type),
     // Chữ dài chỉ cần đoạn đầu cho dòng xem trước; bỏ dấu định dạng (*đậm*...), thông báo nhóm dựng lại câu theo
     // danh bạ hiện tại - như khung chat
-    text: parseWhatsAppFormatting((notice?.text ?? String(row.text)).slice(0, 200)).text,
+    text: parseWhatsAppFormatting(
+      (notice?.text ?? (row.msg_type === "group_event" && lang ? localizeGroupNoticeText(String(row.text), lang) : String(row.text))).slice(0, 200),
+    ).text,
     attachmentKind: (row.att_kind as string | null) ?? null,
     attachmentName: (row.att_name as string | null) ?? null,
     recalled: row.recalled_at !== null,

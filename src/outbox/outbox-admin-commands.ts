@@ -6,6 +6,7 @@ import { findThread } from "../storage/message-read-queries.js";
 import { approveDraft, cancelOutboxItem, getOutboxItem, listOutbox, rejectDraft, type OutboxStatus } from "../storage/outbox-store.js";
 import { getKillSwitch, setKillSwitch } from "../storage/send-control-store.js";
 import { getSendSettings } from "../storage/send-settings-store.js";
+import { outboxT } from "../i18n/server-text.js";
 
 /**
  * Lệnh quản trị hàng đợi gửi ở terminal - bản rút gọn của trang Hàng đợi trên
@@ -73,7 +74,7 @@ export async function runOutboxAdminCommand(ctx: AdminContext, argv: string[]): 
       io.print(cancelOutboxItem(db, id) ? `Đã hủy #${id}.` : `#${id} không hủy được (không ở draft/approved).`);
       return 0;
     case "kill":
-      setKillSwitch(db, true, rest.join(" ") || "người dùng khóa tay");
+      setKillSwitch(db, true, rest.join(" ") || outboxT().t("killByHand"));
       io.print("Đã KHÓA mọi lần gửi.");
       return 0;
     case "unkill":

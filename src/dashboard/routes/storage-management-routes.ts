@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { BACKUP_NAME, storageSummaryState } from "../../archive/archive-storage-summary.js";
 import { MAX_REMOVE_ATTACHMENTS, MAX_REMOVE_THREADS, previewRemoval, removeAttachmentFiles, type RemovalTarget } from "../../archive/remove-attachment-files.js";
 import { findThread } from "../../storage/message-read-queries.js";
@@ -9,6 +9,7 @@ import { groupMosaicIfNoAvatar } from "../../storage/thread-list-extras.js";
 import type { DashboardContext } from "../dashboard-context.js";
 import { mediaUrl } from "../dashboard-dto-mappers.js";
 import type { StorageFile, StorageFilesResponse, StorageOverviewResponse, StorageRemoveRequest, StorageTab, StorageThreadsResponse } from "../storage-management-contract.js";
+import { apiT, type DashboardApiT } from "../../i18n/server-text.js";
 
 const clampInt = (raw: string | undefined, def: number, min: number, max: number) => {
   const n = Number(raw);
@@ -18,14 +19,14 @@ const TABS = new Set<FileTab>(["all", "photo", "video", "file", "voice"]);
 const SORTS = new Set<ThreadSizeSort>(["size", "newest", "oldest"]);
 
 /** Ngăn đọc / xóa nhầm: số đính kèm nguyên dương, mã hội thoại là chữ số, không quá trần mỗi lần */
-function parseTarget(body: Partial<StorageRemoveRequest> | null): RemovalTarget | string {
+function parseTarget(body: Partial<StorageRemoveRequest> | null, t: DashboardApiT): RemovalTarget | string {
   const ids = body?.attachmentIds ?? [];
   const threads = body?.threadIds ?? [];
-  if (!Array.isArray(ids) || !ids.every((x) => typeof x === "number" && Number.isInteger(x) && x > 0)) return "attachmentIds phải là số đính kèm";
-  if (!Array.isArray(threads) || !threads.every((x) => typeof x === "string" && /^[\w-]{1,64}$/.test(x))) return "threadIds phải là mã hội thoại";
-  if (ids.length === 0 && threads.length === 0) return "Chưa chọn gì để xóa";
-  if (ids.length > MAX_REMOVE_ATTACHMENTS) return `Mỗi lần tối đa ${MAX_REMOVE_ATTACHMENTS} file`;
-  if (threads.length > MAX_REMOVE_THREADS) return `Mỗi lần tối đa ${MAX_REMOVE_THREADS} hội thoại`;
+  if (!Array.isArray(ids) || !ids.every((x) => typeof x === "number" && Number.isInteger(x) && x > 0)) return t.t("attachmentIdsInvalid");
+  if (!Array.isArray(threads) || !threads.every((x) => typeof x === "string" && /^[\w-]{1,64}$/.test(x))) return t.t("threadIdsInvalid");
+  if (ids.length === 0 && threads.length === 0) return t.t("nothingSelectedToDelete");
+  if (ids.length > MAX_REMOVE_ATTACHMENTS) return t.t("removeFilesLimit", { max: MAX_REMOVE_ATTACHMENTS });
+  if (threads.length > MAX_REMOVE_THREADS) return t.t("removeThreadsLimit", { max: MAX_REMOVE_THREADS });
   return { attachmentIds: ids, threadIds: threads };
 }
 
@@ -97,16 +98,16 @@ export function storageManagementRoutes(ctx: DashboardContext): Hono {
     return c.json({ items: page.items.map((f) => toFile(f, names)), total: page.total, totalBytes: page.totalBytes } satisfies StorageFilesResponse);
   });
 
-  const target = async (req: Request) => parseTarget((await req.json().catch(() => null)) as Partial<StorageRemoveRequest> | null);
+  const target = async (c: Context) => parseTarget((await c.req.json().catch(() => null)) as Partial<StorageRemoveRequest> | null, apiT(c));
 
   app.post("/storage/remove-preview", async (c) => {
-    const t = await target(c.req.raw);
+    const t = await target(c);
     if (typeof t === "string") return c.json({ error: t }, 400);
     return c.json(previewRemoval(db, t));
   });
 
   app.post("/storage/remove", async (c) => {
-    const t = await target(c.req.raw);
+    const t = await target(c);
     if (typeof t === "string") return c.json({ error: t }, 400);
     const r = removeAttachmentFiles(db, ctx.paths.mediaDir, t);
     // Dung lượng ổ vừa đổi: đo lại ở nền
@@ -119,11 +120,11 @@ export function storageManagementRoutes(ctx: DashboardContext): Hono {
     const body = (await c.req.json().catch(() => null)) as { names?: unknown } | null;
     const names = body?.names;
     if (!Array.isArray(names) || names.length === 0 || !names.every((n) => typeof n === "string" && BACKUP_NAME.test(n))) {
-      return c.json({ error: "Tên bản sao không hợp lệ" }, 400);
+      return c.json({ error: apiT(c).t("backupNameInvalid") }, 400);
     }
     for (const name of names as string[]) {
       const file = path.join(ctx.paths.root, name);
-      if (path.dirname(file) !== path.resolve(ctx.paths.root) || !fs.existsSync(file)) return c.json({ error: `Không có bản sao ${name}` }, 404);
+      if (path.dirname(file) !== path.resolve(ctx.paths.root) || !fs.existsSync(file)) return c.json({ error: apiT(c).t("backupNotFound", { name }) }, 404);
     }
     for (const name of names as string[]) fs.rmSync(path.join(ctx.paths.root, name), { force: true });
     return c.json(overview(true) satisfies StorageOverviewResponse);

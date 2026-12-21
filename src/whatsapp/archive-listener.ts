@@ -8,6 +8,7 @@ import { recordConnectionEvent } from "../storage/connection-event-store.js";
 import { isGroupJid } from "./jid.js";
 import { chatStatesFromChats } from "./chat-states.js";
 import type { WaEvent, WaGroupMetadata, WhatsAppConnection } from "./whatsapp-port.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /** Hội thoại trong đợt lịch sử (Conversation của WhatsApp): nhóm có `name` = tên nhóm */
 export function groupNamesFromChats(chats: readonly unknown[]): WaGroupMetadata[] {
@@ -67,7 +68,7 @@ export function startArchiveListener(d: {
           if (e.state === "open") recordConnectionEvent(db, "connected");
           else if (e.state === "closed") {
             recordConnectionEvent(db, e.loggedOut ? "logged_out" : "closed", { code: e.closeCode ?? null, detail: e.closeReason ?? null });
-            finishHistory("incomplete", "Mất kết nối giữa đợt lịch sử");
+            finishHistory("incomplete", sessionT().t("backfillDisconnected"));
             if (e.loggedOut) d.onLoggedOut();
           }
           return;
@@ -131,7 +132,7 @@ export function startArchiveListener(d: {
   return {
     stop: () => {
       off();
-      finishHistory("incomplete", "Dừng giữa đợt lịch sử");
+      finishHistory("incomplete", sessionT().t("backfillStopped"));
       recordConnectionEvent(db, "stopped");
     },
     isConnected: () => d.conn.isOpen(),

@@ -1,5 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { groupNoticeText } from "../archive/group-notice-text.js";
+import { BACKEND_TEXT_LANG } from "../i18n/server-text.js";
+import type { Lang } from "../shared/i18n/lang.js";
 import type { GroupNotice } from "../archive/message-extras.js";
 import type { TextStyleSpan } from "./message-text-styles.js";
 import { getMeta } from "./thread-directory-store.js";
@@ -21,8 +23,8 @@ const boldSpan = (s: { start: number; end: number }): TextStyleSpan => ({
   strike: false,
 });
 
-/** Chuẩn bị truy vấn danh bạ một lần, dùng cho cả loạt tin */
-export function createNoticeRenderer(db: DatabaseSync): (notice: GroupNotice) => DisplayedNotice {
+/** Chuẩn bị truy vấn danh bạ một lần, dùng cho cả loạt tin. `lang`: dashboard theo yêu cầu; MCP: mặc định */
+export function createNoticeRenderer(db: DatabaseSync, lang: Lang = BACKEND_TEXT_LANG): (notice: GroupNotice) => DisplayedNotice {
   let contact: ReturnType<DatabaseSync["prepare"]> | null = null;
   let selfUid: string | null | undefined;
   const lookup = (uid: string) => {
@@ -31,7 +33,7 @@ export function createNoticeRenderer(db: DatabaseSync): (notice: GroupNotice) =>
   };
   return (notice) => {
     if (selfUid === undefined) selfUid = getMeta(db, "self_uid");
-    const n = groupNoticeText(notice, { selfUid, nameOf: (uid) => lookup(uid)?.name ?? null });
+    const n = groupNoticeText(notice, { selfUid, nameOf: (uid) => lookup(uid)?.name ?? null }, lang);
     const avatars = n.people.slice(0, MAX_AVATARS).map((userId) => {
       const who = lookup(userId);
       return { userId, name: who?.name ?? null, url: who?.avatar_url ?? null };

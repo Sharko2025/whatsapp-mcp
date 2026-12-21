@@ -16,6 +16,7 @@ import {
   type WhatsAppConnector,
   type LinkedDevice,
 } from "./whatsapp-port.js";
+import { sessionT } from "../i18n/server-text.js";
 
 /**
  * WhatsApp GIẢ trong bộ nhớ, điều khiển được từ test (tầng L2): cả daemon chạy trên nó không cần mạng hay số điện
@@ -173,7 +174,7 @@ export class FakeWhatsApp implements WhatsAppConnection {
   }
 
   private guard(): void {
-    if (!this.open) throw new Error("WhatsApp chưa kết nối");
+    if (!this.open) throw new Error(sessionT().t("notConnected"));
     if (this.failNext) {
       const err = this.failNext;
       this.failNext = null;
@@ -232,12 +233,12 @@ export class FakeWhatsApp implements WhatsAppConnection {
   }
 
   async sendPresence(jid: string, presence: "composing" | "paused"): Promise<void> {
-    if (!this.open) throw new Error("WhatsApp chưa kết nối");
+    if (!this.open) throw new Error(sessionT().t("notConnected"));
     this.sent.push({ op: "presence", jid, presence });
   }
 
   async downloadMedia(message: unknown): Promise<MediaDownload> {
-    if (!this.open) throw new Error("WhatsApp chưa kết nối");
+    if (!this.open) throw new Error(sessionT().t("notConnected"));
     const id = String((message as { key?: WaKey }).key?.id);
     const file = this.media.get(id);
     if (!file) {

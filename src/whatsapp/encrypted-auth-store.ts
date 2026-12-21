@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { sessionT } from "../i18n/server-text.js";
 
 /**
  * Khóa đăng nhập WhatsApp (khóa Signal của thiết bị liên kết = toàn quyền đọc / gửi tin của tài khoản): lưu trong một
@@ -99,7 +100,7 @@ export class EncryptedAuthStore {
     try {
       return Buffer.concat([decipher.update(buf.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString("utf-8");
     } catch {
-      throw new Error("Không giải mã được khóa WhatsApp: CREDENTIALS_ENCRYPTION_KEY khác khóa lúc liên kết, hoặc file hỏng. Liên kết lại thiết bị.");
+      throw new Error(sessionT().t("authDecryptFailed"));
     }
   }
 }
