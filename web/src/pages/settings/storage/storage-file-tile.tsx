@@ -4,6 +4,7 @@ import { IconCheck } from "../../../shared/dashboard-icons";
 import { FileTypeBadge } from "../../../shared/file-type-badge";
 import { formatFileSize } from "../../../shared/format-file-size";
 import { sameOriginUrl } from "../../../shared/same-origin-media-url";
+import { useSettingsStorageT } from "../../../i18n/settingsStorage.catalog";
 import { formatDuration } from "./storage-display-rules";
 
 /**
@@ -25,10 +26,11 @@ export function StorageFileTile({
   onToggle?: () => void;
   onOpen?: () => void;
 }) {
+  const { t, lang } = useSettingsStorageT();
   const url = sameOriginUrl(f.url);
   const visual = f.kind === "photo" || f.kind === "gif" || f.kind === "video";
   const duration = formatDuration(f.durationMs);
-  const title = [f.fileName, f.threadName, formatFileSize(f.sizeBytes)].filter(Boolean).join(" - ");
+  const title = [f.fileName, f.threadName, formatFileSize(f.sizeBytes, lang)].filter(Boolean).join(" - ");
 
   return (
     <div title={title} className={`relative aspect-square overflow-hidden rounded-md border border-line bg-tile ${selected ? "ring-2 ring-brand-500" : ""}`}>
@@ -43,10 +45,10 @@ export function StorageFileTile({
         <div className="flex h-full flex-col p-2">
           <FileTypeBadge name={f.fileName ?? (f.kind === "voice" ? "tin-thoai.aac" : "file")} size={compact ? 32 : 40} />
           <div className={`mt-1.5 min-h-0 flex-1 overflow-hidden break-all leading-snug text-ink ${compact ? "line-clamp-1 text-[11px]" : "line-clamp-2 text-[12.5px]"}`}>
-            {f.fileName ?? (f.kind === "voice" ? "Tin nhắn thoại" : "File")}
+            {f.fileName ?? (f.kind === "voice" ? t("voiceMessage") : t("file"))}
           </div>
           <div className="flex items-center gap-1">
-            <span className={`font-bold tabular-nums text-ink ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
+            <span className={`font-bold tabular-nums text-ink ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes, lang)}</span>
             {!compact && f.sharedWith > 0 && <SharedChip />}
           </div>
         </div>
@@ -59,7 +61,7 @@ export function StorageFileTile({
             </span>
           )}
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-[#2D2926]/60 px-1.5 pb-1 pt-4 text-white">
-            <span className={`font-bold tabular-nums ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes)}</span>
+            <span className={`font-bold tabular-nums ${compact ? "text-[11px]" : "text-[12.5px]"}`}>{formatFileSize(f.sizeBytes, lang)}</span>
             {!compact && f.sharedWith > 0 && <SharedChip />}
             {duration && <span className="ml-auto text-[11.5px] tabular-nums">{duration}</span>}
           </div>
@@ -70,7 +72,7 @@ export function StorageFileTile({
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`Xem ${f.fileName ?? "file"}`}
+          aria-label={t("viewFile", { name: f.fileName ?? t("file") })}
           className="absolute inset-0 z-[1] cursor-zoom-in hover:bg-[#2D2926]/10 focus-visible:outline-2 focus-visible:outline-brand-500"
         />
       )}
@@ -80,7 +82,7 @@ export function StorageFileTile({
           type="button"
           role="checkbox"
           aria-checked={selected}
-          aria-label={selected ? "Bỏ chọn file" : "Chọn file"}
+          aria-label={selected ? t("unselectFile") : t("selectFile")}
           onClick={onToggle}
           className="absolute right-0 top-0 z-[2] p-1.5"
         >
@@ -97,9 +99,10 @@ export function StorageFileTile({
 
 /** Nhãn "Dùng chung": tin khác cũng dùng đúng file này - xóa ở đây thì ổ chưa trống ra */
 function SharedChip() {
+  const { t } = useSettingsStorageT();
   return (
-    <span title="Tin khác cũng dùng đúng file này: xóa ở đây thì file vẫn giữ trên ổ cho tin kia" className="rounded bg-[#0031A7] px-1 text-[10.5px] font-bold text-white">
-      Dùng chung
+    <span title={t("sharedHint")} className="rounded bg-[#0031A7] px-1 text-[10.5px] font-bold text-white">
+      {t("shared")}
     </span>
   );
 }

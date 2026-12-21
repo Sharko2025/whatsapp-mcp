@@ -22,7 +22,7 @@ describe("mục kết nối ở Tổng quan", () => {
       gap("a", "b", { daemonStopped: true }),
       gap("a", "b", { closeCode: 1006 }),
       gap("a", "b"),
-    ].map((g) => gapReason(g).label);
+    ].map((g) => gapReason(g, "vi").label);
     assert.deepEqual(labels, ["Nghi mất tin", "Chưa nối lại", "Máy ngủ", "Daemon tắt", "Mất mạng · mã 1006", "Mất kết nối"]);
   });
 
@@ -33,24 +33,43 @@ describe("mục kết nối ở Tổng quan", () => {
       { at: "1", kind: "closed", code: null, detail: "Tiến trình dừng đột ngột (ghi bù lúc khởi động lại)" },
     ];
     assert.deepEqual(visibleConnectionEvents(events).map((e) => e.kind), ["connected", "closed"]);
-    assert.equal(shortEventDetail(events[2]!.detail), "Daemon tắt (tắt máy / khởi động lại)");
-    assert.equal(shortEventDetail("Máy ngủ hoặc tiến trình bị treo (ghi bù khi chạy tiếp)"), "Máy ngủ / tiến trình bị treo");
-    assert.equal(shortEventDetail("Nghe tiếp sau khi máy thức"), "Nghe tiếp sau khi máy thức");
-    assert.equal(shortEventDetail(null), null);
+    assert.equal(shortEventDetail(events[2]!.detail, "vi"), "Daemon tắt (tắt máy / khởi động lại)");
+    assert.equal(shortEventDetail("Máy ngủ hoặc tiến trình bị treo (ghi bù khi chạy tiếp)", "vi"), "Máy ngủ / tiến trình bị treo");
+    assert.equal(shortEventDetail("Nghe tiếp sau khi máy thức", "vi"), "Nghe tiếp sau khi máy thức");
+    assert.equal(shortEventDetail(null, "vi"), null);
   });
 
   it("nhãn lấy bù: đủ (kèm số tin), có thể thiếu (kèm lý do), chưa rõ; khoảng chưa gắn thì không có nhãn", () => {
-    const filled = gapBackfillBadge(gap("a", "b", { backfill: "filled", backfillItems: 20, messagesInGap: 30 }));
+    const filled = gapBackfillBadge(gap("a", "b", { backfill: "filled", backfillItems: 20, messagesInGap: 30 }), "vi");
     assert.deepEqual([filled?.label, filled?.tone], ["Đã lấy bù đủ · 30 tin", "green"]);
-    const missing = gapBackfillBadge(gap("a", "b", { backfill: "incomplete", backfillDetail: "Chạm trần trang", messagesInGap: 3 }));
+    const missing = gapBackfillBadge(gap("a", "b", { backfill: "incomplete", backfillDetail: "Chạm trần trang", messagesInGap: 3 }), "vi");
     assert.deepEqual([missing?.label, missing?.tone], ["Có thể thiếu tin", "amber"]);
     assert.match(missing?.title ?? "", /Chạm trần trang/);
     assert.match(missing?.title ?? "", /đồng bộ từ điện thoại/);
-    const unknown = gapBackfillBadge(gap("a", "b", { backfill: "unknown", messagesInGap: 0 }));
+    const unknown = gapBackfillBadge(gap("a", "b", { backfill: "unknown", messagesInGap: 0 }), "vi");
     assert.equal(unknown?.label, "Chưa rõ đã lấy bù · 0 tin");
     assert.match(unknown?.title ?? "", /đồng bộ từ điện thoại ngày đó/);
-    const synced = gapBackfillBadge(gap("a", "b", { backfill: "synced", messagesInGap: 7 }));
+    const synced = gapBackfillBadge(gap("a", "b", { backfill: "synced", messagesInGap: 7 }), "vi");
     assert.deepEqual([synced?.label, synced?.tone], ["Đã đồng bộ từ điện thoại · 7 tin", "green"]);
-    assert.equal(gapBackfillBadge(gap("a", null)), null);
+    assert.equal(gapBackfillBadge(gap("a", null), "vi"), null);
+  });
+
+  it("tiếng Anh: cùng quy tắc, chữ tiếng Anh", () => {
+    assert.deepEqual(
+      [gap("a", "b", { suspected: true }), gap("a", null), gap("a", "b", { closeCode: 1006 }), gap("a", "b")].map((g) => gapReason(g, "en").label),
+      ["Possible missed messages", "Not reconnected", "Network lost · code 1006", "Disconnected"],
+    );
+    assert.equal(shortEventDetail("Tiến trình dừng đột ngột (ghi bù lúc khởi động lại)", "en"), "Daemon stopped (shutdown / restart)");
+    assert.equal(shortEventDetail("Nghe tiếp sau khi máy thức", "en"), "Nghe tiếp sau khi máy thức");
+    // Máy chủ gửi ghi chú tiếng Anh khi yêu cầu bằng tiếng Anh
+    assert.equal(shortEventDetail("The process stopped suddenly (recorded on restart)", "en"), "Daemon stopped (shutdown / restart)");
+    assert.equal(shortEventDetail("The computer slept or the process froze (recorded on resume)", "en"), "Computer asleep / process frozen");
+    assert.equal(shortEventDetail("The process stopped suddenly (recorded on restart)", "vi"), "Daemon tắt (tắt máy / khởi động lại)");
+    const filled = gapBackfillBadge(gap("a", "b", { backfill: "filled", backfillItems: 20, messagesInGap: 30 }), "en");
+    assert.equal(filled?.label, "Fully backfilled · 30 msgs");
+    assert.match(filled?.title ?? "", /\(20 messages\)/);
+    const missing = gapBackfillBadge(gap("a", "b", { backfill: "incomplete", messagesInGap: 3 }), "en");
+    assert.equal(missing?.label, "May be missing messages");
+    assert.match(missing?.title ?? "", /^Backfill stopped partway\. .*Settings › Sync and backup/);
   });
 });

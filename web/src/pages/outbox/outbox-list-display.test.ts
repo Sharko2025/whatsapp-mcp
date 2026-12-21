@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { OutboxItem } from "../../archive-api-types";
-import { attention, canSendNow, groupByDay, OUTBOX_TABS, statusLine, tabCount } from "./outbox-list-display";
+import { attention, canSendNow, groupByDay, modeKey, OUTBOX_TABS, statusLine, tabCount } from "./outbox-list-display";
 
 const TZ = "Asia/Ho_Chi_Minh";
 const NOW = new Date("2026-11-09T14:00:00.000Z"); // 21:00 ngày 09/11 giờ VN
@@ -44,6 +44,7 @@ describe("trang Hàng đợi: hiển thị", () => {
         item({ createdAt: "2026-11-05T02:00:00.000Z" }),
       ],
       TZ,
+      "vi",
       NOW,
     );
     assert.deepEqual(
@@ -57,17 +58,17 @@ describe("trang Hàng đợi: hiển thị", () => {
   });
 
   it("chữ trạng thái kèm giờ: cùng ngày tạo chỉ giờ, khác ngày kèm ngày; hẹn giờ tương lai ghi giờ gửi", () => {
-    assert.deepEqual(statusLine(item({ finishedAt: "2026-11-09T13:11:30.000Z" }), TZ, NOW), { text: "Đã gửi 20:11", tone: "green", icon: "check" });
-    assert.equal(statusLine(item({ status: "approved", notBefore: "2026-11-10T01:00:00.000Z" }), TZ, NOW).text, "Gửi lúc 10/11 08:00");
-    assert.equal(statusLine(item({ status: "approved", notBefore: "2026-11-09T10:00:00.000Z" }), TZ, NOW).text, "Chờ gửi");
-    assert.equal(statusLine(item({ status: "failed", finishedAt: "2026-11-09T13:12:00.000Z" }), TZ, NOW).text, "Lỗi 20:12");
-    assert.equal(statusLine(item({ status: "draft" }), TZ, NOW).text, "Nháp chờ duyệt");
+    assert.deepEqual(statusLine(item({ finishedAt: "2026-11-09T13:11:30.000Z" }), TZ, "vi", NOW), { text: "Đã gửi 20:11", tone: "green", icon: "check" });
+    assert.equal(statusLine(item({ status: "approved", notBefore: "2026-11-10T01:00:00.000Z" }), TZ, "vi", NOW).text, "Gửi lúc 10/11 08:00");
+    assert.equal(statusLine(item({ status: "approved", notBefore: "2026-11-09T10:00:00.000Z" }), TZ, "vi", NOW).text, "Chờ gửi");
+    assert.equal(statusLine(item({ status: "failed", finishedAt: "2026-11-09T13:12:00.000Z" }), TZ, "vi", NOW).text, "Lỗi 20:12");
+    assert.equal(statusLine(item({ status: "draft" }), TZ, "vi", NOW).text, "Nháp chờ duyệt");
   });
 
   it("tin đã thu hồi / đang thu hồi hiện thay cho Đã gửi; thu hồi lỗi thì vẫn là Đã gửi", () => {
-    assert.equal(statusLine(item({ recalledAt: "2026-11-09T13:45:00.000Z" }), TZ, NOW).text, "Đã thu hồi 20:45");
-    assert.equal(statusLine(item({ recallRequestedAt: "2026-11-09T13:45:00.000Z" }), TZ, NOW).text, "Đang thu hồi...");
-    assert.equal(statusLine(item({ recallRequestedAt: "x", recallError: "quá hạn", finishedAt: "2026-11-09T13:11:30.000Z" }), TZ, NOW).text, "Đã gửi 20:11");
+    assert.equal(statusLine(item({ recalledAt: "2026-11-09T13:45:00.000Z" }), TZ, "vi", NOW).text, "Đã thu hồi 20:45");
+    assert.equal(statusLine(item({ recallRequestedAt: "2026-11-09T13:45:00.000Z" }), TZ, "vi", NOW).text, "Đang thu hồi...");
+    assert.equal(statusLine(item({ recallRequestedAt: "x", recallError: "quá hạn", finishedAt: "2026-11-09T13:11:30.000Z" }), TZ, "vi", NOW).text, "Đã gửi 20:11");
   });
 
   it("tô nền tin cần xử lý; số trên tab chỉ ở Nháp và Lỗi (Lỗi = failed + rejected)", () => {
@@ -79,6 +80,30 @@ describe("trang Hàng đợi: hiển thị", () => {
       OUTBOX_TABS.map((t) => tabCount(t, counts)),
       [0, 2, 0, 0, 0, 2, 0],
     );
+  });
+});
+
+describe("trang Hàng đợi: tiếng Anh", () => {
+  it("nhóm ngày: Today, Yesterday, rồi thứ + ngày bằng tiếng Anh", () => {
+    const groups = groupByDay(
+      [item({ createdAt: "2026-11-09T13:11:00.000Z" }), item({ createdAt: "2026-11-08T11:14:00.000Z" }), item({ createdAt: "2026-11-05T02:00:00.000Z" })],
+      TZ,
+      "en",
+      NOW,
+    );
+    assert.deepEqual(groups.map((g) => g.label), ["Today", "Yesterday", "Thursday, 05/11/2026"]);
+  });
+
+  it("chữ trạng thái tiếng Anh, giờ giữ nguyên dạng số", () => {
+    assert.equal(statusLine(item({ finishedAt: "2026-11-09T13:11:30.000Z" }), TZ, "en", NOW).text, "Sent 20:11");
+    assert.equal(statusLine(item({ status: "approved", notBefore: "2026-11-10T01:00:00.000Z" }), TZ, "en", NOW).text, "Sends at 10/11 08:00");
+    assert.equal(statusLine(item({ status: "draft" }), TZ, "en", NOW).text, "Draft, awaiting approval");
+    assert.equal(statusLine(item({ status: "rejected", finishedAt: "2026-11-09T13:12:00.000Z" }), TZ, "en", NOW).text, "Rejected 20:12");
+    assert.equal(statusLine(item({ recalledAt: "2026-11-09T13:45:00.000Z" }), TZ, "en", NOW).text, "Deleted 20:45");
+  });
+
+  it("loại tin: lô, chuyển tiếp, tin lẻ", () => {
+    assert.deepEqual([item({ mode: "batch" }), item({ forwarded: true }), item({})].map(modeKey), ["modeBatch", "modeForwarded", "modeSingle"]);
   });
 });
 

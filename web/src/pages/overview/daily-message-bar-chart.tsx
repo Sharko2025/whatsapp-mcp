@@ -1,5 +1,5 @@
 import type { DailyCount } from "../../archive-api-types";
-import { formatNumber } from "../../shared/ui-bits";
+import { useOverviewT } from "../../i18n/overview.catalog";
 
 /**
  * Biểu đồ cột chồng theo ngày: phần dưới là tin NHẬN, phần trên là tin GỬI.
@@ -30,7 +30,8 @@ function niceMax(max: number): number {
 }
 
 export function DailyMessageBarChart({ data }: { data: DailyCount[] }) {
-  if (data.length === 0) return <p className="py-10 text-center text-[14px] text-ink-soft/70">Chưa có dữ liệu.</p>;
+  const { t, fmt } = useOverviewT();
+  if (data.length === 0) return <p className="py-10 text-center text-[14px] text-ink-soft/70">{t("noData")}</p>;
 
   const top = niceMax(Math.max(...data.map((d) => d.incoming + d.outgoing), 0));
   const ticks = Array.from({ length: 5 }, (_, i) => Math.round((top / 4) * (4 - i)));
@@ -40,10 +41,10 @@ export function DailyMessageBarChart({ data }: { data: DailyCount[] }) {
     <div>
       <div className="mb-3 flex flex-wrap gap-4 text-[12px] text-ink-soft">
         <span className="flex items-center gap-1.5">
-          <span className={`h-2.5 w-2.5 rounded-sm ${INCOMING}`} /> Tin nhận
+          <span className={`h-2.5 w-2.5 rounded-sm ${INCOMING}`} /> {t("received")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className={`h-2.5 w-2.5 rounded-sm ${OUTGOING}`} /> Tin gửi
+          <span className={`h-2.5 w-2.5 rounded-sm ${OUTGOING}`} /> {t("sent")}
         </span>
       </div>
 
@@ -51,7 +52,7 @@ export function DailyMessageBarChart({ data }: { data: DailyCount[] }) {
         <div className="flex h-48 w-10 shrink-0 flex-col justify-between text-right text-[11px] tabular-nums text-ink-soft">
           {ticks.map((v, i) => (
             <span key={i} className="leading-none">
-              {formatNumber(v)}
+              {fmt.number(v)}
             </span>
           ))}
         </div>
@@ -71,7 +72,7 @@ export function DailyMessageBarChart({ data }: { data: DailyCount[] }) {
                 <div
                   key={d.day}
                   className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-                  title={`${d.day}: nhận ${formatNumber(d.incoming)}, gửi ${formatNumber(d.outgoing)}`}
+                  title={t("barTitle", { day: d.day, incoming: fmt.number(d.incoming), outgoing: fmt.number(d.outgoing) })}
                 >
                   {/* Ngày có tin mà cột thấp quá thì vẫn giữ tối thiểu 3px để không lẫn với ngày trống */}
                   <div

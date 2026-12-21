@@ -25,8 +25,9 @@ describe("hiển thị dung lượng kho", () => {
   });
 
   it("nhãn ổ, link tải về, thời lượng video", () => {
-    assert.equal(driveLabel("D:\\du-an\\kho\\data\\accounts\\1"), "Ổ D:");
-    assert.equal(driveLabel("/home/a/data"), "/home/a/data");
+    assert.equal(driveLabel("D:\\du-an\\kho\\data\\accounts\\1", "vi"), "Ổ D:");
+    assert.equal(driveLabel("D:\\du-an\\kho", "en"), "Drive D:");
+    assert.equal(driveLabel("/home/a/data", "vi"), "/home/a/data");
     assert.equal(downloadUrlOf("/api/media/5?v=abc"), "/api/media/5?v=abc&download=1");
     assert.equal(downloadUrlOf("/api/media/5"), "/api/media/5?download=1");
     assert.equal(formatDuration(249_000), "04:09");
@@ -50,9 +51,12 @@ describe("hiển thị dung lượng kho", () => {
 
 describe("nhật ký tin thô", () => {
   it("ghi số ngày + khoảng ngày; khác năm thì kèm năm; số đo cũ chưa có thì câu chung", () => {
-    assert.equal(journalRangeText({ count: 5, first: "2026-03-01", last: "2026-03-05" }), "5 ngày (01/03 - 05/03)");
-    assert.equal(journalRangeText({ count: 1, first: "2026-11-11", last: "2026-11-11" }), "1 ngày (11/11)");
-    assert.equal(journalRangeText({ count: 40, first: "2026-12-20", last: "2027-01-28" }), "40 ngày (20/12/2026 - 28/01/2027)");
-    assert.equal(journalRangeText(undefined), "Mỗi ngày một file");
+    assert.equal(journalRangeText({ count: 5, first: "2026-03-01", last: "2026-03-05" }, "vi"), "5 ngày (01/03 - 05/03)");
+    assert.equal(journalRangeText({ count: 1, first: "2026-11-11", last: "2026-11-11" }, "vi"), "1 ngày (11/11)");
+    assert.equal(journalRangeText({ count: 40, first: "2026-12-20", last: "2027-01-28" }, "vi"), "40 ngày (20/12/2026 - 28/01/2027)");
+    assert.equal(journalRangeText(undefined, "vi"), "Mỗi ngày một file");
+    assert.equal(journalRangeText({ count: 1, first: "2026-11-11", last: "2026-11-11" }, "en"), "1 day (11/11)");
+    assert.equal(journalRangeText({ count: 40, first: "2026-12-20", last: "2027-01-28" }, "en"), "40 days (20/12/2026 - 28/01/2027)");
+    assert.equal(journalRangeText(undefined, "en"), "One file per day");
   });
 });

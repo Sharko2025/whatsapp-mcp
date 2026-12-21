@@ -19,13 +19,13 @@ const SAVED: SendSettings = {
 
 describe("validateDraft", () => {
   it("form chưa sửa thì hợp lệ và parse lại đúng số", () => {
-    const r = validateDraft(toDraft(SAVED));
+    const r = validateDraft(toDraft(SAVED), "vi");
     assert.deepEqual(r.errors, {});
     assert.deepEqual(r.values, SAVED);
   });
 
   it("báo lỗi ô rỗng, số lẻ, ngoài khoảng", () => {
-    const r = validateDraft({ ...toDraft(SAVED), singleMinGapSeconds: "", batchDailyCap: "1.5", batchMaxItems: "0" });
+    const r = validateDraft({ ...toDraft(SAVED), singleMinGapSeconds: "", batchDailyCap: "1.5", batchMaxItems: "0" }, "vi");
     assert.equal(r.values, null);
     assert.ok(r.errors.singleMinGapSeconds);
     assert.ok(r.errors.batchDailyCap);
@@ -33,18 +33,28 @@ describe("validateDraft", () => {
   });
 
   it("nhịp ngắn nhất lớn hơn dài nhất là lỗi", () => {
-    const r = validateDraft({ ...toDraft(SAVED), batchMinGapSeconds: "200", batchMaxGapSeconds: "100" });
+    const r = validateDraft({ ...toDraft(SAVED), batchMinGapSeconds: "200", batchMaxGapSeconds: "100" }, "vi");
     assert.ok(r.errors.batchMaxGapSeconds);
   });
 
   it("nhịp tra số ngắn nhất lớn hơn dài nhất là lỗi", () => {
-    const r = validateDraft({ ...toDraft(SAVED), lookupMinGapSeconds: "30", lookupMaxGapSeconds: "10" });
+    const r = validateDraft({ ...toDraft(SAVED), lookupMinGapSeconds: "30", lookupMaxGapSeconds: "10" }, "vi");
     assert.ok(r.errors.lookupMaxGapSeconds);
   });
 
   it("giờ kết thúc khung lô phải sau giờ bắt đầu", () => {
-    const r = validateDraft({ ...toDraft(SAVED), batchWindowStartHour: "22", batchWindowEndHour: "22" });
+    const r = validateDraft({ ...toDraft(SAVED), batchWindowStartHour: "22", batchWindowEndHour: "22" }, "vi");
     assert.ok(r.errors.batchWindowEndHour);
+  });
+});
+
+describe("validateDraft: câu lỗi theo ngôn ngữ", () => {
+  it("tiếng Việt giữ câu cũ, tiếng Anh có câu riêng", () => {
+    const bad = { ...toDraft(SAVED), singleMinGapSeconds: "x", batchMaxItems: "0", batchWindowStartHour: "22", batchWindowEndHour: "22" };
+    const vi = validateDraft(bad, "vi").errors;
+    assert.deepEqual([vi.singleMinGapSeconds, vi.batchMaxItems, vi.batchWindowEndHour], ["Nhập số nguyên.", "Trong khoảng 1 - 500.", "Giờ kết thúc phải sau giờ bắt đầu."]);
+    const en = validateDraft(bad, "en").errors;
+    assert.deepEqual([en.singleMinGapSeconds, en.batchMaxItems, en.batchWindowEndHour], ["Enter a whole number.", "Between 1 and 500.", "The end hour must be after the start hour."]);
   });
 });
 

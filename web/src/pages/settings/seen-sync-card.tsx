@@ -3,6 +3,7 @@ import type { SeenSyncResponse } from "../../archive-api-types";
 import { api, errorText } from "../../dashboard-api-client";
 import { IconWarning } from "../../shared/dashboard-icons";
 import { ErrorNote, SectionCard, ToggleKnob } from "../../shared/ui-bits";
+import { useSettingsT } from "../../i18n/settings.catalog";
 
 const POLL_MS = 1_000;
 const MAX_POLLS = 12;
@@ -13,6 +14,7 @@ const MAX_POLLS = 12;
  * WhatsApp xem số đang bật hay tắt "Thông báo đã xem", để cảnh báo người gửi có thể thấy dấu tích xanh.
  */
 export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
+  const { t } = useSettingsT();
   const [state, setState] = useState<SeenSyncResponse | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,7 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
   }
 
   return (
-    <SectionCard title="Đồng bộ đã đọc sang điện thoại" subtitle="Đọc tin trên web thì WhatsApp trên điện thoại cũng hết số chưa đọc">
+    <SectionCard title={t("seenTitle")} subtitle={t("seenSubtitle")}>
       {error && <ErrorNote message={error} />}
       <button
         type="button"
@@ -66,17 +68,15 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
         className="flex w-full items-center gap-3 py-1 text-left text-[15px] text-ink disabled:opacity-60"
       >
         <ToggleKnob on={state?.enabled ?? false} />
-        {state?.enabled ? "Đang bật" : "Đang tắt"}
+        {state?.enabled ? t("on") : t("off")}
       </button>
       {readOnly ? (
-        <p className="mt-2 text-[13px] text-ink-soft">Số này đang Chỉ đọc nên không báo gì về WhatsApp.</p>
+        <p className="mt-2 text-[13px] text-ink-soft">{t("seenReadOnly")}</p>
       ) : (
         state && (
           <>
             <p className="mt-2 text-[13.5px] text-ink">
-              {state.enabled
-                ? "Bạn đọc tin trên web thì số chưa đọc trên điện thoại tự mất. Nếu tắt, số đó vẫn còn cho tới khi bạn mở tin trên điện thoại."
-                : "Bạn đọc tin trên web rồi nhưng số chưa đọc trên điện thoại VẪN CÒN, cho tới khi bạn mở tin trên điện thoại. Bật lại để số đó tự mất."}
+              {state.enabled ? t("seenOnBody") : t("seenOffBody")}
             </p>
             <SeenStatusNote shown={state.accountShowsSeen} checking={checking} enabled={state.enabled} />
           </>
@@ -87,19 +87,17 @@ export function SeenSyncCard({ readOnly }: { readOnly: boolean }) {
 }
 
 function SeenStatusNote({ shown, checking, enabled }: { shown: boolean | null; checking: boolean; enabled: boolean }) {
-  if (checking) return <p className="mt-2 text-[13px] text-ink-soft">Đang xem cài đặt "Thông báo đã xem" trong WhatsApp của bạn...</p>;
+  const { t } = useSettingsT();
+  if (checking) return <p className="mt-2 text-[13px] text-ink-soft">{t("seenChecking")}</p>;
   if (shown === false) {
-    return <p className="mt-2 text-[13px] text-ink-soft">WhatsApp của bạn đang TẮT "Thông báo đã xem": người gửi không thấy dấu tích xanh khi bạn đọc trên web.</p>;
+    return <p className="mt-2 text-[13px] text-ink-soft">{t("seenReceiptsOff")}</p>;
   }
   // Đã tắt đồng bộ thì không báo gì về WhatsApp, không có gì để cảnh báo
   if (!enabled) return null;
   return (
     <p className="mt-2 flex items-start gap-1.5 text-[13px] font-bold text-ink">
       <IconWarning size={15} className="mt-0.5 shrink-0" />
-      <span>
-        {shown ? 'WhatsApp của bạn đang BẬT "Thông báo đã xem"' : 'Chưa biết WhatsApp của bạn đang bật hay tắt "Thông báo đã xem"'}: người
-        gửi có thể thấy dấu tích xanh khi bạn đọc trên web, như khi đọc trên điện thoại. Không muốn thì tắt "Thông báo đã xem" trong WhatsApp trên điện thoại (Cài đặt › Quyền riêng tư).
-      </span>
+      <span>{t("seenBlueTicks", { status: shown ? t("seenReceiptsOn") : t("seenReceiptsUnknown") })}</span>
     </p>
   );
 }

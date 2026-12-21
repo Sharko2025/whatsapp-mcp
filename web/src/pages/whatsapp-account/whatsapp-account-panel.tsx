@@ -4,6 +4,7 @@ import { api, errorText } from "../../dashboard-api-client";
 import { useDashboardShell } from "../../layout/dashboard-shell-context";
 import { useConfirmDialog } from "../../shared/confirm-dialog";
 import { ErrorNote } from "../../shared/ui-bits";
+import { useWhatsAppAccountT } from "../../i18n/whatsappAccount.catalog";
 import { WhatsAppLinkChooser, WhatsAppLinkPanel } from "./whatsapp-link-panel";
 import { nickLabel, WhatsAppNumberListCard } from "./whatsapp-number-list-card";
 import { WhatsAppSessionStatusCard, type SessionAction } from "./whatsapp-session-status-card";
@@ -16,6 +17,7 @@ type Action = SessionAction | "switch";
  */
 export function WhatsAppAccountPanel() {
   const { session, applySession, me } = useDashboardShell();
+  const { t } = useWhatsAppAccountT();
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<AccountSummary[] | null>(null);
@@ -47,10 +49,9 @@ export function WhatsAppAccountPanel() {
   async function startLink(phone?: string) {
     if (session?.state === "running" || session?.state === "logging_in") {
       const ok = await confirm({
-        title: "Liên kết số khác?",
-        message:
-          "Số đang dùng sẽ dừng nghe tin trong lúc liên kết (khóa vẫn giữ, chuyển lại không cần liên kết lại). Liên kết số nào thì kho chuyển sang số đó.",
-        confirmLabel: "Tạo mã",
+        title: t("linkOtherTitle"),
+        message: t("linkOtherMessage"),
+        confirmLabel: t("linkOtherConfirm"),
         tone: "normal",
       });
       if (!ok) return;
@@ -62,12 +63,10 @@ export function WhatsAppAccountPanel() {
   async function switchTo(target: AccountSummary) {
     const current = accounts?.find((a) => a.active);
     const ok = await confirm({
-      title: `Chuyển sang ${nickLabel(target)}?`,
+      title: t("switchTitle", { name: nickLabel(target) }),
       message:
-        `${current ? `Số ${nickLabel(current)} sẽ dừng nghe tin, dữ liệu vẫn giữ nguyên. ` : ""}` +
-        "Khi quay lại một số, tin đến trong lúc số đó không chạy được điện thoại gửi bù (nếu số đó không quá 14 ngày không mở WhatsApp)." +
-        (target.hasCredentials ? "" : " Số này cần liên kết lại sau khi chuyển."),
-      confirmLabel: "Chuyển",
+        (current ? t("switchCurrentStops", { name: nickLabel(current) }) : "") + t("switchBody") + (target.hasCredentials ? "" : t("switchNeedsRelink")),
+      confirmLabel: t("switchConfirm"),
       tone: "normal",
     });
     if (ok) await run("switch", () => api.activateAccount(target.id));
@@ -76,10 +75,9 @@ export function WhatsAppAccountPanel() {
   async function toggleReadOnly(target: AccountSummary) {
     if (target.readOnly) {
       const ok = await confirm({
-        title: `Mở gửi tin cho ${nickLabel(target)}?`,
-        message:
-          "Sau khi mở, Claude (qua MCP) và dashboard gửi được tin thay số này - chỉ tới hội thoại đã có hoặc người trong danh bạ. Chỉ mở với số của chính bạn - số mượn hay số đang thử thì để Chỉ đọc.",
-        confirmLabel: "Mở gửi tin",
+        title: t("sendingOnTitle", { name: nickLabel(target) }),
+        message: t("sendingOnMessage"),
+        confirmLabel: t("sendingOnConfirm"),
         tone: "danger",
       });
       if (!ok) return;

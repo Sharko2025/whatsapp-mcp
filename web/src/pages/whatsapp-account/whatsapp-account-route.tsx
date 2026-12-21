@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { useDashboardShell } from "../../layout/dashboard-shell-context";
 import { PageHeader } from "../../layout/page-header";
 import { IconSignal } from "../../shared/dashboard-icons";
+import { useWhatsAppAccountT } from "../../i18n/whatsappAccount.catalog";
 import { WhatsAppAccountPanel } from "./whatsapp-account-panel";
 
 /**
@@ -12,6 +13,7 @@ import { WhatsAppAccountPanel } from "./whatsapp-account-panel";
  */
 export function WhatsAppAccountRoute() {
   const { session, openSettings } = useDashboardShell();
+  const { t } = useWhatsAppAccountT();
   const hadAccountOnEntry = useRef(session?.account != null);
   const hasAccount = session?.account != null;
 
@@ -23,7 +25,7 @@ export function WhatsAppAccountRoute() {
   if (hasAccount) return <Navigate to="/threads" replace />;
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <PageHeader icon={IconSignal} title="Tài khoản WhatsApp" subtitle="Liên kết số WhatsApp để kho bắt đầu lưu tin" />
+      <PageHeader icon={IconSignal} title={t("pageTitle")} subtitle={t("pageSubtitle")} />
       <WhatsAppAccountPanel />
     </div>
   );

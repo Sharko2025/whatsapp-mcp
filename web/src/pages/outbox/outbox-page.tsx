@@ -9,6 +9,7 @@ import { IconInbox } from "../../shared/dashboard-icons";
 import { KillSwitchBanner } from "../../shared/kill-switch-banner";
 import { formatDateTime } from "../../shared/format-archive-time";
 import { EmptyState, ErrorNote, LoadingText } from "../../shared/ui-bits";
+import { useOutboxT } from "../../i18n/outbox.catalog";
 import { OutboxItemRow } from "./outbox-item-row";
 import { groupByDay, OUTBOX_TABS, tabCount } from "./outbox-list-display";
 
@@ -21,6 +22,7 @@ const REFRESH_MS = 10_000;
  */
 export function OutboxPage() {
   const tz = useArchiveTimeZone();
+  const { t, tp, lang } = useOutboxT();
   const [params, setParams] = useSearchParams();
   const tab = OUTBOX_TABS.find((t) => t.key === params.get("tab")) ?? OUTBOX_TABS[0]!;
   const [items, setItems] = useState<OutboxItem[] | null>(null);
@@ -55,17 +57,13 @@ export function OutboxPage() {
 
   async function act(item: OutboxItem, action: "approve" | "cancel" | "recall" | "send-now") {
     const name = item.threadName?.trim() || item.threadId;
-    const files = item.files.length > 0 ? ` (kèm ${item.files.length} file)` : "";
+    const files = item.files.length > 0 ? tp("withFiles", item.files.length) : "";
     const at = item.notBefore ? formatDateTime(item.notBefore, tz) : "";
     const options: Record<typeof action, ConfirmOptions> = {
-      approve: { title: "Duyệt tin này?", message: `Tin tới "${name}" sẽ vào hàng chờ gửi và được gửi theo nhịp đã cài.`, confirmLabel: "Duyệt", tone: "normal" },
-      "send-now": { title: "Gửi ngay tin này?", message: `Tin tới "${name}"${files} đang hẹn ${at} sẽ được gửi ngay bây giờ.`, confirmLabel: "Gửi ngay", tone: "normal" },
-      recall: {
-        title: "Thu hồi tin này?",
-        message: `Tin đã gửi tới "${name}" sẽ bị xóa với mọi người trên WhatsApp: mọi người trong hội thoại thấy "Tin nhắn này đã bị xóa". WhatsApp chỉ cho xóa trong khoảng 2 ngày sau khi gửi. Không hoàn tác được.`,
-        confirmLabel: "Thu hồi",
-      },
-      cancel: { title: "Hủy tin này?", message: `Tin tới "${name}" sẽ không được gửi. Không hoàn tác được.`, confirmLabel: "Hủy tin" },
+      approve: { title: t("approveTitle"), message: t("approveMessage", { name }), confirmLabel: t("approve"), tone: "normal" },
+      "send-now": { title: t("sendNowTitle"), message: t("sendNowMessage", { name, files, at }), confirmLabel: t("sendNow"), tone: "normal" },
+      recall: { title: t("recallTitle"), message: t("recallMessage", { name }), confirmLabel: t("recallConfirm") },
+      cancel: { title: t("cancelTitle"), message: t("cancelMessage", { name }), confirmLabel: t("cancelConfirm") },
     };
     const ok = await confirm(options[action]);
     if (!ok) return;
@@ -90,30 +88,30 @@ export function OutboxPage() {
         <header className="flex items-center gap-2.5 px-4 pt-4">
           <IconInbox size={22} className="text-brand-500" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-[17px] font-bold text-ink">Hàng đợi gửi</h1>
-            <p className="text-[12.5px] text-ink-soft">Tin chờ duyệt, chờ gửi và lịch sử gửi - tự cập nhật</p>
+            <h1 className="text-[17px] font-bold text-ink">{t("pageTitle")}</h1>
+            <p className="text-[12.5px] text-ink-soft">{t("pageSubtitle")}</p>
           </div>
-          <button type="button" onClick={() => void load()} title="Làm mới" aria-label="Làm mới" className="rounded-full p-2 text-ink-soft hover:bg-tile hover:text-ink">
+          <button type="button" onClick={() => void load()} title={t("refresh")} aria-label={t("refresh")} className="rounded-full p-2 text-ink-soft hover:bg-tile hover:text-ink">
             <IconRefresh size={18} />
           </button>
         </header>
 
         <div role="tablist" className="mt-2 flex gap-5 overflow-x-auto px-4 text-[14px]">
-          {OUTBOX_TABS.map((t) => {
-            const active = t.key === tab.key;
-            const n = tabCount(t, counts);
+          {OUTBOX_TABS.map((tab_) => {
+            const active = tab_.key === tab.key;
+            const n = tabCount(tab_, counts);
             return (
               <button
-                key={t.key}
+                key={tab_.key}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setParams(t.key === OUTBOX_TABS[0]!.key ? {} : { tab: t.key })}
+                onClick={() => setParams(tab_.key === OUTBOX_TABS[0]!.key ? {} : { tab: tab_.key })}
                 className={`flex shrink-0 items-center gap-1.5 border-b-2 py-2 ${active ? "border-brand-500 font-bold text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
               >
-                {t.label}
+                {t(tab_.labelKey)}
                 {n > 0 && (
-                  <span className={`rounded-full px-1.5 text-[11.5px] font-bold ${t.key === "failed" ? "bg-ink text-surface" : "bg-brand-100 text-ink"}`}>{n}</span>
+                  <span className={`rounded-full px-1.5 text-[11.5px] font-bold ${tab_.key === "failed" ? "bg-ink text-surface" : "bg-brand-100 text-ink"}`}>{n}</span>
                 )}
               </button>
             );
@@ -132,11 +130,11 @@ export function OutboxPage() {
         )}
         {items?.length === 0 && (
           <div className="border-t border-line p-4">
-            <EmptyState text={tab.statuses.length > 0 ? `Không có tin nào ở mục "${tab.label}".` : "Hàng đợi chưa có tin nào."} />
+            <EmptyState text={tab.statuses.length > 0 ? t("emptyTab", { tab: t(tab.labelKey) }) : t("emptyAll")} />
           </div>
         )}
         {items &&
-          groupByDay(items, tz, now).map((g) => (
+          groupByDay(items, tz, lang, now).map((g) => (
             <div key={g.key}>
               <h2 className="border-t border-line bg-tile/40 px-4 py-1.5 text-[12.5px] text-ink-soft">{g.label}</h2>
               <ul>
@@ -156,7 +154,7 @@ export function OutboxPage() {
               </ul>
             </div>
           ))}
-        {items && items.length >= LIMIT && <p className="border-t border-line px-4 py-3 text-center text-[12px] text-ink-soft">Chỉ hiện {LIMIT} tin gần nhất.</p>}
+        {items && items.length >= LIMIT && <p className="border-t border-line px-4 py-3 text-center text-[12px] text-ink-soft">{t("onlyLatest", { limit: LIMIT })}</p>}
       </section>
       {confirmDialog}
     </div>

@@ -3,6 +3,7 @@ import type { StorageRemoveRequest } from "../../../archive-api-types";
 import { api, errorText } from "../../../dashboard-api-client";
 import { useConfirmDialog } from "../../../shared/confirm-dialog";
 import { formatFileSize } from "../../../shared/format-file-size";
+import { useSettingsStorageT } from "../../../i18n/settingsStorage.catalog";
 
 const NOTICE_MS = 4_000;
 
@@ -12,6 +13,7 @@ const NOTICE_MS = 4_000;
  */
 export function useRemoveStoredFiles(onRemoved: () => void) {
   const { confirm, confirmDialog } = useConfirmDialog();
+  const { t, tp, lang } = useSettingsStorageT();
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,26 +28,24 @@ export function useRemoveStoredFiles(onRemoved: () => void) {
       setBusy(true);
       try {
         const p = await api.storageRemovePreview(target);
-        if (p.files === 0) return setNotice("Không còn file nào để xóa.");
-        const shared = p.shared > 0 ? ` ${p.shared} file dùng chung với tin khác nên vẫn giữ trên ổ cho tin kia.` : "";
+        if (p.files === 0) return setNotice(t("nothingToDelete"));
+        const shared = p.shared > 0 ? tp("sharedKept", p.shared) : "";
         const ok = await confirm({
-          title: `Xóa ${p.files.toLocaleString("vi-VN")} file khỏi kho?`,
-          message:
-            `Giải phóng khoảng ${formatFileSize(p.bytes)} trên ổ.${shared} Tin nhắn vẫn giữ, chỗ file hiện "Đã xóa file khỏi kho". ` +
-            "Chỉ xóa trong kho, WhatsApp vẫn còn. Không khôi phục được, và kho sẽ không tải lại các file này.",
-          confirmLabel: "Xóa dữ liệu",
+          title: tp("removeTitle", p.files),
+          message: t("removeMessage", { size: formatFileSize(p.bytes, lang), shared }),
+          confirmLabel: t("deleteData"),
         });
         if (!ok) return;
         const r = await api.storageRemove(target);
-        setNotice(`Đã xóa ${r.removed.toLocaleString("vi-VN")} file, giải phóng ${formatFileSize(r.bytes)}.`);
+        setNotice(tp("removed", r.removed, { size: formatFileSize(r.bytes, lang) }));
         onRemoved();
       } catch (err) {
-        setNotice(`Không xóa được: ${errorText(err)}`);
+        setNotice(t("removeFailed", { error: errorText(err) }));
       } finally {
         setBusy(false);
       }
     },
-    [confirm, onRemoved],
+    [confirm, onRemoved, t, tp],
   );
 
   const overlay = (

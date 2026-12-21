@@ -2,7 +2,8 @@ import type { OverviewResponse } from "../../archive-api-types";
 import { useDashboardShell } from "../../layout/dashboard-shell-context";
 import { IconImage } from "../../shared/action-and-media-icons";
 import { formatFileSize } from "../../shared/format-file-size";
-import { formatNumber, StatCard } from "../../shared/ui-bits";
+import { StatCard } from "../../shared/ui-bits";
+import { useOverviewT } from "../../i18n/overview.catalog";
 import { archiveTotalBytes } from "../settings/storage/storage-display-rules";
 
 /**
@@ -12,23 +13,24 @@ import { archiveTotalBytes } from "../settings/storage/storage-display-rules";
  */
 export function OverviewMediaStatCard({ storage }: { storage: OverviewResponse["storage"] }) {
   const { openSettings } = useDashboardShell();
+  const { t, fmt, lang } = useOverviewT();
   const disk = storage.disk;
   return (
     <button
       type="button"
       onClick={() => openSettings("data")}
-      title="Mở Quản lý dữ liệu"
+      title={t("openDataManagement")}
       className="rounded-2xl text-left transition-colors focus-visible:outline-2 focus-visible:outline-brand-500"
     >
       <StatCard
         icon={IconImage}
-        label="File đã tải về máy"
-        value={formatNumber(storage.downloadedFiles)}
+        label={t("downloadedFiles")}
+        value={fmt.number(storage.downloadedFiles)}
         sub={
           <>
-            <span className="block">{disk ? `Kho chiếm ${formatFileSize(archiveTotalBytes(disk))} trên ổ` : "Đang đo dung lượng kho..."}</span>
+            <span className="block">{disk ? t("archiveOnDisk", { size: formatFileSize(archiveTotalBytes(disk), lang) }) : t("measuringArchive")}</span>
             {storage.failedFiles > 0 && (
-              <span className="block text-ink">▲ {formatNumber(storage.failedFiles)} file chưa tải được (hết hạn trên máy chủ WhatsApp)</span>
+              <span className="block text-ink">{t("failedFiles", { count: fmt.number(storage.failedFiles) })}</span>
             )}
           </>
         }

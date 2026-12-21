@@ -1,23 +1,29 @@
 import type { OutboxItem, OutboxListResponse, OutboxStatus } from "../../archive-api-types";
 import { dayKey, formatClock, formatDateTime } from "../../shared/format-archive-time";
+import { outboxCatalog } from "../../i18n/outbox.catalog";
+import type { Lang } from "../../../../src/shared/i18n/lang";
 import { chatDayLabel } from "../threads/message-grouping";
+import { createTranslator } from "../../../../src/shared/i18n/translator";
+import type { en } from "../../i18n/outbox.en";
+
+const tx = (lang: Lang) => createTranslator(outboxCatalog, lang);
 
 /**
  * Quy tắc hiển thị trang Hàng đợi (thuần, test được): tab + số đếm, nhóm tin theo ngày tạo (dải ngày như khung chat), dòng
  * trạng thái kèm giờ ở góc phải mỗi tin, tin nào cần người dùng xử lý (nháp chờ duyệt, gửi lỗi) thì tô nền.
  */
 
-export type OutboxTab = { key: string; label: string; statuses: OutboxStatus[]; showCount: boolean };
+export type OutboxTab = { key: string; labelKey: Extract<keyof typeof en, `tab${string}`>; statuses: OutboxStatus[]; showCount: boolean };
 
 /** "Lỗi" gom cả `rejected` (cổng gửi từ chối, vd trễ quá hạn) - với người dùng cả hai đều là "không gửi được" */
 export const OUTBOX_TABS: OutboxTab[] = [
-  { key: "all", label: "Tất cả", statuses: [], showCount: false },
-  { key: "draft", label: "Nháp", statuses: ["draft"], showCount: true },
-  { key: "approved", label: "Chờ gửi", statuses: ["approved"], showCount: false },
-  { key: "sending", label: "Đang gửi", statuses: ["sending"], showCount: false },
-  { key: "sent", label: "Đã gửi", statuses: ["sent"], showCount: false },
-  { key: "failed", label: "Lỗi", statuses: ["failed", "rejected"], showCount: true },
-  { key: "cancelled", label: "Đã hủy", statuses: ["cancelled"], showCount: false },
+  { key: "all", labelKey: "tabAll", statuses: [], showCount: false },
+  { key: "draft", labelKey: "tabDraft", statuses: ["draft"], showCount: true },
+  { key: "approved", labelKey: "tabApproved", statuses: ["approved"], showCount: false },
+  { key: "sending", labelKey: "tabSending", statuses: ["sending"], showCount: false },
+  { key: "sent", labelKey: "tabSent", statuses: ["sent"], showCount: false },
+  { key: "failed", labelKey: "tabFailed", statuses: ["failed", "rejected"], showCount: true },
+  { key: "cancelled", labelKey: "tabCancelled", statuses: ["cancelled"], showCount: false },
 ];
 
 /** Số trên tab (chỉ tab cần xử lý: Nháp, Lỗi); 0 thì không hiện */
@@ -29,13 +35,13 @@ export function tabCount(tab: OutboxTab, counts: OutboxListResponse["counts"] | 
 export type DayGroup = { key: string; label: string; items: OutboxItem[] };
 
 /** Gom theo ngày tạo (danh sách đã xếp mới nhất trước): "Hôm nay", "Hôm qua", "Thứ Năm, 12/03/2026" */
-export function groupByDay(items: OutboxItem[], tz: string, now: Date = new Date()): DayGroup[] {
+export function groupByDay(items: OutboxItem[], tz: string, lang: Lang, now: Date = new Date()): DayGroup[] {
   const groups: DayGroup[] = [];
   for (const it of items) {
     const key = dayKey(it.createdAt, tz);
     const last = groups[groups.length - 1];
     if (last?.key === key) last.items.push(it);
-    else groups.push({ key, label: chatDayLabel(it.createdAt, tz, now), items: [it] });
+    else groups.push({ key, label: chatDayLabel(it.createdAt, tz, now, lang), items: [it] });
   }
   return groups;
 }
@@ -51,28 +57,29 @@ function timeNear(iso: string | null, createdAt: string, tz: string, now: Date):
 }
 
 /** Chữ trạng thái góc phải mỗi tin, như "Đã gửi 20:11", "Gửi lúc 08:00 10/11", "Nháp chờ duyệt" */
-export function statusLine(it: OutboxItem, tz: string, now: Date = new Date()): StatusLine {
+export function statusLine(it: OutboxItem, tz: string, lang: Lang, now: Date = new Date()): StatusLine {
+  const { t } = tx(lang);
   const at = (iso: string | null) => timeNear(iso, it.createdAt, tz, now);
   const join = (label: string, iso: string | null) => [label, at(iso)].filter(Boolean).join(" ");
-  if (it.recalledAt) return { text: join("Đã thu hồi", it.recalledAt), tone: "gray", icon: "recall" };
-  if (it.recallRequestedAt && !it.recallError) return { text: "Đang thu hồi...", tone: "amber", icon: "recall" };
+  if (it.recalledAt) return { text: join(t("statusRecalled"), it.recalledAt), tone: "gray", icon: "recall" };
+  if (it.recallRequestedAt && !it.recallError) return { text: t("statusRecalling"), tone: "amber", icon: "recall" };
   switch (it.status) {
     case "draft":
-      return { text: "Nháp chờ duyệt", tone: "amber", icon: "draft" };
+      return { text: t("statusDraft"), tone: "amber", icon: "draft" };
     case "approved":
       return it.notBefore && Date.parse(it.notBefore) > now.getTime()
-        ? { text: `Gửi lúc ${at(it.notBefore)}`, tone: "blue", icon: "clock" }
-        : { text: "Chờ gửi", tone: "blue", icon: "clock" };
+        ? { text: t("statusSendAt", { time: at(it.notBefore) }), tone: "blue", icon: "clock" }
+        : { text: t("statusQueued"), tone: "blue", icon: "clock" };
     case "sending":
-      return { text: "Đang gửi...", tone: "blue", icon: "clock" };
+      return { text: t("statusSending"), tone: "blue", icon: "clock" };
     case "sent":
-      return { text: join("Đã gửi", it.finishedAt), tone: "green", icon: "check" };
+      return { text: join(t("statusSent"), it.finishedAt), tone: "green", icon: "check" };
     case "failed":
-      return { text: join("Lỗi", it.finishedAt), tone: "red", icon: "error" };
+      return { text: join(t("statusFailed"), it.finishedAt), tone: "red", icon: "error" };
     case "rejected":
-      return { text: join("Bị từ chối", it.finishedAt), tone: "red", icon: "error" };
+      return { text: join(t("statusRejected"), it.finishedAt), tone: "red", icon: "error" };
     default:
-      return { text: join("Đã hủy", it.finishedAt), tone: "gray", icon: "cancel" };
+      return { text: join(t("statusCancelled"), it.finishedAt), tone: "gray", icon: "cancel" };
   }
 }
 
@@ -83,9 +90,9 @@ export function attention(it: OutboxItem): "warning" | "danger" | null {
   return null;
 }
 
-/** Nhãn loại tin cạnh tên hội thoại */
-export function modeLabel(it: OutboxItem): string {
-  return it.mode === "batch" ? "Gửi lô" : it.forwarded ? "Chuyển tiếp" : "Tin lẻ";
+/** Loại tin cạnh tên hội thoại (khóa từ điển): tin lẻ thường không cần nhãn */
+export function modeKey(it: OutboxItem): "modeBatch" | "modeForwarded" | "modeSingle" {
+  return it.mode === "batch" ? "modeBatch" : it.forwarded ? "modeForwarded" : "modeSingle";
 }
 
 /**

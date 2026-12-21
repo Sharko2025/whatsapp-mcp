@@ -7,17 +7,20 @@ import { IconChat, IconGrid, IconMessage, IconUsers } from "../../shared/dashboa
 import { formatDateTime } from "../../shared/format-archive-time";
 import { SelectMenu } from "../../shared/select-menu";
 import { useElementHeight } from "../../shared/use-element-height";
-import { listenerRetryText, SESSION_STATE_LABEL } from "../../shared/session-state-labels";
-import { ErrorNote, formatNumber, LoadingText, SectionCard, StatCard } from "../../shared/ui-bits";
+import { listenerRetryText, sessionStateLabel } from "../../shared/session-state-labels";
+import { ErrorNote, LoadingText, SectionCard, StatCard } from "../../shared/ui-bits";
+import { useOverviewT } from "../../i18n/overview.catalog";
 import { DailyMessageBarChart } from "./daily-message-bar-chart";
 import { OutboxCountsPanel, StorageBreakdownPanel, TopThreadsPanel } from "./overview-breakdown-panels";
 import { OverviewMediaStatCard } from "./overview-media-stat-card";
 import { ConnectionEventsPanel, ListenerGapsPanel } from "./overview-connection-panels";
 
-const DAY_OPTIONS = [7, 14, 30, 90].map((d) => ({ value: String(d), label: `${d} ngày` }));
+const DAY_CHOICES = [7, 14, 30, 90];
 
 export function OverviewPage() {
   const { me, session, openSettings } = useDashboardShell();
+  const { t, tr, tp, fmt, lang } = useOverviewT();
+  const dayOptions = DAY_CHOICES.map((d) => ({ value: String(d), label: tp("days", d) }));
   const [days, setDays] = useState(30);
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,15 +48,19 @@ export function OverviewPage() {
 
   return (
     <div>
-      <PageHeader icon={IconGrid} title="Tổng quan" subtitle="Số liệu kho tin nhắn và tình trạng kết nối" />
+      <PageHeader icon={IconGrid} title={t("pageTitle")} subtitle={t("pageSubtitle")} />
 
       {notListening && session && (
         <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-[13px] text-ink">
-          <span className="font-bold">▲ Kho đang không nhận tin mới</span> - phiên WhatsApp:{" "}
-          {session.state === "running" ? (listenerRetryText(session, tz) ?? "listener chưa kết nối") : SESSION_STATE_LABEL[session.state]}.{" "}
-          <button type="button" onClick={() => openSettings("account")} className="font-bold underline underline-offset-2">
-            Mở Tài khoản WhatsApp
-          </button>
+          {tr("notListening", {
+            title: <span className="font-bold">{t("notListeningTitle")}</span>,
+            state: session.state === "running" ? (listenerRetryText(session, tz, lang) ?? t("listenerNotConnected")) : sessionStateLabel(session.state, lang),
+            action: (
+              <button type="button" onClick={() => openSettings("account")} className="font-bold underline underline-offset-2">
+                {t("openWhatsAppAccounts")}
+              </button>
+            ),
+          })}
         </div>
       )}
 
@@ -69,35 +76,35 @@ export function OverviewPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={IconMessage}
-              label="Tổng tin nhắn"
-              value={formatNumber(data.totals.messages)}
-              sub={data.totals.oldestMessageAt ? `Từ ${formatDateTime(data.totals.oldestMessageAt, tz)}` : "Kho còn trống"}
+              label={t("totalMessages")}
+              value={fmt.number(data.totals.messages)}
+              sub={data.totals.oldestMessageAt ? t("since", { date: formatDateTime(data.totals.oldestMessageAt, tz) }) : t("archiveEmpty")}
             />
             <StatCard
               icon={IconChat}
-              label="Tin hôm nay"
-              value={formatNumber(data.totals.messagesToday)}
-              sub={`Tôi gửi ${formatNumber(data.totals.sentByMeToday)}`}
+              label={t("messagesToday")}
+              value={fmt.number(data.totals.messagesToday)}
+              sub={t("sentByMe", { count: fmt.number(data.totals.sentByMeToday) })}
             />
             <StatCard
               icon={IconUsers}
-              label="Hội thoại"
-              value={formatNumber(data.totals.threads)}
-              sub={`${formatNumber(data.totals.groups)} nhóm · ${formatNumber(data.totals.friends)} bạn bè`}
+              label={t("conversations")}
+              value={fmt.number(data.totals.threads)}
+              sub={`${tp("groups", data.totals.groups)} · ${tp("contacts", data.totals.friends)}`}
             />
             <OverviewMediaStatCard storage={data.storage} />
           </div>
 
           <SectionCard
-            title="Tin theo ngày"
-            subtitle={`Tin mới nhất: ${formatDateTime(data.totals.newestMessageAt, tz)}`}
+            title={t("messagesByDay")}
+            subtitle={t("newestMessage", { date: formatDateTime(data.totals.newestMessageAt, tz) })}
             aside={
               <div className="w-32">
                 <SelectMenu
                   value={String(days)}
-                  options={DAY_OPTIONS}
+                  options={dayOptions}
                   onChange={(v) => setDays(Number(v))}
-                  ariaLabel="Khoảng thời gian"
+                  ariaLabel={t("timeRange")}
                 />
               </div>
             }

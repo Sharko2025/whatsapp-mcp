@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useOutboxT } from "../../i18n/outbox.catalog";
 
 /**
  * Nội dung tin trong Hàng đợi như bong bóng tin mình gửi trong khung chat: dài vừa chữ (tối đa 80% hàng), cắt ở 2 dòng.
  * "Xem thêm" chỉ hiện khi chữ THẬT SỰ bị cắt (đo sau khi vẽ), bấm để mở hết / thu gọn.
  */
 export function OutboxMessageBubble({ text }: { text: string }) {
+  const { t } = useOutboxT();
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
@@ -24,7 +26,7 @@ export function OutboxMessageBubble({ text }: { text: string }) {
       </div>
       {(clamped || expanded) && (
         <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-0.5 text-[12.5px] font-bold text-brand-600 hover:underline dark:text-brand-500">
-          {expanded ? "Thu gọn" : "Xem thêm"}
+          {expanded ? t("showLess") : t("showMore")}
         </button>
       )}
     </div>

@@ -6,16 +6,17 @@ import { useConfirmDialog } from "../../shared/confirm-dialog";
 import { IconWarning } from "../../shared/dashboard-icons";
 import { formatDateTime } from "../../shared/format-archive-time";
 import { btnClass, ErrorNote, LoadingText } from "../../shared/ui-bits";
+import { useSettingsMcpT } from "../../i18n/settingsMcp.catalog";
 import { MCP_CLIENTS, mcpClientSnippet, type McpClientId } from "./mcp-client-snippets";
 
-const OUTCOME: Record<McpCallItem["outcome"], { label: string; cls: string }> = {
-  ok: { label: "✓ OK", cls: "bg-brand-50 text-ink" },
-  tool_error: { label: "▲ Tool báo lỗi / từ chối", cls: "bg-brand-100 text-ink" },
-  rate_limited: { label: "▲ Gọi quá nhanh", cls: "bg-brand-100 text-ink" },
-  unauthorized: { label: "✕ Token sai", cls: "bg-brand-100 text-ink" },
-  blocked: { label: "✕ IP đang bị chặn", cls: "bg-brand-100 text-ink" },
-  error: { label: "✕ Lỗi máy chủ", cls: "bg-brand-100 text-ink" },
-};
+const OUTCOME = {
+  ok: { label: "outcomeOk", cls: "bg-brand-50 text-ink" },
+  tool_error: { label: "outcomeToolError", cls: "bg-brand-100 text-ink" },
+  rate_limited: { label: "outcomeRateLimited", cls: "bg-brand-100 text-ink" },
+  unauthorized: { label: "outcomeUnauthorized", cls: "bg-brand-100 text-ink" },
+  blocked: { label: "outcomeBlocked", cls: "bg-brand-100 text-ink" },
+  error: { label: "outcomeError", cls: "bg-brand-100 text-ink" },
+} as const satisfies Record<McpCallItem["outcome"], { label: string; cls: string }>;
 
 /** Màu của hai cách kết nối (chỉ tông xanh Pebsteel, phân biệt bằng độ sáng + số ①②): ① OAuth tint đậm, ② Token tint nhạt; off = IT đang tắt */
 const TONE = {
@@ -60,6 +61,7 @@ const copy = (text: string) => navigator.clipboard?.writeText(text).catch(() => 
 export function McpConnectionSection() {
   const tz = useArchiveTimeZone();
   const { openSettings } = useDashboardShell();
+  const { t, tr, tp } = useSettingsMcpT();
   const { confirm, confirmDialog } = useConfirmDialog();
   const [info, setInfo] = useState<McpInfoResponse | null>(null);
   const [tokens, setTokens] = useState<McpTokenItem[]>([]);
@@ -83,28 +85,28 @@ export function McpConnectionSection() {
   }, []);
   useEffect(load, [load]);
 
-  const revoke = async (t: McpTokenItem) => {
+  const revoke = async (tok: McpTokenItem) => {
     const ok = await confirm(
-      t.client
+      tok.client
         ? {
-            title: `Thu hồi kết nối "${t.name}"?`,
-            message: `${t.name} (${t.client}) sẽ không gọi được nữa. Muốn dùng lại: bấm Connect lại trong ứng dụng đó và Cho phép.`,
-            confirmLabel: "Thu hồi",
+            title: t("revokeConnectionTitle", { name: tok.name }),
+            message: t("revokeConnectionMessage", { name: tok.name, client: tok.client }),
+            confirmLabel: t("revoke"),
           }
         : {
-            title: `Thu hồi token "${t.name}"?`,
-            message: "App đang dùng token này sẽ không gọi được nữa. Không hoàn tác được; muốn dùng lại thì tạo token mới và dán lại vào app.",
-            confirmLabel: "Thu hồi",
+            title: t("revokeTokenTitle", { name: tok.name }),
+            message: t("revokeTokenMessage"),
+            confirmLabel: t("revoke"),
           },
     );
     if (!ok) return;
-    await api.mcpRevokeToken(t.id).catch((err: unknown) => setError(errorText(err)));
-    if (created?.name === t.name) setCreated(null);
+    await api.mcpRevokeToken(tok.id).catch((err: unknown) => setError(errorText(err)));
+    if (created?.name === tok.name) setCreated(null);
     load();
   };
 
-  const oauthTokens = tokens.filter((t) => t.client);
-  const plainTokens = tokens.filter((t) => !t.client);
+  const oauthTokens = tokens.filter((tok) => tok.client);
+  const plainTokens = tokens.filter((tok) => !tok.client);
   /** Chạy sau gateway (có OAuth) thì hiện đủ hai cách; chạy riêng trên máy chỉ có token */
   const twoWays = oauth !== null;
   const goTo = (ref: RefObject<HTMLElement | null>) => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -112,9 +114,10 @@ export function McpConnectionSection() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h2 className="text-[18px] font-bold text-ink">Kết nối AI (MCP)</h2>
+        <h2 className="text-[18px] font-bold text-ink">{t("title")}</h2>
         <p className="text-[13.5px] text-ink-soft">
-          Cho ứng dụng AI đọc tin WhatsApp của bạn (và gửi tin, nếu số đang Mở gửi tin).{twoWays ? " Có hai cách kết nối, tùy ứng dụng bạn dùng." : ""}
+          {t("intro")}
+          {twoWays ? t("introTwoWays") : ""}
         </p>
       </div>
       {error && <ErrorNote message={error} onRetry={load} />}
@@ -125,16 +128,15 @@ export function McpConnectionSection() {
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-[13.5px] text-ink">
               <IconWarning size={18} />
               <span className="min-w-0 flex-1">
-                {info.readOnly === null ? (
-                  "Chưa có số WhatsApp nào: AI chưa đọc được gì. Đăng nhập số ở Tài khoản WhatsApp."
-                ) : (
-                  <>
-                    Số này đang <b>Chỉ đọc</b>: {twoWays ? <>cả <N n={1} /> và <N n={2} /></> : "mọi token"} chỉ đọc được, không gửi tin. Muốn AI gửi tin: Tài khoản WhatsApp › Mở gửi tin.
-                  </>
-                )}
+                {info.readOnly === null
+                  ? t("noNumber")
+                  : tr("readOnlyBanner", {
+                      readOnly: <b>{t("readOnly")}</b>,
+                      who: twoWays ? tr("readOnlyBoth", { one: <N n={1} />, two: <N n={2} /> }) : t("readOnlyAllTokens"),
+                    })}
               </span>
               <button type="button" onClick={() => openSettings("account")} className={btnClass("secondary", "sm")}>
-                Mở Tài khoản WhatsApp
+                {t("openWhatsAppAccounts")}
               </button>
             </div>
           )}
@@ -145,26 +147,26 @@ export function McpConnectionSection() {
                 <WayCard
                   tone={oauth.enabled ? "oauth" : "off"}
                   num={1}
-                  title="Đăng nhập (OAuth)"
-                  count={oauth.enabled ? `${oauthTokens.length} kết nối` : "Đang tắt"}
-                  forWhom="Cho ChatGPT trên web (chatgpt.com)"
-                  desc="Không cần token. Bấm Connect trong ChatGPT, đăng nhập Google, bấm Cho phép."
+                  title={t("oauthWayTitle")}
+                  count={oauth.enabled ? tp("connections", oauthTokens.length) : t("off")}
+                  forWhom={t("oauthForWhom")}
+                  desc={t("oauthDesc")}
                   onClick={() => goTo(oauthRef)}
                 />
                 <WayCard
                   tone="token"
                   num={2}
-                  title="Token"
-                  count={`${plainTokens.length} token`}
-                  forWhom="Cho app cài trên máy và dòng lệnh"
-                  desc={`${TOKEN_APPS.join(", ")}. Tạo token rồi dán vào app.`}
+                  title={t("tokenWayTitle")}
+                  count={tp("tokens", plainTokens.length)}
+                  forWhom={t("tokenForWhom")}
+                  desc={t("tokenDesc", { apps: TOKEN_APPS.join(", ") })}
                   onClick={() => goTo(tokenRef)}
                 />
               </div>
               <p className="-mt-1 text-[12.5px] text-ink-soft">
-                Chưa biết chọn cách nào? Dùng ChatGPT trong trình duyệt: cách <N n={1} />. Mọi ứng dụng khác: cách <N n={2} />.
+                {tr("whichWay", { one: <N n={1} />, two: <N n={2} /> })}
               </p>
-              <OAuthPart sectionRef={oauthRef} oauth={oauth} tokens={oauthTokens} tz={tz} onRevoke={(t) => void revoke(t)} onGoToken={() => goTo(tokenRef)} />
+              <OAuthPart sectionRef={oauthRef} oauth={oauth} tokens={oauthTokens} tz={tz} onRevoke={(tok) => void revoke(tok)} onGoToken={() => goTo(tokenRef)} />
             </>
           )}
 
@@ -172,14 +174,14 @@ export function McpConnectionSection() {
             sectionRef={tokenRef}
             tone="token"
             num={twoWays ? 2 : null}
-            title="Kết nối bằng token"
+            title={t("tokenPartTitle")}
             chips={TOKEN_APPS}
-            sub="Mỗi app một token. Token chỉ hiện một lần lúc tạo, kèm hướng dẫn dán cho từng app."
+            sub={t("tokenPartSub")}
           >
             {created && (
               <CreatedTokenCard url={info.url} token={created.token} name={created.name} pointToOauth={twoWays} onDone={() => setCreated(null)} />
             )}
-            <AddressRow label="Địa chỉ MCP" url={info.url} />
+            <AddressRow label={t("mcpAddress")} url={info.url} />
             <CreateTokenForm
               lifetimes={info.lifetimesDays}
               onCreated={(token, name) => {
@@ -189,13 +191,13 @@ export function McpConnectionSection() {
               onError={setError}
             />
             <div className="space-y-1.5">
-              <h4 className="text-[13.5px] font-bold text-ink">Token đang dùng ({plainTokens.length})</h4>
+              <h4 className="text-[13.5px] font-bold text-ink">{t("tokensInUse", { count: plainTokens.length })}</h4>
               {plainTokens.length === 0 ? (
-                <Empty title="Chưa có token nào" text='Đặt tên theo app và máy (vd "Claude Desktop - laptop"), chọn hạn dùng, bấm Tạo token.' />
+                <Empty title={t("noTokensTitle")} text={t("noTokensText")} />
               ) : (
-                <TokenTable kind="token" rows={plainTokens} tz={tz} onRevoke={(t) => void revoke(t)} />
+                <TokenTable kind="token" rows={plainTokens} tz={tz} onRevoke={(tok) => void revoke(tok)} />
               )}
-              <p className="text-[12.5px] text-ink-soft">Mất token: thu hồi token cũ rồi tạo token mới. Token không tự hết hạn thì nhớ thu hồi khi thôi dùng.</p>
+              <p className="text-[12.5px] text-ink-soft">{t("lostToken")}</p>
             </div>
           </Part>
 
@@ -208,6 +210,7 @@ export function McpConnectionSection() {
 }
 
 function WayCard(p: { tone: Tone; num: number; title: string; count: string; forWhom: string; desc: string; onClick: () => void }) {
+  const { tr } = useSettingsMcpT();
   const t = TONE[p.tone];
   return (
     <button type="button" onClick={p.onClick} className={`flex flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors ${t.border} ${t.card}`}>
@@ -219,7 +222,7 @@ function WayCard(p: { tone: Tone; num: number; title: string; count: string; for
       <span className="text-[13.5px] font-bold text-ink">{p.forWhom}</span>
       <span className="text-[13px] leading-relaxed text-ink-soft">{p.desc}</span>
       <span className={`text-[13px] font-bold ${t.text}`}>
-        Xem phần <N n={p.num} tone={p.tone} /> ↓
+        {tr("seePart", { n: <N n={p.num} tone={p.tone} /> })}
       </span>
     </button>
   );
@@ -227,11 +230,12 @@ function WayCard(p: { tone: Tone; num: number; title: string; count: string; for
 
 /** Số cách kết nối nhỏ, nằm trong dòng chữ (thay ký tự ① ②: nhiều font vẽ quá nhỏ) */
 function N({ n, tone }: { n: number; tone?: Tone }) {
+  const { t: tx } = useSettingsMcpT();
   const t = tone ?? (n === 1 ? "oauth" : "token");
   return (
     <span
       className={`inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full align-[-3px] text-[10.5px] font-bold leading-none text-white ${TONE[t].dot}`}
-      aria-label={`cách ${n}`}
+      aria-label={tx("wayLabel", { n })}
     >
       {n}
     </span>
@@ -275,17 +279,6 @@ function Part(p: {
   );
 }
 
-const OAUTH_STEPS: ReactNode[] = [
-  <>Plugins › Add › Add custom MCP server</>,
-  <>
-    Dán địa chỉ trên vào Server URL, Authentication chọn <b>OAuth</b>, bấm Connect
-  </>,
-  <>Đăng nhập Google bằng email công ty (ở mạng văn phòng)</>,
-  <>
-    Chọn hạn dùng, bấm <b>Cho phép</b>. Kết nối hiện ở bảng dưới
-  </>,
-];
-
 function OAuthPart(p: {
   sectionRef: RefObject<HTMLElement | null>;
   oauth: { enabled: boolean; url: string };
@@ -294,26 +287,28 @@ function OAuthPart(p: {
   onRevoke: (t: McpTokenItem) => void;
   onGoToken: () => void;
 }) {
+  const { t, tr } = useSettingsMcpT();
   const on = p.oauth.enabled;
+  const steps: ReactNode[] = [t("oauthStep1"), tr("oauthStep2", { oauth: <b>OAuth</b> }), t("oauthStep3"), tr("oauthStep4", { allow: <b>{t("allow")}</b> })];
   return (
     <Part
       sectionRef={p.sectionRef}
       tone={on ? "oauth" : "off"}
       num={1}
-      title="Kết nối bằng đăng nhập (OAuth)"
+      title={t("oauthPartTitle")}
       chips={["ChatGPT web"]}
-      badge={on ? undefined : "Đang tắt"}
-      sub={on ? "Không cần tạo token. Liên kết lần đầu ở mạng văn phòng, sau đó ChatGPT dùng được ở mọi nơi." : "IT đang tắt cách kết nối này."}
+      badge={on ? undefined : t("off")}
+      sub={on ? t("oauthPartSubOn") : t("oauthPartSubOff")}
     >
       {on ? (
         <>
-          <AddressRow label="Địa chỉ OAuth" url={p.oauth.url} />
+          <AddressRow label={t("oauthAddress")} url={p.oauth.url} />
           <div className="space-y-1.5">
-            <h4 className="text-[13.5px] font-bold text-ink">Cách kết nối trong ChatGPT</h4>
+            <h4 className="text-[13.5px] font-bold text-ink">{t("oauthStepsTitle")}</h4>
             <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {OAUTH_STEPS.map((s, i) => (
+              {steps.map((s, i) => (
                 <li key={i} className="space-y-1 rounded-xl border border-line p-3">
-                  <b className={`block text-[12.5px] ${TONE.oauth.text}`}>Bước {i + 1}</b>
+                  <b className={`block text-[12.5px] ${TONE.oauth.text}`}>{t("step", { n: i + 1 })}</b>
                   <span className="block text-[13px] leading-snug text-ink">{s}</span>
                 </li>
               ))}
@@ -322,25 +317,23 @@ function OAuthPart(p: {
         </>
       ) : (
         <div className="space-y-2 text-[13.5px] leading-relaxed text-ink-soft">
-          <p>ChatGPT web tạm thời không gọi được WhatsApp MCP; các kết nối OAuth đang có sẽ chạy lại khi IT bật.</p>
-          <p>
-            Cần dùng ngay: dùng cách <N n={2} /> Token với ChatGPT Desktop, hoặc liên hệ IT.
-          </p>
+          <p>{t("oauthOffBody")}</p>
+          <p>{tr("oauthOffNeedNow", { two: <N n={2} /> })}</p>
           <button type="button" onClick={p.onGoToken} className={btnClass("secondary", "sm")}>
-            Đến <N n={2} /> Token
+            {tr("goToToken", { two: <N n={2} /> })}
           </button>
         </div>
       )}
       {(on || p.tokens.length > 0) && (
         <div className={`space-y-1.5 ${on ? "" : "opacity-60"}`}>
-          <h4 className="text-[13.5px] font-bold text-ink">Kết nối đang có ({p.tokens.length})</h4>
+          <h4 className="text-[13.5px] font-bold text-ink">{t("connectionsTitle", { count: p.tokens.length })}</h4>
           {p.tokens.length === 0 ? (
-            <Empty title="Chưa kết nối ứng dụng nào" text="Làm 4 bước ở trên trong ChatGPT. Bấm Cho phép xong, kết nối tự hiện ở đây." />
+            <Empty title={t("noConnectionsTitle")} text={t("noConnectionsText")} />
           ) : (
             <TokenTable kind="oauth" rows={p.tokens} tz={p.tz} onRevoke={p.onRevoke} />
           )}
           {on && (
-            <p className="text-[12.5px] text-ink-soft">Hết hạn thì ChatGPT tự mở lại trang đăng nhập. Thu hồi thì ChatGPT không gọi được nữa cho tới khi bấm Connect lại.</p>
+            <p className="text-[12.5px] text-ink-soft">{t("oauthExpiryNote")}</p>
           )}
         </div>
       )}
@@ -349,13 +342,14 @@ function OAuthPart(p: {
 }
 
 function AddressRow({ label, url }: { label: string; url: string }) {
+  const { t } = useSettingsMcpT();
   return (
     <div className="space-y-1.5">
       <h4 className="text-[13.5px] font-bold text-ink">{label}</h4>
       <div className="flex items-center gap-2">
         <code className="min-w-0 flex-1 truncate rounded-lg bg-tile px-3 py-2 text-[13px] text-ink">{url}</code>
         <button type="button" onClick={() => void copy(url)} className={btnClass("secondary", "sm")}>
-          Chép
+          {t("copy")}
         </button>
       </div>
     </div>
@@ -372,6 +366,7 @@ function Empty({ title, text }: { title: string; text: string }) {
 }
 
 function TokenTable({ kind, rows, tz, onRevoke }: { kind: "oauth" | "token"; rows: McpTokenItem[]; tz: string; onRevoke: (t: McpTokenItem) => void }) {
+  const { t } = useSettingsMcpT();
   const th = "border-b border-line px-2.5 py-2 font-bold";
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
@@ -379,42 +374,42 @@ function TokenTable({ kind, rows, tz, onRevoke }: { kind: "oauth" | "token"; row
         <thead>
           <tr className="text-left text-[12px] text-ink-soft">
             <th scope="col" className={th}>
-              Tên
+              {t("colName")}
             </th>
             <th scope="col" className={th}>
-              {kind === "oauth" ? "Ứng dụng" : "Mã"}
+              {kind === "oauth" ? t("colApp") : t("colPrefix")}
             </th>
             <th scope="col" className={th}>
-              {kind === "oauth" ? "Liên kết lúc" : "Tạo lúc"}
+              {kind === "oauth" ? t("colLinkedAt") : t("colCreatedAt")}
             </th>
             <th scope="col" className={th}>
-              Hết hạn
+              {t("colExpires")}
             </th>
             <th scope="col" className={th}>
-              Dùng gần nhất
+              {t("colLastUsed")}
             </th>
             <th scope="col" className={th}>
-              <span className="sr-only">Thao tác</span>
+              <span className="sr-only">{t("colActions")}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((t) => (
-            <tr key={t.id} className="border-b border-line/60 last:border-b-0">
-              <td className="px-2.5 py-2.5 font-bold text-ink">{t.name}</td>
+          {rows.map((tok) => (
+            <tr key={tok.id} className="border-b border-line/60 last:border-b-0">
+              <td className="px-2.5 py-2.5 font-bold text-ink">{tok.name}</td>
               <td className="px-2.5 py-2.5">
                 {kind === "oauth" ? (
-                  <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold ${TONE.oauth.chip}`}>{t.client}</span>
+                  <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold ${TONE.oauth.chip}`}>{tok.client}</span>
                 ) : (
-                  <span className="font-mono text-[12.5px] text-ink-soft">{t.prefix}</span>
+                  <span className="font-mono text-[12.5px] text-ink-soft">{tok.prefix}</span>
                 )}
               </td>
-              <td className="px-2.5 py-2.5 text-ink-soft">{formatDateTime(t.createdAt, tz)}</td>
-              <td className="px-2.5 py-2.5 text-ink-soft">{t.expiresAt ? formatDateTime(t.expiresAt, tz) : "Không hết hạn"}</td>
-              <td className="px-2.5 py-2.5 text-ink-soft">{t.lastUsedAt ? formatDateTime(t.lastUsedAt, tz) : "chưa dùng"}</td>
+              <td className="px-2.5 py-2.5 text-ink-soft">{formatDateTime(tok.createdAt, tz)}</td>
+              <td className="px-2.5 py-2.5 text-ink-soft">{tok.expiresAt ? formatDateTime(tok.expiresAt, tz) : t("neverExpires")}</td>
+              <td className="px-2.5 py-2.5 text-ink-soft">{tok.lastUsedAt ? formatDateTime(tok.lastUsedAt, tz) : t("neverUsed")}</td>
               <td className="px-2.5 py-2.5 text-right">
-                <button type="button" onClick={() => onRevoke(t)} className={btnClass("secondary", "sm")}>
-                  Thu hồi
+                <button type="button" onClick={() => onRevoke(tok)} className={btnClass("secondary", "sm")}>
+                  {t("revoke")}
                 </button>
               </td>
             </tr>
@@ -428,6 +423,7 @@ function TokenTable({ kind, rows, tz, onRevoke }: { kind: "oauth" | "token"; row
 type Via = "oauth" | "token";
 
 function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; tz: string; filterable: boolean; onRefresh: () => void }) {
+  const { t } = useSettingsMcpT();
   const [only, setOnly] = useState<Via | null>(null);
   const shown = only ? calls.filter((c) => c.via === only) : calls;
   const chip = (value: Via | null, label: ReactNode, cls: string) => (
@@ -443,26 +439,26 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
   return (
     <section className="gc-card p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h3 className="mr-auto text-[15px] font-bold text-ink">Nhật ký gọi MCP (gần nhất)</h3>
+        <h3 className="mr-auto text-[15px] font-bold text-ink">{t("callLogTitle")}</h3>
         {filterable && (
-          <div role="group" aria-label="Lọc theo cách kết nối" className="flex gap-1.5">
-            {chip(null, "Tất cả", "bg-tile text-ink")}
+          <div role="group" aria-label={t("filterByWay")} className="flex gap-1.5">
+            {chip(null, t("all"), "bg-tile text-ink")}
             {chip("oauth", <><N n={1} /> OAuth</>, TONE.oauth.chip)}
             {chip("token", <><N n={2} /> Token</>, TONE.token.chip)}
           </div>
         )}
         <button type="button" onClick={onRefresh} className={btnClass("secondary", "sm")}>
-          Làm mới
+          {t("refresh")}
         </button>
       </div>
       {shown.length === 0 ? (
-        <p className="py-3 text-[13.5px] text-ink-soft">{only ? "Chưa có lần gọi nào theo cách này." : "Chưa có lần gọi nào."}</p>
+        <p className="py-3 text-[13.5px] text-ink-soft">{only ? t("noCallsThisWay") : t("noCalls")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-[13px]">
             <thead>
               <tr className="text-left text-[12px] text-ink-soft">
-                {["Lúc", "Kết nối", "Tool", "Kết quả", "IP"].map((h) => (
+                {[t("colAt"), t("colConnection"), t("colTool"), t("colResult"), t("colIp")].map((h) => (
                   <th key={h} scope="col" className="border-b border-line px-2 py-2 font-bold">
                     {h}
                   </th>
@@ -476,7 +472,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
                   <td className="px-2 py-2">
                     <span className="flex items-center gap-1.5">
                       {filterable && c.via && (
-                        <span title={c.via === "oauth" ? "Cách 1: OAuth (/mcp-oauth)" : "Cách 2: Token (/mcp)"} className="inline-flex">
+                        <span title={c.via === "oauth" ? t("viaOauth") : t("viaToken")} className="inline-flex">
                           <N n={c.via === "oauth" ? 1 : 2} />
                         </span>
                       )}
@@ -486,7 +482,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
                   <td className="px-2 py-2 font-mono text-[12.5px]">{c.tool ?? c.method}</td>
                   <td className="px-2 py-2">
                     <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold ${OUTCOME[c.outcome].cls}`}>
-                      {OUTCOME[c.outcome].label}
+                      {t(OUTCOME[c.outcome].label)}
                     </span>
                   </td>
                   <td className="px-2 py-2 font-mono text-[12.5px] text-ink-soft">{c.ip ?? "—"}</td>
@@ -496,7 +492,7 @@ function CallLog({ calls, tz, filterable, onRefresh }: { calls: McpCallItem[]; t
           </table>
         </div>
       )}
-      <p className="mt-2 text-[12.5px] text-ink-soft">Chỉ ghi thời điểm, kết nối, tool, kết quả, IP. Không ghi nội dung tin.</p>
+      <p className="mt-2 text-[12.5px] text-ink-soft">{t("callLogNote")}</p>
     </section>
   );
 }
@@ -510,6 +506,7 @@ function CreateTokenForm({
   onCreated: (token: string, name: string) => void;
   onError: (message: string) => void;
 }) {
+  const { t, tp } = useSettingsMcpT();
   const [name, setName] = useState("");
   const [days, setDays] = useState(lifetimes.includes(90) ? 90 : (lifetimes[0] ?? 90));
   const [busy, setBusy] = useState(false);
@@ -528,20 +525,20 @@ function CreateTokenForm({
   };
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-2 rounded-xl border border-line bg-tile/50 p-3">
-      <h4 className="text-[13.5px] font-bold text-ink">Tạo token mới</h4>
+      <h4 className="text-[13.5px] font-bold text-ink">{t("newToken")}</h4>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[12px] text-ink-soft">
-          Tên (để nhận ra app nào dùng)
+          {t("tokenName")}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            placeholder="vd: Claude Desktop - laptop"
+            placeholder={t("tokenNamePlaceholder")}
             className="h-9 rounded-lg border border-line bg-surface px-3 text-[13.5px] text-ink outline-none focus:border-brand-500"
           />
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-ink-soft">
-          Hạn dùng
+          {t("expiry")}
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
@@ -549,42 +546,43 @@ function CreateTokenForm({
           >
             {lifetimes.map((d) => (
               <option key={d} value={d}>
-                {d === 0 ? "Không hết hạn" : d === 365 ? "1 năm" : `${d} ngày`}
+                {d === 0 ? t("neverExpires") : d === 365 ? t("oneYear") : tp("days", d)}
               </option>
             ))}
           </select>
         </label>
         <button type="submit" disabled={busy || name.trim() === ""} className={btnClass("primary", "sm")}>
-          {busy ? "Đang tạo..." : "Tạo token"}
+          {busy ? t("creating") : t("createToken")}
         </button>
       </div>
-      {days === 0 && <p className="text-[12.5px] text-ink">▲ Token không tự hết hạn: nhớ thu hồi khi không dùng nữa.</p>}
+      {days === 0 && <p className="text-[12.5px] text-ink">{t("neverExpiresWarning")}</p>}
     </form>
   );
 }
 
 /** Token vừa tạo: hiện một lần, kèm hướng dẫn dán cho từng app */
 function CreatedTokenCard({ url, token, name, pointToOauth, onDone }: { url: string; token: string; name: string; pointToOauth: boolean; onDone: () => void }) {
+  const { t, tr } = useSettingsMcpT();
   const [client, setClient] = useState<McpClientId>("claude-ai");
-  const current = MCP_CLIENTS.find((c) => c.id === client) ?? MCP_CLIENTS[0]!;
+  const current = MCP_CLIENTS.find((c) => c.id === client) ?? MCP_CLIENTS[0];
   const snippet = mcpClientSnippet(client, url, token);
   return (
     <div className="space-y-3 rounded-xl border-2 border-brand-500 p-4 ring-4 ring-brand-50 dark:ring-brand-500/15">
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="mr-auto text-[15px] font-bold text-ink">Token mới: “{name}”</h4>
+        <h4 className="mr-auto text-[15px] font-bold text-ink">{t("createdTitle", { name })}</h4>
         <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[12.5px] font-bold text-ink">
-          Chỉ hiện một lần. Chép và cất kỹ.
+          {t("shownOnce")}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <code className="min-w-0 flex-1 truncate rounded-lg bg-ink px-3 py-2 text-[12.5px] text-surface">{token}</code>
         <button type="button" onClick={() => void copy(token)} className={btnClass("primary", "sm")}>
-          Chép token
+          {t("copyToken")}
         </button>
       </div>
       <div className="space-y-1.5">
-        <p className="text-[13px] font-bold text-ink">Dán vào app nào?</p>
-        <div role="tablist" aria-label="Ứng dụng dùng token" className="flex flex-wrap gap-1.5">
+        <p className="text-[13px] font-bold text-ink">{t("pasteWhere")}</p>
+        <div role="tablist" aria-label={t("appsUsingToken")} className="flex flex-wrap gap-1.5">
           {MCP_CLIENTS.map((c) => (
             <button
               key={c.id}
@@ -599,21 +597,21 @@ function CreatedTokenCard({ url, token, name, pointToOauth, onDone }: { url: str
           ))}
         </div>
       </div>
-      <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-ink-soft">{current.hint}</p>
+      <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-ink-soft">{t(current.hint)}</p>
       <div className="relative">
         <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-tile p-3 pr-20 text-[12.5px] leading-relaxed text-ink">{snippet}</pre>
         <button type="button" onClick={() => void copy(snippet)} className={`absolute right-2 top-2 ${btnClass("secondary", "sm")}`}>
-          Chép
+          {t("copy")}
         </button>
       </div>
       {pointToOauth && (
         <p className={`rounded-lg border px-3 py-2 text-[12.5px] ${TONE.oauth.border} ${TONE.oauth.card} ${TONE.oauth.text}`}>
-          Dùng ChatGPT trong trình duyệt (chatgpt.com)? Không cần token: dùng cách <N n={1} /> Đăng nhập (OAuth) ở trên.
+          {tr("useOauthInstead", { one: <N n={1} /> })}
         </p>
       )}
       <div className="text-right">
         <button type="button" onClick={onDone} className={btnClass("secondary", "sm")}>
-          Đã cất token, ẩn đi
+          {t("doneHide")}
         </button>
       </div>
     </div>

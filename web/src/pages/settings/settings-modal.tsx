@@ -9,20 +9,21 @@ import { AppearanceSection } from "./settings-appearance-section";
 import { McpConnectionSection } from "./settings-mcp-section";
 import { KillSwitchSection, SendSection } from "./settings-send-sections";
 import { SettingsViewContext, type SettingsView, type SettingsViewValue } from "./settings-view-context";
+import { useSettingsT } from "../../i18n/settings.catalog";
 import { StorageFileGridSection } from "./storage/storage-file-grid-section";
 import { StorageOverviewSection } from "./storage/storage-overview-section";
 import { StorageThreadListSection } from "./storage/storage-thread-list-section";
 
 // Thứ tự: tài khoản trước, rồi các mục cài đặt, Đồng bộ trước Quản lý dữ liệu, Giao diện cuối
-const MENU: Array<{ section: SettingsSection; label: string; icon: IconFn }> = [
-  { section: "account", label: "Tài khoản WhatsApp", icon: IconUsers },
-  { section: "send", label: "Gửi tin và giới hạn", icon: IconSend },
-  { section: "kill-switch", label: "Khóa khẩn cấp", icon: IconLock },
-  { section: "mcp", label: "Kết nối AI (MCP)", icon: IconPlug },
-  { section: "sync", label: "Đồng bộ và sao lưu", icon: IconRefresh },
-  { section: "data", label: "Quản lý dữ liệu", icon: IconDatabase },
-  { section: "appearance", label: "Giao diện", icon: IconSun },
-];
+const MENU = [
+  { section: "account", label: "menuAccount", icon: IconUsers },
+  { section: "send", label: "menuSend", icon: IconSend },
+  { section: "kill-switch", label: "menuKillSwitch", icon: IconLock },
+  { section: "mcp", label: "menuMcp", icon: IconPlug },
+  { section: "sync", label: "menuSync", icon: IconRefresh },
+  { section: "data", label: "menuData", icon: IconDatabase },
+  { section: "appearance", label: "menuAppearance", icon: IconSun },
+] as const satisfies ReadonlyArray<{ section: SettingsSection; label: string; icon: IconFn }>;
 
 /**
  * Cửa sổ Cài đặt: mở đè lên trang đang xem (không đổi trang), menu trái, nội dung phải, nút X; Esc hoặc bấm ra nền
@@ -30,6 +31,7 @@ const MENU: Array<{ section: SettingsSection; label: string; icon: IconFn }> = [
  */
 export function SettingsModal({ initial, onClose }: { initial: SettingsSection; onClose: () => void }) {
   const navigate = useNavigate();
+  const { t } = useSettingsT();
   const [view, setView] = useState<SettingsView>({ section: initial });
   const nen = useChotNen(onClose);
 
@@ -52,10 +54,10 @@ export function SettingsModal({ initial, onClose }: { initial: SettingsSection; 
   const ctx = useMemo<SettingsViewValue>(() => ({ view, go: setView, close: onClose, openInMain }), [view, onClose, openInMain]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 sm:p-4" {...nen} role="dialog" aria-modal="true" aria-label="Cài đặt">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 sm:p-4" {...nen} role="dialog" aria-modal="true" aria-label={t("settings")}>
       <div className="flex h-full w-full flex-col overflow-hidden border border-line bg-surface sm:h-[min(88dvh,880px)] sm:max-w-[1120px] sm:rounded-2xl lg:flex-row">
         <nav className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line p-2 lg:w-72 lg:flex-col lg:items-stretch lg:border-b-0 lg:border-r lg:p-3">
-          <h1 className="hidden px-3 pb-4 pt-2 text-[22px] font-bold text-ink lg:block">Cài đặt</h1>
+          <h1 className="hidden px-3 pb-4 pt-2 text-[22px] font-bold text-ink lg:block">{t("settings")}</h1>
           {MENU.map((m) => {
             const active = view.section === m.section;
             return (
@@ -67,16 +69,16 @@ export function SettingsModal({ initial, onClose }: { initial: SettingsSection; 
                 className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] ${active ? "bg-brand-50 font-bold text-brand-600 dark:bg-brand-500/15 dark:text-brand-500" : "text-ink hover:bg-tile"}`}
               >
                 <m.icon size={20} />
-                {m.label}
+                {t(m.label)}
               </button>
             );
           })}
-          <button type="button" onClick={onClose} aria-label="Đóng cài đặt" className="ml-auto shrink-0 rounded-full p-2 text-ink-soft hover:bg-tile lg:hidden">
+          <button type="button" onClick={onClose} aria-label={t("closeSettings")} className="ml-auto shrink-0 rounded-full p-2 text-ink-soft hover:bg-tile lg:hidden">
             <IconClose size={22} />
           </button>
         </nav>
         <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto bg-chat/40 p-4 lg:px-8 lg:py-6">
-          <button type="button" onClick={onClose} aria-label="Đóng cài đặt" className="absolute right-4 top-4 z-10 hidden rounded-full p-2 text-ink-soft hover:bg-tile hover:text-ink lg:block">
+          <button type="button" onClick={onClose} aria-label={t("closeSettings")} className="absolute right-4 top-4 z-10 hidden rounded-full p-2 text-ink-soft hover:bg-tile hover:text-ink lg:block">
             <IconClose size={24} />
           </button>
           <SettingsViewContext.Provider value={ctx}>
