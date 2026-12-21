@@ -36,3 +36,22 @@ Việc đã biết nhưng chưa làm, xếp theo mức cần. Mỗi mục: vấn
   `cliMsgId` trong kho thu hồi, `tempBytes` (thư mục mobile-sync, luôn 0).
 - Cài canary hằng ngày trên Mac (`pnpm live:canary install`).
 - Kiểm tra trên điện thoại mục 2 của `docs/kiem-tra-dien-thoai.md` (chưa làm lần nào).
+
+## Thương hiệu Pebsteel còn dở (sau PR #16)
+
+- **Giao diện tối** chưa theo chuẩn Pebsteel. `brand-50/100/200` ở chế độ tối vẫn là xanh lá cũ, còn rãnh công tắc là
+  `dark:bg-slate-600`. Cần chọn bộ màu tối từ các sắc xanh Pebsteel.
+- **Nút bị vô hiệu** ở dashboard dùng `disabled:opacity`, nên ra màu ngoài bảng màu. Đổi sang sắc xanh 10–30.
+- **Chờ Marketing duyệt** 4 điểm lệch chuẩn: logo nhỏ hơn 100 px ở thanh trên và favicon, chữ phụ `#6B6662`, nút xóa
+  màu đen, giao diện tối. Duyệt luôn số liệu "6000+ dự án / 50+ quốc gia" ở trang đăng nhập.
+- **Link "HỖ TRỢ · CHÍNH SÁCH BẢO MẬT"** ở trang đăng nhập: chỉ gắn khi đã có trang thật.
+
+## Song ngữ còn dở (sau PR #17–#26)
+
+- Lệnh liên kết `pnpm wa:login` in "Daemon đang chạy". Đây là chữ CLI, theo quy ước vẫn để tiếng Việt, nhưng cả hai
+  bản hướng dẫn đều trích câu này. Nếu người nước ngoài tự chạy CLI thì phải dịch.
+- Bản tiếng Việt của nút xóa với mọi người ở Hộp thư gửi ghi "Thu hồi", còn các chỗ khác ghi "Xóa với mọi người". Chọn
+  một cách gọi (`web/src/i18n/outbox.vi.ts`).
+- Tin cũ (lưu trước PR #26) chỉ tìm được bằng chữ tiếng Việt, ví dụ "cuộc gọi nhỡ" thì ra, "missed call" thì không.
+  Phát lại journal (`pnpm replay-journal`) sẽ đánh chỉ mục lại.
+- "Emergency stop is ON" trong `src/mcp/send-now-and-await.ts` đã là tiếng Anh nhưng chưa nằm trong catalog.

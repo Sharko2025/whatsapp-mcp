@@ -27,7 +27,7 @@ pnpm start            # daemon + dashboard at http://127.0.0.1:3210
 Open the dashboard, create a password, then link your number with a QR code or a pairing code. New numbers start
 **Read-only**; turn sending on in **Settings › WhatsApp accounts** when you are ready.
 
-**User guide: [docs/user-guide.md](docs/user-guide.md)** (Vietnamese: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)).
+**User guide: [docs/user-guide.md](docs/user-guide.md)** (Vietnamese: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)). Architecture: [docs/architecture.md](docs/architecture.md).
 Server mode for many users: [deploy/RUNBOOK.md](deploy/RUNBOOK.md). The rest of this README is in Vietnamese.
 
 ## Trạng thái
@@ -45,7 +45,7 @@ Server mode for many users: [deploy/RUNBOOK.md](deploy/RUNBOOK.md). The rest of 
 **Hướng dẫn sử dụng: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)** (tiếng Anh: [docs/user-guide.md](docs/user-guide.md)). Kiểm tra điện thoại trước mỗi bản phát hành:
 [docs/kiem-tra-dien-thoai.md](docs/kiem-tra-dien-thoai.md). Thay đổi: [CHANGELOG.md](CHANGELOG.md).
 
-Kế hoạch đầy đủ: [docs/plan.md](docs/plan.md). Nghiên cứu: [docs/research-whatsapp-options.md](docs/research-whatsapp-options.md).
+Kiến trúc hiện tại: [docs/architecture.md](docs/architecture.md). Kế hoạch đầy đủ: [docs/plan.md](docs/plan.md). Nghiên cứu: [docs/research-whatsapp-options.md](docs/research-whatsapp-options.md).
 
 ## Cần gì
 
